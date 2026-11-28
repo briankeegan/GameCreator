@@ -699,8 +699,8 @@ static int keepsWin(const Judge *K) {
 static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead && !keepsWin(J); }
 // THE LANDING'S RESERVE (the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next landing
 // -- and the risk is the block landing on a window just spent): with garbage on its way or on the board, a line that breaks none of it
-// and digs toward none (rank.c digsForBreak) and leaves the window under a break's walk (BREAK_WALK) at the next block's landing (rank.c
-// allowAtLanding) is taken out wherever a
+// and digs toward none (a line toward a break, one that readies one, or a perch let down -- an entry's combo is no dig) and leaves the
+// window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out wherever a
 // line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing (on its own board, or played on: decide.c
 // playedLostOf -- the hold whose board is lost at the landing it waits for is played on past it), and is lost no more than a break's
 // time (rankSave) sooner, each read on its own board or played on, whichever stands longer (landLife). A line in progress keeps its swaps.
@@ -722,7 +722,8 @@ static double landLife(const Judge *X) {
   return a;
 }
 static int spendsLanding(const Judge *J) {
-  if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || digsForBreak(J) || keepsLanding(J)) return 0;
+  if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || J->k.play == PLAY_TOWARD || J->k.play == PLAY_READY || J->k.letDown || keepsLanding(J))
+    return 0;
   double lj = landLife(J);
   for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
   return 0;
