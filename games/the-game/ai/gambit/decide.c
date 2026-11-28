@@ -656,6 +656,9 @@ static int32_t overNeedAt(void) {
   if (overHold && !overHold->o.lives && diesAt(overHold) < t) t = (int32_t)diesAt(overHold);
   return t < 0 ? 0 : t;
 }
+// (the margin over a break's walk a line that breaks nothing leaves: a break walks 15-25 actions -- 5.7 swaps at 3 actions each in
+// factory -- and every lost game of runs 5607-5746 but one had the window at 6 actions or fewer in its last 600 frames)
+#define OVER_MARGIN 5
 static int overspends(const Judge *J) {
   if (!overHold || J->hold || J->o.dead) return 0;
   // (A BREAK THAT DOES NOT PAY -- the owner: keep enough panels to break the garbage: a break that clears more panels along its length than
@@ -672,7 +675,7 @@ static int overspends(const Judge *J) {
   // (a dig toward a break, or a perch let down, with none offered: on the dig's own terms -- rank.c digPaid)
   // (the window left counted now as well as at the next landing: a line that breaks nothing leaves a break's walk in hand, not one
   // the refill promises -- the block lands on a board that may need more than one break, and the refill is spent on the first)
-  return pressAllowance >= 0 && !digPaid(J) && (allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK || pressAllowance - lineWalk(J) < BREAK_WALK);
+  return pressAllowance >= 0 && !digPaid(J) && (allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK + OVER_MARGIN || pressAllowance - lineWalk(J) < BREAK_WALK + OVER_MARGIN);
 }
 // THE RESERVE UNDER STACKED GARBAGE (the owner: keep enough panels to break the garbage): under tall garbage (OP_TALL rows) or RESERVE_ROWS
 // rows of garbage on the board, where the hold is lost within a break's time and the floor above is not asked, a line that breaks none of
@@ -723,9 +726,6 @@ static int growsPerch(const Judge *J) {
   return tallHold && !J->hold && !J->o.dead && !(J->apBroke > 0) && J->o.j.perch >= PERCH_HIGH && tallHold->o.j.perch >= 0 && J->o.j.perch > tallHold->o.j.perch;
 }
 static int32_t turnFull;   // (the garbage on the board all turning to panels, the board full once it has: the log's turnFull=)
-#define BREAKLESS 120      // (frames under garbage with no break offered after which the stall cut stands aside: about a block's interval)
-#define BREAKLESS_PANELS 40   // (and the panels on the board it needs: under them the panels the lines spend are the next break's)
-static int32_t brSeenAt = -1, brStarved;   // (the clock of the last decision with a break offered, or with no garbage on the board; the log's brStarved=)
 static int32_t stallCut, enPlayed;   // (lines taken out as stalls under garbage this decision: the log's stall=)
 static int digsForBreak(const Judge *J);
 // (THE WAY TO THE ACTION -- the owner: instead of waiting, walk over to the area it needs to get to and flatten or zip along the way, so it
@@ -781,7 +781,7 @@ static int32_t twoRemade;   // (2x lines made a plain break: the log's)
 static int32_t carryShort;   // (the swaps of the line in progress let go past a walk the window does not hold: the log's carryShort=)
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak);
-  turnFull = 0; brStarved = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
+  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -857,7 +857,6 @@ static int ranked(const Read *R, const Found *S) {
   order[n] = H; n++; flatHold = H;
   for (int i = 0; i < n; i++) if (order[i] != H && digWaits(order[i], H, C2.reaction + 1)) order[i]->wait = 1;
   breakOffered = 0; for (int i = 0; i < n && !breakOffered; i++) breakOffered = order[i]->apBroke > 0;
-  if (breakOffered || !decF.under || brSeenAt < 0 || decQ.b->clock < brSeenAt) brSeenAt = decQ.b->clock;
   sortJudged(order, n);
   // (THE ROUTE: the best lines that make something, two on columns apart made one line, judged whole and ranked with the rest)
   { int n0 = n; n = routeJudged(R, n); if (n > n0) sortJudged(order, n); }
@@ -1171,13 +1170,9 @@ static int ranked(const Read *R, const Found *S) {
   // (NOT WHILE THE GARBAGE TURNS TO PANELS ONTO A FULL BOARD: every garbage cell on the board matched or popping, and the panels with
   // its cells over the life's peak -- there is nothing left to break, and the room a line clears is where those panels go. The window's
   // and the panels' cuts after it still hold: the next block's break is pressed out of what is left)
-  // (NOR ONCE A BOARD OF BREAKLESS_PANELS OR MORE HAS GONE BREAKLESS frames under garbage with no break offered: the actions the hold
-  // keeps are for a break there is none of, and the board is reshaped toward one only by the lines the cut takes out -- never on fewer
-  // panels: there the panels the lines spend are the next break's. The window's and the panels' cuts still hold)
   { int32_t t = turningOnly(decQ.b); turnFull = t > 0 && panelsOn(decQ.b) + t > lifePeakOf(); }
-  brStarved = decF.under && !breakOffered && decQ.b->clock - brSeenAt >= BREAKLESS && panelsOn(decQ.b) >= BREAKLESS_PANELS;
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
-    if (decF.under && !turnFull && !brStarved && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) n = cutAlways(order, n, stallsUnder, &stallCut, 30); }
+    if (decF.under && !turnFull && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) n = cutAlways(order, n, stallsUnder, &stallCut, 30); }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     overHold = 0;
     if ((decF.under || garbageComing()) && !ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
