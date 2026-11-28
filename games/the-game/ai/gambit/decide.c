@@ -724,6 +724,7 @@ static int growsPerch(const Judge *J) {
 }
 static int32_t turnFull;   // (the garbage on the board all turning to panels, the board full once it has: the log's turnFull=)
 #define BREAKLESS 120      // (frames under garbage with no break offered after which the stall cut stands aside: about a block's interval)
+#define BREAKLESS_PANELS 40   // (and the panels on the board it needs: under them the panels the lines spend are the next break's)
 static int32_t brSeenAt = -1, brStarved;   // (the clock of the last decision with a break offered, or with no garbage on the board; the log's brStarved=)
 static int32_t stallCut, enPlayed;   // (lines taken out as stalls under garbage this decision: the log's stall=)
 static int digsForBreak(const Judge *J);
@@ -1170,10 +1171,11 @@ static int ranked(const Read *R, const Found *S) {
   // (NOT WHILE THE GARBAGE TURNS TO PANELS ONTO A FULL BOARD: every garbage cell on the board matched or popping, and the panels with
   // its cells over the life's peak -- there is nothing left to break, and the room a line clears is where those panels go. The window's
   // and the panels' cuts after it still hold: the next block's break is pressed out of what is left)
-  // (NOR ONCE THE BOARD HAS GONE BREAKLESS frames under garbage with no break offered: the actions the hold keeps are for a break there
-  // is none of, and the board is reshaped toward one only by the lines the cut takes out. The window's and the panels' cuts still hold)
+  // (NOR ONCE A BOARD OF BREAKLESS_PANELS OR MORE HAS GONE BREAKLESS frames under garbage with no break offered: the actions the hold
+  // keeps are for a break there is none of, and the board is reshaped toward one only by the lines the cut takes out -- never on fewer
+  // panels: there the panels the lines spend are the next break's. The window's and the panels' cuts still hold)
   { int32_t t = turningOnly(decQ.b); turnFull = t > 0 && panelsOn(decQ.b) + t > lifePeakOf(); }
-  brStarved = decF.under && !breakOffered && decQ.b->clock - brSeenAt >= BREAKLESS;
+  brStarved = decF.under && !breakOffered && decQ.b->clock - brSeenAt >= BREAKLESS && panelsOn(decQ.b) >= BREAKLESS_PANELS;
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     if (decF.under && !turnFull && !brStarved && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) n = cutAlways(order, n, stallsUnder, &stallCut, 30); }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
