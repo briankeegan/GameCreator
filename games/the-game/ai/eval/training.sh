@@ -28,7 +28,14 @@ CMD="$OUT_DIR/pa_cmd.txt" OUT="$OUT_DIR/pa_out.txt"
 case "$BOT" in gambit|wasm) ;; *) echo "training.sh: BOT is gambit or wasm, not $BOT" >&2; exit 2 ;; esac
 # the block each pattern sends (TrainingMenu.lua), checked against what the menu reports before a game starts
 # (endless sends none: a game played for what the bot sends alone, 6 minutes unless FRAMES says otherwise)
-case "$PATTERN" in combo_storm) SIZE=4x1 ;; factory) SIZE=6x2 ;; large_garbage) SIZE=6x12 ;; endless) SIZE=endless; FRAMES=${FRAMES:-21600} ;; *) echo "training.sh: PATTERN is combo_storm, factory, large_garbage or endless, not $PATTERN" >&2; exit 2 ;; esac
+# (a pattern of training-patterns/ -- an attack file, the garbage a live game sent or a hard moment made on purpose -- is put in the
+# client's own training folder, which it reads at start, and its first block is the size the menu reports)
+PFILE="$EVAL/training-patterns/$PATTERN.json"
+case "$PATTERN" in combo_storm) SIZE=4x1 ;; factory) SIZE=6x2 ;; large_garbage) SIZE=6x12 ;; endless) SIZE=endless; FRAMES=${FRAMES:-21600} ;;
+  *) [ -f "$PFILE" ] || { echo "training.sh: PATTERN is combo_storm, factory, large_garbage, endless or one of training-patterns/, not $PATTERN" >&2; exit 2; }
+     mkdir -p "$PG/client/assets/default_data/training" && cp "$PFILE" "$PG/client/assets/default_data/training/$PATTERN.json"
+     SIZE=$(python3 -c "import json,sys; a=json.load(open(sys.argv[1]))['attackPatterns'][0]; print('%sx%s' % (a['width'], a.get('height', 1)))" "$PFILE") || exit 2 ;;
+esac
 
 # THE BOT HAS THE MACHINE THE DRILLS GIVE IT. The client draws every frame in
 # software (llvmpipe), which spreads over every core it is given; it is held
