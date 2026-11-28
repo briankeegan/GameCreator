@@ -697,6 +697,28 @@ static int keepsWin(const Judge *K) {
   int w = lineWalk(K); return allowLeftAt(overNeedAt(), w) >= BREAK_WALK && pressAllowance - w >= BREAK_WALK;
 }
 static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead && !keepsWin(J); }
+// THE LANDING'S RESERVE (the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next landing
+// -- and the risk is the block landing on a window just spent): with garbage on its way or on the board, a line that breaks none of it
+// and leaves the window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out wherever a
+// line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing, lives where the spending one lives,
+// and is lost no more than a break's time (rankSave) sooner, its next moves counted (rank.c lostOf). A line in progress keeps its swaps.
+// (The log's landKept=)
+#define LAND_KEEPERS 64
+static int32_t landCut, landNext; static int nLandKeep; static const Judge *landKeep[LAND_KEEPERS];
+static int landingAt(void) {
+  int32_t t = EARLIEST_LANDING;
+  for (int a = 0; a < decQ.narr; a++) if (decQ.arr[a].at >= 0 && decQ.arr[a].at < t) t = decQ.arr[a].at;
+  { int32_t q = holdQueueAt(); if (q != NOT_ASKED && q >= 0 && q < t) t = q; }
+  return t;
+}
+static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowAtLanding(K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
+static int spendsLanding(const Judge *J) {
+  if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || keepsLanding(J)) return 0;
+  for (int i = 0; i < nLandKeep; i++) { const Judge *K = landKeep[i];
+    if (K->o.lives) return 1;
+    if (!J->o.lives && lostOf(K) >= lostOf(J) - rankSave) return 1; }
+  return 0;
+}
 // THE DEAR BREAK (the owner: it's all about efficiency): with garbage on the board or on its way, a break that leaves the window under a
 // break's walk (BREAK_WALK) -- now, or by the sooner of the next landing and the hold's loss -- is taken out where another break offered
 // keeps it, converts as many garbage cells or more, and lives, or is lost no sooner where the dear one does not live: the actions it
@@ -781,7 +803,7 @@ static int32_t twoRemade;   // (2x lines made a plain break: the log's)
 static int32_t carryShort;   // (the swaps of the line in progress let go past a walk the window does not hold: the log's carryShort=)
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak);
-  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
+  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1203,6 +1225,13 @@ static int ranked(const Read *R, const Found *S) {
         overHold = 0; stockBest = 0;
       }
     } }
+  if ((decF.under || garbageComing()) && pressAllowance >= 0 && !ruleNoEnemy) {
+    landNext = landingAt(); nLandKeep = 0;
+    for (int i = 0; i < n && nLandKeep < LAND_KEEPERS; i++) { const Judge *K = order[i];
+      if (!K->o.dead && keepsLanding(K) && (K->o.lives || diesAt(K) > landNext)) landKeep[nLandKeep++] = K; }
+    if (nLandKeep) n = cutAlways(order, n, spendsLanding, &landCut, 37);
+    nLandKeep = 0;
+  }
   // (and where the hold is lost within a break's time, the same lines are taken out while a line that grows neither lives or stands a
   // break's time: the life is kept, and taken from a line that leaves the garbage no tower to rest on)
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
