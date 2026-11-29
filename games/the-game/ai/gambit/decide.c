@@ -659,8 +659,14 @@ static int32_t overNeedAt(void) {
 // (the margin over a break's walk a line that breaks nothing leaves: a break walks 15-25 actions -- 5.7 swaps at 3 actions each in
 // factory -- and every lost game of runs 5607-5746 but one had the window at 6 actions or fewer in its last 600 frames)
 #define OVER_MARGIN 5
+static double landLife(const Judge *X);
+static int32_t overBegun;
 static int overspends(const Judge *J) {
   if (!overHold || J->hold || J->o.dead) return 0;
+  // (A LINE BEGUN IS FINISHED WHERE IT OUTLIVES THE HOLD: the rest of the line in progress is never taken out by the floors below where
+  // its board stands a break's time longer than the hold's -- the swaps it pressed are spent either way, the rest buys the life, and the
+  // life is the window's refill. Beside a hold that lives, it is held to them as any line is)
+  if (J->carried && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave)) { overBegun++; return 0; }
   // (A BREAK THAT DOES NOT PAY -- the owner: keep enough panels to break the garbage: a break that clears more panels along its length than
   // the cells it converts is held to the material floor as any line is; one that pays its panels back is never held to it)
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
@@ -822,7 +828,7 @@ static int32_t twoRemade;   // (2x lines made a plain break: the log's)
 static int32_t carryShort;   // (the swaps of the line in progress let go past a walk the window does not hold: the log's carryShort=)
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak);
-  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
+  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;

@@ -766,6 +766,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (stallCut) { L_s(" stall="); L_i(stallCut); }
   if (turnFull) L_s(" turnFull=1");
   if (overCut) { L_s(" over="); L_i(overCut); }
+  if (overBegun) { L_s(" overBegun="); L_i(overBegun); }   // (the line in progress let through the window's floor: it outlives the hold)
   if (dearCut) { L_s(" dear="); L_i(dearCut); }
   if (tallCut) { L_s(" tall="); L_i(tallCut); }
   if (perchCut) { L_s(" perch="); L_i(perchCut); }
