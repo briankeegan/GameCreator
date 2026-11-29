@@ -699,11 +699,9 @@ static int keepsWin(const Judge *K) {
 static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead && !keepsWin(J); }
 // THE LANDING'S RESERVE (the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next landing
 // -- and the risk is the block landing on a window just spent): with garbage on its way or on the board, a line that breaks none of it
-// and digs toward none (a line toward a break, one that readies one, or a perch let down -- an entry's combo is no dig) and leaves the
-// window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out wherever a
-// line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing (on its own board, or played on: decide.c
-// playedLostOf -- the hold whose board is lost at the landing it waits for is played on past it), and is lost no more than a break's
-// time (rankSave) sooner, each read on its own board or played on, whichever stands longer (landLife). A line in progress keeps its swaps.
+// and leaves the window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out wherever a
+// line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing, lives where the spending one lives,
+// and is lost no more than a break's time (rankSave) sooner, its next moves counted (rank.c lostOf). A line in progress keeps its swaps.
 // (The log's landKept=)
 #define LAND_KEEPERS 64
 static int32_t landCut, landNext; static int nLandKeep; static const Judge *landKeep[LAND_KEEPERS];
@@ -714,18 +712,11 @@ static int landingAt(void) {
   return t;
 }
 static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowAtLanding(K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
-// (a line's life as the guard reads it: its own board's, or played on where that was asked -- the walk is no part of it: the
-// guard trades no life for the window, it only takes the spend where the life is kept)
-static double landLife(const Judge *X) {
-  double a = X->o.lives ? 1e300 : diesAt(X);
-  if (X->played != NOT_ASKED) { double p = X->played >= FOREVER ? 1e300 : (double)X->played; if (p > a) a = p; }
-  return a;
-}
 static int spendsLanding(const Judge *J) {
-  if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || J->k.play == PLAY_TOWARD || J->k.play == PLAY_READY || J->k.letDown || keepsLanding(J))
-    return 0;
-  double lj = landLife(J);
-  for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
+  if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || keepsLanding(J)) return 0;
+  for (int i = 0; i < nLandKeep; i++) { const Judge *K = landKeep[i];
+    if (K->o.lives) return 1;
+    if (!J->o.lives && lostOf(K) >= lostOf(J) - rankSave) return 1; }
   return 0;
 }
 // THE DEAR BREAK (the owner: it's all about efficiency): with garbage on the board or on its way, a break that leaves the window under a
@@ -1237,8 +1228,7 @@ static int ranked(const Read *R, const Found *S) {
   if ((decF.under || garbageComing()) && pressAllowance >= 0 && !ruleNoEnemy) {
     landNext = landingAt(); nLandKeep = 0;
     for (int i = 0; i < n && nLandKeep < LAND_KEEPERS; i++) { const Judge *K = order[i];
-      if (!K->o.dead && keepsLanding(K) && (K->o.lives || diesAt(K) > landNext || (K->played != NOT_ASKED && K->played > landNext)))
-        landKeep[nLandKeep++] = K; }
+      if (!K->o.dead && keepsLanding(K) && (K->o.lives || diesAt(K) > landNext)) landKeep[nLandKeep++] = K; }
     if (nLandKeep) n = cutAlways(order, n, spendsLanding, &landCut, 37);
     nLandKeep = 0;
   }
