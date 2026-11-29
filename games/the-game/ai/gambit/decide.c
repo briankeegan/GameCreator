@@ -786,7 +786,10 @@ static int outlivesBy(double a, double b) { return a >= 1e299 ? b < 1e299 : a >=
 static int towerUp(const Judge *J) {
   return tallHold && !J->hold && !J->o.dead && !(J->apBroke > 0) && J->o.j.tower >= TOWER_HIGH && tallHold->o.j.tower >= 0 && J->o.j.tower > tallHold->o.j.tower;
 }
-static int growsTower(const Judge *J) { return towerUp(J) && !outlivesBy(landLife(J), tallAlt); }
+// (and A LINE BEGUN IS FINISHED WHERE IT OUTLIVES THE HOLD, as at the window's floor: the line in progress whose board stands a break's
+// time longer than the hold's is never taken out by either floor -- the line a floor leaves in its stead may be taken out by the next cut)
+static int begunOutlives(const Judge *J) { return J->carried && !tallHold->o.lives && (J->o.lives || landLife(J) >= landLife(tallHold) + rankSave); }
+static int growsTower(const Judge *J) { return towerUp(J) && !outlivesBy(landLife(J), tallAlt) && !begunOutlives(J); }
 // THE GARBAGE NOT PERCHED (the owner: it prefers not dying, and flatness -- both floors): under the same hold, a line that breaks none of
 // the garbage and leaves its lowest block resting on one or two columns PERCH_HIGH rows or more over the lowest column under it (judge.c restsFewOf),
 // and higher than the hold leaves it, is taken out (the log's perch=)
@@ -794,7 +797,7 @@ static int32_t perchCut;
 static int perchUp(const Judge *J) {
   return tallHold && !J->hold && !J->o.dead && !(J->apBroke > 0) && J->o.j.perch >= PERCH_HIGH && tallHold->o.j.perch >= 0 && J->o.j.perch > tallHold->o.j.perch;
 }
-static int growsPerch(const Judge *J) { return perchUp(J) && !outlivesBy(landLife(J), tallAlt); }
+static int growsPerch(const Judge *J) { return perchUp(J) && !outlivesBy(landLife(J), tallAlt) && !begunOutlives(J); }
 static int32_t turnFull;   // (the garbage on the board all turning to panels, the board full once it has: the log's turnFull=)
 static int32_t stallCut, enPlayed;   // (lines taken out as stalls under garbage this decision: the log's stall=)
 static int digsForBreak(const Judge *J);
