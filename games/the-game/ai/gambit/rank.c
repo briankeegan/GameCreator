@@ -681,6 +681,13 @@ static int reserveLeft(const Judge *J) { int w = lineWalk(J); return J->apBroke 
 // walk to the next work keeps the same, front.c AIM_RESERVE)
 static int reserveNeed(const Judge *J) { return J->apBroke > 0 ? 2 * BREAK_WALK : 3 * BREAK_WALK; }
 static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEnemy || digPaid(J) ? 0 : imax(0, reserveNeed(J) - reserveLeft(J)); }
+// (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line that
+// breaks with the one rule's three, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
+static int threeLine(const Judge *J) { return !J->hold && askedThree >= 0 && J->met == askedThree; }
+static int finishComboOverThree(const Judge *o, const Judge *t) {
+  return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 && !o->outside &&
+         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t))) && reserveShort(o) <= reserveShort(t);
+}
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
 // break's time and the window keeps half a break's walk at the next landing, or the window holds a break's walk again by the time the
@@ -1062,6 +1069,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (px != py && !keeps) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
+  // 1. A THREE IS FOR SURVIVAL in finish them (the owner: no three in finish unless it is absolutely necessary): of a combo the list asks
+  // and a line that breaks with a three, the combo goes first wherever it lives as the three does or is lost no sooner and keeps the
+  // window's reserve as well -- the plan kept, the break in progress and the walk all give way to it; the board played on, above, is
+  // where the three is necessary
+  if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no
   // sooner (carriedSame) -- its board standing a break's time, is not put down for another line found this time: every action spent on it
   // is thrown away. Only for a line that breaks more garbage -- as seen, or as the line makes it -- or outlives it by a break's time
