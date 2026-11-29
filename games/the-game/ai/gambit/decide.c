@@ -699,7 +699,7 @@ static int keepsWin(const Judge *K) {
 static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead && !keepsWin(J); }
 // THE LANDING'S RESERVE (the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next landing
 // -- and the risk is the block landing on a window just spent): with garbage on its way or on the board, a line that breaks none of it
-// and leaves the window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out wherever a
+// and leaves the window under a break's walk and its margin (BREAK_WALK + OVER_MARGIN) at the next block's landing is taken out wherever a
 // line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing (on its own board, or played on: decide.c
 // playedLostOf), and is lost no more than a break's time (rankSave) sooner, each read on its own board or played on, whichever stands
 // longer (landLife). A line in progress keeps its swaps.
@@ -720,7 +720,7 @@ static int landingAt(void) {
   }
   return t;
 }
-static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowLeftAt(landNext, K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
+static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowLeftAt(landNext, K->hold ? 0 : lineWalk(K)) >= BREAK_WALK + OVER_MARGIN; }
 // (a line's life as the guard reads it: its own board's, or played on where that was asked -- the walk is no part of it: the guard
 // trades no life for the window, it only takes the spend where the life is kept)
 static double landLife(const Judge *X) {
