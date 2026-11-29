@@ -253,12 +253,13 @@ static int readyDefer;
 // readyCollect: and while it is deferred, the landed board kept -- searched once a decision, by whichever thread begins it
 // (readyPendLast: which) -- and how near a break it is by the shape math (readyNearLast), what the decision asks it in the order of
 static int32_t readyCollect; static LOCAL int32_t readyPendLast, readyNearLast, readyMatLast, readyHollowLast;
-// A SLAB'S CELL: garbage that stays garbage -- a cell matched or popping is a panel on its way, and the cells under it are where its
-// panels fall
+// A SLAB'S CELL: garbage that stays garbage -- a cell of a block's bottom row matched or popping is a panel on its way (pa.c
+// matchGarbagePanels: its row offset -1), and the cells under it are where its panels fall; the rows above it in its block stay garbage
+// and land on what those panels leave
 static int slabCell(const Board *b, int r, int c) {
   if (r >= b->nrows) return 0;
   const int32_t *f = b->p[r][c].f;
-  return f[COLOR] && f[ISGARBAGE] && f[STATE] != MATCHED && f[STATE] != POPPING && f[STATE] != POPPED;
+  return f[COLOR] && f[ISGARBAGE] && ((f[STATE] != MATCHED && f[STATE] != POPPING && f[STATE] != POPPED) || f[YOFF] >= 0);
 }
 // THE GARBAGE TURNING TO PANELS: its cells matched or popping, -1 where any other garbage is on the board
 static int32_t turningOnly(const Board *b) {
