@@ -798,6 +798,7 @@ static int32_t raceOn;   // (the enemy topped out: the game is the race of two b
 static int32_t livedPrev;   // (the last decision offered a line, not the one in progress, that lives: answer.c)
 static int32_t inOpener;   // (the opener still playing: its chain is the opener's to build -- decide.c read)
 #define NEAR_GAIN 30
+static int keptOverFloor(const Judge *c, const Judge *f) { return c->carried && !c->hold && !f->carried && !c->o.dead && !f->o.lives && (c->o.lives || diesAt(c) >= diesAt(f) + rankSave); }
 static int lostAlike(const Judge *x, const Judge *y) {
   // (never alike near the end where the board itself is lost a break's time apart: the walk's charge is a preference, not a loss --
   // r1362, 16608: a cut lost at 158 over a line lost at 414, alike on the walk charged; r1351, 478-513: a ready lost at 160 over 315)
@@ -1091,6 +1092,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
         imax(0, brokeSeen(o)) < imax(1, brokeSeen(c)) && !o->o.lives && !finishEightBy(o, c))
       return (cmpKey = __LINE__, (x->carried ? -1 : 1));
   }
+  // (AND NEVER THE LINE IN PROGRESS PUT DOWN FOR A FLATTER ONE IT OUTLIVES: of the floors below, none puts the line in progress after
+  // another where its own board stands a break's time longer -- the walk's charge left out, as a preference and not a loss: the hold lost
+  // at 128 put over a survive line in progress lost at 304, its swaps pressed for nothing and the board lost 130 frames on)
   // 1. THE FLATNESS FLOOR (the owner: it prefers not dying, and flatness -- both floors): of two that do not live, the one that leaves the
   // stack towered -- its tallest column of panels TOWER_ROWS or more over its lowest (judge.c towerOf) -- goes after one that leaves it under, and of
   // two that both leave it towered, the one that leaves it TOWER_STEP rows taller goes after -- not dying first: only where the two are
@@ -1106,7 +1110,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int differ = (tx >= TOWER_ROWS) != (ty >= TOWER_ROWS) || (tx >= TOWER_ROWS && ty >= TOWER_ROWS && iabs(tx - ty) >= (tall ? 1 : TOWER_STEP));
     if (differ) {
       const Judge *f = tx < ty ? x : y, *t = tx < ty ? y : x;
-      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) &&
+      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f) &&
           (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
           (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
         return (cmpKey = __LINE__, (f == x ? -1 : 1));
@@ -1121,7 +1125,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.perch >= 0 && y->o.j.perch >= 0 && x->o.j.perch != y->o.j.perch && imax(x->o.j.perch, y->o.j.perch) >= PERCH_HIGH &&
       (decF.under || garbageComing())) {
     const Judge *f = x->o.j.perch < y->o.j.perch ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
   }
@@ -1134,7 +1138,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.edgeMid >= 0 && y->o.j.edgeMid >= 0 && iabs(x->o.j.edgeMid - y->o.j.edgeMid) >= 4 &&
       imax(x->o.j.edgeMid, y->o.j.edgeMid) >= 4 * EDGE_MID && (decF.under || garbageComing())) {
     const Judge *f = x->o.j.edgeMid < y->o.j.edgeMid ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)))) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) &&
         (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK / 2))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
@@ -1147,7 +1151,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.hollow >= 0 && y->o.j.hollow >= 0 && iabs(x->o.j.hollow - y->o.j.hollow) >= HOLLOW_STEP &&
       imax(x->o.j.hollow, y->o.j.hollow) >= HOLLOW_HIGH && (decF.under || garbageComing())) {
     const Judge *f = x->o.j.hollow < y->o.j.hollow ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)))) && !digsForBreak(t) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) && !digsForBreak(t) &&
         (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
