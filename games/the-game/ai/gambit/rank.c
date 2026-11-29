@@ -428,6 +428,13 @@ static int clearsNothing(const Judge *J) { return !J->hold && !clears(J); }
 // any other line that fires no fallback 2, then each fallback, 2 + its entry, and last a clear outside the list that breaks nothing --
 // the owner: a combo or chain the list does not ask for is the last resort, after every fallback)
 static int fallbackOf(const Judge *J) { return !J->hold && J->met > 0 && !(J->apBroke > 0); }
+// (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: a line that extends the chain falling or lines one up, or meets a
+// chain the enemy's room takes)
+static int fillChainLine(const Judge *J) {
+  return rankFill && !J->hold && !J->o.dead && (J->k.play == PLAY_EXTEND || J->k.play == PLAY_LINEUP || (J->met >= 0 && J->met != askedThree));
+}
+// (and played over the line in progress that is none, where it is lost no sooner)
+static int fillOver(const Judge *o, const Judge *c) { return fillChainLine(o) && !fillChainLine(c) && (o->o.lives || (!c->o.lives && diesAt(o) >= diesAt(c))); }
 static int goalKeyOf(const Judge *J) {
   if (J->hold) return 2;
   if (J->met == 0 || J->modeFirst) return 0;   // (the mode's first entry, under garbage too where it breaks nothing: the mode is played there)
@@ -1061,7 +1068,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // (lives before does not, above). Near its loss every frame decides, and the later loss is played
   if (lx == ly && x->carried != y->carried && !x->hold && !y->hold) {
     const Judge *c = x->carried ? x : y, *o = x->carried ? y : x;
-    if (carriedSame(c) && (c->o.lives || diesAt(c) >= rankSave) && !o->o.dead && imax(0, brokeSeen(o)) <= imax(0, brokeSeen(c)) && imax(0, o->apBroke) <= imax(0, c->apBroke) &&
+    if (carriedSame(c) && (c->o.lives || diesAt(c) >= rankSave) && !o->o.dead && !fillOver(o, c) && imax(0, brokeSeen(o)) <= imax(0, brokeSeen(c)) && imax(0, o->apBroke) <= imax(0, c->apBroke) &&
         !outlives(o, c) && !finishEightBy(o, c))
       return (cmpKey = __LINE__, (x->carried ? -1 : 1));
     // (A BREAK IN PROGRESS IS NOT PUT DOWN FOR LESS: under garbage, the line in progress that breaks garbage, no worse than when it was
@@ -1261,6 +1268,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (and a line whose chain stays at 2x or less over one in progress that runs past it -- the owner: combos, not chains; set 86
     // combo_storm 1, 2806-2857: a 4x in progress lost at 365 kept over a break that stops the chain lost at 466)
     if (finishAsked() && !o->hold && !o->o.dead && chainPastTwo(c) && !chainPastTwo(o) && diesAt(o) >= diesAt(c)) modeOver = 1;
+    if (fillOver(o, c)) modeOver = 1;
     if (!c->hold && !modeOver && imax(0, brokeSeen(c)) >= imax(0, brokeSeen(o)) && !c->o.dead && (!outlives(o, c) || calmKept(c, o))) return (cmpKey = __LINE__, (x->carried ? -1 : 1));
   }
   // 1. THE MODE, AMONG LINES THAT LIVE (the owner: just don't die; the mode is respected, garbage on the board or not): a line off the
