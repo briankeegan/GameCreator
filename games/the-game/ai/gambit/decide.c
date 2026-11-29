@@ -685,9 +685,9 @@ static int overspends(const Judge *J) {
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
   // (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: the chains are what fill's panels are for, as the eights are
   // finish them's -- held to a break's walk kept for the next landing alone, no margin over it and no floor of panels; the order's
-  // survival keys rank it as any line. Under garbage only where it breaks some: a chain that breaks none there spends the panels every
-  // break is made of -- fill 287 factory 3, the panels 63 to 26 on chains while no break was found, the board lost)
-  if (fillChainLine(J) && (J->apBroke > 0 || !decF.under)) return pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK;
+  // survival keys rank it as any line. Only where it breaks some: with garbage on the board or on its way, a chain that breaks none spends
+  // the panels and the window every break is made of)
+  if (fillChainLine(J) && J->apBroke > 0) return pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK;
   // (the floor holds a line that lives too: it lives through the garbage told, and the storm tells more -- the rule's floor is for the
   // breaks of what is not told yet)
   // (only beside a hold that lives as well: a life is never given up for the floor)
