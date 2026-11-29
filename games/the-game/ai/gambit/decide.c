@@ -704,6 +704,7 @@ static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead 
 // and is lost no more than a break's time (rankSave) sooner, its next moves counted (rank.c lostOf). A line in progress keeps its swaps.
 // (The log's landKept=)
 #define LAND_KEEPERS 64
+static int32_t landLog[3] = { -1, -1, -1 };   // (the log's lg=: the landing read, the keepers, a hold alive)
 static int32_t landCut, landNext; static int nLandKeep; static const Judge *landKeep[LAND_KEEPERS];
 static int landingAt(void) {
   int32_t t = EARLIEST_LANDING;
@@ -712,8 +713,12 @@ static int landingAt(void) {
   return t;
 }
 static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowAtLanding(K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
+static const Judge *landHold;   // (the decision's hold, alive: the finish's combo is held to the landing's reserve beside it alone)
 static int spendsLanding(const Judge *J) {
   if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || keepsLanding(J)) return 0;
+  // (THE FINISH'S COMBO -- the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next
+  // landing: beside a hold that is not dead, a combo the finish asks that leaves less is taken out, the keeper's life aside)
+  if (finishAsked() && landHold && J->apCombo >= 4 && J->apChainAll <= 2 && !J->o.lives) return 1;
   for (int i = 0; i < nLandKeep; i++) { const Judge *K = landKeep[i];
     if (K->o.lives) return 1;
     if (!J->o.lives && lostOf(K) >= lostOf(J) - rankSave) return 1; }
@@ -803,7 +808,7 @@ static int32_t twoRemade;   // (2x lines made a plain break: the log's)
 static int32_t carryShort;   // (the swaps of the line in progress let go past a walk the window does not hold: the log's carryShort=)
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak);
-  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
+  turnFull = 0; carriedJ = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1226,10 +1231,12 @@ static int ranked(const Read *R, const Found *S) {
       }
     } }
   if ((decF.under || garbageComing()) && pressAllowance >= 0 && !ruleNoEnemy) {
-    landNext = landingAt(); nLandKeep = 0;
+    landNext = landingAt(); nLandKeep = 0; landHold = 0;
+    for (int i = 0; i < n && !landHold; i++) if (order[i]->hold && !order[i]->o.dead) landHold = order[i];
     for (int i = 0; i < n && nLandKeep < LAND_KEEPERS; i++) { const Judge *K = order[i];
       if (!K->o.dead && keepsLanding(K) && (K->o.lives || diesAt(K) > landNext)) landKeep[nLandKeep++] = K; }
-    if (nLandKeep) n = cutAlways(order, n, spendsLanding, &landCut, 37);
+    landLog[0] = landNext; landLog[1] = nLandKeep; landLog[2] = landHold ? 1 : 0;
+    if (nLandKeep || landHold) n = cutAlways(order, n, spendsLanding, &landCut, 37);
     nLandKeep = 0;
   }
   // (and where the hold is lost within a break's time, the same lines are taken out while a line that grows neither lives or stands a
