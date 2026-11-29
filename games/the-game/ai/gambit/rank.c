@@ -1166,15 +1166,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (lx || lostAlike(x, y) || (keeps && !r->o.dead && diesAt(r) >= rankSave && diesAt(r) < 1e299)) return (cmpKey = __LINE__, (r == x ? -1 : 1));
   }
   // 1. NEARER A BREAK WHEN IT LANDS (the owner: just be ready): with garbage on its way or on the board, of two that live or are lost
-  // alike and ready alike once the next block lands, the one whose board stands NEAR_STEP swaps or more nearer a break -- the landed
-  // board's (judge.c readyNear) where both were asked, else the one each line ends on (judge.c near); the shape math: the swaps to the
-  // nearest break, past NEAR_MISS how short of one -- goes first where it keeps the panels no
+  // alike and ready alike once the next block lands, the one whose landed board stands NEAR_STEP swaps or more nearer a break (judge.c
+  // readyNear, the shape math: the swaps to the nearest break, past NEAR_MISS how short of one) goes first where it keeps the panels no
   // fewer settled -- a board a break or two away is the one the next break is found on, and the stretches with none in reach are where
   // the games are lost
   #define NEAR_STEP 2
-  // (the landed board's where both were asked, else the board each line ends on: judge.c near)
-  int32_t nx = x->o.j.readyNear >= 0 && y->o.j.readyNear >= 0 ? x->o.j.readyNear : x->o.j.near;
-  int32_t ny = x->o.j.readyNear >= 0 && y->o.j.readyNear >= 0 ? y->o.j.readyNear : y->o.j.near;
+  int32_t nx = x->o.j.readyNear, ny = y->o.j.readyNear;
   if (lx == ly && (decF.under || garbageComing()) && x->readyNext == y->readyNext && nx >= 0 && ny >= 0 &&
       iabs(nx - ny) >= NEAR_STEP && (lx || lostAlike(x, y))) {
     const Judge *r = nx < ny ? x : y, *o = r == x ? y : x;
