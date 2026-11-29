@@ -1052,6 +1052,16 @@ static int compareJudged(const Judge *x, const Judge *y) {
       lx = ly = 1;
     }
   }
+  // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
+  // garbage on the board and the window under two breaks' walks, of two that do not live, both played on, the one that leaves a break
+  // in reach once the next block lands (readyNext) goes first where its board played on is lost no more than a break's time sooner --
+  // the next block broken out of the window left is the life the policy's guess cannot see; further apart, the board played on decides
+  if (!lx && !ly && decF.under && pressAllowance >= 0 && allowLeftAt(0, 0) < 2 * BREAK_WALK && x->played != NOT_ASKED && y->played != NOT_ASKED &&
+      x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED && (x->readyNext == 1) != (y->readyNext == 1) && !x->o.dead && !y->o.dead) {
+    const Judge *r = x->readyNext == 1 ? x : y, *o = r == x ? y : x;
+    double pr = lostAtOf(r->played, 0), po = lostAtOf(o->played, 0);
+    if (pr >= po - rankSave) return (cmpKey = __LINE__, (r == x ? -1 : 1));
+  }
   // 1. THE BOARD PLAYED ON (the owner: there is no death): of two that do not live, both played on by the one policy (decide.c
   // playedLostOf) and neither a clear that breaks nothing (playedFair), the one whose board played on is lost later goes first, by any
   // margin -- a move that leaves the board where the policy finds its next break before one that leaves it where none is found, whatever
