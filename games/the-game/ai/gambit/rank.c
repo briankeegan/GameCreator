@@ -428,10 +428,10 @@ static int clearsNothing(const Judge *J) { return !J->hold && !clears(J); }
 // any other line that fires no fallback 2, then each fallback, 2 + its entry, and last a clear outside the list that breaks nothing --
 // the owner: a combo or chain the list does not ask for is the last resort, after every fallback)
 static int fallbackOf(const Judge *J) { return !J->hold && J->met > 0 && !(J->apBroke > 0); }
-// (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: a line that extends the chain falling or lines one up, or meets a
-// chain the enemy's room takes)
+// (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: a line that extends the chain falling or lines one up to three
+// links or more, or meets a chain the enemy's room takes)
 static int fillChainLine(const Judge *J) {
-  return rankFill && !J->hold && !J->o.dead && (J->k.play == PLAY_EXTEND || J->k.play == PLAY_LINEUP || (J->met >= 0 && J->met != askedThree));
+  return rankFill && !J->hold && !J->o.dead && (((J->k.play == PLAY_EXTEND || J->k.play == PLAY_LINEUP) && J->apChainAll >= 3) || (J->met >= 0 && J->met != askedThree));   // (a chain of three or more: fill never asks a 2x)
 }
 // (and played over the line in progress that is none, where it is lost no sooner)
 static int fillOver(const Judge *o, const Judge *c) { return fillChainLine(o) && !fillChainLine(c) && (o->o.lives || (!c->o.lives && diesAt(o) >= diesAt(c))); }
@@ -450,7 +450,7 @@ static int goalKeyOf(const Judge *J) {
   // and so is the line that lines one up or extends one; a break with no chain -- a three, a combo -- comes after them, with the hold)
   if (rankFill) {
     if (J->met > 0 && J->met != askedThree) return 1;
-    if (J->k.play == PLAY_LINEUP || J->k.play == PLAY_EXTEND) return 1;
+    if ((J->k.play == PLAY_LINEUP || J->k.play == PLAY_EXTEND) && J->apChainAll >= 3) return 1;
     if (J->apBroke > 0 && J->apChainAll < 2) return 2;
   }
   if (fallbackOf(J)) return 2 + J->met;
