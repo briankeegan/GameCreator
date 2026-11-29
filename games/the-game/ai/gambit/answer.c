@@ -592,7 +592,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   A->holdLives = (d.kind == 0 && top && top->o.lives)
                  || (d.kind == 1 && P.line && P.line->o.lives && !decF.under && decQ.narr == 0 && decQ.b && !hasActivePanels(decQ.b)
                      && pressAllowance >= PACE_WINDOW);
-  A->ended = carryDrop >= 1 && carryDrop <= 3 ? 3 + carryDrop : !carriedJ ? (carryNone ? carryNone : 3) : P.line && (P.line == carriedJ || P.line->carried) ? 1
+  // (a line in progress the judging dropped -- carryNone 19 -- ends as 200 and the judge's drop, rank.c DROP_*: the log's GAMBITE says why)
+  A->ended = carryDrop >= 1 && carryDrop <= 3 ? 3 + carryDrop : !carriedJ ? (carryNone == 19 && carryJudgeDrop >= 0 ? 200 + carryJudgeDrop : carryNone ? carryNone : 3) : P.line && (P.line == carriedJ || P.line->carried) ? 1
            : top && top != carriedJ && compareJudged(top, carriedJ) < 0 && cmpKey >= 10 ? cmpKey : 2;
   A->wastes = !P.line || R.up ? 0 : wastesThree(P.line) && saveOk ? 1 : P.line->o.j.threes > 0 && P.line->apBroke > 0 ? 2 : 0;   // (a three the survival search found the board needed not to die, or one on the way to a break)
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
