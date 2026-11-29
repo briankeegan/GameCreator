@@ -628,7 +628,9 @@ static int32_t undoCut;   // (lines taken out for swapping them straight back th
 // (A LINE THAT SWAPS THEM STRAIGHT BACK: its first swap trades the same two panels back where they were -- the owner: no flip and back,
 // and a flip pressed by one decision and taken back by the next is two swaps for nothing)
 static int undoesLast(const Judge *J) {
-  if (J->hold || !__atomic_load_n(&undoFresh, __ATOMIC_ACQUIRE) || J->k.nseq < 1) return 0;
+  // (never the line in progress: its swaps were judged together, and one that moves a pair back is its own plan's -- read after a row
+  // risen, a swap a row up is the same two panels and no flip at all)
+  if (J->hold || J->carried || !__atomic_load_n(&undoFresh, __ATOMIC_ACQUIRE) || J->k.nseq < 1) return 0;
   int r = CR(J->k.seq[0]), c = CC(J->k.seq[0]);
   if (r < 0 || r >= decQ.b->nrows || c < 1 || c + 1 > W) return 0;
   int32_t L = decQ.b->p[r][c].f[ID], R = decQ.b->p[r][c + 1].f[ID];
