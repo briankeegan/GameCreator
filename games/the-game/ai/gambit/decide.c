@@ -685,8 +685,9 @@ static int overspends(const Judge *J) {
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
   // (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: the chains are what fill's panels are for, as the eights are
   // finish them's -- held to a break's walk kept for the next landing alone, no margin over it and no floor of panels; the order's
-  // survival keys rank it as any line)
-  if (fillChainLine(J)) return pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK;
+  // survival keys rank it as any line. Under garbage only where it breaks some: a chain that breaks none there spends the panels every
+  // break is made of -- fill 287 factory 3, the panels 63 to 26 on chains while no break was found, the board lost)
+  if (fillChainLine(J) && (J->apBroke > 0 || !decF.under)) return pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK;
   // (the floor holds a line that lives too: it lives through the garbage told, and the storm tells more -- the rule's floor is for the
   // breaks of what is not told yet)
   // (only beside a hold that lives as well: a life is never given up for the floor)
@@ -811,7 +812,7 @@ static int enRoute(const Judge *J) {
   int lr = CR(J->k.seq[J->k.nseq - 1]), lc = CC(J->k.seq[J->k.nseq - 1]);
   return iabs(lr - enR) + iabs(lc - enC) < iabs(decQ.b->curRow - enR) + iabs(decQ.b->curCol - enC);
 }
-static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillChainLine(J); }   // (fill's own line throws: no stall)
+static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT; }
 static int32_t needlessTrimmed;   // (swaps taken out of the line played that it lost nothing without: the log's)
 static int32_t combosDropped;   // (combos the mode does not ask for, played as a line without one: the log's)
 static void dropCombo(const Read *R, Judge *J) {
