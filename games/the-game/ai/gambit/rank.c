@@ -86,6 +86,9 @@ typedef struct {
   int32_t aloneChain, aloneOut;
   int32_t rule;
 } Read;
+// (the decision's list as the order reads it, decide.c read: the index in R->asked of the one rule's three that breaks and of the first
+// entry asked without a break, -1 none; and whether the mode is fill -- decide.c fillList)
+static int32_t askedThree = -1, askedAttack0 = -1, rankFill;
 
 // a sub-key put in at `pos`, the keys from there on after it (one that does not fit is dropped from the end)
 static void tierInsert(Tier *t, int pos, double v) {
@@ -163,7 +166,7 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   int entry = metOf(&R->asked, j ? (Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells } : m);
   J->met = j ? entry : -1;
   if (J->lengthens && J->met < 0) J->met = 0;   // (time attack: lengthening the chain is the mode's first entry, for every key)
-  { int nl = R->list.n; J->modeFirst = J->met == 0 || (R->topped && nl > 0 && J->met == nl + 1); }   // (the one rule's three that breaks is the mode's first only topped out -- the owner: a three is for survival)
+  J->modeFirst = J->met == 0 || (R->topped && askedAttack0 > 0 && J->met == askedAttack0);   // (topped out, the first entry asked without a break is the mode's first too -- the owner: a three is for survival)
   J->saving = R->saving && R->under && m.broke > 0;
   // (the next break's material, as the engine leaves the board: a break to build, the floor kept -- outcome.c nextBuild, floorKept)
   J->material = R->under && m.broke > 0 ? (oc.nextBuild == 0) + (oc.floorKept == 0) : -1;
@@ -229,7 +232,7 @@ static void holdCand(const Read *R, int wait, Judge *J) {
   J->o = outcome(0, 0, 0);
   J->material = -1;
   J->met = J->o.dead ? -1 : metOf(&R->asked, (Made){ J->o.j.whole.combo, J->o.j.whole.chain, 0, 0 });
-  { int nl = R->list.n; J->modeFirst = J->met == 0 || (R->topped && nl > 0 && J->met == nl + 1); }   // (the one rule's three that breaks is the mode's first only topped out -- the owner: a three is for survival)
+  J->modeFirst = J->met == 0 || (R->topped && askedAttack0 > 0 && J->met == askedAttack0);   // (topped out, the first entry asked without a break is the mode's first too -- the owner: a three is for survival)
   aloneChain = J->o.j.whole.chain;   // (made before the board is lost too: judge.c, a settle the board is lost in)
   J->k.play = PLAY_HOLD; J->k.aim = -1; J->hold = 1; J->wait = wait; J->aim = -1;
   J->t.tier = HOLD_TIER; J->t.nsub = 1; J->t.sub[0] = wait ? -1 : 0;
@@ -431,6 +434,18 @@ static int goalKeyOf(const Judge *J) {
   // (in finish them every combo the list asks is the mode's goal, never a fallback after the hold -- the owner: the most combos, any combo
   // before a three: the eights and up first, then the rest)
   if (finishAsked() && !J->outside && J->apCombo >= 4) return J->apCombo >= 8 ? 0 : 1;
+  // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three in finish unless it is absolutely necessary: the three that breaks is the
+  // hold's goal, after every combo; and finish is the opposite of fill, so a line that lines a chain up or extends one is the last resort.
+  // The survival keys, before the goals, are where either is necessary)
+  if (finishAsked() && askedThree >= 0 && J->met == askedThree) return 2;
+  if (finishAsked() && (J->k.play == PLAY_LINEUP || J->k.play == PLAY_EXTEND)) return 3 + MAXAIMS;
+  // (FILL ALWAYS EXTENDS AND LINES UP CHAINS -- the owner: every chain the enemy's room takes, breaking garbage or not, is the mode's goal,
+  // and so is the line that lines one up or extends one; a break with no chain -- a three, a combo -- comes after them, with the hold)
+  if (rankFill) {
+    if (J->met > 0 && J->met != askedThree) return 1;
+    if (J->k.play == PLAY_LINEUP || J->k.play == PLAY_EXTEND) return 1;
+    if (J->apBroke > 0 && J->apChainAll < 2) return 2;
+  }
   if (fallbackOf(J)) return 2 + J->met;
   if (J->outside && !(J->apBroke > 0) && (J->apCombo > 0 || J->apChain > 0)) return 3 + MAXAIMS;
   return J->apBroke > 0 || setupPlay(J->k.play) ? 1 : 2;

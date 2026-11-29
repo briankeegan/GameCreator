@@ -274,8 +274,21 @@ static int readBoard_(Read *R) {
   // (the rank's list is the mode's as written -- a combo of eight is ranked before one of six whatever the searches are led toward)
   R->asked = R->guides;
   if (R->under) guideShort(&R->guides);
-  if (R->under) { withRule(&R->guides); withRule(&R->asked); }
-  if (R->under) { withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list); }
+  // (A THREE IS FOR SURVIVAL in the modes that name what they throw -- the owner: in finish them no three unless it is absolutely
+  // necessary; fill always extends and lines up its chains: there every entry the mode asks, breaking garbage or not, comes before the
+  // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
+  rankFill = fillN != NOT_ASKED; askedThree = askedAttack0 = -1;
+  if (R->under && (finishAsked() || rankFill)) {
+    askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
+    if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
+    askedThree = R->asked.n; withRule(&R->guides); withRule(&R->asked);
+    if (askedThree >= R->asked.n) askedThree = -1;
+  } else if (R->under) {
+    askedThree = R->asked.n; withRule(&R->guides); withRule(&R->asked);
+    if (askedThree >= R->asked.n) askedThree = -1;
+    askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
+    if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
+  }
   // (A LIST ENDED BY "default" -- every list under garbage -- falls back to the default's own move when none of it can be made: the
   // break search looks off it when it finds no break within it (breakSearch), the searches that aim keep to it, and the order takes a
   // line off it only by living where nothing within it does)
