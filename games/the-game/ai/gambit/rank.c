@@ -1099,16 +1099,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // resting on a column few panels touch is the break that cannot be made. Only where the flatter one's board stands a break's time,
   // breaks no less garbage or the other breaks none, and is the hold, walks no more than WALK_EARN actions, or leaves the window a
   // break's walk when the next block lands. Where either leaves a tower TOWER_HIGH rows or more with garbage on the board or on its way,
-  // the flatter goes first by a row, lost sooner or not: the frames a clear buys beside the tower are the frames before the garbage rests
-  // on it, and a tower comes down a row a swap
+  // the flatter goes first by a row -- a tower comes down a row a swap -- still only where it is lost alike or no sooner
   if (!lx && !ly && x->o.j.tower >= 0 && y->o.j.tower >= 0) {
     int tx = x->o.j.tower, ty = y->o.j.tower;
     int tall = imax(tx, ty) >= TOWER_HIGH && (decF.under || garbageComing());
     int differ = (tx >= TOWER_ROWS) != (ty >= TOWER_ROWS) || (tx >= TOWER_ROWS && ty >= TOWER_ROWS && iabs(tx - ty) >= (tall ? 1 : TOWER_STEP));
     if (differ) {
       const Judge *f = tx < ty ? x : y, *t = tx < ty ? y : x;
-      int high = tall;
-      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (high || lostAlike(f, t) || lostOf(f) >= lostOf(t)) &&
+      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) &&
           (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
           (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
         return (cmpKey = __LINE__, (f == x ? -1 : 1));
@@ -1116,14 +1114,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
   }
   // 1. THE PERCH FLOOR (the owner: it prefers not dying, and flatness -- both floors): with garbage on the board or on its way, of two that
   // both live or both do not, where either leaves the lowest garbage resting on one or two columns PERCH_HIGH rows or more over the lowest column under
-  // it (judge.c restsFewOf), the one that leaves it lower goes first, lost sooner or not -- where it lives or its board stands a break's time, it breaks
+  // it (judge.c restsFewOf), the one that leaves it lower goes first -- not dying first: where they are lost alike or it is lost no sooner, its board standing a break's time -- it breaks
   // no less garbage or the other breaks none, and it is the hold, walks no more than WALK_EARN actions, or leaves the window a break's walk
   // when the next block lands: a block resting on the columns few panels touch is the break that cannot be made, and a perch comes down a
   // row a swap
   if (lx == ly && x->o.j.perch >= 0 && y->o.j.perch >= 0 && x->o.j.perch != y->o.j.perch && imax(x->o.j.perch, y->o.j.perch) >= PERCH_HIGH &&
       (decF.under || garbageComing())) {
     const Judge *f = x->o.j.perch < y->o.j.perch ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299)) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
   }
