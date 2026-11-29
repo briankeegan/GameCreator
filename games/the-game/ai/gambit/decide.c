@@ -754,10 +754,14 @@ static double landLife(const Judge *X) {
 }
 static const Judge *landHold;   // (the decision's hold, alive: the finish's combo is held to the landing's reserve beside it alone)
 static int spendsLanding(const Judge *J) {
-  if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || keepsLanding(J)) return 0;
+  if (J->hold || J->o.dead || J->carried) return 0;
   // (THE FINISH'S COMBO -- the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next
-  // landing: beside a hold that is not dead, a combo the finish asks that leaves less is taken out, the keeper's life aside)
-  if (finishAsked() && landHold && J->apCombo >= 4 && J->apChainAll <= 2 && !J->o.lives) return 1;
+  // landing: beside a hold that is not dead, a combo the finish asks that leaves less is taken out, the keeper's life aside -- a combo
+  // that breaks a few cells on the way is a combo all the same, held to it unless it outlives the hold by a break's time: an eight of
+  // nine swaps breaking two cells, lost 4 frames after the hold, spent the window from 18 to 1 and the next block found none)
+  if (finishAsked() && landHold && J->apCombo >= 4 && J->apChainAll <= 2 && !J->o.lives &&
+      allowLeftAt(landNext, lineWalk(J)) < BREAK_WALK + OVER_MARGIN && landLife(J) < landLife(landHold) + rankSave) return 1;
+  if (J->apBroke > 0 || keepsLanding(J)) return 0;
   double lj = landLife(J);
   for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
   return 0;
