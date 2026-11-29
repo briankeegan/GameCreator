@@ -777,16 +777,22 @@ static int dearBreak(const Judge *J) {
 // more and taller than the hold leaves it is taken out: the clears beside a tall column leave the garbage resting on it, where no break
 // reaches (the log's tall=)
 static const Judge *tallHold; static int32_t tallCut;
-static int growsTower(const Judge *J) {
+// (NOT DYING BEFORE FLATNESS: neither floor takes out a line that outlives by a break's time the latest life of those it leaves -- the hold
+// standing a break's time, or a line standing one that grows neither: a floor is for a board that lives as long without the growth)
+static double tallAlt;
+static int outlivesBy(double a, double b) { return a >= 1e299 ? b < 1e299 : a >= b + rankSave; }
+static int towerUp(const Judge *J) {
   return tallHold && !J->hold && !J->o.dead && !(J->apBroke > 0) && J->o.j.tower >= TOWER_HIGH && tallHold->o.j.tower >= 0 && J->o.j.tower > tallHold->o.j.tower;
 }
+static int growsTower(const Judge *J) { return towerUp(J) && !outlivesBy(landLife(J), tallAlt); }
 // THE GARBAGE NOT PERCHED (the owner: it prefers not dying, and flatness -- both floors): under the same hold, a line that breaks none of
 // the garbage and leaves its lowest block resting on one or two columns PERCH_HIGH rows or more over the lowest column under it (judge.c restsFewOf),
 // and higher than the hold leaves it, is taken out (the log's perch=)
 static int32_t perchCut;
-static int growsPerch(const Judge *J) {
+static int perchUp(const Judge *J) {
   return tallHold && !J->hold && !J->o.dead && !(J->apBroke > 0) && J->o.j.perch >= PERCH_HIGH && tallHold->o.j.perch >= 0 && J->o.j.perch > tallHold->o.j.perch;
 }
+static int growsPerch(const Judge *J) { return perchUp(J) && !outlivesBy(landLife(J), tallAlt); }
 static int32_t turnFull;   // (the garbage on the board all turning to panels, the board full once it has: the log's turnFull=)
 static int32_t stallCut, enPlayed;   // (lines taken out as stalls under garbage this decision: the log's stall=)
 static int digsForBreak(const Judge *J);
@@ -1279,11 +1285,12 @@ static int ranked(const Read *R, const Found *S) {
   // break's time: the life is kept, and taken from a line that leaves the garbage no tower to rest on)
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     tallHold = (decF.under || garbageComing()) && H && !H->o.dead ? H : 0;
-    if (tallHold && !(H->o.lives || diesAt(H) >= rankSave)) {
-      int alt = 0;
-      for (int i = 0; i < n && !alt; i++) { const Judge *J = order[i];
-        alt = !J->hold && !J->o.dead && (J->o.lives || diesAt(J) >= rankSave) && !growsTower(J) && !growsPerch(J); }
-      if (!alt) tallHold = 0;
+    if (tallHold) {
+      double alt = H->o.lives || diesAt(H) >= rankSave ? landLife(H) : -1;
+      for (int i = 0; i < n; i++) { const Judge *J = order[i];
+        if (!J->hold && !J->o.dead && (J->o.lives || diesAt(J) >= rankSave) && !towerUp(J) && !perchUp(J)) { double l = landLife(J); if (l > alt) alt = l; } }
+      if (alt < 0) tallHold = 0;
+      tallAlt = alt;
     }
     if (tallHold) { n = cutAlways(order, n, growsTower, &tallCut, 33); n = cutAlways(order, n, growsPerch, &perchCut, 34); }
     tallHold = 0; }
