@@ -681,9 +681,9 @@ static int reserveLeft(const Judge *J) { int w = lineWalk(J); return J->apBroke 
 // walk to the next work keeps the same, front.c AIM_RESERVE)
 static int reserveNeed(const Judge *J) { return J->apBroke > 0 ? 2 * BREAK_WALK : 3 * BREAK_WALK; }
 static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEnemy || digPaid(J) ? 0 : imax(0, reserveNeed(J) - reserveLeft(J)); }
-// (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line that
-// breaks with the one rule's three, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
-static int threeLine(const Judge *J) { return !J->hold && askedThree >= 0 && J->met == askedThree; }
+// (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
+// clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
+static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
   return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 && !o->outside &&
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t))) && reserveShort(o) <= reserveShort(t);
