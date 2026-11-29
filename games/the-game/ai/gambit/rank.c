@@ -435,6 +435,7 @@ static int fillChainLine(const Judge *J) {
 }
 // (and played over the line in progress that is none, where it is lost no sooner)
 static int fillOver(const Judge *o, const Judge *c) { return fillChainLine(o) && !fillChainLine(c) && (o->o.lives || (!c->o.lives && diesAt(o) >= diesAt(c))); }
+static int threeLine(const Judge *J);
 static int goalKeyOf(const Judge *J) {
   if (J->hold) return 2;
   if (J->met == 0 || J->modeFirst) return 0;   // (the mode's first entry, under garbage too where it breaks nothing: the mode is played there)
@@ -444,7 +445,7 @@ static int goalKeyOf(const Judge *J) {
   // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three in finish unless it is absolutely necessary: the three that breaks is the
   // hold's goal, after every combo; and finish is the opposite of fill, so a line that lines a chain up or extends one is the last resort.
   // The survival keys, before the goals, are where either is necessary)
-  if (finishAsked() && askedThree >= 0 && J->met == askedThree) return 2;
+  if (finishAsked() && threeLine(J)) return 2 + MAXAIMS;
   if (finishAsked() && (J->k.play == PLAY_LINEUP || J->k.play == PLAY_EXTEND)) return 3 + MAXAIMS;
   // (FILL ALWAYS EXTENDS AND LINES UP CHAINS -- the owner: every chain the enemy's room takes, breaking garbage or not, is the mode's goal,
   // and so is the line that lines one up or extends one; a break with no chain -- a three, a combo -- comes after them, with the hold)
@@ -686,7 +687,11 @@ static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEne
 static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
   return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 && !o->outside &&
-         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t))) && reserveShort(o) <= reserveShort(t);
+         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveShort(o) <= reserveShort(t);
+}
+static int fillChainOverPlain(const Judge *o, const Judge *t) {
+  return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
+         reserveShort(o) <= reserveShort(t);
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
@@ -1052,6 +1057,17 @@ static int compareJudged(const Judge *x, const Judge *y) {
       lx = ly = 1;
     }
   }
+  // 1. THE MODE BEFORE THE GUESS (the owner: modes are respected -- no three in finish them unless it is absolutely necessary, and fill
+  // always extends and lines up its chains): of two that both live or both do not, the line the mode asks goes first wherever it lives
+  // or is lost no more than a break's time sooner and leaves the window's reserve no shorter -- before the board played on, the plan
+  // kept and the walk: those are the policy's guess and the order's preferences; a break's time of life is where the three, or the
+  // line that is no chain, is necessary.
+  //   finish them: a combo the list asks over a line whose clears are threes;
+  //   fill: a line that extends or lines up a chain of three or more, or meets a chain the room takes, over one that is none
+  if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
+  if (fillChainOverPlain(x, y)) return (cmpKey = __LINE__, -1);
+  if (fillChainOverPlain(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
   // garbage on the board and the window under two breaks' walks, of two that do not live, both played on, the one that leaves a break
   // in reach once the next block lands (readyNext) goes first where its board played on is lost no more than a break's time sooner --
@@ -1080,12 +1096,6 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (px != py && !keeps) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
-  // 1. A THREE IS FOR SURVIVAL in finish them (the owner: no three in finish unless it is absolutely necessary): of a combo the list asks
-  // and a line that breaks with a three, the combo goes first wherever it lives as the three does or is lost no sooner and keeps the
-  // window's reserve as well -- the plan kept, the break in progress and the walk all give way to it; the board played on, above, is
-  // where the three is necessary
-  if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
-  if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no
   // sooner (carriedSame) -- its board standing a break's time, is not put down for another line found this time: every action spent on it
   // is thrown away. Only for a line that breaks more garbage -- as seen, or as the line makes it -- or outlives it by a break's time
