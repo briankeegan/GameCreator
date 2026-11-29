@@ -1060,7 +1060,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
       x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED && (x->readyNext == 1) != (y->readyNext == 1) && !x->o.dead && !y->o.dead) {
     const Judge *r = x->readyNext == 1 ? x : y, *o = r == x ? y : x;
     double pr = lostAtOf(r->played, 0), po = lostAtOf(o->played, 0);
-    if (pr >= po - rankSave) return (cmpKey = __LINE__, (r == x ? -1 : 1));
+    if (pr >= po - rankSave && !(o->carried && !o->hold)) return (cmpKey = __LINE__, (r == x ? -1 : 1));   // (never the line in progress put down for it: the plan kept, below, decides)
   }
   // 1. THE BOARD PLAYED ON (the owner: there is no death): of two that do not live, both played on by the one policy (decide.c
   // playedLostOf) and neither a clear that breaks nothing (playedFair), the one whose board played on is lost later goes first, by any
