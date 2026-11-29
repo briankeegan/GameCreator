@@ -816,7 +816,11 @@ static int enRoute(const Judge *J) {
   int lr = CR(J->k.seq[J->k.nseq - 1]), lc = CC(J->k.seq[J->k.nseq - 1]);
   return iabs(lr - enR) + iabs(lc - enC) < iabs(decQ.b->curRow - enR) + iabs(decQ.b->curCol - enC);
 }
-static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT; }
+// (FILL LINES UP AND EXTENDS ITS CHAINS UNDER GARBAGE TOO -- the owner: when fill, always extend and line up chains: fill's own line is no
+// stall where it leaves the window a break's walk and its margin at the next landing; the panels' floor holds it as any line -- rank.c
+// fillChainLine, decide.c overspends)
+static int fillKeepsWindow(const Judge *J) { return fillChainLine(J) && pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) >= BREAK_WALK + OVER_MARGIN; }
+static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J); }
 static int32_t needlessTrimmed;   // (swaps taken out of the line played that it lost nothing without: the log's)
 static int32_t combosDropped;   // (combos the mode does not ask for, played as a line without one: the log's)
 static void dropCombo(const Read *R, Judge *J) {
