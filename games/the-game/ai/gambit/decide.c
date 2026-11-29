@@ -628,9 +628,7 @@ static int32_t undoCut;   // (lines taken out for swapping them straight back th
 // (A LINE THAT SWAPS THEM STRAIGHT BACK: its first swap trades the same two panels back where they were -- the owner: no flip and back,
 // and a flip pressed by one decision and taken back by the next is two swaps for nothing)
 static int undoesLast(const Judge *J) {
-  // (never the line in progress: its swaps were judged together, and one that moves a pair back is its own plan's -- read after a row
-  // risen, a swap a row up is the same two panels and no flip at all)
-  if (J->hold || J->carried || !__atomic_load_n(&undoFresh, __ATOMIC_ACQUIRE) || J->k.nseq < 1) return 0;
+  if (J->hold || !__atomic_load_n(&undoFresh, __ATOMIC_ACQUIRE) || J->k.nseq < 1) return 0;
   int r = CR(J->k.seq[0]), c = CC(J->k.seq[0]);
   if (r < 0 || r >= decQ.b->nrows || c < 1 || c + 1 > W) return 0;
   int32_t L = decQ.b->p[r][c].f[ID], R = decQ.b->p[r][c + 1].f[ID];
@@ -702,32 +700,42 @@ static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead 
 // THE LANDING'S RESERVE (the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next landing
 // -- and the risk is the block landing on a window just spent): with garbage on its way or on the board, a line that breaks none of it
 // and leaves the window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out wherever a
-// line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing, lives where the spending one lives,
-// and is lost no more than a break's time (rankSave) sooner, its next moves counted (rank.c lostOf). A line in progress keeps its swaps.
+// line that keeps it -- the hold, a break, or one that leaves the walk -- stands past that landing (on its own board, or played on: decide.c
+// playedLostOf), and is lost no more than a break's time (rankSave) sooner, each read on its own board or played on, whichever stands
+// longer (landLife). A line in progress keeps its swaps.
 // (The log's landKept=)
 #define LAND_KEEPERS 64
 static int32_t landLog[3] = { -1, -1, -1 };   // (the log's lg=: the landing read, the keepers, a hold alive)
 static int32_t landCut, landNext; static int nLandKeep; static const Judge *landKeep[LAND_KEEPERS];
 // (the next landing: the telegraph's soonest, the queue's drop, and the board's own count to its next landing (facts.c
 // FACT_US_NEXTLANDS, decF.next) -- a block already queued and on its way down lands before any the telegraph shows; a count of 1, a block held
-// until the board comes to rest, waits on the board and is read as the others are)
+// until the board comes to rest, lands when it does: the slab popping or the panels falling (propose.c popLeft, cascadeLive), else now)
 static int landingAt(void) {
   int32_t t = EARLIEST_LANDING;
   for (int a = 0; a < decQ.narr; a++) if (decQ.arr[a].at >= 0 && decQ.arr[a].at < t) t = decQ.arr[a].at;
   { int32_t q = holdQueueAt(); if (q != NOT_ASKED && q >= 0 && q < t) t = q; }
-  if (decF.next != NOT_ASKED && decF.next > 1 && decF.next < t) t = decF.next;
+  if (decF.next != NOT_ASKED && decF.next >= 0) {
+    int32_t nx = decF.next > 1 ? decF.next : imax(1, popLeft(decQ.b));
+    if (nx < t) t = nx;
+  }
   return t;
 }
 static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowLeftAt(landNext, K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
+// (a line's life as the guard reads it: its own board's, or played on where that was asked -- the walk is no part of it: the guard
+// trades no life for the window, it only takes the spend where the life is kept)
+static double landLife(const Judge *X) {
+  double a = X->o.lives ? 1e300 : diesAt(X);
+  if (X->played != NOT_ASKED) { double p = X->played >= FOREVER ? 1e300 : (double)X->played; if (p > a) a = p; }
+  return a;
+}
 static const Judge *landHold;   // (the decision's hold, alive: the finish's combo is held to the landing's reserve beside it alone)
 static int spendsLanding(const Judge *J) {
   if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || keepsLanding(J)) return 0;
   // (THE FINISH'S COMBO -- the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next
   // landing: beside a hold that is not dead, a combo the finish asks that leaves less is taken out, the keeper's life aside)
   if (finishAsked() && landHold && J->apCombo >= 4 && J->apChainAll <= 2 && !J->o.lives) return 1;
-  for (int i = 0; i < nLandKeep; i++) { const Judge *K = landKeep[i];
-    if (K->o.lives) return 1;
-    if (!J->o.lives && lostOf(K) >= lostOf(J) - rankSave) return 1; }
+  double lj = landLife(J);
+  for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
   return 0;
 }
 // THE DEAR BREAK (the owner: it's all about efficiency): with garbage on the board or on its way, a break that leaves the window under a
@@ -1240,7 +1248,8 @@ static int ranked(const Read *R, const Found *S) {
     landNext = landingAt(); nLandKeep = 0; landHold = 0;
     for (int i = 0; i < n && !landHold; i++) if (order[i]->hold && !order[i]->o.dead) landHold = order[i];
     for (int i = 0; i < n && nLandKeep < LAND_KEEPERS; i++) { const Judge *K = order[i];
-      if (!K->o.dead && keepsLanding(K) && (K->o.lives || diesAt(K) > landNext)) landKeep[nLandKeep++] = K; }
+      if (!K->o.dead && keepsLanding(K) && (K->o.lives || diesAt(K) > landNext || (K->played != NOT_ASKED && K->played > landNext)))
+        landKeep[nLandKeep++] = K; }
     landLog[0] = landNext; landLog[1] = nLandKeep; landLog[2] = landHold ? 1 : 0;
     if (nLandKeep || landHold) n = cutAlways(order, n, spendsLanding, &landCut, 37);
     nLandKeep = 0;
