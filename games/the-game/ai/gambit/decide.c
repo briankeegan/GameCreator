@@ -706,13 +706,17 @@ static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead 
 #define LAND_KEEPERS 64
 static int32_t landLog[3] = { -1, -1, -1 };   // (the log's lg=: the landing read, the keepers, a hold alive)
 static int32_t landCut, landNext; static int nLandKeep; static const Judge *landKeep[LAND_KEEPERS];
+// (the next landing: the telegraph's soonest, the queue's drop, and the board's own count to its next landing (facts.c
+// FACT_US_NEXTLANDS, decF.next) -- a block already queued and on its way down lands before any the telegraph shows; a count of 1, a block held
+// until the board comes to rest, waits on the board and is read as the others are)
 static int landingAt(void) {
   int32_t t = EARLIEST_LANDING;
   for (int a = 0; a < decQ.narr; a++) if (decQ.arr[a].at >= 0 && decQ.arr[a].at < t) t = decQ.arr[a].at;
   { int32_t q = holdQueueAt(); if (q != NOT_ASKED && q >= 0 && q < t) t = q; }
+  if (decF.next != NOT_ASKED && decF.next > 1 && decF.next < t) t = decF.next;
   return t;
 }
-static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowAtLanding(K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
+static int keepsLanding(const Judge *K) { return K->hold || K->apBroke > 0 || allowLeftAt(landNext, K->hold ? 0 : lineWalk(K)) >= BREAK_WALK; }
 static const Judge *landHold;   // (the decision's hold, alive: the finish's combo is held to the landing's reserve beside it alone)
 static int spendsLanding(const Judge *J) {
   if (J->hold || J->o.dead || J->carried || J->apBroke > 0 || keepsLanding(J)) return 0;
