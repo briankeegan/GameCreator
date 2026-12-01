@@ -140,7 +140,7 @@ static struct {
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
-  int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB;
+  int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB;
   int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
 
@@ -859,7 +859,11 @@ static void countAttacks(const Board *b) {
     }
     F.pendLog[0] = 0;
   }
-  if (fresh == 3 && cc < 2 && brokeNow && bySwap) F.st.threeBroke++;
+  if (fresh == 3 && cc < 2 && brokeNow && bySwap) {
+    F.st.threeBroke++;
+    // (each logged, the first few hundred: GAMBITT <frame> <the frame its swap was pressed> -- the decision that pressed it is the last before)
+    if (F.loggedThreeBroke < 400) { char l[64]; snprintf(l, sizeof l, "GAMBITT %d %d", b->clock, F.matchAt); flog(l); F.loggedThreeBroke++; }
+  }
   if (fresh == 3 && cc < 2 && !brokeNow) {
     if (bySwap && F.matchSave) F.pendSave++; else if (bySwap) { F.pendThree++; threeOpen(F.matchLid, b->clock); } else F.pendThreeAlone++;
     // (each logged, the first few hundred: where, and the swap it came of -- to find what pressed it)

@@ -700,7 +700,7 @@ static int reserveNeed(const Judge *J) { return J->apBroke > 0 ? 2 * BREAK_WALK 
 static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEnemy || digPaid(J) ? 0 : imax(0, reserveNeed(J) - reserveLeft(J)); }
 // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
 // clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
-static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
+static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll <= 2)); }   // (its clears threes, no combo, no chain past the 2x a three breaking garbage sets off -- breaking garbage or not)
 // (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo does the same -- that leaves the
 // window its reserve no shorter, or a break's walk and its margin at the next landing)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
