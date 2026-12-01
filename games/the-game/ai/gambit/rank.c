@@ -700,9 +700,13 @@ static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEne
 // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
 // clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
 static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
+// (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo does the same -- that leaves the
+// window its reserve no shorter, or a break's walk and its margin at the next landing)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
-  return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 && !o->outside &&
-         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveShort(o) <= reserveShort(t);
+  return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 &&
+         imax(0, o->apBroke) >= imax(0, t->apBroke) &&
+         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
+         (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
@@ -1081,6 +1085,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
   //   fill: a line that extends or lines up a chain of three or more, or meets a chain the room takes, over one that is none
   if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
   if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
+  //   finish them: an eight or more -- the list's first, worth far more than a seven -- over a line that makes less, where it lives as
+  //   the other does or is lost no more than a break's time sooner (finishEightBy)
+  if (finishEightBy(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishEightBy(y, x)) return (cmpKey = __LINE__, 1);
   if (fillChainOverPlain(x, y)) return (cmpKey = __LINE__, -1);
   if (fillChainOverPlain(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
