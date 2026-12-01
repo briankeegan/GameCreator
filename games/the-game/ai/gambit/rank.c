@@ -1188,8 +1188,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
   }
   // 1. THE WINDOW'S FLOOR (the owner: efficiency is key): under garbage, of two that do not live, a line that leaves the input window
   // under half a break's walk (BREAK_WALK) at the next landing goes after one that keeps it -- and of two that both leave it under, the
-  // one that leaves FLOOR_STEP actions fewer goes after -- where the other's board stands a break's time and it is the hold, or breaks
-  // as much garbage and is no clear for nothing: a board left under that floor is one that cannot press the break the next block needs
+  // one that leaves FLOOR_STEP actions fewer goes after -- where the other's board stands a break's time, on its own or played on by the
+  // policy (decide.c playedLostOf), and it is the hold, or breaks as much garbage and is no clear for nothing: a board left under that
+  // floor is one that cannot press the break the next block needs, and the board played on is the one the policy presses breaks on
   // (runs 4658-4660: under ten actions left, 11% of decisions lost within 900 frames, else 3%)
   #define FLOOR_STEP 4
   if (!lx && !ly && decF.under && pressAllowance >= 0 && !ruleNoEnemy && !x->o.lives && !y->o.lives && !x->o.dead && !y->o.dead) {
@@ -1202,7 +1203,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (kx != ky) { const Judge *k = kx ? x : y, *d = kx ? y : x;
       int begun = d->carried && !d->hold && d->apBroke > 0;
       int ok = !begun && (k->hold || (imax(0, k->apBroke) >= imax(0, d->apBroke) && (k->apBroke > 0 || (!clears(k) && !(k->o.j.clearedPanels > 0)))));
-      if (ok && diesAt(k) >= rankSave && diesAt(k) < 1e299) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
+      int stands = (diesAt(k) >= rankSave && diesAt(k) < 1e299) || (k->played != NOT_ASKED && (k->played >= FOREVER || k->played >= rankSave));
+      if (ok && stands) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
   }
   // 1. NO DEEP WELL UNDER THE GARBAGE (the owner: flatten, leave the board where moves are easy): under garbage, of two that do not live,
   // where either leaves DEEP_WELL or more empty cells under the garbage on the board it ends on (judge.c hollowOf), the one that leaves
