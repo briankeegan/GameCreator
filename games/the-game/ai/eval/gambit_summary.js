@@ -52,7 +52,7 @@ var cutShort = { boards: 0, cut: 0, cutKept: 0, cutAll: 0, cutNone: 0 };
 // EVERY MOVE ON THE WAY: the swaps pressed by what they came to, and the cells the cursor walked (front.c moveOn)
 var noneBy = {}, noneHow = {}, noneWhy = {}, actsBy = {}, actsLost = {}, actsAll = 0;
 var balance = { lost: { converted: 0, spent: 0, landed: 0, frames: 0, games: 0 }, survived: { converted: 0, spent: 0, landed: 0, frames: 0, games: 0 } };   // (the board's material: front.c converted, spent)   // (the swaps that came to nothing, by the kind of line that pressed them)
-var moves = { clear: 0, setup: 0, break: 0, none: 0, open: 0, cells: 0, together: 0, wasted: 0, wastedAlone: 0, refusedWaste: 0, saved: 0, guardLet: 0, refusedSpoil: 0, through: 0 };   // (wasted: clears of three that broke nothing and were no chain's link)
+var moves = { clear: 0, setup: 0, break: 0, none: 0, open: 0, cells: 0, together: 0, wasted: 0, wastedAlone: 0, refusedWaste: 0, saved: 0, guardLet: 0, refusedSpoil: 0, through: 0, threeBroke: 0 };   // (wasted: clears of three that broke nothing and were no chain's link)
 // SEVERAL IDEAS AT ONCE: the lines firing two ideas offered and played (pair=N/played), the blocks the lines played threw (thrown=), and
 // the ideas left ready on the board a line played leaves, where the rank asked (ideas=)
 var several = { pairOff: 0, pairPlayed: 0, thrownLines: 0, thrown: 0, thrown2: 0, ideasN: 0, ideas: 0, ideas2: 0 };
@@ -534,7 +534,7 @@ Object.keys(wrongIn).sort().forEach(function (k) { var w = wrongIn[k], t = aimsI
   console.log('the extra, ' + k + ': ' + w.n + ' of ' + t.all + (t.all ? ' (' + Math.round(100 * w.n / t.all) + '%)' : '') + ' (target 0%) -- of them ' + (w.garbage || 0) + ' the garbage made falling on its own, ' + (w.chainStart || 0) + ' a combo that set off a chain sent after it'); });
 { var nmv0 = moves.clear + moves.setup + moves.break + moves.none + moves.open;
   console.log('the measure, waste: the mode passed over in ' + goalMiss.n + ' of ' + goalMiss.dec + ' decisions; ' + (nmv0 ? Math.round(100 * moves.none / nmv0) : '-') + '% of ' + nmv0 +
-              ' swaps came to nothing; ' + moves.wasted + ' wasted threes' + (aggr.frames ? ' (' + (moves.wasted * 3600 / aggr.frames).toFixed(2) + ' a minute)' : '') +
+              ' swaps came to nothing; ' + moves.wasted + ' wasted threes' + (aggr.frames ? ' (' + (moves.wasted * 3600 / aggr.frames).toFixed(2) + ' a minute)' : '') + '; ' + moves.threeBroke + ' threes that broke garbage' + (aggr.frames ? ' (' + (moves.threeBroke * 3600 / aggr.frames).toFixed(2) + ' a minute)' : '') +
               '; ' + dips.n + ' walks down and back for one swap (' + dips.none + ' of them for nothing), ' + dips.up + ' up and back (' + dips.upNone + ' for nothing)');
   if (purp.lines) console.log('the measure, swaps that do nothing: ' + purp.none + ' of ' + purp.swaps + ' swaps of ' + purp.lines + ' lines played (' + (100 * purp.none / purp.swaps).toFixed(1) + '%, target 0) -- each judged without it, nothing lost; the swap pressed now ' + purp.firstNone + ' of ' + purp.asked);
   if (lostOwn.lines) console.log('the measure, input spent for nothing: ' + lostOwn.own + ' of ' + actsAll + ' actions (' + (actsAll ? (100 * lostOwn.own / actsAll).toFixed(1) : '-') + '%, target under 10%) on ' + lostOwn.lines + ' lines not played out, their own -- ' + (lostOwn.acts - lostOwn.own) + ' more taken over from the lines they carried on; ' + lostOwn.neverOwn + ' on ' + lostOwn.never + ' lines no swap of which was pressed; by what ended them: ' +
