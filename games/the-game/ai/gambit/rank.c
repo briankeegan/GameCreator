@@ -98,6 +98,7 @@ static void tierInsert(Tier *t, int pos, double v) {
   t->nsub = imin(t->nsub + 1, MAXSUB);
   if (pos <= t->nlist) t->nlist++;
 }
+static void breakSeen(const Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   memset(J, 0, sizeof *J);
   J->readyNext = NOT_ASKED; J->extLost = NOT_ASKED; J->played = NOT_ASKED; J->landHollow = -1;
@@ -220,6 +221,7 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   else { J->apNats = k->xNats; for (int i = 0; i < k->xNats; i++) J->apAts[i] = k->xAts[i]; }
   J->apChain = m.chain; J->apChainAll = j ? j->chainAll : 0; J->apCombo = m.combo; J->apBroke = m.broke; J->apPlayed = !!j;
   J->apWhole = j ? j->whole.chain : 0;
+  breakSeen(J);
   return 1;
 }
 // THE HOLD, a candidate like any other: nothing pressed, its outcome the board's own -- below every play that fits, above a clear
@@ -284,6 +286,13 @@ static double rankHoldOwn = -1; static int32_t rankHoldClock = -1;   // (the hol
 // breaks garbage now and its own board is lost later than this line's own -- the promise is a break after the next block, pressed out
 // of a window the break in hand leaves as well. markIdle reads the latest own loss of a breaking line, FOREVER for one that lives)
 static double rankBreakOwn = -1; static int32_t rankBreakClock = -1;
+// (every break judged this decision counts, whenever it was judged: decide.c resets it as the decision begins)
+static void breakSeen(const Judge *B) {
+  if (!decQ.b || B->hold || B->o.dead || !(B->apBroke > 0) || (!B->o.lives && B->o.lostAt == NOT_ASKED)) return;
+  if (rankBreakClock != decQ.b->clock) { rankBreakClock = decQ.b->clock; rankBreakOwn = -1; }
+  double own = B->o.lives ? 1e300 : lostAtOf(B->o.lostAt, 0);
+  if (own > rankBreakOwn) rankBreakOwn = own;
+}
 // (THE HOLD PLAYED ON, this decision: decide.c playedLostOf, NOT_ASKED not asked -- a line that clears nothing does better than holding
 // where its board played on is lost later than the hold's)
 static int32_t playedHold = NOT_ASKED, playedHoldClock = -1;
@@ -601,11 +610,7 @@ static void markIdle(Judge **a, int n) {
   for (int i = 0; i < n && !H; i++) if (a[i]->hold) H = a[i];
   for (int i = 0; i < n; i++) a[i]->idle = 0;
   rankHoldClock = decQ.b->clock; rankHoldOwn = H && !H->o.dead && H->o.lostAt != NOT_ASKED ? lostAtOf(H->o.lostAt, 1) : -1;
-  rankBreakClock = decQ.b->clock; rankBreakOwn = -1;
-  for (int i = 0; i < n; i++) { const Judge *B = a[i];
-    if (B->hold || B->o.dead || !(B->apBroke > 0) || (!B->o.lives && B->o.lostAt == NOT_ASKED)) continue;
-    double own = B->o.lives ? 1e300 : lostAtOf(B->o.lostAt, 0);
-    if (own > rankBreakOwn) rankBreakOwn = own; }
+  for (int i = 0; i < n; i++) breakSeen(a[i]);
   double holdLost = H ? lostOf(H) : 0;
   for (int i = 0; i < n; i++) if (H && clearsNothing(a[i]) && !beatsHold(a[i], H) && !levelsFree(a[i], H) && !loadsFree(a[i], H) && !outplaysHold(a[i]) && !(a[i]->k.readyGain > 0 && !a[i]->o.dead && diesAt(a[i]) >= diesAt(H))) { a[i]->idle = 1; a[i]->idleLost = holdLost - 0.5; }
 }
