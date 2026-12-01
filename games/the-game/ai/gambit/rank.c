@@ -443,9 +443,10 @@ static int clearsNothing(const Judge *J) { return !J->hold && !clears(J); }
 // the owner: a combo or chain the list does not ask for is the last resort, after every fallback)
 static int fallbackOf(const Judge *J) { return !J->hold && J->met > 0 && !(J->apBroke > 0); }
 // (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: a line that extends the chain falling or lines one up to three
-// links or more, or meets a chain the enemy's room takes)
+// links or more, makes a chain of three or more of its own -- a break or an entry too -- or meets a chain the enemy's room takes)
 static int fillChainLine(const Judge *J) {
-  return rankFill && !J->hold && !J->o.dead && (((J->k.play == PLAY_EXTEND || J->k.play == PLAY_LINEUP) && J->apChainAll >= 3) || (J->met >= 0 && J->met != askedThree));   // (a chain of three or more: fill never asks a 2x)
+  return rankFill && !J->hold && !J->o.dead && (((J->k.play == PLAY_EXTEND || J->k.play == PLAY_LINEUP) && J->apChainAll >= 3) || J->apChain >= 3 ||
+         (J->met >= 0 && J->met != askedThree));   // (a chain of three or more: fill never asks a 2x)
 }
 // (and played over the line in progress that is none, where it is lost no sooner)
 static int fillOver(const Judge *o, const Judge *c) { return fillChainLine(o) && !fillChainLine(c) && (o->o.lives || (!c->o.lives && diesAt(o) >= diesAt(c))); }
@@ -710,7 +711,7 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         reserveShort(o) <= reserveShort(t);
+         (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
