@@ -33,8 +33,20 @@ case "$BOT" in gambit|wasm) ;; *) echo "training.sh: BOT is gambit or wasm, not 
 PFILE="$EVAL/training-patterns/$PATTERN.json"
 case "$PATTERN" in combo_storm) SIZE=4x1 ;; factory) SIZE=6x2 ;; large_garbage) SIZE=6x12 ;; endless) SIZE=endless; FRAMES=${FRAMES:-21600} ;;
   *) [ -f "$PFILE" ] || { echo "training.sh: PATTERN is combo_storm, factory, large_garbage, endless or one of training-patterns/, not $PATTERN" >&2; exit 2; }
-     mkdir -p "$PG/client/assets/default_data/training" && cp "$PFILE" "$PG/client/assets/default_data/training/$PATTERN.json"
-     SIZE=$(python3 -c "import json,sys; a=json.load(open(sys.argv[1]))['attackPatterns'][0]; print('%sx%s' % (a['width'], a.get('height', 1)))" "$PFILE") || exit 2 ;;
+     # (the menu reports its first entry's block, and a chain has none: the client's copy lists first the earliest block that shares its
+     # frame with no other attack -- the engine sends each entry on its own frame wherever it is listed, AttackEngine.run)
+     mkdir -p "$PG/client/assets/default_data/training"
+     SIZE=$(python3 - "$PFILE" "$PG/client/assets/default_data/training/$PATTERN.json" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1])); P = d['attackPatterns']
+def times(a): return [a['startTime']] if 'width' in a else list(a['chain']) + [a['chainEndTime']] if isinstance(a['chain'], list) else []
+lone = [i for i, a in enumerate(P) if 'width' in a and sum(times(b).count(a['startTime']) for b in P) == 1]
+if not lone: sys.exit('no block of its own frame to list first')
+i = min(lone, key=lambda j: P[j]['startTime']); d['attackPatterns'] = [P[i]] + P[:i] + P[i + 1:]
+json.dump(d, open(sys.argv[2], 'w'), indent=1)
+print('%sx%s' % (P[i]['width'], P[i].get('height', 1)))
+PY
+) || exit 2 ;;
 esac
 
 # THE BOT HAS THE MACHINE THE DRILLS GIVE IT. The client draws every frame in
