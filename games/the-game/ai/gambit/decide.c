@@ -2112,7 +2112,11 @@ static Played playOf(const Read *R, int n) {
         const Judge *J = order[i];
         if (J->hold || J->o.dead || J->apChainAll < floor || !(J->apBroke > holdBroke)) continue;
         if (J->apChainAll < bar && !(J->o.lives || (hj->o.lostAt != NOT_ASKED && J->o.lostAt != NOT_ASKED && J->o.lostAt > hj->o.lostAt))) continue;
-        if (!brk || J->apBroke > brk->apBroke || (J->apBroke == brk->apBroke && J->apChainAll > brk->apChainAll)) brk = J;
+        // (of breaks as large, the one that keeps a break's walk in the window first, then the longer chain, then the shorter walk -- the
+        // window is what the next block's break is pressed from, and the opener's first actions come back only 600 frames after them)
+        int kw = keepsWindow(J), kb = brk ? keepsWindow(brk) : 0;
+        if (!brk || J->apBroke > brk->apBroke ||
+            (J->apBroke == brk->apBroke && (kw > kb || (kw == kb && (J->apChainAll > brk->apChainAll || (J->apChainAll == brk->apChainAll && lineWalk(J) < lineWalk(brk))))))) brk = J;
       }
     }
     // (THE CHAIN CARRIED INTO THE GARBAGE -- the owner: break the garbage and the next chain is there: garbage a link breaks is converted
