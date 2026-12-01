@@ -280,6 +280,10 @@ static double lostOf(const Judge *x);
 // own life on a break it promises after the next block is a line whose promise is never pressed: r1335 3913-4002, four ready swaps lost
 // at 91 against the hold's 135, each credited 376-405)
 static double rankHoldOwn = -1; static int32_t rankHoldClock = -1;   // (the hold's own loss this decision: markIdle)
+// (A BREAK FOUND BEATS A BREAK PROMISED: under garbage, a line that breaks none of it earns no promise where a line offered beside it
+// breaks garbage now and its own board is lost later than this line's own -- the promise is a break after the next block, pressed out
+// of a window the break in hand leaves as well. markIdle reads the latest own loss of a breaking line, FOREVER for one that lives)
+static double rankBreakOwn = -1; static int32_t rankBreakClock = -1;
 // (THE HOLD PLAYED ON, this decision: decide.c playedLostOf, NOT_ASKED not asked -- a line that clears nothing does better than holding
 // where its board played on is lost later than the hold's)
 static int32_t playedHold = NOT_ASKED, playedHoldClock = -1;
@@ -294,6 +298,7 @@ static int outplaysHold(const Judge *J) {
 static int extCounts(const Judge *x) {
   if (x->hold || x->extLost == NOT_ASKED) return 0;
   if (lostAtOf(x->o.lostAt, 0) < rankSave) return 0;   // (a board lost inside a break's time presses no promise after it)
+  if (decF.under && !(x->apBroke > 0) && rankBreakClock == decQ.b->clock && rankBreakOwn > lostAtOf(x->o.lostAt, 0)) return 0;
   if (rankHoldClock != decQ.b->clock || rankHoldOwn < 0) return 1;
   // (and under garbage, a line that breaks none of it earns the promise only where its own board outlives the hold by the time its walk
   // takes -- the owner: no walking far for nothing: r1427, 3750, a cut walked 8 actions among the slabs, lost at 125 as the hold was,
@@ -596,6 +601,11 @@ static void markIdle(Judge **a, int n) {
   for (int i = 0; i < n && !H; i++) if (a[i]->hold) H = a[i];
   for (int i = 0; i < n; i++) a[i]->idle = 0;
   rankHoldClock = decQ.b->clock; rankHoldOwn = H && !H->o.dead && H->o.lostAt != NOT_ASKED ? lostAtOf(H->o.lostAt, 1) : -1;
+  rankBreakClock = decQ.b->clock; rankBreakOwn = -1;
+  for (int i = 0; i < n; i++) { const Judge *B = a[i];
+    if (B->hold || B->o.dead || !(B->apBroke > 0) || (!B->o.lives && B->o.lostAt == NOT_ASKED)) continue;
+    double own = B->o.lives ? 1e300 : lostAtOf(B->o.lostAt, 0);
+    if (own > rankBreakOwn) rankBreakOwn = own; }
   double holdLost = H ? lostOf(H) : 0;
   for (int i = 0; i < n; i++) if (H && clearsNothing(a[i]) && !beatsHold(a[i], H) && !levelsFree(a[i], H) && !loadsFree(a[i], H) && !outplaysHold(a[i]) && !(a[i]->k.readyGain > 0 && !a[i]->o.dead && diesAt(a[i]) >= diesAt(H))) { a[i]->idle = 1; a[i]->idleLost = holdLost - 0.5; }
 }
