@@ -1,0 +1,109 @@
+{
+ "name": "live_r3359",
+ "delayBeforeStart": 0,
+ "delayBeforeRepeat": 100000,
+ "attackPatterns": [
+  {
+   "chain": [
+    411
+   ],
+   "chainEndTime": 502
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 529,
+   "metal": false
+  },
+  {
+   "chain": [
+    921
+   ],
+   "chainEndTime": 1012
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 1239,
+   "metal": false
+  },
+  {
+   "chain": [
+    1407,
+    1408,
+    1608
+   ],
+   "chainEndTime": 1699
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 1608,
+   "metal": false
+  },
+  {
+   "chain": [
+    1952,
+    2060
+   ],
+   "chainEndTime": 2151
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 2331,
+   "metal": false
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 2358,
+   "metal": false
+  },
+  {
+   "chain": [
+    2556
+   ],
+   "chainEndTime": 2647
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 2800,
+   "metal": false
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 2910,
+   "metal": false
+  },
+  {
+   "chain": [
+    2984,
+    3052,
+    3119,
+    3158
+   ],
+   "chainEndTime": 3249
+  },
+  {
+   "width": 4,
+   "height": 1,
+   "startTime": 3451,
+   "metal": false
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 3565,
+   "metal": false
+  },
+  {
+   "chain": [
+    3635
+   ],
+   "chainEndTime": 3726
+  }
+ ]
+}
