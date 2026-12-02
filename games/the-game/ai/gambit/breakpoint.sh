@@ -32,30 +32,38 @@ mkdir -p "$OUT/builds"
 
 profileOf() { python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('profile', 'gambit.json'))" "$CASES/$1.json"; }
 
-# BUILD CASE -> the root of a checkout whose Gambit is built, its words beside it (ROOT.words-PROFILE)
+# BUILD CASE -> the root of a checkout whose Gambit is built with the game told at the takeover (breakpoint_tell.py -- never in a build
+# the games play), its words beside it (ROOT.words-PROFILE). `here` is this checkout's source copied to out/builds/here, built again when
+# it changes; a commit is checked out and built once.
+told() { python3 "$GAMBIT/breakpoint_tell.py" "$1" || echo "breakpoint: $2 built without the game told (breakpoint_tell.py does not fit it)" >&2; }
 built() {
-  local b=$1 root lib prof
+  local b=$1 root lib prof src sum
   prof=$(profileOf "$2")
   if [ "$b" = here ]; then
-    root=$GC lib=$GAMBIT/libgambit.so
-    if [ ! -f "$lib" ] || [ -n "$(find "$GAMBIT" \( -name '*.c' -o -name '*.h' \) -newer "$lib" -print -quit)" ]; then
-      "$GAMBIT/build.sh" native > "$OUT/builds/here.build.log" 2>&1 || { echo "breakpoint: here does not build ($OUT/builds/here.build.log)" >&2; return 1; }
+    root=$OUT/builds/here src=$OUT/builds/here/games/the-game/ai/gambit lib=$OUT/builds/here/games/the-game/ai/gambit/libgambit.so
+    sum=$(cd "$GAMBIT/.." && find gambit eval/native \( -name '*.c' -o -name '*.h' -o -name '*.lua' -o -name '*.sh' -o -name '*.py' \) -not -path '*/out/*' | sort | xargs cat | sha256sum | cut -c1-16)
+    if [ ! -f "$lib" ] || [ "$(cat "$root.sum" 2> /dev/null)" != "$sum" ]; then
+      rm -rf "$root" && mkdir -p "$root/games/the-game/ai/eval" &&
+        cp -a "$GAMBIT" "$root/games/the-game/ai/gambit" && cp -a "$GAMBIT/../eval/native" "$root/games/the-game/ai/eval/native" || return 1
+      rm -f "$src/libgambit.so"; told "$src" here
+      "$src/build.sh" native > "$OUT/builds/here.build.log" 2>&1 || { echo "breakpoint: here does not build ($OUT/builds/here.build.log)" >&2; return 1; }
+      echo "$sum" > "$root.sum"
     fi
-    GC_SURVIVOR_PROFILE=$root/games/the-game/ai/eval/survivor-profiles/$prof node "$root/games/the-game/ai/gambit/words.js" > "$OUT/builds/here.words-$prof" 2> "$OUT/builds/here.words.log" || return 1
+    GC_SURVIVOR_PROFILE=$GC/games/the-game/ai/eval/survivor-profiles/$prof node "$GAMBIT/words.js" > "$root.words-$prof" 2> "$root.words.log" || return 1
     echo "$root"; return
   fi
   local sha
   sha=$(git -C "$GC" rev-parse --verify -q "$b^{commit}") || { echo "breakpoint: no commit $b" >&2; return 1; }
-  root=$OUT/builds/${sha:0:12} lib=$root/games/the-game/ai/gambit/libgambit.so
-  if [ ! -f "$lib" ]; then
-    rm -rf "$root"; git -C "$GC" worktree prune
-    git -C "$GC" worktree add -f --detach "$root" "$sha" > /dev/null 2>&1 || { echo "breakpoint: cannot check out $b" >&2; return 1; }
-    "$root/games/the-game/ai/gambit/build.sh" native > "$root.build.log" 2>&1 || { echo "breakpoint: $b does not build ($root.build.log)" >&2; return 1; }
+  root=$OUT/builds/${sha:0:12} src=$OUT/builds/${sha:0:12}/games/the-game/ai/gambit lib=$OUT/builds/${sha:0:12}/games/the-game/ai/gambit/libgambit.so
+  if [ ! -f "$lib" ] || ! nm -D "$lib" 2> /dev/null | grep -q ' gn_tell$'; then
+    [ -d "$src" ] || { git -C "$GC" worktree prune; git -C "$GC" worktree add -f --detach "$root" "$sha" > /dev/null 2>&1 || { echo "breakpoint: cannot check out $b" >&2; return 1; }; }
+    told "$src" "$b"
+    "$src/build.sh" native > "$root.build.log" 2>&1 || { echo "breakpoint: $b does not build ($root.build.log)" >&2; return 1; }
   fi
-  [ -s "$root.words-$prof" ] || GC_SURVIVOR_PROFILE=$root/games/the-game/ai/eval/survivor-profiles/$prof node "$root/games/the-game/ai/gambit/words.js" > "$root.words-$prof" 2> "$root.words.log" || return 1
+  [ -s "$root.words-$prof" ] || GC_SURVIVOR_PROFILE=$root/games/the-game/ai/eval/survivor-profiles/$prof node "$src/words.js" > "$root.words-$prof" 2> "$root.words.log" || return 1
   echo "$root"
 }
-wordsOf() { [ "$1" = "$GC" ] && echo "$OUT/builds/here.words-$2" || echo "$1.words-$2"; }
+wordsOf() { echo "$1.words-$2"; }
 
 # the Gambit settings the case's game played under (a saved game's mode: GC_GAMBIT_THEN and the like), as NAME=VALUE words
 envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
