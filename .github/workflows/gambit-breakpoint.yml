@@ -1,0 +1,111 @@
+# GAMBIT AT A BREAKPOINT: a live game rebuilt in the server's engine from its replay page -- its starting board and the rows it rose,
+# the opponent's attacks on their frames, our own recorded cursor and swaps -- held to the replay's boards frame by frame up to the
+# case's t0; from t0 the Gambit of each build named plays the stack to t1 at the game's pace (gambit/lua/breakpoint.lua, the case in
+# games/the-game/ai/eval/breakpoints/). Each build plays the window once for each entry of `repeats`; the summary says which survived.
+name: Gambit breakpoint
+
+on:
+  workflow_dispatch:
+    inputs:
+      case:
+        description: 'The case: games/the-game/ai/eval/breakpoints/<case>.json'
+        default: 'r3821'
+      builds:
+        description: 'The GameCreator commits whose Gambit plays the window, a JSON list'
+        default: '["dcd65c8f31"]'
+      repeats:
+        description: 'Each build plays the window once per entry, a JSON list'
+        default: '[1, 2, 3]'
+      ref:
+        description: 'The GameCreator ref holding breakpoint.lua and the case'
+        default: 'claude/newsey-game-ask-qa8u5e'
+      panel_ref:
+        description: 'The panel-game ref whose engine plays'
+        default: 'claude/newsey-game-ask-qa8u5e'
+
+permissions:
+  contents: read
+
+jobs:
+  play:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        build: ${{ fromJSON(inputs.builds) }}
+        rep: ${{ fromJSON(inputs.repeats) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: gc
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: briankeegan/panel-game
+          ref: ${{ inputs.panel_ref }}
+          path: panel-game
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: luajit, luarocks and clang
+        timeout-minutes: 15
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=120"
+          for i in 1 2 3; do timeout 240 sudo apt-get $APT update && timeout 300 sudo apt-get $APT install -y luajit luarocks liblua5.1-0-dev build-essential unzip libreadline-dev clang zlib1g-dev && break; sleep 10; done
+          for r in luasocket luafilesystem luautf8; do for i in 1 2 3; do timeout 180 luarocks install --local $r --lua-version 5.1 && break; sleep 10; done; done
+      - name: The build's Gambit
+        timeout-minutes: 10
+        env:
+          GC_MARCH: x86-64-v2
+        run: |
+          git -C gc worktree add "$PWD/gb" "${{ matrix.build }}"
+          gb/games/the-game/ai/gambit/build.sh native
+          GC_SURVIVOR_PROFILE="$PWD/gb/games/the-game/ai/eval/survivor-profiles/gambit.json" node gb/games/the-game/ai/gambit/words.js > "$PWD/gambit.words"
+      - name: Play the window
+        timeout-minutes: 15
+        env:
+          GC_GAMBIT_DIR: ${{ github.workspace }}/gb/games/the-game/ai/gambit
+          GC_GAMBIT_LUA: ${{ github.workspace }}/gb/games/the-game/ai/gambit/lua
+          GC_GAMBIT_WORDS: ${{ github.workspace }}/gambit.words
+          GC_GAMBIT_LOG: ${{ github.workspace }}/out/survivor.log
+        run: |
+          mkdir -p out
+          eval "$(luarocks --lua-version 5.1 path)"
+          cd panel-game
+          export LUA_PATH="./?.lua;./common/lib/?.lua;$LUA_PATH" LUA_CPATH="./common/lib/?.so;./common/lib/?/?.so;$LUA_CPATH"
+          sudo renice -n -10 -p $$ > /dev/null || true
+          set +e
+          luajit "$GITHUB_WORKSPACE/gc/games/the-game/ai/gambit/lua/breakpoint.lua" "$GITHUB_WORKSPACE/gc/games/the-game/ai/eval/breakpoints/${{ inputs.case }}.json" | tee ../out/result.txt
+          code=${PIPESTATUS[0]}
+          echo "${{ matrix.build }} ${{ matrix.rep }} exit=$code $(tail -1 ../out/result.txt)" > ../out/line.txt
+          echo "::notice title=${{ matrix.build }} ${{ matrix.rep }}::$(tail -1 ../out/result.txt)"
+          exit 0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bp-${{ matrix.build }}-${{ matrix.rep }}
+          path: out/
+          retention-days: 14
+
+  summary:
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: bp-*
+          path: bp
+      - name: The window, each build
+        run: |
+          echo "${{ inputs.case }}: build rep exit (0 survived, 1 lost, 2 the rebuild differs) result" > breakpoint-report.txt
+          cat bp/*/line.txt | sort >> breakpoint-report.txt
+          cat breakpoint-report.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: breakpoint-report
+          path: breakpoint-report.txt
