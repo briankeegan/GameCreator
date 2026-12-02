@@ -721,20 +721,17 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
-// (THE LIFE FILL'S OWN LINE MAY GIVE: a break's time, but none under garbage with the window short of two breaks' walks -- there every
-// action is the next break's, and a line lost sooner is a board the window cannot save)
-static double fillSlack(void) { return decF.under && pressAllowance >= 0 && allowLeftAt(0, 0) < 2 * BREAK_WALK ? 0 : rankSave; }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
-// lost no sooner than fillSlack allows, the window's reserve kept as reserveKeptOver says)
+// lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
 static int fillNoComboOver(const Judge *o, const Judge *t) {
   if (!rankFill || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apChain >= 2) return 0;
   if (!o->hold && o->apCombo >= 4) return 0;
   if (t->apBroke > 0 && !(o->apBroke > 0)) return 0;   // (a combo that breaks gives way to a line that breaks too, however many cells: the life below weighs them)
-  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - fillSlack())) && (o->hold || reserveKeptOver(o, t));
+  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
-  return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - fillSlack())) &&
+  return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
