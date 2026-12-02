@@ -20,7 +20,7 @@ local CASE = readJson(assert(arg[1], "breakpoint: no case"))
 local caseDir = arg[1]:match("^(.*)/[^/]*$") or "."
 local R
 do local f = assert(io.popen("gunzip -c '" .. caseDir .. "/" .. CASE.replay .. "'")); R = json.decode(f:read("*a")); f:close() end
-local P, LEVEL, UPTO = CASE.attacks, CASE.level or 10, CASE.t0
+local P, LEVEL, UPTO = CASE.attacks, CASE.level or 10, tonumber(os.getenv("BP_T0") or "") or CASE.t0
 
 -- the replay's grid: rows top first, '|' between; a cell '.' or colour+state+4
 local function cellsOf(g)
@@ -131,9 +131,23 @@ for fr = 1, UPTO do
   end end
   if first then break end
 end
+-- THE OPPONENT AS GAMBIT SAW IT: the replay's other board each frame (the last one past its end) -- its height, the row four of its six
+-- columns reach, topped out, its stop -- as the view a live game ships (GambitNative opponentOf), so the modes change as the game's did
+local lastFoe
+local function viewAt(fr, clock)
+  local f = byFrame[fr] or lastFoe
+  if not f then return nil end
+  lastFoe = f
+  local g = cellsOf(R.grids[f[17] + 1])
+  local h = {}
+  for c = 1, 6 do local top = 0 for r = 1, 13 do local v = g[r] and g[r][c]; if v and v ~= "." then top = r end end; h[c] = top end
+  local sorted = { unpack(h) }; table.sort(sorted, function(x, y) return x > y end)
+  local top = sorted[1]
+  return { seen = clock, out = top >= 12, top = top, top4 = sorted[4], stop = f[13] }
+end
 -- THE BREAKPOINT: from BP_T0 on Gambit plays the stack (GambitNative.lua, libgambit.so in GC_GAMBIT_DIR) to BP_T1 at the game's own
 -- pace, sixty frames a second, the opponent's attacks still coming on their frames
-local T0, T1 = CASE.t0, CASE.t1
+local T0, T1 = tonumber(os.getenv("BP_T0") or "") or CASE.t0, tonumber(os.getenv("BP_T1") or "") or CASE.t1
 if T0 and T1 and not first then
   local here = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
   local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
@@ -145,7 +159,7 @@ if T0 and T1 and not first then
     fr = fr + 1
     local due = t0 + (fr - T0) / 60
     while socket.gettime() < due do socket.sleep(0.001) end
-    local ch = bot:input(a, match.garbageSources[a])
+    local ch = bot:input(a, match.garbageSources[a], viewAt(fr, a.clock))
     if ch ~= K.idle then pressed = pressed + 1 end
     a:receiveConfirmedInput(ch)
     match:run()
