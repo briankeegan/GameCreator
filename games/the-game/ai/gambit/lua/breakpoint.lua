@@ -5,12 +5,14 @@
 --   a game the client saved (ReplayV3, a gambit-24 game's replay-N.json.gz): the engine's own record, our inputs cut at t0 -- the same
 --     game by construction.
 -- Exits 0 survived, 1 lost, 2 the rebuild differs from the replay. BP_REBUILD=1 only rebuilds, to the loss (breakpoint.sh check).
--- THE GAME TOLD: where the case carries the game's own log (make_case.py: each decision's frame, board, mode, play and line, each swap
--- pressed and for which decision), Gambit is told at the takeover the line the game had in progress -- the last decision's line, less
--- the swaps pressed for it by then, in the rows of the board as it stands -- and the opener's state (gn_tell, patched into the builds
--- breakpoint.sh plays: breakpoint_tell.py), so the decision it makes there is made on the plans the game had.
--- BP_SHADOW=F (or the case's shadow; under 0, that many frames before t0): Gambit watches the game from frame F to t0 -- asked every frame, at the game's pace, on the boards the game made, while
--- the recorded keys are pressed -- so it takes over with plans of its own already made (an opener's line in progress, a break begun).
+-- THE GAME TOLD: where the case carries the game's own log (make_case.py: each decision's frame, board, mode, play, line and ms), Gambit
+-- is told at the takeover the line the game had in progress -- read off the swaps the game made, recorded as the rebuild plays them:
+-- the newest decision whose line they are the start of, less those made, in the rows of the board as it stands -- and the opener's
+-- state (gn_tell, patched into the builds breakpoint.sh plays: breakpoint_tell.py). Whatever Gambit had planned or asked is dropped
+-- there: the decision it makes is made on the plans the game had.
+-- BP_SHADOW=F (or the case's shadow; under 0, that many frames before t0): Gambit watches the game from frame F to t0 -- asked every
+-- frame, on the boards the game made, while the recorded keys are pressed -- so it takes over with what its searches had grown (the
+-- breaks kept, the frontier, the readiness found) as the game's had.
 --
 --   (in a panel-game checkout with its LUA_PATH; GC_GAMBIT_WORDS from words.js, GC_GAMBIT_LUA the Lua beside the build)
 --   luajit <GameCreator>/games/the-game/ai/gambit/lua/breakpoint.lua <case.json>   (eval/breakpoints/: replay, t0, t1, and for a live
@@ -44,40 +46,59 @@ if SHADOW and SHADOW < 0 then SHADOW = math.max(1, (tonumber(os.getenv("BP_T0") 
 local socket = require("socket")
 -- (Gambit thinking on work, not time -- GC_GAMBIT_FIXED, breakpoint_tell.py: no frame is paced to the wall, the game waits on each answer)
 local FIXED = (tonumber(os.getenv("GC_GAMBIT_FIXED") or "") or 0) > 0
+-- (BP_TRACE=CLOCK: from that clock on, each frame's health, stop and pre-stop after it is played, on stderr)
+local TRACE = tonumber(os.getenv("BP_TRACE") or "")
 local function pace(due) if not FIXED then while socket.gettime() < due do socket.sleep(0.001) end end end
 local bot, watchFr, watchAt
--- (the stack's clock at each row it rose: a logged line names rows of the board it was decided on)
-local risenAt = {}
+-- (the stack's clock at each row it rose: a logged line names rows of the board it was decided on; and each swap the game made, its
+-- clock, row and column -- what the line in progress at the takeover is read off)
+local risenAt, swapsAt = {}, {}
 local function countRises()
   local ps = a.panelSource
   local make = ps.createNewRow
   ps.createNewRow = function(self, st, row) if st == a then risenAt[#risenAt + 1] = a.clock end; return make(self, st, row) end
+  local swap = a.swap
+  a.swap = function(self, row, col) swapsAt[#swapsAt + 1] = { self.clock, row, col }; return swap(self, row, col) end
 end
 local function risesBy(clock) local n = 0 for _, c in ipairs(risenAt) do if c <= clock then n = n + 1 end end return n end
--- the line in progress at T0, the opener's state and the frame the opener was played out on, from the case's log (nil: no log)
+-- THE LINE IN PROGRESS AT T0: the newest decision before it whose line the swaps the game made since are the start of -- its swaps not
+-- yet made, in the rows of the board at T0 (none for a hold). One whose answer had not come by T0 (its frame and the ms it took) or
+-- whose line the swaps since are not is still being thought on: the line pressed is an older one. And the opener's state and the frame
+-- it was played out on, from the case's log (nil: no log)
+local FRAME_MS = 1000 / 60
 local function toldAt(t0)
   local L = CASE.log
   if not L or not L.d then return nil end
-  local d, openerAt, sawOpener = nil, 0, false
+  local ds, openerAt, sawOpener = {}, 0, false
   for _, x in ipairs(L.d) do
     if x[1] > t0 then break end
-    d = x
+    ds[#ds + 1] = x
     if x[3] == "opener" then sawOpener = true elseif sawOpener and openerAt == 0 then openerAt = x[1] end
   end
-  if not d then return nil end
-  local frame, q, mode, play, seq = d[1], d[2] or d[1], d[3], d[4], d[5] or ""
-  local rest = {}
-  if play ~= "hold" then
-    local pressed = 0
-    for _, m in ipairs(L.m or {}) do if m[4] == frame and m[1] <= t0 then pressed = pressed + 1 end end
-    local up, i = risesBy(t0) - risesBy(q), 0
-    for r, c in seq:gmatch("(%d+),(%d+)") do i = i + 1; if i > pressed then rest[#rest + 1] = (tonumber(r) + up) * 8 + tonumber(c) end end
+  if #ds == 0 then return nil end
+  for k = #ds, 1, -1 do
+    local d = ds[k]
+    local frame, q, mode, play, seq, ms = d[1], d[2] or d[1], d[3], d[4], d[5] or "", d[6] or 0
+    local line = {}
+    for r, c in seq:gmatch("(%d+),(%d+)") do line[#line + 1] = { tonumber(r), tonumber(c) } end
+    local made, fits = {}, frame + ms / FRAME_MS <= t0
+    for _, w in ipairs(swapsAt) do
+      if w[1] > frame and w[1] <= t0 then made[#made + 1] = { w[2] - (risesBy(w[1]) - risesBy(q)), w[3] } end
+    end
+    if play == "hold" then fits = fits and #made == 0 else
+      fits = fits and #made <= #line
+      for i = 1, #made do if not fits then break end; fits = made[i][1] == line[i][1] and made[i][2] == line[i][2] end
+    end
+    if fits or k == 1 then
+      local rest, up = {}, risesBy(t0) - risesBy(q)
+      if play ~= "hold" then for i = #made + 1, #line do rest[#rest + 1] = (line[i][1] + up) * 8 + line[i][2] end end
+      local opener = mode ~= "opener" and 0 or (#rest > 0 and 1 or 2)
+      return rest, opener, openerAt, frame, play, #made
+    end
   end
-  local opener = mode ~= "opener" and 0 or (#rest > 0 and 1 or 2)
-  return rest, opener, openerAt, frame, play
 end
 local function tell(t0)
-  local rest, opener, openerAt, frame, play = toldAt(t0)
+  local rest, opener, openerAt, frame, play, made = toldAt(t0)
   if not rest then return end
   local ffi = require("ffi")
   pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock);")
@@ -86,7 +107,7 @@ local function tell(t0)
   local arr = ffi.new("int32_t[?]", math.max(1, #rest))
   for i, v in ipairs(rest) do arr[i - 1] = v end
   lib.gn_tell(#rest, arr, opener, openerAt)
-  io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps to press, the opener %s\n", t0, frame, play, #rest,
+  io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps made, %d to press, the opener %s\n", t0, frame, play, made, #rest,
     opener == 0 and ("played out at " .. openerAt) or opener == 1 and "on with its line" or "on"))
 end
 local function newBot()
@@ -133,6 +154,8 @@ local function rebuildSaved()
     watch(i, key)
     a:receiveConfirmedInput(key)
     match:run()
+    if TRACE and a.clock >= TRACE then io.stderr:write(string.format("BPTRACE clock %d health %s stop %s pre %s\n", a.clock, tostring(a.health),
+      tostring(a.stop_time), tostring(a.pre_stop_time))) end
   end
   if REBUILD and not (a:game_ended() and a.clock == #all) then
     first = { a.clock, string.format("our stack %s at clock %d of the replay's %d", a:game_ended() and "lost" or "alive", a.clock, #all) }
@@ -289,6 +312,8 @@ if T0 and T1 and not first and not REBUILD then
     if ch ~= K.idle then pressed = pressed + 1 end
     a:receiveConfirmedInput(ch)
     match:run()
+    if TRACE and a.clock >= TRACE then io.stderr:write(string.format("BPTRACE clock %d fr %d health %s stop %s pre %s ended %s\n", a.clock, fr,
+      tostring(a.health), tostring(a.stop_time), tostring(a.pre_stop_time), tostring(a:game_ended()))) end
   end
   bot:endMatch()
   print(string.format("breakpoint %d..%d: %s at frame %d, %d frames with keys", T0, T1, a:game_ended() and "LOST" or "survived", fr, pressed))

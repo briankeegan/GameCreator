@@ -1,8 +1,9 @@
 # A BUILD MADE FOR A BREAKPOINT'S REPLAY -- patched into a build's source by breakpoint.sh, never into a build the games play:
 #   python3 breakpoint_tell.py GAMBIT_DIR
-# THE GAME TOLD: gn_tell(n, seq, opener, openerAt) -- the line the game had in progress at the takeover (its swaps still to press,
-# row*8+col in the rows of the board as it stands, 0 of them: none), carried by the next decision as the game carried it (decide.c
-# carryInto), and the opener's state (0 played out at openerAt, 1 on with its line in progress, 2 on with none).
+# THE GAME TOLD: gn_tell(n, seq, opener, openerAt) -- whatever the frame loop had planned or asked dropped, the line the game had in
+# progress at the takeover (its swaps still to press, row*8+col in the rows of the board as it stands, 0 of them: none) carried by the
+# next decision as the game carried it (decide.c carryInto), and the opener's state (0 played out at openerAt, 1 on with its line in
+# progress, 2 on with none).
 # THINKING ON WORK, NOT TIME (GC_GAMBIT_FIXED=R units of work a millisecond): every thread's clock is the work it has done over R, from
 # where it began -- the game's frame, Gambit's decision, a job handed out, a slice of the search between decisions. The game and Gambit's
 # decisions take turns: a decision runs until it reaches the next frame's start, the game plays that frame (and drops, replaces or cuts the
@@ -41,16 +42,18 @@ src['dec'] += '''
 static int32_t toldN = -1, toldSeq[MAXLINE];
 static void toldInto(const Read *R) {
   int n = toldN; toldN = -1;
-  if (n <= 0 || !R->guides.n) return;
+  if (n < 0) return;
+  memset(&theCarry, 0, sizeof theCarry);
+  if (!n || !R->guides.n) return;
   Cand c; static Judge J;
   if (!candOf(&c, PLAY_CARRY, toldSeq, n, -1, 0) || !judgeCand(R, &c, &J)) return;
-  memset(&theCarry, 0, sizeof theCarry);
   carryInto(&theCarry, R, &J, -1, 0);
 }
 '''
 src['nat'] += '''
 // (breakpoint_tell.py: the game told at a replay's takeover -- the line in progress, the opener's state)
 void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock) {
+  dropAll();   // (whatever was planned or asked before: the line carried is the game's)
   toldN = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
   for (int i = 0; i < toldN; i++) toldSeq[i] = seq[i];
   if (opener == 0) { openerOver = 1; openerAt = openerAtClock; }

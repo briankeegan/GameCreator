@@ -75,13 +75,13 @@ wordsOf() { echo "$1.words-$2"; }
 # the Gambit settings the case's game played under (a saved game's mode: GC_GAMBIT_THEN and the like), as NAME=VALUE words
 envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
 
-# ROOT CASE LOG -> the window played once; its last line in LOG.txt
+# ROOT CASE LOG -> the window played once; what Gambit was told at the takeover and the last line in LOG.txt
 playOnce() {
   local root=$1 c=$2 log=$3
   : > "$log.log"   # (GambitNative appends to its log)
   (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
     GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} GC_GAMBIT_FIXED=$FIXED \
-    luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | tail -1 > "$log.txt")
+    luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | awk '/^breakpoint: told/ { print } { last = $0 } END { print last }' > "$log.txt")
 }
 
 # LOGS -> on the clock, the work Gambit's thread did a millisecond of its decisions: the rate -f gives each thread to think as this
