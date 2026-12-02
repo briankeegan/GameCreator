@@ -1,10 +1,11 @@
 {
  "game": "r3821",
- "note": "lost to Tai 2026-12-02, level 10, 21 s, bot s12 (Gambit of dcd65c8f): at 906 a 6 pressed to let the slab down, its last swap breaking 17, was put down for a three that broke nothing; lost at 1284",
+ "note": "lost to Tai 2026-12-02, level 10, 21 s, bot s12: at 906 a three that broke nothing was played over a break begun two moves before; the input window then ran dry and it held until it lost at 1284",
  "replay": "r3821.replay.json.gz",
+ "live": "dcd65c8f31",
  "level": 10,
- "t0": 306,
- "t1": 1506,
+ "t0": 900,
+ "t1": 1500,
  "lost": 1284,
  "attacks": {
   "delayBeforeStart": 0,
@@ -12,9 +13,9 @@
   "attackPatterns": [
    {
     "chain": [
-     336,
-     403,
-     498
+     335,
+     402,
+     497
     ],
     "chainEndTime": 593
    },
@@ -38,10 +39,10 @@
    },
    {
     "chain": [
-     807,
+     806,
      878
     ],
-    "chainEndTime": 968
+    "chainEndTime": 969
    },
    {
     "width": 4,

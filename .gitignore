@@ -54,3 +54,4 @@ games/the-game/ai/eval/.pbt-clean-stop
 # run leaks them, and a leaked one must never be committable.
 .duels.*.json
 games/the-game/ai/eval/upstream/work/
+games/the-game/ai/eval/breakpoints/out/

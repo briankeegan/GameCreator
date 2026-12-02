@@ -1,7 +1,8 @@
 -- A LIVE GAME AT ITS BREAKPOINT: the game rebuilt in the server's engine from its replay page (ranmaru-stats) -- its starting board and
 -- the rows it rose, the opponent's attacks as a simulated sender on their frames, our own recorded cursor and swaps -- each frame's
 -- board held to the replay's up to the case's t0; from t0 Gambit (GambitNative.lua beside the libgambit.so in GC_GAMBIT_DIR) plays
--- the stack to t1 at the game's pace. Exits 0 survived, 1 lost, 2 the rebuild differs from the replay before t0.
+-- the stack to t1 at the game's pace, with the input window our recorded keys left it. Exits 0 survived, 1 lost, 2 the rebuild differs
+-- from the replay before t0. BP_REBUILD=1 only rebuilds, to the case's loss (breakpoint.sh check).
 --
 --   (in a panel-game checkout with its LUA_PATH; GC_GAMBIT_WORDS from words.js, GC_GAMBIT_LUA the Lua beside the build)
 --   luajit <GameCreator>/games/the-game/ai/gambit/lua/breakpoint.lua <case.json>   (eval/breakpoints/: replay, level, t0, t1, attacks)
@@ -20,7 +21,12 @@ local CASE = readJson(assert(arg[1], "breakpoint: no case"))
 local caseDir = arg[1]:match("^(.*)/[^/]*$") or "."
 local R
 do local f = assert(io.popen("gunzip -c '" .. caseDir .. "/" .. CASE.replay .. "'")); R = json.decode(f:read("*a")); f:close() end
-local P, LEVEL, UPTO = CASE.attacks, CASE.level or 10, tonumber(os.getenv("BP_T0") or "") or CASE.t0
+local REBUILD = os.getenv("BP_REBUILD") == "1"
+local P, LEVEL = CASE.attacks, CASE.level or 10
+local UPTO = REBUILD and (CASE.lost or R["end"]) or tonumber(os.getenv("BP_T0") or "") or CASE.t0
+-- a frame's fields, side by side, nine a side after the frame number: ours the replay's `mine`, the opponent the other
+local US, THEM = ((R.mine or 1) - 1) * 9, (2 - (R.mine or 1)) * 9
+local ROW, COL, GRID, STOP = US + 6, US + 7, US + 8, THEM + 4
 
 -- the replay's grid: rows top first, '|' between; a cell '.' or colour+state+4
 local function cellsOf(g)
@@ -40,7 +46,7 @@ local function cellsOf(g)
 end
 local byFrame = {}
 for _, f in ipairs(R.frames) do byFrame[f[1]] = f end
-local function gridAt(fr) return cellsOf(R.grids[byFrame[fr][8] + 1]) end
+local function gridAt(fr) return cellsOf(R.grids[byFrame[fr][GRID] + 1]) end
 
 -- THE ROWS: the starting board top row first, then each row the replay shows rising into row 0
 local g1 = gridAt(1)
@@ -84,7 +90,7 @@ do
       local g = gridAt(fr)
       local p = byFrame[fr - 2]
       if prev and p then
-        local r, c = p[6], p[7]
+        local r, c = p[ROW], p[COL]
         local function sw(gg, cc) local v = gg[r] and gg[r][cc]; return v and v ~= "." and v:sub(2, 2) == "s" end
         local function cell(gg, cc) return gg[r] and gg[r][cc] or "." end
         local new = (sw(g, c) and not sw(prev, c)) or (sw(g, c + 1) and not sw(prev, c + 1))
@@ -99,8 +105,8 @@ local function keyFor(fr)
   local f, p = byFrame[fr], byFrame[fr - 1]
   if not f or not p then return K.idle end
   local v = 0
-  if f[6] > p[6] then v = v + 8 elseif f[6] < p[6] then v = v + 4 end   -- up / down
-  if f[7] > p[7] then v = v + 1 elseif f[7] < p[7] then v = v + 2 end   -- right / left
+  if f[ROW] > p[ROW] then v = v + 8 elseif f[ROW] < p[ROW] then v = v + 4 end   -- up / down
+  if f[COL] > p[COL] then v = v + 1 elseif f[COL] < p[COL] then v = v + 2 end   -- right / left
   if swaps[fr] then v = v + 16 end
   return K.base64encode[v + 1]
 end
@@ -118,9 +124,12 @@ local function ours(stack)
   return out
 end
 local first
+-- (each frame's keys as the live game pressed them, on the stack's clock: Gambit takes over with the window they left it)
+local pressedBefore = {}
 for fr = 1, UPTO do
   local f = byFrame[fr - 1]
-  if f and fr > 2 then a.cur_row, a.cur_col = f[6], f[7] end
+  if f and fr > 2 then a.cur_row, a.cur_col = f[ROW], f[COL] end
+  pressedBefore[#pressedBefore + 1] = { keyFor(fr - 1), a.clock }
   a:receiveConfirmedInput(swaps[fr] and K.swap or K.idle)
   match:run()
   local g = gridAt(fr); local o = ours(a)
@@ -138,21 +147,22 @@ local function viewAt(fr, clock)
   local f = byFrame[fr] or lastFoe
   if not f then return nil end
   lastFoe = f
-  local g = cellsOf(R.grids[f[17] + 1])
+  local g = cellsOf(R.grids[f[THEM + 8] + 1])
   local h = {}
   for c = 1, 6 do local top = 0 for r = 1, 13 do local v = g[r] and g[r][c]; if v and v ~= "." then top = r end end; h[c] = top end
   local sorted = { unpack(h) }; table.sort(sorted, function(x, y) return x > y end)
   local top = sorted[1]
-  return { seen = clock, out = top >= 12, top = top, top4 = sorted[4], stop = f[13] }
+  return { seen = clock, out = top >= 12, top = top, top4 = sorted[4], stop = f[STOP] }
 end
 -- THE BREAKPOINT: from BP_T0 on Gambit plays the stack (GambitNative.lua, libgambit.so in GC_GAMBIT_DIR) to BP_T1 at the game's own
 -- pace, sixty frames a second, the opponent's attacks still coming on their frames
 local T0, T1 = tonumber(os.getenv("BP_T0") or "") or CASE.t0, tonumber(os.getenv("BP_T1") or "") or CASE.t1
-if T0 and T1 and not first then
+if T0 and T1 and not first and not REBUILD then
   local here = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
   local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
   local bot = G.new({})
   bot:startMatch(a, match)
+  for _, k in ipairs(pressedBefore) do bot.inputs:press(k[1], k[2]) end
   local socket = require("socket")
   local fr, t0, pressed = T0, socket.gettime(), 0
   while fr < T1 and not a:game_ended() do
