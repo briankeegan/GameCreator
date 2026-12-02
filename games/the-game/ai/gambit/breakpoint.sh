@@ -7,7 +7,7 @@
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
 #   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
-# A new case: eval/breakpoints/make_case.py. Needs a panel-game checkout (PANEL_GAME, default beside this repo), luajit with luasocket,
+# A new case: eval/breakpoints/make_case.py (a live game's replay page, or a gambit-24 game's saved replay). Needs a panel-game checkout (PANEL_GAME, default beside this repo), luajit with luasocket,
 # luafilesystem and lua-utf8, clang and node.
 set -uo pipefail
 GAMBIT=$(cd "$(dirname "$0")" && pwd)
@@ -52,10 +52,13 @@ built() {
 }
 wordsOf() { [ "$1" = "$GC" ] && echo "$OUT/builds/here.words-$2" || echo "$1.words-$2"; }
 
+# the Gambit settings the case's game played under (a saved game's mode: GC_GAMBIT_THEN and the like), as NAME=VALUE words
+envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
+
 # ROOT CASE LOG -> the window played once; its last line in LOG.txt
 playOnce() {
   local root=$1 c=$2 log=$3
-  (cd "$PANEL" && BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
+  (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
     GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-2} \
     luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | tail -1 > "$log.txt")
 }

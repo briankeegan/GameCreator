@@ -1,36 +1,65 @@
-# A LIVE DEATH AS A BREAKPOINT CASE.
-#   python3 make_case.py ID T0 LIVE_BUILD [NOTE]
-# fetches the game's replay from ranmaru-stats (replay_<ID>.json.gz, kept here as <ID>.replay.json.gz) and writes <ID>.json: our level,
-# the frame we lost, the opponent's attacks on their frames (training-patterns/from_replay.py), the build that played it live, and the
-# window -- Gambit takes over at T0 and plays ten seconds, and a second past the loss at least. T0 is the frame just before the decision that lost it:
-# Gambit takes over with none of its own plans, so a takeover well before that decision plays a different game and the death does not
-# come back. Then, from games/the-game/ai/gambit:
-#   ./breakpoint.sh check ID                  the rebuild matches the replay frame for frame to the loss
-#   ./breakpoint.sh ID LIVE_BUILD here        the live build loses the window (the death replicated) and the fix survives it
-import gzip, json, os, subprocess, sys
+# A LOST GAME AS A BREAKPOINT CASE.
+#   python3 make_case.py ID T0 LIVE_BUILD [NOTE]                       a live game: its replay fetched from ranmaru-stats
+#   python3 make_case.py --saved REPLAY ID T0 BUILD [NOTE]              a gambit-24 game: its replay-N.json.gz, the settings it played under
+#                                                                       read from the replay-N.env beside it
+# A live game's replay is kept here as <ID>.replay.json.gz and rebuilt from our recorded boards: our level, the frame we lost, the
+# opponent's attacks on their frames (training-patterns/from_replay.py). A saved game is the engine's own record, rebuilt from our
+# inputs. Either way <ID>.json names the build that lost it and the window: Gambit takes over at T0 and plays ten seconds, and a second
+# past the loss at least. T0 is the frame just before the decision that lost the game: Gambit takes over with none of its own plans,
+# so a takeover well before that decision plays a different game and the death does not come back. Then, from games/the-game/ai/gambit:
+#   ./breakpoint.sh check ID             the rebuild matches the replay to the loss
+#   ./breakpoint.sh ID LIVE_BUILD here   the build that lost it loses the window (the death replicated) and the fix survives it
+import gzip, json, os, shutil, subprocess, sys
 here = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(here, '..', 'training-patterns'))
 from from_replay import attacks
 
-gid, t0, live = sys.argv[1], int(sys.argv[2]), sys.argv[3]
-note = sys.argv[4] if len(sys.argv) > 4 else ''
-rp = os.path.join(here, gid + '.replay.json.gz')
-if not os.path.exists(rp):
-    subprocess.run(['curl', '-sSfL', '-o', rp, 'https://ranmaru-stats-data.pages.dev/data/replay_%s.json.gz' % gid], check=True)
-d = json.load(gzip.open(rp))
-side = d.get('mine', 1) - 1
-lost = d['end']
-assert 0 < t0 < lost, 'T0 %d is not inside the game (lost at %d)' % (t0, lost)
-case = {
-    'game': gid,
-    'note': note or 'lost to %s %s, level %d, %d s' % (d['opp'], d['date'], d['lv'][side], d['secs']),
-    'replay': gid + '.replay.json.gz',
-    'live': live,
-    'level': d['lv'][side],
-    't0': t0,
-    't1': max(t0 + 600, lost + 60),
-    'lost': lost,
-    'attacks': attacks(d, side),
-}
+# a ReplayV3 stack's inputs, one key a frame (common/data/InputCompression.lua decompressInputString2): a key and its count, or a run of
+# keys in parentheses taken as they are
+def inputs(s):
+    out, i = [], 0
+    while i < len(s):
+        if s[i] == '(':
+            j = s.index(')', i); out.append(s[i + 1:j]); i = j + 1
+        else:
+            j = i + 1
+            while j < len(s) and s[j].isdigit(): j += 1
+            out.append(s[i] * int(s[i + 1:j] or 1)); i = j
+    return ''.join(out)
+
+def window(t0, lost):
+    assert 0 < t0 < lost, 'T0 %d is not inside the game (lost at %d)' % (t0, lost)
+    return {'t0': t0, 't1': max(t0 + 600, lost + 60), 'lost': lost}
+
+args = sys.argv[1:]
+if args and args[0] == '--saved':
+    src, gid, t0, build = args[1], args[2], int(args[3]), args[4]
+    note = args[5] if len(args) > 5 else ''
+    rp = os.path.join(here, gid + '.replay.json.gz')
+    shutil.copyfile(src, rp)
+    d = json.load(gzip.open(rp))
+    us = next(i for i, s in enumerate(d['stacks']) if s['stackType'] == 1)
+    lost = len(inputs(d['stacks'][us]['inputs']))
+    env, profile = {}, 'gambit.json'
+    ef = src[:-len('.json.gz')] + '.env' if src.endswith('.json.gz') else None
+    if ef and os.path.exists(ef):
+        for line in open(ef):
+            k, _, v = line.strip().partition('=')
+            if k == 'PROFILE': profile = os.path.basename(v)
+            elif k and v: env[k] = v
+    case = dict({'game': gid, 'note': note or 'a gambit-24 game, lost at %d' % lost, 'replay': gid + '.replay.json.gz', 'live': build,
+                 'profile': profile, 'env': env}, **window(t0, lost))
+else:
+    gid, t0, build = args[0], int(args[1]), args[2]
+    note = args[3] if len(args) > 3 else ''
+    rp = os.path.join(here, gid + '.replay.json.gz')
+    if not os.path.exists(rp):
+        subprocess.run(['curl', '-sSfL', '-o', rp, 'https://ranmaru-stats-data.pages.dev/data/replay_%s.json.gz' % gid], check=True)
+    d = json.load(gzip.open(rp))
+    side = d.get('mine', 1) - 1
+    case = dict({'game': gid, 'note': note or 'lost to %s %s, level %d, %d s' % (d['opp'], d['date'], d['lv'][side], d['secs']),
+                 'replay': gid + '.replay.json.gz', 'live': build, 'level': d['lv'][side]}, **window(t0, d['end']))
+    case['attacks'] = attacks(d, side)
 json.dump(case, open(os.path.join(here, gid + '.json'), 'w'), indent=1)
-print('%s: level %d, lost at %d, %d attacks, window %d..%d, live build %s' % (gid, case['level'], lost, len(case['attacks']['attackPatterns']), t0, case['t1'], live))
+print('%s: lost at %d, window %d..%d, the build that lost it %s%s' % (gid, case['lost'], case['t0'], case['t1'], build,
+      ', ' + ' '.join('%s=%s' % kv for kv in case.get('env', {}).items()) if case.get('env') else ''))
