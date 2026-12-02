@@ -4,8 +4,8 @@
 #                                                                       read from the replay-N.env beside it
 # A live game's replay is kept here as <ID>.replay.json.gz and rebuilt from our recorded boards: our level, the frame we lost, the
 # opponent's attacks on their frames (training-patterns/from_replay.py). A saved game is the engine's own record, rebuilt from our
-# inputs. Either way <ID>.json names the build that lost it and the window: Gambit takes over at T0 and plays ten seconds, and a second
-# past the loss at least. T0 is the frame just before the decision that lost the game: Gambit takes over with none of its own plans,
+# inputs. Either way <ID>.json names the build that lost it and the window: Gambit takes over at T0 (under 0: that many frames before
+# the loss) and plays ten seconds, and a second past the loss at least. T0 is the frame just before the decision that lost the game: Gambit takes over with none of its own plans,
 # so a takeover well before that decision plays a different game and the death does not come back. Then, from games/the-game/ai/gambit:
 #   ./breakpoint.sh check ID             the rebuild matches the replay to the loss
 #   ./breakpoint.sh ID LIVE_BUILD here   the build that lost it loses the window (the death replicated) and the fix survives it
@@ -28,6 +28,7 @@ def inputs(s):
     return ''.join(out)
 
 def window(t0, lost):
+    if t0 < 0: t0 = lost + t0   # (a T0 under 0: that many frames before the loss)
     assert 0 < t0 < lost, 'T0 %d is not inside the game (lost at %d)' % (t0, lost)
     return {'t0': t0, 't1': max(t0 + 600, lost + 60), 'lost': lost}
 
