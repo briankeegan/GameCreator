@@ -97,6 +97,8 @@ static double fixedRate = -1, fixedFrameMs, fixedNextMs, fixedStart, fixedBusyUn
 static int64_t fixedFrameWork0, fixedJobsEndUs; static int32_t fixedDeciding, fixedTurn, fixedGo, fixedStop0, fixedJobsOn, gambitDoing;
 static LOCAL int32_t fixedRole, fixedTook, fixedSRole; static LOCAL double fixedBase, fixedCatch, fixedSBase; static LOCAL int64_t fixedWork0, fixedSWork0;
 enum { FX_OTHER, FX_GAMBIT, FX_JOB, FX_SLICE, FX_GAME };
+int sched_yield(void);
+static void fixedYield(void) { sched_yield(); }   // (a thread waiting its turn gives its core to the ones working)
 static int fixedOn(void) { if (fixedRate < 0) fixedRate = hostFixedRate(); return fixedRate > 0; }
 static double fixedNow(void) {
   switch (fixedRole) {
@@ -111,7 +113,7 @@ double clock_ms(void) {
   double v = fixedNow();
   while (fixedRole == FX_GAMBIT && __atomic_load_n(&gambitDoing, __ATOMIC_SEQ_CST) == 2 && __atomic_load_n(&fixedDeciding, __ATOMIC_SEQ_CST) && v >= fixedNextMs) {
     __atomic_store_n(&fixedTurn, 0, __ATOMIC_SEQ_CST);
-    while (!__atomic_load_n(&fixedTurn, __ATOMIC_SEQ_CST)) __builtin_ia32_pause();
+    while (!__atomic_load_n(&fixedTurn, __ATOMIC_SEQ_CST)) fixedYield();
   }
   return v;
 }
@@ -133,7 +135,7 @@ static void fixedHandOut(void) {
 }
 static void fixedJobsWait(int32_t n) {
   if (!fixedOn()) return;
-  for (int32_t i = 0; i < n; i++) while (__atomic_load_n(&jobRes.a[i], __ATOMIC_SEQ_CST) == PENDING) __builtin_ia32_pause();
+  for (int32_t i = 0; i < n; i++) while (__atomic_load_n(&jobRes.a[i], __ATOMIC_SEQ_CST) == PENDING) fixedYield();
 }
 static void fixedCatchUp(void) {
   if (!fixedOn() || !fixedJobsOn) return;
@@ -169,7 +171,7 @@ static void fixedEnd(int32_t clock) {
       __atomic_store_n(&fixedDeciding, 1, __ATOMIC_SEQ_CST);
       hostLock(); fixedGo = 1; hostSignal(); hostUnlock();
     } else __atomic_store_n(&fixedTurn, 1, __ATOMIC_SEQ_CST);
-    while (__atomic_load_n(&fixedTurn, __ATOMIC_SEQ_CST)) __builtin_ia32_pause();
+    while (__atomic_load_n(&fixedTurn, __ATOMIC_SEQ_CST)) fixedYield();
     if (__atomic_load_n(&fixedDeciding, __ATOMIC_SEQ_CST)) return;   // (paused at the next frame's start)
   }
 }
