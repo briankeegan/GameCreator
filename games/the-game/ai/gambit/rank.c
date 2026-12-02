@@ -702,14 +702,22 @@ static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEne
 // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
 // clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
 static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
+// (THE WINDOW A COMBO MAY SPEND OVER A THREE: its reserve no shorter, a break's walk and its margin at the next landing, or a walk at most
+// WALK_EARN more than the three's that keeps a break's walk at the next landing -- the combo is the mode's attack, and the actions it
+// walks more are the next break's only where they leave it less than its walk)
+static int finishReserveKept(const Judge *o, const Judge *t) {
+  if (pressAllowance < 0 || reserveShort(o) <= reserveShort(t)) return 1;
+  int a = allowAtLanding(lineWalk(o));
+  return a >= BREAK_WALK + 5 || (lineWalk(o) - lineWalk(t) <= WALK_EARN && a >= BREAK_WALK);   // (decide.c OVER_MARGIN)
+}
 // (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo breaks too -- that leaves the
-// window its reserve no shorter, or a break's walk and its margin at the next landing)
+// window its reserve as finishReserveKept says)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
   return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 &&
          (o->apBroke > 0 || !(t->apBroke > 0)) &&   // (a three that breaks gives way to a combo that breaks too, however many cells: the life below weighs them)
          (o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) &&   // (never the panels of an eight in the making: TWIN_NEAR swaps off, the combo leaves it no farther)
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
+         finishReserveKept(o, t);
 }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking as much garbage, lost no
