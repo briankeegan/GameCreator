@@ -109,9 +109,12 @@ local function toldAt(t0)
   local d = ds[#ds]
   return {}, d[3] ~= "opener" and 0 or 2, openerAt, d[1], "none", 0, {}
 end
-local function tell(t0)
+-- (ONLY: the opener's state alone, no line -- told where Gambit begins watching, so the frames it watches are thought in the game's mode,
+-- never a fresh game's opener whose state it would take over with)
+local function tell(t0, only)
   local rest, opener, openerAt, frame, play, made, restAt = toldAt(t0)
   if not rest then return end
+  if only then rest, restAt = {}, {} end
   local ffi = require("ffi")
   pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock);")
   -- (told the instance that plays: GambitNative loads a copy of the library of its own, newBot)
@@ -120,6 +123,7 @@ local function tell(t0)
   local arr, arrAt = ffi.new("int32_t[?]", math.max(1, #rest)), ffi.new("int32_t[?]", math.max(1, #rest))
   for i, v in ipairs(rest) do arr[i - 1] = v; arrAt[i - 1] = restAt[i] or 0 end
   lib.gn_tell(#rest, arr, arrAt, opener, openerAt)
+  if only then return end
   io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps made, %d to press, the opener %s\n", t0, frame, play, made, #rest,
     opener == 0 and ("played out at " .. openerAt) or opener == 1 and "on with its line" or "on"))
 end
@@ -142,7 +146,7 @@ end
 local function watch(fr, key)
   if not SHADOW or a.clock < SHADOW then return end
   if not bot then
-    newBot(); bot.ownInputs = false
+    newBot(); bot.ownInputs = false; tell(a.clock, true)
     for i = 1, #pressedBefore - 1 do bot.inputs:press(pressedBefore[i][1], pressedBefore[i][2]) end
     watchFr, watchAt = fr, socket.gettime()
   end
