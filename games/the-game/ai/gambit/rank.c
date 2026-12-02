@@ -342,6 +342,7 @@ static int waitSpent(const Judge *l, const Judge *s) {
   return rankHoldClock == decQ.b->clock && rankHoldOwn >= rankSave && waitSpends(l) && (s->hold || s->idle || !waitSpends(s));
 }
 static int windowDead(const Judge *J);
+static int setupKind(const Judge *J), landingAt(void);
 static int walkTurns(const Judge *x, const Judge *y) {
   if (x->o.lives || y->o.lives) return 0;
   double dx = diesAt(x), dy = diesAt(y);
@@ -367,6 +368,14 @@ static int walkTurns(const Judge *x, const Judge *y) {
     if (finishAsked() && !l->hold && l->apCombo >= 8 && l->apChain < 2 && !(s->apCombo >= 8 && s->apChain < 2)) return (dx > dy) != (lostOf(x) > lostOf(y)); }
   // (nor in the wait, the later one walking the window out for no break -- waitSpent: the walk's charge decides between the two)
   if (waitSpent(dx > dy ? x : y, dx > dy ? y : x)) return 0;
+  // (nor, under garbage with a block landing within a break's time, a set-up that breaks nothing beside the hold, for less than a break's
+  // time: its swaps reshape the panels the block comes to rest on, and the settled board is the one the next break is found on -- held,
+  // the next decision searches it; the walk's charge decides between the two -- case run9017_factory_8)
+  { const Judge *l = dx > dy ? x : y, *s = dx > dy ? y : x;
+    if (decF.under && s->hold && !l->hold && setupKind(l) && !(l->apBroke > 0) && (dx > dy ? dx - dy : dy - dx) < rankSave) {
+      int land = landingAt();
+      if (land >= 0 && land < rankSave) return 0;
+    } }
   // (nor a later loss the window leaves no break against, beside a line that leaves the next break its walk within its own life, a
   // break's time or more: the frames the later one buys end its game, the other's are frames a break is pressed in -- the walk's charge
   // decides between the two)

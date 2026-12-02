@@ -46,6 +46,8 @@ if SHADOW and SHADOW < 0 then SHADOW = math.max(1, (tonumber(os.getenv("BP_T0") 
 local socket = require("socket")
 -- (Gambit thinking on work, not time -- GC_GAMBIT_FIXED, breakpoint_tell.py: no frame is paced to the wall, the game waits on each answer)
 local FIXED = (tonumber(os.getenv("GC_GAMBIT_FIXED") or "") or 0) > 0
+-- (BP_IDLE=FRAME: from the takeover to that frame no key is pressed, Gambit asked all the while -- what holding there would have done)
+local IDLE = tonumber(os.getenv("BP_IDLE") or "")
 -- (BP_TRACE=CLOCK: from that clock on, each frame's health, stop and pre-stop after it is played, on stderr)
 local TRACE = tonumber(os.getenv("BP_TRACE") or "")
 local function pace(due) if not FIXED then while socket.gettime() < due do socket.sleep(0.001) end end end
@@ -309,6 +311,7 @@ if T0 and T1 and not first and not REBUILD then
     fr = fr + 1
     pace(t0 + (fr - T0) / 60)
     local ch = bot:input(a, match.garbageSources[a], viewAt(fr, a.clock))
+    if IDLE and fr <= IDLE then ch = K.idle end
     if ch ~= K.idle then pressed = pressed + 1 end
     a:receiveConfirmedInput(ch)
     match:run()
