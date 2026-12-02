@@ -384,9 +384,11 @@ static int walkTurns(const Judge *x, const Judge *y) {
 // window its reserve as reserveKeptOver says: an eight walked out of the actions the next break is pressed from is a board with no
 // break when the next block lands)
 static int reserveKeptOver(const Judge *o, const Judge *t);
+static int allowAtLanding(int walk);
 static int finishEightBy(const Judge *e, const Judge *o) {
   if (!finishAsked() || e->hold || e->o.dead || e->apCombo < 8 || e->apChain >= 2 || (o->apCombo >= 8 && o->apChain < 2)) return 0;
-  if (!reserveKeptOver(e, o)) return 0;
+  // (an eight may walk WALK_EARN actions more than the other where it still leaves a break's walk at the next landing)
+  if (!reserveKeptOver(e, o) && !(pressAllowance >= 0 && lineWalk(e) - (o->hold ? 0 : lineWalk(o)) <= 6 && allowAtLanding(lineWalk(e)) >= 20)) return 0;   // (WALK_EARN and BREAK_WALK: defined below)
   if (e->o.lives) return 1;
   if (o->o.lives) return 0;
   double de = diesAt(e), d0 = diesAt(o);
