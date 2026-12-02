@@ -437,6 +437,7 @@ static int32_t orderN;   // (the lines in the order the move was picked from: de
 static int32_t phaseMs[3];
 static Outlived svJob; static int32_t svJobDone;   // (the survival search already searched on a worker: answer.c breakJob)
 static int carriedCand(const Read *R, Cand *k, int *wait);
+static int carryAsAny;   // (the line in progress begun for a break its rest no longer makes: offered as any line, not carried -- carryNone 38)
 static void pvKeep(const Judge *k, int first, int32_t qid); static int32_t pvSet, pvId, pvNew, pvKind, pvV[5];   // (pvKind: 0 not asked, 1 same, 2 not played, 3 the line ends past this frame, 4 lost, 5 clock, 6 rows, 9 a cell -- pvV its row, column, field, foreseen, real -- 10 a head field -- its index in pa.c HEAD from 1, foreseen, real -- 11 the rise timer, thousandths)
 static int32_t carryRule(void);   // (the mode the line in progress was begun in)
 static int carriedFromReady(void), carryWaitsOut(void);
@@ -579,6 +580,10 @@ static int32_t playedLostOf(const Judge *J, double give) {
   winPast = 0; winGone = 0;
   if (lost == NOT_ASKED || lost == FOREVER) return lost;
   return dt + lost;
+}
+static int openingSpends(const Judge *J) {
+  if (!inOpener || decF.under || !J || J->hold || J->apBroke > 0 || pressAllowance < 0) return 0;
+  return allowLeftAt(rankSave, lineWalk(J)) < BREAK_WALK + 5;   // (OVER_MARGIN, below)
 }
 static int32_t noopWaits;   // (swaps of the line played handed on as a wait: a swap and its swap back -- playOf)
 static int32_t putOffCut;   // (clears taken out for blocks that have not landed: the log's)
@@ -760,7 +765,7 @@ static int spendsLanding(const Judge *J) {
   // that breaks a few cells on the way is a combo all the same, held to it unless it outlives the hold by a break's time: an eight of
   // nine swaps breaking two cells, lost 4 frames after the hold, spent the window from 18 to 1 and the next block found none)
   if (finishAsked() && landHold && J->apCombo >= 4 && J->apChainAll <= 2 && !J->o.lives &&
-      allowLeftAt(landNext, lineWalk(J)) < BREAK_WALK + OVER_MARGIN && landLife(J) < landLife(landHold) + rankSave) return 1;
+      allowLeftAt(landNext, lineWalk(J)) < BREAK_WALK + OVER_MARGIN && diesAt(J) < diesAt(landHold) + rankSave) return 1;   // (its own board, not the policy's guess past it: the guess is pressed out of the window the combo spends)
   if (J->apBroke > 0 || keepsLanding(J)) return 0;
   double lj = landLife(J);
   for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
@@ -878,6 +883,7 @@ static int ranked(const Read *R, const Found *S) {
   // a swap. Its judging runs to the host's hard stop (clockFrameOut) all the same)
   static Judge carryPre; Cand ckPre; int ccPre = 0, cwaitPre = 0, carryPreOk = 0;
   carryNone = 21; carryJudgeDrop = -1; carryShort = 0;
+  rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; } }
     clockDue = pd; clockShare = ps; }
@@ -920,7 +926,8 @@ static int ranked(const Read *R, const Found *S) {
     // (A WAIT THAT DOES NOT END: a line that has waited CARRY_WAITS decisions for a board that has not settled -- under garbage it may
     // never -- is offered beside the same line pressed straight through, below, ranked with the hold as every wait is: the owner, no lazy
     // waits -- a wait is taken only where it outranks every line that presses -- and a line is put down only when it is no longer there)
-    if (cwait && carryWaitsOut()) { cj->carried = 1; order[n] = cj; n++; carriedJ = cj; carryNone = 22; }
+    if (carryAsAny) { order[n] = cj; n++; carryNone = 38; carryCrossJ = cj; }
+    else if (cwait && carryWaitsOut()) { cj->carried = 1; order[n] = cj; n++; carriedJ = cj; carryNone = 22; }
     // (A LINE BEGUN IN ANOTHER MODE -- the owner: the modes as the enemy's board calls them: past a switch the line in progress is carried
     // on only where it meets the new mode's first entry or breaks garbage; else it is offered as any line, ranked on what it makes)
     else if (carryRule() != R->rule && !goalLine(cj) && !(cj->apBroke > 0)) { order[n] = cj; n++; carryNone = 23; carryCrossJ = cj; }
@@ -929,7 +936,7 @@ static int ranked(const Read *R, const Found *S) {
     // board has settled: a slab converting is frames the line can be pressed in)
     static Judge thru;
     Cand k2 = ck; k2.settled = 0; k2.play = PLAY_CARRY;
-    if (cwait && judgeCand(R, &k2, &thru)) { thru.carried = 1; order[n] = &thru; n++; }
+    if (cwait && !carryAsAny && judgeCand(R, &k2, &thru)) { thru.carried = 1; order[n] = &thru; n++; }
   }
   if (carryOwnTime) { clockDue = carryDue; clockShare = carryShare; }
   // (the hold, always: the chain the board makes alone is the board's, however far past the list it runs -- never one to stop)
@@ -2112,7 +2119,11 @@ static Played playOf(const Read *R, int n) {
         const Judge *J = order[i];
         if (J->hold || J->o.dead || J->apChainAll < floor || !(J->apBroke > holdBroke)) continue;
         if (J->apChainAll < bar && !(J->o.lives || (hj->o.lostAt != NOT_ASKED && J->o.lostAt != NOT_ASKED && J->o.lostAt > hj->o.lostAt))) continue;
-        if (!brk || J->apBroke > brk->apBroke || (J->apBroke == brk->apBroke && J->apChainAll > brk->apChainAll)) brk = J;
+        // (of breaks as large, the one that keeps a break's walk in the window first, then the longer chain, then the shorter walk -- the
+        // window is what the next block's break is pressed from, and the opener's first actions come back only 600 frames after them)
+        int kw = keepsWindow(J), kb = brk ? keepsWindow(brk) : 0;
+        if (!brk || J->apBroke > brk->apBroke ||
+            (J->apBroke == brk->apBroke && (kw > kb || (kw == kb && (J->apChainAll > brk->apChainAll || (J->apChainAll == brk->apChainAll && lineWalk(J) < lineWalk(brk))))))) brk = J;
       }
     }
     // (THE CHAIN CARRIED INTO THE GARBAGE -- the owner: break the garbage and the next chain is there: garbage a link breaks is converted
@@ -2490,8 +2501,11 @@ static Played playOf(const Read *R, int n) {
   }
   // (THE REACH HELD TO THE END: a line put in the order's place after the cut -- a set-up, a plan, a trigger -- keeps to the reach and
   // takes no flip back as the order does: the best line the order kept is played instead, the hold among them)
-  if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line))) {
-    const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i])) in = order[i];
+  // (and THE OPENING'S RESERVE: the window comes back only 600 frames after its first action, so the opening's actions are the first
+  // block's break too -- in the opener, no garbage on the board, a line that breaks none leaves a break's walk and its margin in the window
+  // a break's time from now; openings that spent it to five or under lost 5 of 66 games, the rest 3 of 158)
+  if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line) || openingSpends(P.line))) {
+    const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i]) && !openingSpends(order[i])) in = order[i];
     P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
   }
   P.name = P.line ? P.line->k.play : R->up ? -2 : PLAY_HOLD;   // -2: the raise
@@ -2824,7 +2838,7 @@ static void pvCheck(int32_t skip) {
 }
 static int carriedCand(const Read *R, Cand *k, int *wait) {
   Carry *C = &theCarry;
-  *wait = 0; carryDrop = 0; carryLate = 0;
+  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0;
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
@@ -2885,7 +2899,9 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   for (int i = 0; i < nats; i++) ats[i] = j.ats[i];
   // (a line begun for a break whose swaps pressed so far made it -- the slab popping now, none when it was begun -- is carried on for
   // what the rest of it makes: the rest is what the line was judged to live by)
-  if (C->broke && !(x.broke > 0) && !(!C->popping && popLeft(decQ.b) > 0)) { carryDrop = 3; return 0; }
+  // (and where its rest no longer breaks, it is no longer the line in progress -- but its rest is still a line on the board: offered as
+  // any line, ranked on what it makes and how long its board stands (carryNone 38), as a line begun in another mode is)
+  if (C->broke && !(x.broke > 0) && !(!C->popping && popLeft(decQ.b) > 0)) carryAsAny = 1;
   // (the rest no longer meeting the entry it was begun for -- the swaps pressed so far made part of it -- it is carried on for no entry,
   // ranked as the line in progress is: rank.c 1a)
   int aimGone = C->hasAim && !meets(&C->aim, x);

@@ -969,6 +969,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (ru && ru != top && compareJudged(top, ru) < 0) { L_s(" won=k"); L_i(cmpKey); L_s(":"); L_play(ru->hold ? PLAY_HOLD : ru->k.play);
       // (both sides as the order read them: the frame each board is lost on, then that less the walk charged -- inf a board that lives)
       const Judge *s2[2] = { top, ru };
+      L_s(" rbOwn="); L_i(rankBreakClock == decQ.b->clock ? (rankBreakOwn > 1e9 ? (int64_t)1000000000 : (int64_t)rankBreakOwn) : -2); L_s(decF.under ? "/u" : "/n");
       L_s(" wonBy=");
       for (int q = 0; q < 2; q++) { if (q) L_s(":"); if (s2[q]->o.lives) L_s("inf"); else { L_i((int64_t)diesAt(s2[q])); L_s("/"); L_i((int64_t)lostOf(s2[q])); } L_s("/w"); L_i(s2[q]->hold ? 0 : lineWalk(s2[q])); } }
     cmpKey = keepKey; }
