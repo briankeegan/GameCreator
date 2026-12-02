@@ -709,6 +709,16 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
 }
+// (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
+// chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking as much garbage, lost no
+// more than a break's time sooner, the window's reserve kept or a break's walk at the landing)
+static int fillNoComboOver(const Judge *o, const Judge *t) {
+  if (!rankFill || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apChain >= 2) return 0;
+  if (!o->hold && o->apCombo >= 4) return 0;
+  if (imax(0, o->apBroke) < imax(0, t->apBroke)) return 0;
+  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
+         (o->hold || reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
+}
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
@@ -1082,7 +1092,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int bought = decF.under && l->o.lives && !l->hold && !(l->apBroke > 0) && l->spends && !o->hold && !o->o.dead && o->apBroke > 0 &&
                  diesAt(o) >= NEAR_LOSS * rankSave && diesAt(o) < 1e299;
     if (bought) return (cmpKey = __LINE__, (lx ? 1 : -1));
-    if (fresh) lx = ly = 0;
+    // (AND A LINE CREDITED BY THE HORIZON ALONE PUTS DOWN NO LINE IN PROGRESS still as good as when it was played (carriedSame) and
+    // standing NEAR_LOSS breaks' time -- the owner: no wasted moves: the actions of a line put down for a guess are thrown away; the keys
+    // after this one, the plan kept among them, decide between the two)
+    int guess = !l->o.lives && !l->carried && !l->hold && o->carried && !o->hold && !o->o.dead && carriedSame(o) && diesAt(o) >= NEAR_LOSS * rankSave && diesAt(o) < 1e299;
+    if (fresh || guess) lx = ly = 0;
     else {
       if (!(!l->o.lives && goalLine(o) && !o->o.dead && o->o.lostAt != NOT_ASKED && diesAt(o) >= diesAt(l))) return (cmpKey = __LINE__, (lx ? -1 : 1));
       lx = ly = 1;
@@ -1106,6 +1120,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (finishEightNearer(y, x)) return (cmpKey = __LINE__, 1);
   if (fillChainOverPlain(x, y)) return (cmpKey = __LINE__, -1);
   if (fillChainOverPlain(y, x)) return (cmpKey = __LINE__, 1);
+  //   fill: a line that fires no combo over one that fires a combo and no chain (fillNoComboOver)
+  if (fillNoComboOver(x, y)) return (cmpKey = __LINE__, -1);
+  if (fillNoComboOver(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
   // garbage on the board and the window under two breaks' walks, of two that do not live, both played on, the one that leaves a break
   // in reach once the next block lands (readyNext) goes first where its board played on is lost no more than a break's time sooner --
