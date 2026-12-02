@@ -1269,6 +1269,12 @@ static int ranked(const Read *R, const Found *S) {
   // (NOT WHILE THE GARBAGE TURNS TO PANELS ONTO A FULL BOARD: every garbage cell on the board matched or popping, and the panels with
   // its cells over the life's peak -- there is nothing left to break, and the room a line clears is where those panels go. The window's
   // and the panels' cuts after it still hold: the next block's break is pressed out of what is left)
+  // THE REACH AND NO FLIP AND BACK FIRST: a line either takes out whatever the board never stands as the life the spending cuts below
+  // keep -- a line cut for what it spends where the best that keeps it is one the reach then takes out is a life given up for nothing
+  n = cutAlways(order, n, farForNothing, &reachCut, 28);
+  // NO FLIP AND BACK ACROSS DECISIONS: a line that swaps straight back the two panels the last decision swapped is taken out, whatever
+  // the board
+  n = cutAlways(order, n, undoesLast, &undoCut, 29);
   { int32_t t = turningOnly(decQ.b); turnFull = t > 0 && panelsOn(decQ.b) + t > lifePeakOf(); }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     if (decF.under && !turnFull && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) n = cutAlways(order, n, stallsUnder, &stallCut, 30); }
@@ -1329,10 +1335,6 @@ static int ranked(const Read *R, const Found *S) {
     dearN = 0; for (int i = 0; i < n; i++) dearOrd[dearN++] = order[i];
     n = cutAlways(order, n, dearBreak, &dearCut, 32);
   }
-  n = cutAlways(order, n, farForNothing, &reachCut, 28);
-  // NO FLIP AND BACK ACROSS DECISIONS: a line that swaps straight back the two panels the last decision swapped is taken out, whatever
-  // the board
-  n = cutAlways(order, n, undoesLast, &undoCut, 29);
   // THE WINDOW BACK BEFORE THE TOP (no garbage: the board is lost to its own rise, and saved only by a clear the window has the actions
   // for): a line -- the hold too -- after which the window does not hold a break's walk (BREAK_WALK) again, with the frames to press it
   // (PRESS_FRAMES an action), before its board is lost, leaves a board that cannot save itself; where another line does, it is taken out.

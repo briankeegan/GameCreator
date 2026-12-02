@@ -1532,6 +1532,15 @@ static int compareJudged(const Judge *x, const Judge *y) {
     }
   }
   if (!lx && walkTurns(x, y)) return (cmpKey = __LINE__, (diesAt(y) > diesAt(x) ? 1 : -1));
+  // (A BREAK THAT KEEPS THE BOARD LONGER, before the walk's charge: of two that do not live, the one that breaks garbage the other
+  // leaves and is lost half a break's time later or more on the frame its board is lost (its next moves played, no walk charged) -- the
+  // garbage broken comes off the board for good, the walk to it is the break -- run 9381 combo_storm 6 finish, 336: a 4 beside the
+  // cursor, lost at 311, over a break of 16 cells lost at 401, at 454 played on, the walk charged; the board lost at 686)
+  if (!lx && !x->hold && !y->hold && !x->o.lives && !y->o.lives && !x->o.dead && !y->o.dead && (x->apBroke > 0) != (y->apBroke > 0)) {
+    const Judge *b = x->apBroke > 0 ? x : y, *o = b == x ? y : x;
+    double db = diesAt(b), dn = diesAt(o);
+    if (db >= 0 && dn >= 0 && db < 1e299 && db - dn >= rankSave / 2) return (cmpKey = __LINE__, (b == x ? -1 : 1));
+  }
   if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (neither lives, lost alike, under garbage, the window short) OF TWO BREAKS, THE CHEAPER: the game allows 76 actions in 600 frames, a
   // block lands every 100-150 in factory and a break walks 15-25 -- once the window holds less than three breaks' walks, the break that
