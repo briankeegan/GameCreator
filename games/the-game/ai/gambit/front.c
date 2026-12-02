@@ -45,6 +45,7 @@ typedef struct {
   int32_t ended;               // what ended the line in progress before it (front.c lineEnds; answer.c)
   int32_t nalt, alt[MAXLINE];  // the move in hand: the best line that lives and is no hold, its swaps (0: none)
   int32_t aim;                 // a hold's: where the best line that is no hold begins (answer.c), the cursor walked there (0: none)
+  int32_t guardAll;            // finish them's: every swap of the line tested at the press for a wasted three, the board just shown or not
   double ms, idleMs, closeMs;
 } FAnswer;
 static void postQuestion(FQuestion *q);   // native.c
@@ -121,6 +122,7 @@ static struct {
   // the one before is done)
   int32_t lineN, line[MAXLINE], lineAt[MAXLINE], lineOfId, lineOfPressed, haveLineOf, lineOfSwap, lineOfMoved;   // (lineOfSwap: the answer played a swap; lineOfMoved: that swap was pressed)
   int32_t actsAtSwap;   // (the action count at the last swap pressed: moveBegin)
+  int32_t lineGuardAll, altGuardAll;   // (the answer's guardAll for the line in hand and the move in hand)
   int32_t lineMode, altMode, lineTap, lineKept;   // the mode each was handed under (answer.c modeAt): a line is never pressed into another mode's game
   int32_t lastHold, lastBrk, lastUrgent, havePace;
   int32_t lineWastes;   // the line in hand was played for a three, as the board's save
@@ -639,14 +641,14 @@ static void take(void) {
     if (a.kind == 0 && a.empty) {
       F.st.starved++;
       if (F.nalt && F.altMode != modeAt(at)) F.nalt = 0;
-      if (!F.lineN && F.nalt) { F.lineMode = F.altMode; F.lineTap = 0; F.lineKept = 0; F.lineN = F.nalt; F.lineAsked = F.altAsked; for (int i = 0; i < F.nalt; i++) { F.line[i] = F.alt[i]; F.lineAt[i] = 0; } F.nalt = 0; F.haveLineOf = 0; }
+      if (!F.lineN && F.nalt) { F.lineMode = F.altMode; F.lineGuardAll = F.altGuardAll; F.lineTap = 0; F.lineKept = 0; F.lineN = F.nalt; F.lineAsked = F.altAsked; for (int i = 0; i < F.nalt; i++) { F.line[i] = F.alt[i]; F.lineAt[i] = 0; } F.nalt = 0; F.haveLineOf = 0; }
       if (F.lineN) { if (F.nextAt < at) F.nextAt = at; if (follow()) { F.st.inHand++; continue; } }
       // (and nothing in hand to follow: the keys already planned -- the rest of the line in progress, every swap of it made keys -- are
       // pressed on as they are, never cleared for a hold nobody judged)
       { int planned = 0; for (int32_t t = at; t < at + F.window && !planned; t++) { Planned *p = planOf(t); planned = p && p->bits; }
         if (planned) { F.st.inHand++; continue; } }
     }
-    if (!a.empty) { F.altMode = modeAt(a.at); F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
+    if (!a.empty) { F.altMode = modeAt(a.at); F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
     int kind = a.kind == 1 ? MK_SWAP : a.kind == 2 ? MK_RAISE : MK_HOLD;
     // (A RAISE PUT OFF: nothing pressed until the frame the stack takes it, then the raise held for its rows -- the keys made here, as a
     // raise's are, on the board as it will be then. The questions go on meanwhile, from the frame after this answer's: the wait is the
@@ -704,7 +706,7 @@ static void take(void) {
     memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
     F.lineWastes = a.wastes; F.linePlay = a.play >= 0 ? a.play + 1 : 0;
     unseenOf(F.pBoard);
-    F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineMode = modeAt(a.at); F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
+    F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineMode = modeAt(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
     F.haveLineOf = 1; F.lineOfId = a.id; F.lineOfPressed = 0; F.lineOfSwap = a.kind == 1; F.lineOfMoved = 0;
   }
 }
@@ -1162,7 +1164,9 @@ static int frontFrame(void) {
   // line on -- the truth held -- and its test, the guard's own, said the same)
   int32_t guard = 0;
   int wasted = 0, saves = 1;
-  if ((bits & IN_SWAP & ~F.prevBits) && F.lastReveal >= asked && F.lastReveal > 0) {
+  // (and in finish them every swap of the line, the board shown or not -- the owner: no wasted three, and the judge's chain from a three
+  // whose next link is the line's later swaps is no link the game counts)
+  if ((bits & IN_SWAP & ~F.prevBits) && ((F.lastReveal >= asked && F.lastReveal > 0) || F.lineGuardAll)) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
     if (wasted) saves = threeSaves(t, bits, save);
