@@ -7,6 +7,9 @@
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
 #   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
+#   ./breakpoint.sh [-n RUNS] find CASE BUILD          the breakpoint: the takeover walked back from the loss a second at a time, BUILD
+#                                                      (the one that lost it) playing each RUNS times, to the earliest from which it
+#                                                      loses every run -- the case's T0 (make_case.py)
 # A new case: eval/breakpoints/make_case.py (a live game's replay page, or a gambit-24 game's saved replay). Needs a panel-game checkout (PANEL_GAME, default beside this repo), luajit with luasocket,
 # luafilesystem and lua-utf8, clang and node.
 set -uo pipefail
@@ -19,7 +22,7 @@ JOBS=${BP_JOBS:-2}
 N=4 T0=
 while getopts n:t: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; *) exit 2 ;; esac; done
 shift $((OPTIND - 1))
-[ $# -ge 2 ] || { sed -n '6,10p' "$0"; exit 2; }
+[ $# -ge 2 ] || { sed -n '6,13p' "$0"; exit 2; }
 [ -d "$PANEL/common/engine" ] || { echo "breakpoint: no panel-game checkout at $PANEL (set PANEL_GAME)" >&2; exit 2; }
 command -v luarocks > /dev/null && eval "$(luarocks --lua-version 5.1 path 2> /dev/null)"
 export LUA_PATH="./?.lua;./common/lib/?.lua;${LUA_PATH:-};;" LUA_CPATH="./common/lib/?.so;./common/lib/?/?.so;${LUA_CPATH:-};;"
@@ -94,7 +97,31 @@ window() {
   return $bad
 }
 
+# CASE BUILD -> each takeover a second further back from the loss, RUNS runs of BUILD from it, until one is survived
+findBreak() {
+  local c=$1 b=$2 root lost t i k last=
+  root=$(built "$b" "$c") || return 2
+  lost=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json")
+  mkdir -p "$OUT/$c/find"
+  for ((t = lost - 60; t >= 60; t -= 60)); do
+    T0=$t
+    for i in $(seq 1 "$N"); do
+      playOnce "$root" "$c" "$OUT/$c/find/$t-$i" &
+      while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+    done
+    wait
+    k=$(cat "$OUT/$c/find/$t"-*.txt | grep -c LOST)
+    echo "  from $t: lost $k/$N"
+    [ "$k" = "$N" ] || break
+    last=$t
+  done
+  echo "$c: $b loses every run from ${last:-no takeover at all} (the loss at $lost)"
+  [ -n "$last" ]
+}
+
 case "$1" in
+  find)
+    findBreak "$2" "$3"; exit $? ;;
   check)
     out=$(cd "$PANEL" && BP_REBUILD=1 luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$2.json" 2>&1 | tail -1); code=$?
     echo "$out"; [[ "$out" == *matches* ]] ;;
