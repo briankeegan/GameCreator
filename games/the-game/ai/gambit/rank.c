@@ -1161,7 +1161,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (and never while the line in progress is no worse than when it was played -- carriedSame: living, or lost no sooner -- the owner:
     // a line begun is pressed to its end unless survival needs another; there the plan kept decides, below)
     int keeps = cj && x->carried != y->carried && (cj == x ? py > px : px > py) && ((px > py ? px - py : py - px) < rankSave || carriedSame(cj));
-    if (px != py && !keeps) return (cmpKey = __LINE__, (px > py ? -1 : 1));
+    // (nor the hold before a break on less than a break's time of the guess: under garbage, beside a line that breaks garbage and whose
+    // own board is lost no sooner than the hold's, the hold goes first by its board played on only a break's time later -- the break is
+    // garbage gone, the hold's few frames more are the policy's guess of the same break pressed later)
+    const Judge *hj = x->hold ? x : y->hold ? y : 0, *bj = hj == x ? y : x;
+    double hl = hj == x ? px - py : py - px;
+    int guessed = hj && !bj->hold && decF.under && bj->apBroke > 0 && !bj->o.dead && diesAt(bj) >= diesAt(hj) && hl > 0 && hl < rankSave;
+    if (px != py && !keeps && !guessed) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no
