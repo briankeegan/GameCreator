@@ -802,7 +802,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       const char *why = o->apChainAll > 2 ? "c"
                       : !(o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) ? "t"
                       : !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l"
-                      : !finishReserveKept(o, t) ? "r" : "-";
+                      : !reserveKeptOver(o, t) ? "r" : "-";
       L_s(" k3c=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;
@@ -828,7 +828,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       const Judge *o = order[i], *t = P.line;
       if (o->hold || o->o.dead || !fillChainLine(o) || !(o->apBroke > 0)) continue;
       int32_t keep = cmpKey; compareJudged(t, o);
-      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !modeReserveKept(o, t) ? "r" : "-";
+      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !modeReserveKept(o, t) ? "r" : "-";   // (o breaks: modeReserveKept)
       L_s(" kf3=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;

@@ -381,12 +381,12 @@ static int walkTurns(const Judge *x, const Judge *y) {
 }
 // (THE FINISH'S EIGHT: in finish them, a line that fires an eight or more beside one that does not, lost within a break's time of it or
 // later -- the attack the mode asks, never put after the other for its walk charged or for the line in progress; where it leaves the
-// window its reserve as finishReserveKept says: an eight walked out of the actions the next break is pressed from is a board with no
+// window its reserve as reserveKeptOver says: an eight walked out of the actions the next break is pressed from is a board with no
 // break when the next block lands)
-static int finishReserveKept(const Judge *o, const Judge *t);
+static int reserveKeptOver(const Judge *o, const Judge *t);
 static int finishEightBy(const Judge *e, const Judge *o) {
   if (!finishAsked() || e->hold || e->o.dead || e->apCombo < 8 || e->apChain >= 2 || (o->apCombo >= 8 && o->apChain < 2)) return 0;
-  if (!finishReserveKept(e, o)) return 0;
+  if (!reserveKeptOver(e, o)) return 0;
   if (e->o.lives) return 1;
   if (o->o.lives) return 0;
   double de = diesAt(e), d0 = diesAt(o);
@@ -714,19 +714,20 @@ static int modeReserveKept(const Judge *o, const Judge *t) {
   int a = allowAtLanding(lineWalk(o));
   return a >= BREAK_WALK + 5 || (lineWalk(o) - lineWalk(t) <= WALK_EARN && a >= BREAK_WALK);   // (decide.c OVER_MARGIN)
 }
-// (THE WINDOW A COMBO MAY SPEND OVER A THREE in finish them: its reserve no shorter, or a break's walk and its margin at the next landing --
-// a combo let walk farther than that spends the panels and the actions an eight is made from)
-static int finishReserveKept(const Judge *o, const Judge *t) {
+// (THE WINDOW THE MODE'S LINE MAY SPEND OVER ANOTHER: its reserve no shorter, or a break's walk and its margin at the next landing -- in
+// finish them a combo let walk farther than that spends the panels and the actions an eight is made from, in fill a chain that breaks
+// nothing spends the next break's)
+static int reserveKeptOver(const Judge *o, const Judge *t) {
   return reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5;   // (decide.c OVER_MARGIN)
 }
 // (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo breaks too -- that leaves the
-// window its reserve as finishReserveKept says)
+// window its reserve as reserveKeptOver says)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
   return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 &&
          (o->apBroke > 0 || !(t->apBroke > 0)) &&   // (a three that breaks gives way to a combo that breaks too, however many cells: the life below weighs them)
          (o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) &&   // (never the panels of an eight in the making: TWIN_NEAR swaps off, the combo leaves it no farther)
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         finishReserveKept(o, t);
+         reserveKeptOver(o, t);
 }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
@@ -739,7 +740,7 @@ static int fillNoComboOver(const Judge *o, const Judge *t) {
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         modeReserveKept(o, t);
+         (o->apBroke > 0 ? modeReserveKept(o, t) : reserveKeptOver(o, t));   // (the allowance WALK_EARN wider for a chain that breaks)
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
