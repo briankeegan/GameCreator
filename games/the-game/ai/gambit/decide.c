@@ -581,6 +581,10 @@ static int32_t playedLostOf(const Judge *J, double give) {
   if (lost == NOT_ASKED || lost == FOREVER) return lost;
   return dt + lost;
 }
+static int openingSpends(const Judge *J) {
+  if (!inOpener || decF.under || !J || J->hold || J->apBroke > 0 || pressAllowance < 0) return 0;
+  return allowLeftAt(rankSave, lineWalk(J)) < BREAK_WALK + 5;   // (OVER_MARGIN, below)
+}
 static int32_t noopWaits;   // (swaps of the line played handed on as a wait: a swap and its swap back -- playOf)
 static int32_t putOffCut;   // (clears taken out for blocks that have not landed: the log's)
 static int32_t twoDropped, windowCut;   // (lines taken out as a 2x not taken to three -- the log's)
@@ -2497,8 +2501,11 @@ static Played playOf(const Read *R, int n) {
   }
   // (THE REACH HELD TO THE END: a line put in the order's place after the cut -- a set-up, a plan, a trigger -- keeps to the reach and
   // takes no flip back as the order does: the best line the order kept is played instead, the hold among them)
-  if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line))) {
-    const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i])) in = order[i];
+  // (and THE OPENING'S RESERVE: the window comes back only 600 frames after its first action, so the opening's actions are the first
+  // block's break too -- in the opener, no garbage on the board, a line that breaks none leaves a break's walk and its margin in the window
+  // a break's time from now; openings that spent it to five or under lost 5 of 66 games, the rest 3 of 158)
+  if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line) || openingSpends(P.line))) {
+    const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i]) && !openingSpends(order[i])) in = order[i];
     P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
   }
   P.name = P.line ? P.line->k.play : R->up ? -2 : PLAY_HOLD;   // -2: the raise
