@@ -581,8 +581,13 @@ static int32_t playedLostOf(const Judge *J, double give) {
   if (lost == NOT_ASKED || lost == FOREVER) return lost;
   return dt + lost;
 }
+static const Judge *openHold;   // (the decision's hold, for the opening's reserve: set before it is read)
 static int openingSpends(const Judge *J) {
   if (!inOpener || decF.under || !J || J->hold || J->apBroke > 0 || pressAllowance < 0) return 0;
+  // (only while holding is safe: the hold standing NEAR_LOSS breaks' time, and never over a line that lives beside a hold that does not
+  // -- the reserve is for the garbage to come, never the board's life now)
+  const Judge *H = openHold;
+  if (!H || H->o.dead || (!H->o.lives && diesAt(H) < NEAR_LOSS * rankSave) || (J->o.lives && !H->o.lives)) return 0;
   return allowLeftAt(rankSave, lineWalk(J)) < BREAK_WALK + 5;   // (OVER_MARGIN, below)
 }
 static int32_t noopWaits;   // (swaps of the line played handed on as a wait: a swap and its swap back -- playOf)
@@ -2504,6 +2509,7 @@ static Played playOf(const Read *R, int n) {
   // (and THE OPENING'S RESERVE: the window comes back only 600 frames after its first action, so the opening's actions are the first
   // block's break too -- in the opener, no garbage on the board, a line that breaks none leaves a break's walk and its margin in the window
   // a break's time from now; openings that spent it to five or under lost 5 of 66 games, the rest 3 of 158)
+  openHold = 0; for (int i = 0; i < n && !openHold; i++) if (order[i]->hold) openHold = order[i];
   if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line) || openingSpends(P.line))) {
     const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i]) && !openingSpends(order[i])) in = order[i];
     P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
