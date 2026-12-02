@@ -802,8 +802,21 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       const char *why = o->apChainAll > 2 ? "c"
                       : !(o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) ? "t"
                       : !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l"
-                      : !finishReserveKept(o, t) ? "r" : "-";
+                      : !modeReserveKept(o, t) ? "r" : "-";
       L_s(" k3c=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
+      if (t == carriedJ) L_s(":carry");
+      cmpKey = keep; break;
+    }
+  // (A COMBO THAT BREAKS beside a line that breaks with no combo, in fill: the key that put the combo first over the first such line, the
+  // first clause of rank.c fillNoComboOver it fails -- l its life, r the window, - none: an earlier key decided -- the two's walks, the
+  // window the other leaves at the next landing, and whether the combo is the line in progress)
+  if (n && P.line && P.line == order[0] && rankFill && P.line->apCombo >= 4 && P.line->apChain < 2 && P.line->apBroke > 0)
+    for (int i = 1; i < n; i++) {
+      const Judge *o = order[i], *t = P.line;
+      if (o->hold || o->o.dead || o->apCombo >= 4 || !(o->apBroke > 0)) continue;
+      int32_t keep = cmpKey; compareJudged(t, o);
+      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !modeReserveKept(o, t) ? "r" : "-";
+      L_s(" kfc=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;
     }
