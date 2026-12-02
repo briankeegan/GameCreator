@@ -277,7 +277,7 @@ static int readBoard_(Read *R) {
   // (A THREE IS FOR SURVIVAL in the modes that name what they throw -- the owner: in finish them no three unless it is absolutely
   // necessary; fill always extends and lines up its chains: there every entry the mode asks, breaking garbage or not, comes before the
   // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
-  rankFill = fillN != NOT_ASKED; askedThree = askedAttack0 = -1;
+  rankFill = fillN != NOT_ASKED; rankFillN = fillN; askedThree = askedAttack0 = -1;
   if (R->under && (finishAsked() || rankFill)) {
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;

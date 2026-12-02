@@ -88,7 +88,7 @@ typedef struct {
 } Read;
 // (the decision's list as the order reads it, decide.c read: the index in R->asked of the one rule's three that breaks and of the first
 // entry asked without a break, -1 none; and whether the mode is fill -- decide.c fillList)
-static int32_t askedThree = -1, askedAttack0 = -1, rankFill;
+static int32_t askedThree = -1, askedAttack0 = -1, rankFill, rankFillN;   // (rankFillN: the longest chain the room took, decide.c fillN)
 
 // a sub-key put in at `pos`, the keys from there on after it (one that does not fit is dropped from the end)
 static void tierInsert(Tier *t, int pos, double v) {
@@ -153,7 +153,10 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   // meets the list by its combo)
   int finishCombo = 0;
   if (finishAsked() && m.combo >= 4 && m.chain <= 2) { Made mc = m; mc.chain = 0; finishCombo = fits(&R->list, mc); }
-  if (!lengthens && !finishCombo && !(j ? fitsList(&R->list, m, j, 0) : fits(&R->list, m))) J->outside = 1;
+  // (IN FILL A CHAIN IS A CHAIN where the room takes three at most -- the owner: fill always extends its chains: the enemy full, a chain
+  // of three or more meets the list whatever its length, as a combo does in finish them)
+  int fillChain = rankFill && rankFillN <= 3 && m.chain >= 3;
+  if (!lengthens && !finishCombo && !fillChain && !(j ? fitsList(&R->list, m, j, 0) : fits(&R->list, m))) J->outside = 1;
   // (the opener's chain is never a spend -- the owner: no scenario is worth not throwing large chains at the start: a chain of three or
   // more, the opener in force, is what the panels are for)
   int openerChain = R->rule >= 0 && theTables.r[R->rule].table == 2 && m.chain >= 3;
