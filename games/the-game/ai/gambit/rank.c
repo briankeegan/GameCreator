@@ -282,7 +282,7 @@ static double lostOf(const Judge *x);
 // own life on a break it promises after the next block is a line whose promise is never pressed: r1335 3913-4002, four ready swaps lost
 // at 91 against the hold's 135, each credited 376-405)
 static double rankHoldOwn = -1; static int32_t rankHoldClock = -1;   // (the hold's own loss this decision: markIdle)
-// (A BREAK FOUND BEATS A BREAK PROMISED: under garbage, a line that breaks none of it earns no promise where a line offered beside it
+// (A BREAK FOUND BEATS A BREAK PROMISED: under garbage or with it on its way, a line that breaks none of it earns no promise where a line offered beside it
 // breaks garbage now and its own board is lost later than this line's own -- the promise is a break after the next block, pressed out
 // of a window the break in hand leaves as well. markIdle reads the latest own loss of a breaking line, FOREVER for one that lives)
 static double rankBreakOwn = -1; static int32_t rankBreakClock = -1;
@@ -307,7 +307,7 @@ static int outplaysHold(const Judge *J) {
 static int extCounts(const Judge *x) {
   if (x->hold || x->extLost == NOT_ASKED) return 0;
   if (lostAtOf(x->o.lostAt, 0) < rankSave) return 0;   // (a board lost inside a break's time presses no promise after it)
-  if (decF.under && !(x->apBroke > 0) && rankBreakClock == decQ.b->clock && rankBreakOwn > lostAtOf(x->o.lostAt, 0)) return 0;
+  if ((decF.under || garbageComing()) && !(x->apBroke > 0) && rankBreakClock == decQ.b->clock && rankBreakOwn > lostAtOf(x->o.lostAt, 0)) return 0;   // (garbage on the board or on its way: a break of what lands is a break found)
   if (rankHoldClock != decQ.b->clock || rankHoldOwn < 0) return 1;
   // (and under garbage, a line that breaks none of it earns the promise only where its own board outlives the hold by the time its walk
   // takes -- the owner: no walking far for nothing: r1427, 3750, a cut walked 8 actions among the slabs, lost at 125 as the hold was,
