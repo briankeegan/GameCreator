@@ -1209,7 +1209,10 @@ static int ranked(const Read *R, const Found *S) {
     // (A SAVE THE CHECK COULD NOT ANSWER -- no time left to ask it, or no answer in the time it had: every line that keeps its threes is
     // lost within a break's time and the three lives or is lost later, so the three is the save -- death is never an option. Only a
     // check that answered takes a three out)
-    if (!keeps && !saveOk && (wasteLives || wasteLost >= 0) && !(saveAsked && saveCw >= 0 && saveCk >= 0)) { saveOk = 1; saveBlind = 1; }
+    // (unanswered, a three is the save only where it lives or buys a break's time over every line that keeps its threes -- the owner: a
+    // three only where not doing it would kill it; frames short of a break's time are no life it saves)
+    if (!keeps && !saveOk && (wasteLives || (wasteLost >= 0 && keptLost >= 0 && wasteLost - keptLost >= rankSave) || (wasteLost >= 0 && keptLost < 0)) &&
+        !(saveAsked && saveCw >= 0 && saveCk >= 0)) { saveOk = 1; saveBlind = 1; }
     // (only a three the save confirmed is played: any other line that wastes one goes, the hold always left -- the press guard refuses
     // what the order lets through, a walk spent for nothing)
     // (and never the line in progress begun on its three as the save: the input pressed of it is spent, and taken out now it is spent for
