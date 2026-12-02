@@ -273,6 +273,7 @@ static double lostAtOf(int32_t t, int hold) { return t == FOREVER ? 1e300 : t ==
 #define WALK_FRAMES 8
 #define TWIN_KEY_REACH 12   // (the farthest eight the set-up key 7d reads: an eight within a line's reach)
 #define TWIN_STEP 2   // (swaps nearer an eight that decide between two lines otherwise equal: 7d)
+#define TWIN_NEAR 3   // (an eight in the making: this many swaps off or nearer -- finishEightNearer, finishComboOverThree)
 static int lineWalk(const Judge *J);
 static double lostOf(const Judge *x);
 // THE FRAME THE BOARD IS LOST, as the engine has it -- the line's own loss or its readiness's, no walk charged (lostOf charges the walk:
@@ -706,6 +707,7 @@ static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J
 static int finishComboOverThree(const Judge *o, const Judge *t) {
   return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 &&
          (o->apBroke > 0 || !(t->apBroke > 0)) &&   // (a three that breaks gives way to a combo that breaks too, however many cells: the life below weighs them)
+         (o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) &&   // (never the panels of an eight in the making: TWIN_NEAR swaps off, the combo leaves it no farther)
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
 }
@@ -819,7 +821,6 @@ static int nearerEight(const Judge *a, const Judge *b) {
 // (AN EIGHT KEPT IN THE MAKING -- the owner: an eight is worth far more than a seven: in finish them, a line that fires a combo under eight
 // and breaks nothing goes after one that fires none and leaves a two-column eight TWIN_NEAR swaps away or nearer, TWIN_STEP nearer than
 // the combo leaves it -- the panels the small combo spends are the eight's -- lost no sooner, the window's reserve kept)
-#define TWIN_NEAR 3
 static int finishEightNearer(const Judge *o, const Judge *t) {
   if (!finishAsked() || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apCombo >= 8 || t->apBroke > 0 || t->apChainAll >= 2) return 0;
   if (o->o.twinAfter < 0 || o->o.twinAfter > TWIN_NEAR || (!o->hold && (o->apCombo > 0 || o->apChain > 0))) return 0;
