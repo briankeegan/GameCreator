@@ -820,6 +820,19 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;
     }
+  // (A THREE THAT BREAKS beside a chain of three or more that breaks too, in fill: the key that put the three first over the first such
+  // chain, the first clause of rank.c fillChainOverPlain it fails -- l its life, r the window, - none: an earlier key decided -- the two's
+  // walks, the window the chain leaves at the next landing, and whether the three is the line in progress)
+  if (n && P.line && P.line == order[0] && rankFill && threeLine(P.line) && P.line->apBroke > 0)
+    for (int i = 1; i < n; i++) {
+      const Judge *o = order[i], *t = P.line;
+      if (o->hold || o->o.dead || !fillChainLine(o) || !(o->apBroke > 0)) continue;
+      int32_t keep = cmpKey; compareJudged(t, o);
+      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !modeReserveKept(o, t) ? "r" : "-";
+      L_s(" kf3=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
+      if (t == carriedJ) L_s(":carry");
+      cmpKey = keep; break;
+    }
   // (A HOLD OVER A LATER LOSS: the hold played where a line that is no hold is lost a break's time later or lives -- the key the hold was
   // ranked first by, the two's losses and the line's play)
   if (n && order[0] && order[0]->hold) {
