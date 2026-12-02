@@ -582,12 +582,15 @@ static int breaksFirst(const Judge *J, int lx) { return J->apBroke > 0 && !(lx &
 static int32_t wasteWhy;   // (the test that called the last line a wasted three: 1 its threes, 2 a combo outside, 3 a chain cut short, 4 a lone clear)
 static int wastesThree(const Judge *J) {
   if (J->hold) return 0;
-  // (a line that makes a chain, longer than the board makes alone -- the hold's judging, aloneChain, judged before this is asked, 0
-  // where the chain falling makes no more links -- is links, never a three wasted: lost or not, a line lost is ranked by its loss)
-  if (J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain) return 0;
-  // (any clear of three that breaks nothing and begins no chain, whatever the line breaks after it -- the owner: never a three unless
-  // it follows through; a line dropped before its later break leaves the three made for nothing. A line lost too)
+  // (a line that makes a chain longer than the board makes alone -- the hold's judging, aloneChain, judged before this is asked, 0 where
+  // the chain falling makes no more links -- is links, never a three wasted, where the chain is the mode's (the list's entry it meets) or
+  // the mode is not finish them. In finish them -- the owner: no three unless it is absolutely necessary, none made for a set-up and then
+  // something else done -- a clear of three that breaks nothing and is no link (judge.c threesOf) is wasted whatever the line chains
+  // after it: only a save lets one through)
+  int chains = J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain;
+  if (chains && (J->met >= 0 || !finishAsked())) return 0;
   if (J->o.j.threes > 0) { wasteWhy = 1; return 1; }
+  if (chains) return 0;
   if (comboOutside(J) && !(J->apBroke > 0)) { wasteWhy = 2; return 1; }   // (a combo the mode does not ask for that breaks nothing: the owner, only where the board dies without it)
   if (cutsShort(J) && !(J->apBroke > 0)) { wasteWhy = 3; return 1; }   // (the board's own chain cut short: the three that began it made for nothing -- unless the
   // line breaks more garbage than the board left alone, its chain and all: a break is never a three for nothing, the chain key weighs it)
