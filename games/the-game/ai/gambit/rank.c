@@ -380,9 +380,13 @@ static int walkTurns(const Judge *x, const Judge *y) {
   return (dx > dy) != (lostOf(x) > lostOf(y));
 }
 // (THE FINISH'S EIGHT: in finish them, a line that fires an eight or more beside one that does not, lost within a break's time of it or
-// later -- the attack the mode asks, never put after the other for its walk or for the line in progress)
+// later -- the attack the mode asks, never put after the other for its walk charged or for the line in progress; where it leaves the
+// window its reserve as finishReserveKept says: an eight walked out of the actions the next break is pressed from is a board with no
+// break when the next block lands)
+static int finishReserveKept(const Judge *o, const Judge *t);
 static int finishEightBy(const Judge *e, const Judge *o) {
   if (!finishAsked() || e->hold || e->o.dead || e->apCombo < 8 || e->apChain >= 2 || (o->apCombo >= 8 && o->apChain < 2)) return 0;
+  if (!finishReserveKept(e, o)) return 0;
   if (e->o.lives) return 1;
   if (o->o.lives) return 0;
   double de = diesAt(e), d0 = diesAt(o);
