@@ -1247,7 +1247,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // put before a break in progress, each break's board lost 60 frames or more later than the hold's)
     if (kx != ky) { const Judge *k = kx ? x : y, *d = kx ? y : x;
       int begun = d->carried && !d->hold && d->apBroke > 0;
-      int ok = !begun && (k->hold || (imax(0, k->apBroke) >= imax(0, d->apBroke) && (k->apBroke > 0 || (!clears(k) && !(k->o.j.clearedPanels > 0)))));
+      // (or a break at least half as large that converts more cells for each action it walks -- the owner: efficiency is key: a break of
+      // six for eight actions before one of twelve for twenty-eight that empties the window the next block's break is pressed from)
+      int cheaper = k->apBroke > 0 && d->apBroke > 0 && 2 * k->apBroke >= d->apBroke &&
+                    (double)k->apBroke / imax(1, lineWalk(k)) > (double)d->apBroke / imax(1, lineWalk(d));
+      int ok = !begun && (k->hold || cheaper || (imax(0, k->apBroke) >= imax(0, d->apBroke) && (k->apBroke > 0 || (!clears(k) && !(k->o.j.clearedPanels > 0)))));
       int stands = (diesAt(k) >= rankSave && diesAt(k) < 1e299) || (k->played != NOT_ASKED && (k->played >= FOREVER || k->played >= rankSave));
       if (ok && stands) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
   }
