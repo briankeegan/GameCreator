@@ -229,6 +229,8 @@ jobs:
             out/results.txt
             out/survivor.log
             out/cpu.txt
+            out/replay-*.json.gz
+            out/replay-*.env
           if-no-files-found: warn
           retention-days: 14
 
@@ -242,6 +244,23 @@ jobs:
         with:
           ref: ${{ github.sha }}
           fetch-depth: 1
+      # (THE BREAKPOINT CASES, in the engine the games play: each one's rebuild matches its replay to the loss, and a saved replay rebuilt
+      # to its loss while one changed is caught -- gambit/breakpoint.sh check, gambit/lua/breakpoint.test.lua)
+      - uses: actions/checkout@v4
+        with:
+          repository: briankeegan/panel-game
+          ref: ${{ inputs.panel_ref || '5c6c3231a97c3faad163c5e9bb0d35c53eaf5d4a' }}
+          path: panel-game
+          fetch-depth: 1
+      - name: The breakpoint cases rebuilt
+        timeout-minutes: 15
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=120"
+          for i in 1 2 3; do timeout 240 sudo apt-get $APT update || true; timeout 240 sudo apt-get $APT install -y luajit luarocks liblua5.1-0-dev && break; sleep 10; done
+          for r in luasocket luafilesystem luautf8; do for i in 1 2 3; do timeout 180 luarocks install --local $r --lua-version 5.1 && break; sleep 10; done; done
+          eval "$(luarocks --lua-version 5.1 path)"
+          (cd panel-game && LUA_PATH="./?.lua;./common/lib/?.lua;$LUA_PATH" LUA_CPATH="./common/lib/?.so;./common/lib/?/?.so;$LUA_CPATH" luajit ../games/the-game/ai/gambit/lua/breakpoint.test.lua)
+          for c in games/the-game/ai/eval/breakpoints/*.json; do PANEL_GAME=$PWD/panel-game games/the-game/ai/gambit/breakpoint.sh check "$(basename "$c" .json)" || exit 1; done
       - name: The Gambit of another commit
         if: ${{ inputs.gambit_from != '' }}
         env:

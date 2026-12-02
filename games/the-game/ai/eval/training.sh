@@ -96,7 +96,7 @@ send() { printf '%s\n' "$@" >> "$CMD"; }
 lastscene() { grep -o '^\(ready\|scene\)=.*' "$OUT" | tail -1 | cut -d= -f2; }
 : > "$OUT_DIR/results.txt"
 for g in $(seq 1 "$GAMES"); do
-  : > "$OUT"; : > "$CMD"
+  : > "$OUT"; : > "$CMD"; touch "$OUT_DIR/.game-$g"
   (cd "$PG" && XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp} PA_CMD_FILE="$CMD" PA_OUT_FILE="$OUT" \
      PA_SURVIVOR=1 PA_BOT="$BOT" PA_SURVIVOR_PORT="$PORT" GC_EVAL_DIR="$EVAL" PA_TRAINING_FRAMES="${FRAMES:-10800}" \
      LP_NUM_THREADS=1 exec taskset -c "$MIND_CPUS" timeout $(( MINUTES * 60 )) stdbuf -oL xvfb-run --auto-servernum -s "-screen 0 1280x720x24" \
@@ -127,6 +127,13 @@ for g in $(seq 1 "$GAMES"); do
   while kill -0 $CLIENT 2>/dev/null; do grep -q '^training ' "$OUT" && break; sleep 5; done
   sleep 3; kill "$CLIENT" 2>/dev/null; wait "$CLIENT" 2>/dev/null
   cp "$OUT" "$OUT_DIR/pa_out-$g.txt"
+  # (THE GAME'S REPLAY, as the client saved it when the game ended, and the Gambit settings it played under: a lost game rebuilt exactly
+  # and played again from any frame -- gambit/breakpoint.sh, eval/breakpoints/make_case.py --saved)
+  rp=$(find "${XDG_DATA_HOME:-$HOME/.local/share}" -path '*/replays/*' -name '*.json' -newer "$OUT_DIR/.game-$g" -printf '%T@ %p\n' 2>/dev/null | sort -n | tail -1 | cut -d' ' -f2-)
+  if [ -n "$rp" ]; then
+    gzip -c "$rp" > "$OUT_DIR/replay-$g.json.gz"
+    { echo "PROFILE=${PROFILE:-survivor-profiles/gambit-finish.json}"; env | grep -E '^(GC_GAMBIT_(THEN|FIGHT|BLIND|ENEMY)|GC_STOP_AFTER_HANDOVER)='; } > "$OUT_DIR/replay-$g.env"
+  fi
   r=$(grep -h '^training ' "$OUT" | tail -1); echo "game $g $PATTERN ${r:-no result}" | tee -a "$OUT_DIR/results.txt"
   for i in $(seq 1 20); do [ -s "$OUT_DIR/cpu-$g.txt" ] && break; sleep 1; done
   [ -s "$OUT_DIR/cpu-$g.txt" ] && echo "game $g $(cat "$OUT_DIR/cpu-$g.txt")" | tee -a "$OUT_DIR/results.txt"

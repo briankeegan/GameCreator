@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# A LIVE DEATH'S WINDOW, PLAYED HERE: the game rebuilt from its replay up to the case's t0 (eval/breakpoints/, lua/breakpoint.lua), then
+# each build's Gambit plays the stack to the case's t1 at the game's pace -- about fifteen seconds a run, two runs at a time. A build is
+# a commit (built once into eval/breakpoints/out/builds/) or `here`, this checkout as it stands (rebuilt when a source is newer than
+# its library).
+#   ./breakpoint.sh [-n RUNS] [-t T0] CASE BUILD...   each build plays the window RUNS times (default 4): how many it survived, and
+#                                                      the frame of each loss
+#   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
+#   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
+# A new case: eval/breakpoints/make_case.py (a live game's replay page, or a gambit-24 game's saved replay). Needs a panel-game checkout (PANEL_GAME, default beside this repo), luajit with luasocket,
+# luafilesystem and lua-utf8, clang and node.
+set -uo pipefail
+GAMBIT=$(cd "$(dirname "$0")" && pwd)
+GC=$(cd "$GAMBIT/../../../.." && pwd)
+CASES=$GC/games/the-game/ai/eval/breakpoints
+OUT=$CASES/out
+PANEL=${PANEL_GAME:-$GC/../panel-game}
+JOBS=${BP_JOBS:-2}
+N=4 T0=
+while getopts n:t: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; *) exit 2 ;; esac; done
+shift $((OPTIND - 1))
+[ $# -ge 2 ] || { sed -n '6,10p' "$0"; exit 2; }
+[ -d "$PANEL/common/engine" ] || { echo "breakpoint: no panel-game checkout at $PANEL (set PANEL_GAME)" >&2; exit 2; }
+command -v luarocks > /dev/null && eval "$(luarocks --lua-version 5.1 path 2> /dev/null)"
+export LUA_PATH="./?.lua;./common/lib/?.lua;${LUA_PATH:-};;" LUA_CPATH="./common/lib/?.so;./common/lib/?/?.so;${LUA_CPATH:-};;"
+mkdir -p "$OUT/builds"
+
+profileOf() { python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('profile', 'gambit.json'))" "$CASES/$1.json"; }
+
+# BUILD CASE -> the root of a checkout whose Gambit is built, its words beside it (ROOT.words-PROFILE)
+built() {
+  local b=$1 root lib prof
+  prof=$(profileOf "$2")
+  if [ "$b" = here ]; then
+    root=$GC lib=$GAMBIT/libgambit.so
+    if [ ! -f "$lib" ] || [ -n "$(find "$GAMBIT" \( -name '*.c' -o -name '*.h' \) -newer "$lib" -print -quit)" ]; then
+      "$GAMBIT/build.sh" native > "$OUT/builds/here.build.log" 2>&1 || { echo "breakpoint: here does not build ($OUT/builds/here.build.log)" >&2; return 1; }
+    fi
+    GC_SURVIVOR_PROFILE=$root/games/the-game/ai/eval/survivor-profiles/$prof node "$root/games/the-game/ai/gambit/words.js" > "$OUT/builds/here.words-$prof" 2> "$OUT/builds/here.words.log" || return 1
+    echo "$root"; return
+  fi
+  local sha
+  sha=$(git -C "$GC" rev-parse --verify -q "$b^{commit}") || { echo "breakpoint: no commit $b" >&2; return 1; }
+  root=$OUT/builds/${sha:0:12} lib=$root/games/the-game/ai/gambit/libgambit.so
+  if [ ! -f "$lib" ]; then
+    rm -rf "$root"; git -C "$GC" worktree prune
+    git -C "$GC" worktree add -f --detach "$root" "$sha" > /dev/null 2>&1 || { echo "breakpoint: cannot check out $b" >&2; return 1; }
+    "$root/games/the-game/ai/gambit/build.sh" native > "$root.build.log" 2>&1 || { echo "breakpoint: $b does not build ($root.build.log)" >&2; return 1; }
+  fi
+  [ -s "$root.words-$prof" ] || GC_SURVIVOR_PROFILE=$root/games/the-game/ai/eval/survivor-profiles/$prof node "$root/games/the-game/ai/gambit/words.js" > "$root.words-$prof" 2> "$root.words.log" || return 1
+  echo "$root"
+}
+wordsOf() { [ "$1" = "$GC" ] && echo "$OUT/builds/here.words-$2" || echo "$1.words-$2"; }
+
+# the Gambit settings the case's game played under (a saved game's mode: GC_GAMBIT_THEN and the like), as NAME=VALUE words
+envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
+
+# ROOT CASE LOG -> the window played once; its last line in LOG.txt
+playOnce() {
+  local root=$1 c=$2 log=$3
+  (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
+    GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-2} \
+    luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | tail -1 > "$log.txt")
+}
+
+# CASE BUILD... -> RUNS of each, two at a time; prints a line a build; returns 1 if any run was lost or the rebuild differed
+window() {
+  local c=$1; shift
+  local -a names roots
+  local b r i bad=0 began=$SECONDS
+  for b in "$@"; do r=$(built "$b" "$c") || return 2; names+=("$b"); roots+=("$r"); done
+  mkdir -p "$OUT/$c"
+  for i in $(seq 1 "$N"); do
+    for k in "${!names[@]}"; do
+      playOnce "${roots[$k]}" "$c" "$OUT/$c/${names[$k]//\//_}-$i" &
+      while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
+    done
+  done
+  wait
+  echo "$c from ${T0:-$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['t0'])" "$CASES/$c.json")}, $N runs a build, $((SECONDS - began)) s:"
+  for k in "${!names[@]}"; do
+    local f="$OUT/$c/${names[$k]//\//_}" s=0 lost="" other=""
+    for i in $(seq 1 "$N"); do
+      local line; line=$(cat "$f-$i.txt" 2> /dev/null)
+      case "$line" in
+        *survived*) s=$((s + 1)) ;;
+        *LOST*) lost="$lost $(echo "$line" | grep -o 'at frame [0-9]*' | cut -d' ' -f3)" ;;
+        *) other="$other [$line]" ;;
+      esac
+    done
+    printf '  %-12s survived %d/%d%s%s\n' "${names[$k]}" "$s" "$N" "${lost:+, lost at$lost}" "$other"
+    [ "$s" = "$N" ] || bad=1
+  done
+  return $bad
+}
+
+case "$1" in
+  check)
+    out=$(cd "$PANEL" && BP_REBUILD=1 luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$2.json" 2>&1 | tail -1); code=$?
+    echo "$out"; [[ "$out" == *matches* ]] ;;
+  all)
+    fail=0
+    for f in "$CASES"/*.json; do window "$(basename "$f" .json)" "$2" || fail=1; done
+    exit $fail ;;
+  *)
+    window "$@"; exit 0 ;;
+esac
