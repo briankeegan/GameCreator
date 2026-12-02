@@ -16,6 +16,9 @@ on:
       repeats:
         description: 'Each build plays the window once per entry, a JSON list'
         default: '[1, 2, 3]'
+      t0:
+        description: "The frame Gambit takes the stack over at (empty: the case's t0)"
+        default: ''
       ref:
         description: 'The GameCreator ref holding breakpoint.lua and the case'
         default: 'claude/newsey-game-ask-qa8u5e'
@@ -71,6 +74,7 @@ jobs:
           GC_GAMBIT_LUA: ${{ github.workspace }}/gb/games/the-game/ai/gambit/lua
           GC_GAMBIT_WORDS: ${{ github.workspace }}/gambit.words
           GC_GAMBIT_LOG: ${{ github.workspace }}/out/survivor.log
+          BP_T0: ${{ inputs.t0 }}
         run: |
           mkdir -p out
           eval "$(luarocks --lua-version 5.1 path)"
@@ -80,7 +84,7 @@ jobs:
           set +e
           luajit "$GITHUB_WORKSPACE/gc/games/the-game/ai/gambit/lua/breakpoint.lua" "$GITHUB_WORKSPACE/gc/games/the-game/ai/eval/breakpoints/${{ inputs.case }}.json" | tee ../out/result.txt
           code=${PIPESTATUS[0]}
-          echo "${{ matrix.build }} ${{ matrix.rep }} exit=$code $(tail -1 ../out/result.txt)" > ../out/line.txt
+          echo "${{ matrix.build }} ${{ matrix.rep }} t0=${BP_T0:-case} exit=$code $(tail -1 ../out/result.txt)" > ../out/line.txt
           echo "::notice title=${{ matrix.build }} ${{ matrix.rep }}::$(tail -1 ../out/result.txt)"
           exit 0
       - uses: actions/upload-artifact@v4
