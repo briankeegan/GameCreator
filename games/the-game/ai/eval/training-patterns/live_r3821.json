@@ -1,0 +1,52 @@
+{
+ "name": "live_r3821",
+ "delayBeforeStart": 0,
+ "delayBeforeRepeat": 100000,
+ "attackPatterns": [
+  {
+   "chain": [
+    336,
+    403,
+    498
+   ],
+   "chainEndTime": 589
+  },
+  {
+   "width": 5,
+   "height": 1,
+   "startTime": 403,
+   "metal": false
+  },
+  {
+   "width": 6,
+   "height": 1,
+   "startTime": 498,
+   "metal": false
+  },
+  {
+   "width": 5,
+   "height": 1,
+   "startTime": 719,
+   "metal": false
+  },
+  {
+   "chain": [
+    807,
+    879
+   ],
+   "chainEndTime": 970
+  },
+  {
+   "width": 4,
+   "height": 1,
+   "startTime": 879,
+   "metal": false
+  },
+  {
+   "width": 3,
+   "height": 1,
+   "startTime": 979,
+   "metal": false
+  }
+ ]
+}
