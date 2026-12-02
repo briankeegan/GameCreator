@@ -5,6 +5,10 @@
 --   a game the client saved (ReplayV3, a gambit-24 game's replay-N.json.gz): the engine's own record, our inputs cut at t0 -- the same
 --     game by construction.
 -- Exits 0 survived, 1 lost, 2 the rebuild differs from the replay. BP_REBUILD=1 only rebuilds, to the loss (breakpoint.sh check).
+-- THE GAME TOLD: where the case carries the game's own log (make_case.py: each decision's frame, board, mode, play and line, each swap
+-- pressed and for which decision), Gambit is told at the takeover the line the game had in progress -- the last decision's line, less
+-- the swaps pressed for it by then, in the rows of the board as it stands -- and the opener's state (gn_tell, patched into the builds
+-- breakpoint.sh plays: breakpoint_tell.py), so the decision it makes there is made on the plans the game had.
 -- BP_SHADOW=F (or the case's shadow; under 0, that many frames before t0): Gambit watches the game from frame F to t0 -- asked every frame, at the game's pace, on the boards the game made, while
 -- the recorded keys are pressed -- so it takes over with plans of its own already made (an opener's line in progress, a break begun).
 --
@@ -39,6 +43,49 @@ local SHADOW = not REBUILD and (tonumber(os.getenv("BP_SHADOW") or "") or CASE.s
 if SHADOW and SHADOW < 0 then SHADOW = math.max(1, (tonumber(os.getenv("BP_T0") or "") or CASE.t0) + SHADOW) end
 local socket = require("socket")
 local bot, watchFr, watchAt
+-- (the stack's clock at each row it rose: a logged line names rows of the board it was decided on)
+local risenAt = {}
+local function countRises()
+  local ps = a.panelSource
+  local make = ps.createNewRow
+  ps.createNewRow = function(self, st, row) if st == a then risenAt[#risenAt + 1] = a.clock end; return make(self, st, row) end
+end
+local function risesBy(clock) local n = 0 for _, c in ipairs(risenAt) do if c <= clock then n = n + 1 end end return n end
+-- the line in progress at T0, the opener's state and the frame the opener was played out on, from the case's log (nil: no log)
+local function toldAt(t0)
+  local L = CASE.log
+  if not L or not L.d then return nil end
+  local d, openerAt, sawOpener = nil, 0, false
+  for _, x in ipairs(L.d) do
+    if x[1] > t0 then break end
+    d = x
+    if x[3] == "opener" then sawOpener = true elseif sawOpener and openerAt == 0 then openerAt = x[1] end
+  end
+  if not d then return nil end
+  local frame, q, mode, play, seq = d[1], d[2] or d[1], d[3], d[4], d[5] or ""
+  local rest = {}
+  if play ~= "hold" then
+    local pressed = 0
+    for _, m in ipairs(L.m or {}) do if m[4] == frame and m[1] <= t0 then pressed = pressed + 1 end end
+    local up, i = risesBy(t0) - risesBy(q), 0
+    for r, c in seq:gmatch("(%d+),(%d+)") do i = i + 1; if i > pressed then rest[#rest + 1] = (tonumber(r) + up) * 8 + tonumber(c) end end
+  end
+  local opener = mode ~= "opener" and 0 or (#rest > 0 and 1 or 2)
+  return rest, opener, openerAt, frame, play
+end
+local function tell(t0)
+  local rest, opener, openerAt, frame, play = toldAt(t0)
+  if not rest then return end
+  local ffi = require("ffi")
+  pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock);")
+  local ok, lib = pcall(ffi.load, (os.getenv("GC_GAMBIT_DIR") or ".") .. "/libgambit.so")
+  if not ok or not pcall(function() return lib.gn_tell end) then io.stderr:write("breakpoint: this build cannot be told the game (no gn_tell)\n"); return end
+  local arr = ffi.new("int32_t[?]", math.max(1, #rest))
+  for i, v in ipairs(rest) do arr[i - 1] = v end
+  lib.gn_tell(#rest, arr, opener, openerAt)
+  io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps to press, the opener %s\n", t0, frame, play, #rest,
+    opener == 0 and ("played out at " .. openerAt) or opener == 1 and "on with its line" or "on"))
+end
 local function newBot()
   local here = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
   local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
@@ -73,6 +120,7 @@ local function rebuildSaved()
   match = Match.createFromReplay(ReplayV3.createFromTable(R, false))
   a = match.stacks[us]
   a.is_local = true
+  countRises()
   for _, s in ipairs(match.stacks) do s:setMaxRunsPerFrame(1) end
   match:start()
   pressedBefore = {}
@@ -139,6 +187,7 @@ local function rebuildLive()
   local mode = GameModes.getPreset(GameModes.IDs.ONE_PLAYER_TRAINING)
   match = Match(src, mode.matchRules)
   a = match:createStackWithSettings(LevelPresets.getModern(LEVEL), true, "controller")
+  countRises()
   a:setMaxRunsPerFrame(1)
   local foe = match:createSimulatedStackWithSettings(P)
   foe:setMaxRunsPerFrame(1)
@@ -229,6 +278,7 @@ local T0, T1 = tonumber(os.getenv("BP_T0") or "") or CASE.t0, tonumber(os.getenv
 if T0 and T1 and not first and not REBUILD then
   if bot then bot.ownInputs = true
   else newBot(); for _, k in ipairs(pressedBefore) do bot.inputs:press(k[1], k[2]) end end
+  tell(T0)
   local fr, t0, pressed = T0, socket.gettime(), 0
   while fr < T1 and not a:game_ended() do
     fr = fr + 1

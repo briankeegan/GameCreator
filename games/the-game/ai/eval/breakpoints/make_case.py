@@ -53,9 +53,29 @@ if args and args[0] == '--saved':
     if os.path.exists(lg):
         for line in open(lg, errors='replace'):
             if line.startswith('GAMBITSEED '): env['GC_GAMBIT_SWITCH_SEED'] = line.split()[1]; break
+    # (THE GAME'S OWN LOG, for the takeover's telling (breakpoint.lua tell): each decision -- frame, the board it was judged on, mode,
+    # play, line -- and each swap pressed -- frame, row, column, the decision whose line it was)
+    log = {'d': [], 'm': []}
+    if os.path.exists(lg):
+        import re
+        qs, seen = {}, set()
+        for line in open(lg, errors='replace'):
+            if line.startswith('GAMBITK '):
+                m = re.match(r'GAMBITK (\d+) .* q=(\d+)', line)
+                if m: qs.setdefault(int(m.group(1)), int(m.group(2)))
+        for line in open(lg, errors='replace'):
+            if line.startswith('GAMBITD '):
+                m = re.match(r'GAMBITD (\d+) (.+?) play=(\S+)', line)
+                if not m or int(m.group(1)) in seen: continue
+                f = int(m.group(1)); seen.add(f); sq = re.search(r' seq=(\S+)', line)
+                log['d'].append([f, qs.get(f, f), m.group(2), m.group(3), sq.group(1) if sq else ''])
+            elif line.startswith('GAMBITM '):
+                m = re.match(r'GAMBITM (\d+) (\d+),(\d+) .* q=(-?\d+)', line)
+                if m: log['m'].append([int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))])
+        log['d'].sort(); log['m'].sort()
     # (Gambit watches the ten seconds before the takeover, so it takes over with plans of its own: breakpoint.lua BP_SHADOW)
     case = dict({'game': gid, 'note': note or 'a gambit-24 game, lost at %d' % lost, 'replay': gid + '.replay.json.gz', 'live': build,
-                 'profile': profile, 'env': env, 'shadow': -600}, **window(t0, lost))
+                 'profile': profile, 'env': env, 'shadow': -600, 'log': log}, **window(t0, lost))
 else:
     gid, t0, build = args[0], int(args[1]), args[2]
     note = args[3] if len(args) > 3 else ''
