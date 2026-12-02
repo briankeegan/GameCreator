@@ -42,6 +42,7 @@ local a, match, pressedBefore, viewAt, first
 -- THE BOT, made at the takeover or, with BP_SHADOW, where it starts watching: its window the recorded keys until t0
 local SHADOW = not REBUILD and (tonumber(os.getenv("BP_SHADOW") or "") or CASE.shadow) or nil
 -- (under 0: that many frames before the takeover)
+if SHADOW == 0 then SHADOW = nil end   -- (0: none)
 if SHADOW and SHADOW < 0 then SHADOW = math.max(1, (tonumber(os.getenv("BP_T0") or "") or CASE.t0) + SHADOW) end
 local socket = require("socket")
 -- (Gambit thinking on work, not time -- GC_GAMBIT_FIXED, breakpoint_tell.py: no frame is paced to the wall, the game waits on each answer)

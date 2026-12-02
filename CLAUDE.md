@@ -202,13 +202,14 @@ ways: a tool not listed, or a path listed that doesn't exist.
   `round.lua` and `training.sh` exit outside Actions, and `.claude/hooks/guard-games-on-actions.sh` refuses a command that plays one.
   `node -e "require('.../train.js')"` STARTS A RUN. To answer "is anything
   training", look at Actions, not at `ps`.
-- **A lost game becomes a breakpoint case, replayed from just before it died.** `eval/breakpoints/from_run.sh RUN BUILD` (every
-  game a gambit-24 run lost) or `make_case.py` (a live game's replay page) writes the case; `gambit/breakpoint.sh check ID` proves the
-  rebuild matches the replay. `breakpoint.sh CASE BUILD...` plays the window with Gambit thinking on work, not time, at a runner's rate
-  (1465 units a ms): the same moves every run on any machine, so one run is a verdict, here or on `gambit-breakpoint.yml`. Gambit
-  takes over carrying the line the game was pressing, read off the swaps it made. `breakpoint.sh find CASE BUILD` walks the takeover
-  back from the death a second at a time, to the earliest the losing build still dies from. A case is kept when the losing build loses it; the fix holds when it survives.
-  Two replays at once do not fit this sandbox's memory. `-f 0` plays on the clock, whose verdict is only a runner's.
+- **Every lost game is replayed from just before it died, before any fix and after it.** The routine, in this sandbox, one replay at a
+  time (each holds all four cores): `eval/breakpoints/from_run.sh RUN BUILD` makes a case of each game the run lost (or `make_case.py`
+  for a live game's page) and checks its rebuild; `gambit/breakpoint.sh find CASE BUILD` finds the latest takeover the losing build
+  dies from (about a minute); `breakpoint.sh -t T0 CASE BUILD here` plays the losing build against the fix from there (seconds). A fix
+  is run 28 games only once the case shows the old build dying and the fix living. Gambit thinks on work, not time, at a runner's rate
+  (1465 units a ms): the same moves every run on any machine, so one run is a verdict, here or on `gambit-breakpoint.yml`. It takes
+  over carrying the line the game was pressing, read off the swaps it made, having watched the two seconds before. `-f 0` plays on
+  the clock, whose verdict is only a runner's.
 - **Use the real puzzles**, not hand-built boards: 235 authored puzzles in
   `Puzzles.json`, 84 typed `chain`. Tools: `puzzles.bench.js` (one-swap),
   `puzzles.play.js` (multi-swap), `chain_reach.js`. In that data `8` is

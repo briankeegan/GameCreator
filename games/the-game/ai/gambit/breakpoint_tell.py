@@ -90,6 +90,10 @@ put('ans', '        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare =
     '        { void fixedSliceIn(void); fixedSliceIn(); }   // (breakpoint_tell.py)\n'
     '        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;', 'slice')
 put('nat', '  onGrant(0);', '  onGrant(fixedOn());', 'onGrant')
+# (the readiness handed out beside a decision searched to the decision's deadline: on the clock the next decision takes it back
+# (readyStop) about then; on work, waited for where it is handed out, with no deadline it would be searched whole)
+put('dec', '  readyJobWork = clockWork; readyJobEnd = 0;', '  readyJobWork = clockWork; readyJobEnd = 0;\n  { int fixedOnD(void); if (fixedOnD()) readyJobEnd = clockDue; }   // (breakpoint_tell.py)', 'readyJobEnd')
+src['nat'] += '\nint fixedOnD(void) { return fixedOn(); }   // (breakpoint_tell.py: decide.c asks)\n'
 put('nat', 'double clock_ms(void) { return hostNowMs(); }', """double hostFixedRate(void);
 // (breakpoint_tell.py: the clock on work -- each thread's own: the game's, its frame's start and its work since; Gambit's, its decision's
 // start and its work since (and the jobs it waited on); a job's, when it was handed out and its work since; a slice of the search between

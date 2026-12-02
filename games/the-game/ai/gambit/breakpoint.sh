@@ -10,9 +10,9 @@
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
 #   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
-#   ./breakpoint.sh [-n RUNS] find CASE BUILD          the breakpoint: the takeover walked back from the loss a second at a time, BUILD
-#                                                      (the one that lost it) playing each RUNS times, then over the game's decision
-#                                                      frames in the last second it lived from, to the earliest from which it loses
+#   ./breakpoint.sh [-n RUNS] find CASE BUILD          the breakpoint: the takeover bisected back from the loss, a second at a time,
+#                                                      BUILD (the one that lost it) playing each RUNS times, then over the game's
+#                                                      decision frames in the second it lived from, to the earliest from which it loses
 #                                                      every run -- the case's T0 (make_case.py)
 # A new case: eval/breakpoints/make_case.py (a live game's replay page, or a gambit-24 game's saved replay). Needs a panel-game checkout (PANEL_GAME, default beside this repo), luajit with luasocket,
 # luafilesystem and lua-utf8, clang and node.
@@ -25,7 +25,7 @@ PANEL=${PANEL_GAME:-$GC/../panel-game}
 # (one game at a time, Gambit's four workers, as gambit-24 plays them. On the clock, a death that waits on the time a decision had comes
 # back only on a machine like the one it was lost on; on work (-f), the same on every machine: gambit-breakpoint.yml plays a case on a
 # runner at a runner's rate)
-JOBS=${BP_JOBS:-1}
+JOBS=${BP_JOBS:-1} FJOBS=${BP_FIND_JOBS:-1}
 # (on work at a runner's rate unless told otherwise: gambit-breakpoint.yml on the clock measured a runner's Gambit thread at 1465 units a
 # ms, run 46935682827; a replay there, at 1465 here, and the game lose alike -- run9017_factory_8 at 16887 here, 16882 in the game)
 N= T0= FIXED=${BP_FIXED-1465}
@@ -50,7 +50,7 @@ built() {
   prof=$(profileOf "$2")
   if [ "$b" = here ]; then
     root=$OUT/builds/here src=$OUT/builds/here/games/the-game/ai/gambit lib=$OUT/builds/here/games/the-game/ai/gambit/libgambit.so
-    sum=$(cd "$GAMBIT/.." && find gambit eval/native \( -name '*.c' -o -name '*.h' -o -name '*.lua' -o -name '*.sh' -o -name '*.py' \) -not -path '*/out/*' | sort | xargs cat | sha256sum | cut -c1-16)
+    sum=$(cd "$GAMBIT/.." && find gambit eval/native \( -name '*.c' -o -name '*.h' -o -name '*.lua' -o -name '*.py' \) -not -path '*/out/*' | sort | xargs cat | sha256sum | cut -c1-16)
     if [ ! -f "$lib" ] || [ "$(cat "$root.sum" 2> /dev/null)" != "$sum" ]; then
       rm -rf "$root" && mkdir -p "$root/games/the-game/ai/eval" &&
         cp -a "$GAMBIT" "$root/games/the-game/ai/gambit" && cp -a "$GAMBIT/../eval/native" "$root/games/the-game/ai/eval/native" || return 1
@@ -84,7 +84,7 @@ envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in jso
 playOnce() {
   local root=$1 c=$2 log=$3
   : > "$log.log"   # (GambitNative appends to its log)
-  (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
+  (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 BP_SHADOW=${BP_SHADOW:--120} GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
     GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} GC_GAMBIT_FIXED=$FIXED \
     luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | awk '/^breakpoint: told/ { print } { last = $0 } END { print last }' > "$log.txt")
 }
@@ -102,6 +102,8 @@ window() {
   local c=$1; shift
   local -a names roots
   local b r i bad=0 began=$SECONDS
+  # (played to three seconds past the game's own loss: past it, or dead where the game died -- the run of 28 is the fix's test)
+  export BP_T1=${BP_T1:-$(( $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json") + 180 ))}
   for b in "$@"; do r=$(built "$b" "$c") || return 2; names+=("$b"); roots+=("$r"); done
   mkdir -p "$OUT/$c"
   for i in $(seq 1 "$N"); do
@@ -128,41 +130,67 @@ window() {
   return $bad
 }
 
-# CASE BUILD -> each takeover a second further back from the loss, RUNS runs of BUILD from it, until one is survived; then, between that
-# second and the next, each frame the game made a decision on (the case's log) -- where the game's own decisions were made, the one
-# that lost it among them
+# CASE BUILD -> the breakpoint, searched JOBS takeovers at a time: back from the loss a second, then two, four... until one BUILD
+# survives from; then between that one and the next it loses from, JOBS evenly spaced at a time, to a second apart; then the same over
+# the frames the game made a decision on between them (the case's log) -- where the game's own decisions were made, the one that lost
+# it among them. Each run played to two seconds past the game's own loss: a death is the game's or none.
 findBreak() {
-  local c=$1 b=$2 root lost t i k last= alive=
+  local c=$1 b=$2 root lost
   root=$(built "$b" "$c") || return 2
   lost=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json")
   mkdir -p "$OUT/$c/find"
-  loses() {
-    T0=$1
-    for i in $(seq 1 "$N"); do
-      playOnce "$root" "$c" "$OUT/$c/find/$1-$i" &
-      while [ "$(jobs -rp | wc -l)" -ge "$JOBS" ]; do wait -n; done
-    done
+  # (T... -> each played RUNS times, JOBS at once; prints "T 1" for each lost every run, "T 0" otherwise)
+  probe() {
+    local t i
+    for t in "$@"; do for i in $(seq 1 "$N"); do
+      T0=$t BP_T1=$((lost + 120)) playOnce "$root" "$c" "$OUT/$c/find/$t-$i" &
+      while [ "$(jobs -rp | wc -l)" -ge "$FJOBS" ]; do wait -n; done
+    done; done
     wait
-    k=$(cat "$OUT/$c/find/$1"-*.txt | grep -c LOST)
-    echo "  from $1: lost $k/$N"
-    [ "$k" = "$N" ]
+    for t in "$@"; do
+      local k; k=$(cat "$OUT/$c/find/$t"-*.txt | grep -c LOST)
+      echo "  from $t: lost $k/$N" >&2
+      echo "$t $([ "$k" = "$N" ] && echo 1 || echo 0)"
+    done
   }
-  for ((t = lost - 60; t >= 60; t -= 60)); do
-    loses "$t" || { alive=$t; break; }
-    last=$t
+  # ("T 1|0" lines -> "ALIVE DEAD": the latest takeover it lived from and the next one, every one after it lost from -- the stretch of
+  # deaths that runs to the loss; ALIVE empty where none lived, DEAD then the earliest)
+  edge() { sort -n | awk '{ t[NR] = $1; s[NR] = $2 } END { la = 0; for (i = 1; i <= NR; i++) if (s[i] == 0) la = i; print (la ? t[la] : ""), t[la + 1] }'; }
+  local dead=$((lost - 60)) alive= r pts step t i
+  [ "$(probe "$dead" | cut -d' ' -f2)" = 1 ] || { echo "$c: $b loses every run from no takeover at all (the loss at $lost)"; return 1; }
+  step=120
+  while [ -z "$alive" ] && [ "$dead" -gt 60 ]; do
+    pts=(); t=$dead; for ((i = 0; i < FJOBS; i++)); do t=$((t - step)); [ "$t" -lt 60 ] && t=60; pts+=("$t"); step=$((step * 2)); [ "$t" = 60 ] && break; done
+    r=$( (probe "${pts[@]}"; echo "$dead 1") | edge)
+    alive=${r% *}; dead=${r#* }
   done
-  if [ -n "$alive" ]; then
-    for t in $(python3 -c "
+  # (between: JOBS points evenly spaced, on the second; then on the game's decision frames)
+  narrow() {
+    local grid=$1
+    while [ -n "$alive" ]; do
+      local cand=()
+      if [ "$grid" = s ]; then
+        local n=$(( (dead - alive) / 60 - 1 )); [ "$n" -le 0 ] && break
+        local k=$FJOBS; [ "$n" -lt "$k" ] && k=$n
+        for ((i = 1; i <= k; i++)); do cand+=($(( alive + (dead - alive) * i / (k + 1) / 60 * 60 ))); done
+      else
+        local fr; fr=($(python3 -c "
 import json,sys
 d=json.load(open(sys.argv[1])).get('log', {}).get('d', [])
 lo, hi = int(sys.argv[2]), int(sys.argv[3])
-print(' '.join(str(f) for f in sorted({x[0] for x in d if lo < x[0] < hi}, reverse=True)))" "$CASES/$c.json" "$alive" "${last:-$lost}"); do
-      loses "$t" || break
-      last=$t
+print(' '.join(str(f) for f in sorted({x[0] for x in d if lo < x[0] < hi})))" "$CASES/$c.json" "$alive" "$dead"))
+        [ "${#fr[@]}" = 0 ] && break
+        local k=$FJOBS; [ "${#fr[@]}" -lt "$k" ] && k=${#fr[@]}
+        for ((i = 1; i <= k; i++)); do cand+=("${fr[$(( ${#fr[@]} * i / (k + 1) ))]}"); done
+      fi
+      cand=($(printf '%s\n' "${cand[@]}" | sort -nu))
+      r=$( (echo "$alive 0"; probe "${cand[@]}"; echo "$dead 1") | edge)
+      [ "$r" = "$alive $dead" ] && break
+      alive=${r% *}; dead=${r#* }
     done
-  fi
-  echo "$c: $b loses every run from ${last:-no takeover at all} (the loss at $lost)"
-  [ -n "$last" ]
+  }
+  narrow s; narrow d
+  echo "$c: $b loses every run from $dead (the loss at $lost)"
 }
 
 case "$1" in

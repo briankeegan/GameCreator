@@ -37,8 +37,11 @@ if args and args[0] == '--saved':
     src, gid, t0, build = args[1], args[2], int(args[3]), args[4]
     note = args[5] if len(args) > 5 else ''
     rp = os.path.join(here, gid + '.replay.json.gz')
-    shutil.copyfile(src, rp)
-    d = json.load(gzip.open(rp))
+    # (kept without its displayHistory -- the replay viewer's frames, nine tenths of it, which the rebuild never reads and the rebuild's
+    # JSON decoder spends seconds on)
+    d = json.load(gzip.open(src))
+    d.pop('displayHistory', None)
+    with gzip.open(rp, 'wt') as f: json.dump(d, f, separators=(',', ':'))
     us = next(i for i, s in enumerate(d['stacks']) if s['stackType'] == 1)
     lost = len(inputs(d['stacks'][us]['inputs']))
     env, profile = {}, 'gambit.json'
