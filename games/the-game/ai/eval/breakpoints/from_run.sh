@@ -2,9 +2,9 @@
 # EVERY GAME A RUN LOST, AS A BREAKPOINT CASE AT ITS BREAKPOINT.
 #   ./from_run.sh RUN_NUMBER BUILD
 # For a gambit-24 run (its own games and any played again as "Gambit 28, a game for <run>"): each lost game's replay, uploaded beside
-# it (replay-N.json.gz, replay-N.env), fetched; a case made of it here (make_case.py --saved, named run<NUMBER>_<game>); then BUILD --
-# the build the run played -- played back from the loss (../../gambit/breakpoint.sh find) and the case's T0 set to the earliest
-# takeover it loses every run from. A game it never loses from is left at the loss and said so. Needs GITHUB_TOKEN with Actions read.
+# it (replay-N.json.gz, replay-N.env), fetched; a case made of it here (make_case.py --saved, named run<NUMBER>_<game>), its takeover
+# a second before the loss, and its rebuild checked against the replay. Its breakpoint -- the earliest takeover BUILD, the build the
+# run played, loses from -- is found on a runner: gambit-breakpoint.yml with `find` and `fixed`. Needs GITHUB_TOKEN with Actions read.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 num=${1:?RUN_NUMBER} build=${2:?BUILD}
@@ -36,13 +36,7 @@ for g in $lostGames; do
   python3 "$here/make_case.py" --saved "$d/replay-1.json.gz" "$name" -60 "$build" > /dev/null || continue
   lost=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$here/$name.json")
   "$here/../../gambit/breakpoint.sh" check "$name" | grep -q matches || { echo "$name: the rebuild does not match its replay"; continue; }
-  t0=$("$here/../../gambit/breakpoint.sh" -n 2 find "$name" "$build" | tail -1 | grep -o 'from [0-9]*' | cut -d' ' -f2)
-  if [ -n "$t0" ]; then
-    python3 "$here/make_case.py" --saved "$d/replay-1.json.gz" "$name" "$t0" "$build" > /dev/null
-    echo "$name: lost at $lost; $build loses every run from $t0"
-  else
-    echo "$name: lost at $lost; $build never lost from a second before it -- left at $((lost - 60))"
-  fi
+  echo "$name: lost at $lost; taken over from $((lost - 60))"
   made=$((made + 1))
 done
 echo "run #$num: $made cases made"
