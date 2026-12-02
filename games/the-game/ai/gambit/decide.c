@@ -2514,9 +2514,16 @@ static Played playOf(const Read *R, int n) {
   // block's break too -- in the opener, no garbage on the board, a line that breaks none leaves a break's walk and its margin in the window
   // a break's time from now; openings that spent it to five or under lost 5 of 66 games, the rest 3 of 158)
   openHold = 0; for (int i = 0; i < n && !openHold; i++) if (order[i]->hold) openHold = order[i];
+  // (but never for a line lost a break's time sooner -- the owner: it prefers not dying: the reach and the reserve are the order's
+  // preferences, and a line in their place that the cut line outlives (rank.c outlives) -- the hold where none is left -- trades the
+  // board's life for them: fill 9397 (run 8784) factory 8, 9458, a survival line lost at 367 that walked 20 of the 23 actions left cut
+  // for a level line lost at 36, the board lost at 9517)
   if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line) || openingSpends(P.line))) {
     const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i]) && !openingSpends(order[i])) in = order[i];
-    P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
+    const Judge *after = in ? in : openHold;
+    if (!(after && !P.line->o.dead && outlives(P.line, after))) {
+      P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
+    }
   }
   P.name = P.line ? P.line->k.play : R->up ? -2 : PLAY_HOLD;   // -2: the raise
   for (int i = 0; i < n; i++) if (order[i]->o.lives) P.nlive++;
