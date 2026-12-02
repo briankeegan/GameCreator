@@ -48,8 +48,14 @@ if args and args[0] == '--saved':
             k, _, v = line.strip().partition('=')
             if k == 'PROFILE': profile = os.path.basename(v)
             elif k and v: env[k] = v
+    # (switching's seed, as the game logged it -- GAMBITSEED in the survivor.log beside the replay: its modes played again)
+    lg = os.path.join(os.path.dirname(src), 'survivor.log')
+    if os.path.exists(lg):
+        for line in open(lg, errors='replace'):
+            if line.startswith('GAMBITSEED '): env['GC_GAMBIT_SWITCH_SEED'] = line.split()[1]; break
+    # (Gambit watches the ten seconds before the takeover, so it takes over with plans of its own: breakpoint.lua BP_SHADOW)
     case = dict({'game': gid, 'note': note or 'a gambit-24 game, lost at %d' % lost, 'replay': gid + '.replay.json.gz', 'live': build,
-                 'profile': profile, 'env': env}, **window(t0, lost))
+                 'profile': profile, 'env': env, 'shadow': -600}, **window(t0, lost))
 else:
     gid, t0, build = args[0], int(args[1]), args[2]
     note = args[3] if len(args) > 3 else ''

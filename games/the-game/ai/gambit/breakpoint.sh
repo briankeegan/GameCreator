@@ -61,6 +61,7 @@ envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in jso
 # ROOT CASE LOG -> the window played once; its last line in LOG.txt
 playOnce() {
   local root=$1 c=$2 log=$3
+  : > "$log.log"   # (GambitNative appends to its log)
   (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
     GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-2} \
     luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | tail -1 > "$log.txt")

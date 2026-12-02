@@ -22,6 +22,7 @@ int hostIdleThread(void *(*fn)(void *), const char *name);
 int hostOpenLog(const char *path);
 void hostLog(const char *s);
 void hostLogFlush(void);
+unsigned hostSwitchSeed(unsigned drawn);   // (host.c: GC_GAMBIT_SWITCH_SEED's, else the one drawn)
 int hostHeapMB(void); int hostRssMB(void); int hostIsolate(char *names, int cap);
 int snprintf(char *s, unsigned long n, const char *fmt, ...);
 int strncmp(const char *a, const char *b, unsigned long n);
@@ -430,7 +431,9 @@ void gn_match(void) {
   isolate();
   lastClock = NUL;
   frontNew(gnReaction, gnAhead, gnGap, gnJitter);
-  gb_switch_game((uint32_t)clock_ms());
+  // (switching's schedule drawn from the clock, or from GC_GAMBIT_SWITCH_SEED: the seed logged, so a game is replayed with its modes --
+  // gambit/breakpoint.sh)
+  { uint32_t seed = hostSwitchSeed((uint32_t)clock_ms()); gb_switch_game(seed); char l[48]; snprintf(l, sizeof l, "GAMBITSEED %u", seed); flog(l); }
   // (the frame clock and the closing times are this game's: the last game's slowest closings would cut this one's decisions short)
   nclose = 0; frameCounter = 0; gapEnd = 0; gapLogged = 0;
   __atomic_store_n(&gameFrame, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&gameBurst, 0, __ATOMIC_SEQ_CST); dueFrame = 0;

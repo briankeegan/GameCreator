@@ -2221,8 +2221,12 @@ static Played playOf(const Read *R, int n) {
   // (THE OPENER'S PLAN IS NOT PUT DOWN FOR A LATER LOSS -- the owner: nothing stops the opener's chain but survival: the plan in progress,
   // as judged still a chain of OPENER_LEAST or more and its board not lost while it is pressed, is played over any line ranked above it
   // for a loss after it -- what comes after the chain is the next decision's, and its stop time is the board's)
+  // (but not with garbage on the board, as the line in progress below: there the opener's line competes as every line does -- the owner:
+  // breaking garbage is super important -- switching 413 (run 8751) large_garbage 5, 341: the slab landed, the chain lost at 344 kept over
+  // a break of 6 lost at 439, the board lost at 422)
   opKept = 0;
-  if (opLineOn && carriedJ && carriedJ->carried && P.line != carriedJ && !carriedJ->o.dead && carriedJ->apChainAll >= OPENER_LEAST && !R->up && !opFalling) {
+  if (opLineOn && carriedJ && carriedJ->carried && P.line != carriedJ && !carriedJ->o.dead && carriedJ->apChainAll >= OPENER_LEAST && !R->up && !opFalling &&
+      !decF.under) {
     P.line = P.top = carriedJ; P.wait = 0; P.deferred = 0; opKept = 1;
   }
   if (opLineOn && !(carryHeld() && P.line && P.line->carried)) opLineOn = 0;
