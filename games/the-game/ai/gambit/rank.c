@@ -706,17 +706,9 @@ static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEne
 // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
 // clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
 static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
-// (THE WINDOW FILL'S LINE MAY SPEND OVER THE OTHER: its reserve no shorter, a break's walk and its margin at the next landing, or a
-// walk at most WALK_EARN more than the other's that keeps a break's walk at the next landing -- the actions it walks more are the next
-// break's only where they leave it less than its walk)
-static int modeReserveKept(const Judge *o, const Judge *t) {
-  if (pressAllowance < 0 || reserveShort(o) <= reserveShort(t)) return 1;
-  int a = allowAtLanding(lineWalk(o));
-  return a >= BREAK_WALK + 5 || (lineWalk(o) - lineWalk(t) <= WALK_EARN && a >= BREAK_WALK);   // (decide.c OVER_MARGIN)
-}
 // (THE WINDOW THE MODE'S LINE MAY SPEND OVER ANOTHER: its reserve no shorter, or a break's walk and its margin at the next landing -- in
-// finish them a combo let walk farther than that spends the panels and the actions an eight is made from, in fill a chain that breaks
-// nothing spends the next break's)
+// finish them a combo let walk farther than that spends the panels and the actions an eight is made from, in fill the actions the next
+// break is pressed from)
 static int reserveKeptOver(const Judge *o, const Judge *t) {
   return reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5;   // (decide.c OVER_MARGIN)
 }
@@ -731,16 +723,16 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
 }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
-// lost no more than a break's time sooner, the window's reserve kept as modeReserveKept says)
+// lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
 static int fillNoComboOver(const Judge *o, const Judge *t) {
   if (!rankFill || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apChain >= 2) return 0;
   if (!o->hold && o->apCombo >= 4) return 0;
   if (t->apBroke > 0 && !(o->apBroke > 0)) return 0;   // (a combo that breaks gives way to a line that breaks too, however many cells: the life below weighs them)
-  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || modeReserveKept(o, t));
+  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         (o->apBroke > 0 ? modeReserveKept(o, t) : reserveKeptOver(o, t));   // (the allowance WALK_EARN wider for a chain that breaks)
+         reserveKeptOver(o, t);
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
