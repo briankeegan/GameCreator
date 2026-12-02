@@ -202,11 +202,13 @@ ways: a tool not listed, or a path listed that doesn't exist.
   `round.lua` and `training.sh` exit outside Actions, and `.claude/hooks/guard-games-on-actions.sh` refuses a command that plays one.
   `node -e "require('.../train.js')"` STARTS A RUN. To answer "is anything
   training", look at Actions, not at `ps`.
-- **A lost game becomes a breakpoint case, played again on a runner.** `eval/breakpoints/make_case.py` (a live game's replay page)
-  or `eval/breakpoints/from_run.sh RUN BUILD` (every game a gambit-24 run lost) writes the case; `gambit/breakpoint.sh check ID`
-  proves the rebuild matches the replay. `gambit-breakpoint.yml` plays it from T0 with the build that lost it and the fix, a few runs
-  each, on one runner like the games' -- Gambit told the game's own plans at the takeover. A case is kept when the losing build
-  loses it; the fix holds when it survives. The sandbox times nothing like a runner, so the verdict is never taken here.
+- **A lost game becomes a breakpoint case, replayed from just before it died.** `eval/breakpoints/from_run.sh RUN BUILD` (every
+  game a gambit-24 run lost) or `make_case.py` (a live game's replay page) writes the case; `gambit/breakpoint.sh check ID` proves the
+  rebuild matches the replay. `breakpoint.sh CASE BUILD...` plays the window with Gambit thinking on work, not time, at a runner's rate
+  (1465 units a ms): the same moves every run on any machine, so one run is a verdict, here or on `gambit-breakpoint.yml`. Gambit
+  takes over carrying the line the game was pressing, read off the swaps it made. `breakpoint.sh find CASE BUILD` walks the takeover
+  back from the death a second at a time, to the earliest the losing build still dies from. A case is kept when the losing build loses it; the fix holds when it survives.
+  Two replays at once do not fit this sandbox's memory. `-f 0` plays on the clock, whose verdict is only a runner's.
 - **Use the real puzzles**, not hand-built boards: 235 authored puzzles in
   `Puzzles.json`, 84 typed `chain`. Tools: `puzzles.bench.js` (one-swap),
   `puzzles.play.js` (multi-swap), `chain_reach.js`. In that data `8` is

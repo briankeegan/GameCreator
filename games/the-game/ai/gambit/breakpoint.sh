@@ -3,10 +3,10 @@
 # each build's Gambit plays the stack to the case's t1 at the game's pace -- about fifteen seconds a run. A build is
 # a commit (built once into eval/breakpoints/out/builds/) or `here`, this checkout as it stands (rebuilt when a source is newer than
 # its library).
-#   ./breakpoint.sh [-n RUNS] [-t T0] [-f RATE] CASE BUILD...   each build plays the window RUNS times (default 4): how many it survived,
-#                                                      -f: every thread's clock the work it did, RATE units a millisecond -- the same
-#                                                      moves every run on any machine (breakpoint_tell.py; a run on the clock prints
-#                                                      this machine's RATE); and
+#   ./breakpoint.sh [-n RUNS] [-t T0] [-f RATE] CASE BUILD...   each build plays the window RUNS times: how many it survived,
+#                                                      every thread's clock the work it did, RATE units a millisecond (default a
+#                                                      runner's, 1465) -- the same moves every run on any machine, so one run
+#                                                      (breakpoint_tell.py); -f 0: the clock, four runs, this machine's rate printed; and
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
 #   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
@@ -25,8 +25,12 @@ PANEL=${PANEL_GAME:-$GC/../panel-game}
 # back only on a machine like the one it was lost on; on work (-f), the same on every machine: gambit-breakpoint.yml plays a case on a
 # runner at a runner's rate)
 JOBS=${BP_JOBS:-1}
-N=4 T0= FIXED=${BP_FIXED:-}
+# (on work at a runner's rate unless told otherwise: gambit-breakpoint.yml on the clock measured a runner's Gambit thread at 1465 units a
+# ms, run 46935682827; a replay there, at 1465 here, and the game lose alike -- run9017_factory_8 at 16887 here, 16882 in the game)
+N= T0= FIXED=${BP_FIXED-1465}
 while getopts n:t:f: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; f) FIXED=$OPTARG ;; *) exit 2 ;; esac; done
+[ "$FIXED" = 0 ] && FIXED=
+N=${N:-$([ -n "$FIXED" ] && echo 1 || echo 4)}
 shift $((OPTIND - 1))
 [ $# -ge 2 ] || { sed -n '6,13p' "$0"; exit 2; }
 [ -d "$PANEL/common/engine" ] || { echo "breakpoint: no panel-game checkout at $PANEL (set PANEL_GAME)" >&2; exit 2; }
