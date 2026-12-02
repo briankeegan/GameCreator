@@ -1109,24 +1109,20 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // line that is no chain, is necessary.
   //   finish them: a combo the list asks over a line whose clears are threes;
   //   fill: a line that extends or lines up a chain of three or more, or meets a chain the room takes, over one that is none
-  // (none of them puts down the line in progress still as good as when it was played -- the owner: no wasted moves: its swaps pressed are
-  // thrown away with it; the eight alone does, worth far more than the swaps)
-  #define MODE_OVER(f, o, t) (f(o, t) && !((t)->carried && !(t)->hold && carriedSame(t)))
-  if (MODE_OVER(finishComboOverThree, x, y)) return (cmpKey = __LINE__, -1);
-  if (MODE_OVER(finishComboOverThree, y, x)) return (cmpKey = __LINE__, 1);
+  if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   //   finish them: an eight or more -- the list's first, worth far more than a seven -- over a line that makes less, where it lives as
   //   the other does or is lost no more than a break's time sooner (finishEightBy)
   if (finishEightBy(x, y)) return (cmpKey = __LINE__, -1);
   if (finishEightBy(y, x)) return (cmpKey = __LINE__, 1);
   //   finish them: an eight kept in the making over a smaller combo that breaks nothing (finishEightNearer)
-  if (MODE_OVER(finishEightNearer, x, y)) return (cmpKey = __LINE__, -1);
-  if (MODE_OVER(finishEightNearer, y, x)) return (cmpKey = __LINE__, 1);
-  if (MODE_OVER(fillChainOverPlain, x, y)) return (cmpKey = __LINE__, -1);
-  if (MODE_OVER(fillChainOverPlain, y, x)) return (cmpKey = __LINE__, 1);
+  if (finishEightNearer(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishEightNearer(y, x)) return (cmpKey = __LINE__, 1);
+  if (fillChainOverPlain(x, y)) return (cmpKey = __LINE__, -1);
+  if (fillChainOverPlain(y, x)) return (cmpKey = __LINE__, 1);
   //   fill: a line that fires no combo over one that fires a combo and no chain (fillNoComboOver)
-  if (MODE_OVER(fillNoComboOver, x, y)) return (cmpKey = __LINE__, -1);
-  if (MODE_OVER(fillNoComboOver, y, x)) return (cmpKey = __LINE__, 1);
-  #undef MODE_OVER
+  if (fillNoComboOver(x, y)) return (cmpKey = __LINE__, -1);
+  if (fillNoComboOver(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
   // garbage on the board and the window under two breaks' walks, of two that do not live, both played on, the one that leaves a break
   // in reach once the next block lands (readyNext) goes first where its board played on is lost no more than a break's time sooner --
