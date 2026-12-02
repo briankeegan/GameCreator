@@ -37,9 +37,21 @@ if 'static int carryInto(Carry *C' not in src['dec']:
     sys.exit(1)
 put('dec', RANKED, 'static void toldInto(const Read *R);   // (breakpoint_tell.py)\n' + RANKED, 'ranked')
 put('dec', CARRIED, '    toldInto(R);\n' + CARRIED, 'carriedCand')
+READ = 'static int readBoard_(Read *R) {\n'
+put('dec', READ, 'static void toldState(void);   // (breakpoint_tell.py)\n' + READ + '  toldState();\n', 'readBoard_')
 src['dec'] += '''
-// (breakpoint_tell.py: the line told at a replay's takeover, carried by the decision after it as the game carried it)
-static int32_t toldN = -1, toldSeq[MAXLINE];
+// (breakpoint_tell.py: the line told at a replay's takeover, carried by the decision after it as the game carried it; and the opener's
+// state, put in force by the first decision begun after the telling -- one already thinking when it was told ends as it would have)
+static int32_t toldN = -1, toldSeq[MAXLINE], toldPend, toldOpener, toldOpenerAt;
+static void toldState(void) {
+  if (!__atomic_exchange_n(&toldPend, 0, __ATOMIC_SEQ_CST)) return;
+  // (the opener played out: the mode after it in force, as the opener's end puts it; on with its line: that line the opener's)
+  if (toldOpener == 0) { openerOver = 1; openerAt = toldOpenerAt;
+    if (nswitch && modeRule < 0) modeRule = modeAt(0);
+    int ni = modeRule >= 0 && thenRule >= 0 ? namedRule(modeRule) : -1;
+    if (thenRule >= 0 && ((ni >= 0 && theTables.r[ni].table == 2) || modeRule < 0)) modeRule = thenRule; }
+  else if (toldOpener == 1) opLineOn = 1;
+}
 static void toldInto(const Read *R) {
   int n = toldN; toldN = -1;
   if (n < 0) return;
@@ -48,16 +60,26 @@ static void toldInto(const Read *R) {
   Cand c; static Judge J;
   if (!candOf(&c, PLAY_CARRY, toldSeq, n, -1, 0) || !judgeCand(R, &c, &J)) return;
   carryInto(&theCarry, R, &J, -1, 0);
+  if (toldOpener == 1) for (int i = 0; i < theTables.n; i++) if (theTables.r[i].table == 2) { theCarry.rule = i; break; }
 }
 '''
 src['nat'] += '''
 // (breakpoint_tell.py: the game told at a replay's takeover -- the line in progress, the opener's state)
-void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock) {
+void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock) {
   dropAll();   // (whatever was planned or asked before: the line carried is the game's)
   toldN = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
   for (int i = 0; i < toldN; i++) toldSeq[i] = seq[i];
-  if (opener == 0) { openerOver = 1; openerAt = openerAtClock; }
-  else if (opener == 1) opLineOn = 1;
+  toldOpener = opener; toldOpenerAt = openerAtClock;
+  // (and the line handed to the frame loop as the game's had it, each swap keyed from the frame it was judged from, pressed on while the
+  // next decision thinks; that decision carries what is left of it, the swaps pressed by its frame skipped -- the line in progress:
+  // lineFrom -1, the told carry's id)
+  if (toldN > 0) {
+    F.lineN = toldN; for (int i = 0; i < toldN; i++) { F.line[i] = toldSeq[i]; F.lineAt[i] = at ? at[i] : 0; }
+    F.haveLineOf = 1; F.lineOfId = -1; F.lineOfPressed = 0; F.lineOfSwap = 0; F.lineOfMoved = 0;
+    F.lineMode = modeAt(F.truth ? F.truth->clock + 1 : 0); F.lineGuardAll = 0; F.lineTap = 0; F.lineKept = 1; F.lineAsked = F.now;
+    F.lineWastes = 0; F.linePlay = PLAY_CARRY + 1;
+  }
+  __atomic_store_n(&toldPend, 1, __ATOMIC_SEQ_CST);
 }
 '''
 

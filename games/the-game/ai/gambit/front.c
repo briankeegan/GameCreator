@@ -134,7 +134,7 @@ static struct {
   int32_t oppHas, oppOut, oppTop, oppStop;
   int32_t toppedNow;
   // the attacks made, read off the board as it is shown
-  int32_t chainMax, pendCombo[16], npendCombo, pendThree, pendThreeAlone, pendSave, matchedIds[MAXROWS * W], nmatched, swapSince;
+  int32_t chainMax, pendCombo[16], npendCombo, pendThree, pendThreeAlone, pendSave, pendLogWaits, matchedIds[MAXROWS * W], nmatched, swapSince;   // (pendLogWaits: the three logged is a swap's, waiting for its line's break)
   // the swaps pressed still followed, the garbage cells matched last frame, and the cursor where it was and whether it was walked
   MoveOpen moves[MOVE_OPEN]; int32_t nmoves, gMatched, curRowWas, curColWas, curWalked;
   int32_t unseenIds[MAXROWS * W], nunseen;   // (the panels whose colours the plan in force was made without: revealClears)
@@ -589,6 +589,9 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   q.noRaise = F.askNoRaise;
   q.threeOwed = 0;
   for (int i = 0; F.haveLineOf && i < F.nw3; i++) if (F.now < F.w3[i].until && sameLine(F.w3[i].lid, F.lineOfId + 1)) q.threeOwed = 1;
+  // (and the line in progress played for its threes -- on its way to a break, or as the save -- begun by the frame asked for: its first
+  // swap pressed or planned before it. The board asked on has the three made, or on its way, whatever frame it pops on)
+  if (F.haveLineOf && F.lineOfSwap && F.lineWastes && !moveOffBy(at)) q.threeOwed = 1;
   q.holdLeft = hl; q.holdStarted = hs; q.narr = F.pNarr; memcpy(q.arr, F.pArr, sizeof(Arrival) * (unsigned long)F.pNarr);
   { int32_t prev = F.prevBits; q.nages = 0; q.window = F.window;
     for (int i = 0; i < F.npress && q.nages < 512; i++) if (at - F.pressFrames[i] < F.window) q.ages[q.nages++] = at - F.pressFrames[i];
@@ -855,7 +858,8 @@ static void countAttacks(const Board *b) {
   if (cc >= 2) { F.pendThree = F.pendThreeAlone = F.pendSave = 0; F.pendLog[0] = 0; threesOpenDrop(); }
   threesDue(b->clock);
   if (cc == 0 && (F.pendThree || F.pendThreeAlone || F.pendSave) && !hasActivePanels((Board *)b)) {
-    if (threesSettle(F.pendLog)) F.pendLog[0] = 0;
+    // (a swap's three waiting for its line's break is logged when it is counted wasted, threesDue: one no record took has gone through)
+    if (threesSettle(F.pendLog) || F.pendLogWaits) F.pendLog[0] = 0;
     F.st.wastedAlone += F.pendThreeAlone; F.st.saved += F.pendSave; F.pendThree = F.pendThreeAlone = F.pendSave = 0;
     if (F.pendLog[0] && F.loggedWasted < 400) {
       flog(F.pendLog);
@@ -885,7 +889,7 @@ static void countAttacks(const Board *b) {
         static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
         for (int d = 0; d < 4; d++) { int rr = r + DR[d], cc2 = c + DC[d]; if (rr >= 1 && rr < b->nrows && cc2 >= 1 && cc2 <= W && b->p[rr][cc2].f[ISGARBAGE]) touch = 1; }
       }
-      F.pendSwapAt = bySwap ? F.matchAt : -1;
+      F.pendSwapAt = bySwap ? F.matchAt : -1; F.pendLogWaits = bySwap && !F.matchSave;
       if (k < (int)sizeof F.pendLog) snprintf(l + k, sizeof F.pendLog - (unsigned long)k, " by=%s swapAt=%d after=%d touch=%d save=%d guard=%d", bySwap ? "swap" : "alone", bySwap ? F.matchAt : -1, bySwap ? F.matchAfter : -1, touch, bySwap && F.matchSave ? 1 : 0, bySwap ? F.matchGuard : -1);
     }
   }

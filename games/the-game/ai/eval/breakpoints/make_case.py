@@ -56,8 +56,10 @@ if args and args[0] == '--saved':
     if os.path.exists(lg):
         for line in open(lg, errors='replace'):
             if line.startswith('GAMBITSEED '): env['GC_GAMBIT_SWITCH_SEED'] = line.split()[1]; break
-    # (THE GAME'S OWN LOG, for the takeover's telling (breakpoint.lua tell): each decision -- frame, the board it was judged on, mode,
-    # play, line, the ms it took -- and each swap pressed -- frame, row, column, the decision whose line it was)
+    # (THE GAME'S OWN LOG, for the takeover's telling (breakpoint.lua tell): each decision -- frame, the board it was judged on, mode
+    # ("opener" while the opener is on, paused or not),
+    # play, line, the ms it took, the frames after its own each swap's keys begin (ats=) -- and each swap pressed -- frame, row, column,
+    # the decision whose line it was)
     log = {'d': [], 'm': []}
     if os.path.exists(lg):
         import re
@@ -71,7 +73,10 @@ if args and args[0] == '--saved':
                 m = re.match(r'GAMBITD (\d+) (.+?) play=(\S+)', line)
                 if not m or int(m.group(1)) in seen: continue
                 f = int(m.group(1)); seen.add(f); sq = re.search(r' seq=(\S+)', line); wm = re.search(r' wallMs=(\d+)', line)
-                log['d'].append([f, qs.get(f, f), m.group(2), m.group(3), sq.group(1) if sq else '', int(wm.group(1)) if wm else 0])
+                # (the opener on, paused under another mode's rules or not, wherever its chains are still counted: osum=)
+                mode = 'opener' if ' osum=' in line else m.group(2)
+                at = re.search(r' ats=(\S+)', line)
+                log['d'].append([f, qs.get(f, f), mode, m.group(3), sq.group(1) if sq else '', int(wm.group(1)) if wm else 0, at.group(1) if at else ''])
             elif line.startswith('GAMBITM '):
                 m = re.match(r'GAMBITM (\d+) (\d+),(\d+) .* q=(-?\d+)', line)
                 if m: log['m'].append([int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))])

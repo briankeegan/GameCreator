@@ -7,7 +7,8 @@
 -- Exits 0 survived, 1 lost, 2 the rebuild differs from the replay. BP_REBUILD=1 only rebuilds, to the loss (breakpoint.sh check).
 -- THE GAME TOLD: where the case carries the game's own log (make_case.py: each decision's frame, board, mode, play, line and ms), Gambit
 -- is told at the takeover the line the game had in progress -- read off the swaps the game made, recorded as the rebuild plays them:
--- the newest decision whose line they are the start of, less those made, in the rows of the board as it stands -- and the opener's
+-- the newest decision whose line they are the start of, less those made, in the rows of the board as it stands, each with the frame its
+-- keys were judged to begin (the decision's ats=; 0 past or unknown) -- and the opener's
 -- state (gn_tell, patched into the builds breakpoint.sh plays: breakpoint_tell.py). Whatever Gambit had planned or asked is dropped
 -- there: the decision it makes is made on the plans the game had.
 -- BP_SHADOW=F (or the case's shadow; under 0, that many frames before t0): Gambit watches the game from frame F to t0 -- asked every
@@ -65,9 +66,10 @@ local function countRises()
 end
 local function risesBy(clock) local n = 0 for _, c in ipairs(risenAt) do if c <= clock then n = n + 1 end end return n end
 -- THE LINE IN PROGRESS AT T0: the newest decision before it whose line the swaps the game made since are the start of -- its swaps not
--- yet made, in the rows of the board at T0 (none for a hold). One whose answer had not come by T0 (its frame and the ms it took) or
+-- yet made, in the rows of the board at T0 (none for a hold). One whose answer had not come by T0 (asked at q, the ms it took) or
 -- whose line the swaps since are not is still being thought on: the line pressed is an older one. And the opener's state and the frame
 -- it was played out on, from the case's log (nil: no log)
+local botLib   -- (the library instance the bot plays on: newBot)
 local FRAME_MS = 1000 / 60
 local function toldAt(t0)
   local L = CASE.log
@@ -81,43 +83,59 @@ local function toldAt(t0)
   if #ds == 0 then return nil end
   for k = #ds, 1, -1 do
     local d = ds[k]
-    local frame, q, mode, play, seq, ms = d[1], d[2] or d[1], d[3], d[4], d[5] or "", d[6] or 0
+    local frame, q, mode, play, seq, ms, ats = d[1], d[2], d[3], d[4], d[5] or "", d[6] or 0, d[7] or ""
     local line = {}
     for r, c in seq:gmatch("(%d+),(%d+)") do line[#line + 1] = { tonumber(r), tonumber(c) } end
-    local made, fits = {}, frame + ms / FRAME_MS <= t0
+    -- (its answer come by t0: asked at q, ms in thinking -- or, the frame asked on not logged (q its own frame), by the frame it is for:
+    -- an answer later than that is never pressed)
+    local made, fits = {}, (q and q < frame and q + ms / FRAME_MS or frame) <= t0
+    q = q or frame
     for _, w in ipairs(swapsAt) do
-      if w[1] > frame and w[1] <= t0 then made[#made + 1] = { w[2] - (risesBy(w[1]) - risesBy(q)), w[3] } end
+      if w[1] > frame and w[1] <= t0 then made[#made + 1] = { w[2] - (risesBy(w[1]) - risesBy(frame)), w[3] } end
     end
     if play == "hold" then fits = fits and #made == 0 else
       fits = fits and #made <= #line
       for i = 1, #made do if not fits then break end; fits = made[i][1] == line[i][1] and made[i][2] == line[i][2] end
     end
-    if fits or k == 1 then
-      local rest, up = {}, risesBy(t0) - risesBy(q)
-      if play ~= "hold" then for i = #made + 1, #line do rest[#rest + 1] = (line[i][1] + up) * 8 + line[i][2] end end
+    if fits then
+      local rest, restAt, up, at = {}, {}, risesBy(t0) - risesBy(frame), {}
+      for v in ats:gmatch("(%d+)") do at[#at + 1] = frame + tonumber(v) end
+      if play ~= "hold" then for i = #made + 1, #line do rest[#rest + 1] = (line[i][1] + up) * 8 + line[i][2]; restAt[#restAt + 1] = at[i] and at[i] > t0 and at[i] or 0 end end
       local opener = mode ~= "opener" and 0 or (#rest > 0 and 1 or 2)
-      return rest, opener, openerAt, frame, play, #made
+      return rest, opener, openerAt, frame, play, #made, restAt
     end
   end
+  -- (no decision whose line fits the swaps made: no line told -- only the opener's state, the newest decision's)
+  local d = ds[#ds]
+  return {}, d[3] ~= "opener" and 0 or 2, openerAt, d[1], "none", 0, {}
 end
 local function tell(t0)
-  local rest, opener, openerAt, frame, play, made = toldAt(t0)
+  local rest, opener, openerAt, frame, play, made, restAt = toldAt(t0)
   if not rest then return end
   local ffi = require("ffi")
-  pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock);")
-  local ok, lib = pcall(ffi.load, (os.getenv("GC_GAMBIT_DIR") or ".") .. "/libgambit.so")
-  if not ok or not pcall(function() return lib.gn_tell end) then io.stderr:write("breakpoint: this build cannot be told the game (no gn_tell)\n"); return end
-  local arr = ffi.new("int32_t[?]", math.max(1, #rest))
-  for i, v in ipairs(rest) do arr[i - 1] = v end
-  lib.gn_tell(#rest, arr, opener, openerAt)
+  pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock);")
+  -- (told the instance that plays: GambitNative loads a copy of the library of its own, newBot)
+  local lib = botLib
+  if not lib or not pcall(function() return lib.gn_tell end) then io.stderr:write("breakpoint: this build cannot be told the game (no gn_tell)\n"); return end
+  local arr, arrAt = ffi.new("int32_t[?]", math.max(1, #rest)), ffi.new("int32_t[?]", math.max(1, #rest))
+  for i, v in ipairs(rest) do arr[i - 1] = v; arrAt[i - 1] = restAt[i] or 0 end
+  lib.gn_tell(#rest, arr, arrAt, opener, openerAt)
   io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps made, %d to press, the opener %s\n", t0, frame, play, made, #rest,
     opener == 0 and ("played out at " .. openerAt) or opener == 1 and "on with its line" or "on"))
 end
+-- (THE INSTANCE THAT PLAYS, botLib: GambitNative loads a copy of libgambit.so of its own when it is loaded, so the library the takeover
+-- tells the game to is the last one loaded while the bot is made)
 local function newBot()
   local here = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
-  local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
-  bot = G.new({})
-  bot:startMatch(a, match)
+  local ffi = require("ffi")
+  local load0 = ffi.load
+  ffi.load = function(path, global) local l = load0(path, global); botLib = l; return l end
+  local ok, err = pcall(function()
+    local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
+    bot = G.new({}); bot:startMatch(a, match)
+  end)
+  ffi.load = load0
+  if not ok then error(err) end
 end
 -- (before frame fr's recorded key is pressed: from BP_SHADOW on, Gambit asked on the board as it stands, its answer not pressed --
 -- the recorded key goes into its window instead)
