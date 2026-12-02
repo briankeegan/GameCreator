@@ -18,6 +18,8 @@ GC=$(cd "$GAMBIT/../../../.." && pwd)
 CASES=$GC/games/the-game/ai/eval/breakpoints
 OUT=$CASES/out
 PANEL=${PANEL_GAME:-$GC/../panel-game}
+# (Gambit's four workers, as gambit-24 plays, and two games at a time on four cores: the load a runner's game is under -- a death that
+# waits on the time a decision had comes back under it, and not on an idle machine)
 JOBS=${BP_JOBS:-2}
 N=4 T0=
 while getopts n:t: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; *) exit 2 ;; esac; done
@@ -61,8 +63,9 @@ envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in jso
 # ROOT CASE LOG -> the window played once; its last line in LOG.txt
 playOnce() {
   local root=$1 c=$2 log=$3
+  : > "$log.log"   # (GambitNative appends to its log)
   (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
-    GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-2} \
+    GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} \
     luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | tail -1 > "$log.txt")
 }
 

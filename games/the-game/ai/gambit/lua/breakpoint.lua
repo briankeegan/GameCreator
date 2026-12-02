@@ -5,6 +5,8 @@
 --   a game the client saved (ReplayV3, a gambit-24 game's replay-N.json.gz): the engine's own record, our inputs cut at t0 -- the same
 --     game by construction.
 -- Exits 0 survived, 1 lost, 2 the rebuild differs from the replay. BP_REBUILD=1 only rebuilds, to the loss (breakpoint.sh check).
+-- BP_SHADOW=F (or the case's shadow; under 0, that many frames before t0): Gambit watches the game from frame F to t0 -- asked every frame, at the game's pace, on the boards the game made, while
+-- the recorded keys are pressed -- so it takes over with plans of its own already made (an opener's line in progress, a break begun).
 --
 --   (in a panel-game checkout with its LUA_PATH; GC_GAMBIT_WORDS from words.js, GC_GAMBIT_LUA the Lua beside the build)
 --   luajit <GameCreator>/games/the-game/ai/gambit/lua/breakpoint.lua <case.json>   (eval/breakpoints/: replay, t0, t1, and for a live
@@ -31,6 +33,33 @@ local UPTO = REBUILD and (CASE.lost or R["end"]) or tonumber(os.getenv("BP_T0") 
 -- frame (nil: none, a training game), and the first difference from the replay (nil: none)
 local a, match, pressedBefore, viewAt, first
 
+-- THE BOT, made at the takeover or, with BP_SHADOW, where it starts watching: its window the recorded keys until t0
+local SHADOW = not REBUILD and (tonumber(os.getenv("BP_SHADOW") or "") or CASE.shadow) or nil
+-- (under 0: that many frames before the takeover)
+if SHADOW and SHADOW < 0 then SHADOW = math.max(1, (tonumber(os.getenv("BP_T0") or "") or CASE.t0) + SHADOW) end
+local socket = require("socket")
+local bot, watchFr, watchAt
+local function newBot()
+  local here = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
+  local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
+  bot = G.new({})
+  bot:startMatch(a, match)
+end
+-- (before frame fr's recorded key is pressed: from BP_SHADOW on, Gambit asked on the board as it stands, its answer not pressed --
+-- the recorded key goes into its window instead)
+local function watch(fr, key)
+  if not SHADOW or a.clock < SHADOW then return end
+  if not bot then
+    newBot(); bot.ownInputs = false
+    for i = 1, #pressedBefore - 1 do bot.inputs:press(pressedBefore[i][1], pressedBefore[i][2]) end
+    watchFr, watchAt = fr, socket.gettime()
+  end
+  local due = watchAt + (fr - watchFr) / 60
+  while socket.gettime() < due do socket.sleep(0.001) end
+  bot:input(a, match.garbageSources[a], viewAt and viewAt(fr, a.clock))
+  bot.inputs:press(key, a.clock)
+end
+
 local function rebuildSaved()
   local ReplayV3 = require("common.data.ReplayV3")
   local IC = require("common.data.InputCompression")
@@ -40,6 +69,7 @@ local function rebuildSaved()
   local upto = REBUILD and #all or UPTO
   -- (our keys given a frame at a time, as the client gives them: a stack handed them all at once runs ahead of its attacker)
   R.stacks[us].inputs = ""
+  viewAt = function() return nil end
   match = Match.createFromReplay(ReplayV3.createFromTable(R, false))
   a = match.stacks[us]
   a.is_local = true
@@ -50,13 +80,13 @@ local function rebuildSaved()
     if a:game_ended() then break end
     local key = all:sub(i, i)
     pressedBefore[i] = { key, a.clock }
+    watch(i, key)
     a:receiveConfirmedInput(key)
     match:run()
   end
   if REBUILD and not (a:game_ended() and a.clock == #all) then
     first = { a.clock, string.format("our stack %s at clock %d of the replay's %d", a:game_ended() and "lost" or "alive", a.clock, #all) }
   end
-  viewAt = function() return nil end
 end
 
 local function rebuildLive()
@@ -160,22 +190,6 @@ local function rebuildLive()
     end
     return out
   end
-  -- (each frame's keys as the live game pressed them, on the stack's clock: Gambit takes over with the window they left it)
-  pressedBefore = {}
-  for fr = 1, UPTO do
-    local f = byFrame[fr - 1]
-    if f and fr > 2 then a.cur_row, a.cur_col = f[ROW], f[COL] end
-    pressedBefore[#pressedBefore + 1] = { keyFor(fr - 1), a.clock }
-    a:receiveConfirmedInput(swaps[fr] and K.swap or K.idle)
-    match:run()
-    local g = gridAt(fr); local o = ours(a)
-    for r = 0, 13 do for c = 1, 6 do
-      local rv = g[r] and g[r][c] or "."; local ov = o[r][c]
-      local rc = rv == "." and "." or rv:sub(1, 1)
-      if rc ~= ov:sub(1, 1) and not first then first = { fr, string.format("row %d col %d: replay %s ours %s", r, c, rc, ov) } end
-    end end
-    if first then break end
-  end
   -- THE OPPONENT AS GAMBIT SAW IT: the replay's other board each frame (the last one past its end) -- its height, the row four of its six
   -- columns reach, topped out, its stop -- as the view a live game ships (GambitNative opponentOf), so the modes change as the game's did
   local lastFoe
@@ -190,18 +204,31 @@ local function rebuildLive()
     local top = sorted[1]
     return { seen = clock, out = top >= 12, top = top, top4 = sorted[4], stop = f[STOP] }
   end
+  -- (each frame's keys as the live game pressed them, on the stack's clock: Gambit takes over with the window they left it)
+  pressedBefore = {}
+  for fr = 1, UPTO do
+    local f = byFrame[fr - 1]
+    if f and fr > 2 then a.cur_row, a.cur_col = f[ROW], f[COL] end
+    pressedBefore[#pressedBefore + 1] = { keyFor(fr - 1), a.clock }
+    watch(fr, keyFor(fr - 1))
+    a:receiveConfirmedInput(swaps[fr] and K.swap or K.idle)
+    match:run()
+    local g = gridAt(fr); local o = ours(a)
+    for r = 0, 13 do for c = 1, 6 do
+      local rv = g[r] and g[r][c] or "."; local ov = o[r][c]
+      local rc = rv == "." and "." or rv:sub(1, 1)
+      if rc ~= ov:sub(1, 1) and not first then first = { fr, string.format("row %d col %d: replay %s ours %s", r, c, rc, ov) } end
+    end end
+    if first then break end
+  end
 end
 if R.replayVersion then rebuildSaved() else rebuildLive() end
 -- THE BREAKPOINT: from BP_T0 on Gambit plays the stack (GambitNative.lua, libgambit.so in GC_GAMBIT_DIR) to BP_T1 at the game's own
 -- pace, sixty frames a second, the opponent's attacks still coming on their frames
 local T0, T1 = tonumber(os.getenv("BP_T0") or "") or CASE.t0, tonumber(os.getenv("BP_T1") or "") or CASE.t1
 if T0 and T1 and not first and not REBUILD then
-  local here = debug.getinfo(1, "S").source:match("^@(.*)/[^/]*$") or "."
-  local G = dofile((os.getenv("GC_GAMBIT_LUA") or here) .. "/GambitNative.lua")
-  local bot = G.new({})
-  bot:startMatch(a, match)
-  for _, k in ipairs(pressedBefore) do bot.inputs:press(k[1], k[2]) end
-  local socket = require("socket")
+  if bot then bot.ownInputs = true
+  else newBot(); for _, k in ipairs(pressedBefore) do bot.inputs:press(k[1], k[2]) end end
   local fr, t0, pressed = T0, socket.gettime(), 0
   while fr < T1 and not a:game_ended() do
     fr = fr + 1
