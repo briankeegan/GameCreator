@@ -772,6 +772,8 @@ static int32_t landShape(const Judge *J) { return decF.under ? J->o.j.hollow : J
 // (A LINE THAT LANDS THE BOARD BETTER THAN THE HOLD: flatter (landShape), or as flat and more zipped -- its colours a swap apart, not
 // touching (judge.c spreadOf). flatHold: the decision's hold, decide.c ranked)
 static const Judge *flatHold;
+// (THE THREE OWED: the line in progress made a three and has not yet made what it was for -- front.c threeOwed, decide.c ranked)
+static int32_t threeOwed, carryOwed;
 static int landsBetter(const Judge *J) {
   const Judge *H = flatHold;
   if (!H || H == J || J->hold || H->o.dead) return 0;
@@ -1087,6 +1089,12 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
+  // THE THREE OWED (the owner: a three only where it is used, never thrown away): the line in progress that has made its three and not yet
+  // what the three was for goes on before any other line -- unless the other lives where it does not, or outlives it by a break's time
+  if (carryOwed && x->carried != y->carried) {
+    const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
+    if (!c->hold && !c->o.dead && !(o->o.lives && !c->o.lives) && lostOf(o) - lostOf(c) < rankSave) return (cmpKey = __LINE__, (c == x ? -1 : 1));
+  }
   // THE LAST CHANCE: the hold lost inside a break's time, beside a line lost no sooner whose next moves promise a break's time more (the
   // readiness break, the survival search after it): the line first -- holding is the loss for certain. Only against the hold: the
   // promise is never weighed against another line's own life. 244 of 419 lost games held, dying, over such a line.

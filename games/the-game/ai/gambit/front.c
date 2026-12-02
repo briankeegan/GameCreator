@@ -28,6 +28,7 @@ typedef struct {
   int32_t swapA, swapB;                      // the pair the last swap pressed swapped, its panels' ids (0: none): the swap back the judge refuses
   int32_t nages, ages[512], window;          // the input window at the question's frame: how long before it each action inside went down
   int32_t noRaise;                           // a raise not offered: the countdown's, asked before any garbage is shown (frontCountdown)
+  int32_t threeOwed;                         // the line in progress made a three it has not yet followed through (FOLLOW_FOR): decide.c carryOwed
   double ms, posted;
   Arrival arr[MAXARRIVALS];
   Board *b;
@@ -570,6 +571,7 @@ static int32_t moveOffBy(int32_t at) {
     if (F.planAt[i] != NUL && F.planAt[i] < at && F.plan[i].swap && (F.plan[i].bits & IN_SWAP) && F.plan[i].lid == F.lineOfId + 1 && F.plan[i].idx == 0) return 0;
   return 1;
 }
+static int sameLine(int32_t from, int32_t lid);
 static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arrival *pend, int32_t npend) {
   static FQuestion q;
   F.pending = 1; F.pPosted = F.now; F.pId = F.nextId++; F.pEpoch = F.epoch; F.pAt = at; F.pPaced = 0; F.pHoldLeft = hl; F.pHoldStarted = hs;
@@ -583,6 +585,8 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   q.allowance = allowanceAt(at); q.topped = F.toppedNow; q.lineFrom = F.haveLineOf ? F.lineOfId : -1; q.linePressed = F.haveLineOf ? linePressedBy(at) : 0;
   q.moveOff = moveOffBy(at);
   q.noRaise = F.askNoRaise;
+  q.threeOwed = 0;
+  for (int i = 0; F.haveLineOf && i < F.nw3; i++) if (F.now < F.w3[i].until && sameLine(F.w3[i].lid, F.lineOfId + 1)) q.threeOwed = 1;
   q.holdLeft = hl; q.holdStarted = hs; q.narr = F.pNarr; memcpy(q.arr, F.pArr, sizeof(Arrival) * (unsigned long)F.pNarr);
   { int32_t prev = F.prevBits; q.nages = 0; q.window = F.window;
     for (int i = 0; i < F.npress && q.nages < 512; i++) if (at - F.pressFrames[i] < F.window) q.ages[q.nages++] = at - F.pressFrames[i];

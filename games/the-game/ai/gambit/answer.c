@@ -576,7 +576,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   for (int pass = 0; pass < 2 && !A->nalt; pass++)
     for (int i = 0; i < n && !A->nalt; i++) {
       const Judge *J = order[i];
-      if (J->hold || J->wait || !J->o.lives || J->k.nseq < 1 || (pass == 0 && J->o.ready != 1)) continue;
+      if (J->hold || J->wait || !J->o.lives || J->k.nseq < 1 || (pass == 0 && J->o.ready != 1) || wastesThree(J)) continue;   // (the frame loop presses it with no decision: never a three wasted)
       A->nalt = imin(J->k.nseq, MAXLINE); for (int q = 0; q < A->nalt; q++) A->alt[q] = J->k.seq[q];
     }
   // (THE CURSOR NOT LEFT IDLE -- the owner: a person moves toward the next move while waiting: a hold names where the best line that is no
@@ -723,6 +723,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (SEVERAL IDEAS AT ONCE: the blocks the line played throws, every attack its own; the ideas the board it leaves holds, where a key
   // asked them; the lines firing two ideas the planner offered, and whether one -- or a route pressed at once -- was played)
   L_s(" thrown="); L_i(P.line ? thrownOf(P.line) : 0);
+  if (threeOwed) { L_s(" owed="); L_i(carryOwed ? (P.line && P.line->carried ? 2 : 1) : 0); }   // (a three owed: 2 the line in progress carried on, 1 it was let go, 0 none offered)
   L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && wastesThree(P.line)) L_s("/w");   // (the line played: its wasted threes as the judge saw them)
   if (P.line && P.line->ideasAsked && P.line->ideas >= 0) { L_s(" ideas="); L_i(P.line->ideas); }
   if (pairOffered || (P.line && P.line->k.pair)) { L_s(" pair="); L_i(pairOffered); if (P.line && P.line->k.pair) L_s("/played"); }
