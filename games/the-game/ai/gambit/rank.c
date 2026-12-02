@@ -160,8 +160,10 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   // (the opener's chain is never a spend -- the owner: no scenario is worth not throwing large chains at the start: a chain of three or
   // more, the opener in force, is what the panels are for)
   int openerChain = R->rule >= 0 && theTables.r[R->rule].table == 2 && m.chain >= 3;
-  // (nor finish them's eight and up -- the owner: the eights are what the panels are for once the enemy is topped out)
-  int finishEight = finishAsked() && m.combo >= 4 && m.chain <= 2;   // (in finish them every combo is the attack: none is a spend -- the owner: any combo before a three)
+  // (nor finish them's eight and up -- the owner: the eights are what the panels are for once the enemy is topped out -- but with garbage
+  // on the board a combo that breaks none spends what the next break is made of: below the floor it is a spend like any other clear; the
+  // owner, r3821: six of seventeen panels cleared under nine rows, nothing broken, nothing left to break with)
+  int finishEight = finishAsked() && m.combo >= 4 && m.chain <= 2 && !R->under;   // (in finish them every combo is the attack: none is a spend -- the owner: any combo before a three)
   if (R->belowFloor && (m.combo > 0 || m.chain > 0) && !(m.broke > 0) && !openerChain && !finishEight) J->outside = J->spends = 1;
   // (THE ENTRY A LINE MEETS, the one the list's key and the tier's keys read: of the list as the board asks it (R->asked) -- its
   // entries, then the one rule's three that breaks)
