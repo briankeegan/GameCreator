@@ -861,8 +861,8 @@ static void countAttacks(const Board *b) {
   }
   if (fresh == 3 && cc < 2 && brokeNow && bySwap) {
     F.st.threeBroke++;
-    // (each logged, the first few hundred: GAMBITT <frame> <the frame its swap was pressed> -- the decision that pressed it is the last before)
-    if (F.loggedThreeBroke < 400) { char l[64]; snprintf(l, sizeof l, "GAMBITT %d %d", b->clock, F.matchAt); flog(l); F.loggedThreeBroke++; }
+    // (each logged, the first few hundred: GAMBIT3 <frame> <the frame its swap was pressed> -- the decision that pressed it is the last before)
+    if (F.loggedThreeBroke < 400) { char l[64]; snprintf(l, sizeof l, "GAMBIT3 %d %d", b->clock, F.matchAt); flog(l); F.loggedThreeBroke++; }
   }
   if (fresh == 3 && cc < 2 && !brokeNow) {
     if (bySwap && F.matchSave) F.pendSave++; else if (bySwap) { F.pendThree++; threeOpen(F.matchLid, b->clock); } else F.pendThreeAlone++;

@@ -273,6 +273,7 @@ static double lostAtOf(int32_t t, int hold) { return t == FOREVER ? 1e300 : t ==
 #define WALK_FRAMES 8
 #define TWIN_KEY_REACH 12   // (the farthest eight the set-up key 7d reads: an eight within a line's reach)
 #define TWIN_STEP 2   // (swaps nearer an eight that decide between two lines otherwise equal: 7d)
+#define TWIN_NEAR 3   // (an eight in the making: this many swaps off or nearer -- finishEightNearer, finishComboOverThree)
 static int lineWalk(const Judge *J);
 static double lostOf(const Judge *x);
 // THE FRAME THE BOARD IS LOST, as the engine has it -- the line's own loss or its readiness's, no walk charged (lostOf charges the walk:
@@ -282,7 +283,7 @@ static double lostOf(const Judge *x);
 // own life on a break it promises after the next block is a line whose promise is never pressed: r1335 3913-4002, four ready swaps lost
 // at 91 against the hold's 135, each credited 376-405)
 static double rankHoldOwn = -1; static int32_t rankHoldClock = -1;   // (the hold's own loss this decision: markIdle)
-// (A BREAK FOUND BEATS A BREAK PROMISED: under garbage, a line that breaks none of it earns no promise where a line offered beside it
+// (A BREAK FOUND BEATS A BREAK PROMISED: under garbage or with it on its way, a line that breaks none of it earns no promise where a line offered beside it
 // breaks garbage now and its own board is lost later than this line's own -- the promise is a break after the next block, pressed out
 // of a window the break in hand leaves as well. markIdle reads the latest own loss of a breaking line, FOREVER for one that lives)
 static double rankBreakOwn = -1; static int32_t rankBreakClock = -1;
@@ -307,7 +308,7 @@ static int outplaysHold(const Judge *J) {
 static int extCounts(const Judge *x) {
   if (x->hold || x->extLost == NOT_ASKED) return 0;
   if (lostAtOf(x->o.lostAt, 0) < rankSave) return 0;   // (a board lost inside a break's time presses no promise after it)
-  if (decF.under && !(x->apBroke > 0) && rankBreakClock == decQ.b->clock && rankBreakOwn > lostAtOf(x->o.lostAt, 0)) return 0;
+  if ((decF.under || garbageComing()) && !(x->apBroke > 0) && rankBreakClock == decQ.b->clock && rankBreakOwn > lostAtOf(x->o.lostAt, 0)) return 0;   // (garbage on the board or on its way: a break of what lands is a break found)
   if (rankHoldClock != decQ.b->clock || rankHoldOwn < 0) return 1;
   // (and under garbage, a line that breaks none of it earns the promise only where its own board outlives the hold by the time its walk
   // takes -- the owner: no walking far for nothing: r1427, 3750, a cut walked 8 actions among the slabs, lost at 125 as the hold was,
@@ -701,27 +702,40 @@ static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEne
 // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
 // clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
 static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
-// (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo does the same -- that leaves the
-// window its reserve no shorter, or a break's walk and its margin at the next landing)
+// (THE WINDOW FILL'S LINE MAY SPEND OVER THE OTHER: its reserve no shorter, a break's walk and its margin at the next landing, or a
+// walk at most WALK_EARN more than the other's that keeps a break's walk at the next landing -- the actions it walks more are the next
+// break's only where they leave it less than its walk)
+static int modeReserveKept(const Judge *o, const Judge *t) {
+  if (pressAllowance < 0 || reserveShort(o) <= reserveShort(t)) return 1;
+  int a = allowAtLanding(lineWalk(o));
+  return a >= BREAK_WALK + 5 || (lineWalk(o) - lineWalk(t) <= WALK_EARN && a >= BREAK_WALK);   // (decide.c OVER_MARGIN)
+}
+// (THE WINDOW A COMBO MAY SPEND OVER A THREE in finish them: its reserve no shorter, or a break's walk and its margin at the next landing --
+// a combo let walk farther than that spends the panels and the actions an eight is made from)
+static int finishReserveKept(const Judge *o, const Judge *t) {
+  return reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5;   // (decide.c OVER_MARGIN)
+}
+// (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo breaks too -- that leaves the
+// window its reserve as finishReserveKept says)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
   return finishAsked() && threeLine(t) && !o->hold && !o->o.dead && o->apCombo >= 4 && o->apChainAll <= 2 &&
-         imax(0, o->apBroke) >= imax(0, t->apBroke) &&
+         (o->apBroke > 0 || !(t->apBroke > 0)) &&   // (a three that breaks gives way to a combo that breaks too, however many cells: the life below weighs them)
+         (o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) &&   // (never the panels of an eight in the making: TWIN_NEAR swaps off, the combo leaves it no farther)
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
+         finishReserveKept(o, t);
 }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
-// chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking as much garbage, lost no
-// more than a break's time sooner, the window's reserve kept or a break's walk at the landing)
+// chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
+// lost no more than a break's time sooner, the window's reserve kept as modeReserveKept says)
 static int fillNoComboOver(const Judge *o, const Judge *t) {
   if (!rankFill || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apChain >= 2) return 0;
   if (!o->hold && o->apCombo >= 4) return 0;
-  if (imax(0, o->apBroke) < imax(0, t->apBroke)) return 0;
-  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         (o->hold || reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
+  if (t->apBroke > 0 && !(o->apBroke > 0)) return 0;   // (a combo that breaks gives way to a line that breaks too, however many cells: the life below weighs them)
+  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || modeReserveKept(o, t));
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         (reserveShort(o) <= reserveShort(t) || pressAllowance < 0 || allowAtLanding(lineWalk(o)) >= BREAK_WALK + 5);   // (decide.c OVER_MARGIN)
+         modeReserveKept(o, t);
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
@@ -819,7 +833,6 @@ static int nearerEight(const Judge *a, const Judge *b) {
 // (AN EIGHT KEPT IN THE MAKING -- the owner: an eight is worth far more than a seven: in finish them, a line that fires a combo under eight
 // and breaks nothing goes after one that fires none and leaves a two-column eight TWIN_NEAR swaps away or nearer, TWIN_STEP nearer than
 // the combo leaves it -- the panels the small combo spends are the eight's -- lost no sooner, the window's reserve kept)
-#define TWIN_NEAR 3
 static int finishEightNearer(const Judge *o, const Judge *t) {
   if (!finishAsked() || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apCombo >= 8 || t->apBroke > 0 || t->apChainAll >= 2) return 0;
   if (o->o.twinAfter < 0 || o->o.twinAfter > TWIN_NEAR || (!o->hold && (o->apCombo > 0 || o->apChain > 0))) return 0;
@@ -1247,7 +1260,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // put before a break in progress, each break's board lost 60 frames or more later than the hold's)
     if (kx != ky) { const Judge *k = kx ? x : y, *d = kx ? y : x;
       int begun = d->carried && !d->hold && d->apBroke > 0;
-      int ok = !begun && (k->hold || (imax(0, k->apBroke) >= imax(0, d->apBroke) && (k->apBroke > 0 || (!clears(k) && !(k->o.j.clearedPanels > 0)))));
+      // (or a break at least half as large that converts more cells for each action it walks -- the owner: efficiency is key: a break of
+      // six for eight actions before one of twelve for twenty-eight that empties the window the next block's break is pressed from)
+      int cheaper = k->apBroke > 0 && d->apBroke > 0 && 2 * k->apBroke >= d->apBroke &&
+                    (double)k->apBroke / imax(1, lineWalk(k)) > (double)d->apBroke / imax(1, lineWalk(d));
+      int ok = !begun && (k->hold || cheaper || (imax(0, k->apBroke) >= imax(0, d->apBroke) && (k->apBroke > 0 || (!clears(k) && !(k->o.j.clearedPanels > 0)))));
       int stands = (diesAt(k) >= rankSave && diesAt(k) < 1e299) || (k->played != NOT_ASKED && (k->played >= FOREVER || k->played >= rankSave));
       if (ok && stands) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
   }
