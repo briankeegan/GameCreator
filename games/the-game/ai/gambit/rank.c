@@ -1107,6 +1107,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int bought = decF.under && l->o.lives && !l->hold && !(l->apBroke > 0) && l->spends && !o->hold && !o->o.dead && o->apBroke > 0 &&
                  diesAt(o) >= NEAR_LOSS * rankSave && diesAt(o) < 1e299;
     if (bought) return (cmpKey = __LINE__, (lx ? 1 : -1));
+    // (NOR THE BREAK IN PROGRESS PUT DOWN FOR A LINE THAT BREAKS NOTHING: under garbage, the line in progress that still breaks garbage and
+    // keeps the board two breaks' time goes on before a new line that lives breaking none -- its swaps pressed are the way to the break, a
+    // life that breaks nothing is the garbage left where it lies; r3821, 906: a 6 pressed to let the slab down, its last swap breaking 17
+    // put down for a three that broke nothing, 8 panels left under 9 rows, lost at 1284)
+    int begun = decF.under && l->o.lives && !l->hold && !l->carried && !(l->apBroke > 0) && o->carried && !o->hold && !o->o.dead &&
+                o->apBroke > 0 && diesAt(o) >= 2 * rankSave && diesAt(o) < 1e299;
+    if (begun) return (cmpKey = __LINE__, (lx ? 1 : -1));
     // (AND A LINE CREDITED BY THE HORIZON ALONE PUTS DOWN NO LINE IN PROGRESS still as good as when it was played (carriedSame) and
     // standing NEAR_LOSS breaks' time -- the owner: no wasted moves: the actions of a line put down for a guess are thrown away; the keys
     // after this one, the plan kept among them, decide between the two)
