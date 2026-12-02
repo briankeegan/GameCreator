@@ -700,7 +700,7 @@ static int reserveNeed(const Judge *J) { return J->apBroke > 0 ? 2 * BREAK_WALK 
 static int reserveShort(const Judge *J) { return pressAllowance < 0 || ruleNoEnemy || digPaid(J) ? 0 : imax(0, reserveNeed(J) - reserveLeft(J)); }
 // (A THREE IS FOR SURVIVAL in finish them -- the owner: no three unless it is absolutely necessary: a combo the list asks, beside a line whose
 // clears are threes, wherever it lives as the three does or is lost no sooner, and leaves the window's reserve no shorter)
-static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll <= 2)); }   // (its clears threes, no combo, no chain past the 2x a three breaking garbage sets off -- breaking garbage or not)
+static int threeLine(const Judge *J) { return !J->hold && ((askedThree >= 0 && J->met == askedThree) || (J->apCombo > 0 && J->apCombo <= 3 && J->apChainAll < 2)); }   // (its clears threes, no combo, no chain -- breaking garbage or not)
 // (any combo of four or more -- a seven too: no three in finish them, breaking or not, where a combo does the same -- that leaves the
 // window its reserve no shorter, or a break's walk and its margin at the next landing)
 static int finishComboOverThree(const Judge *o, const Judge *t) {
@@ -805,6 +805,17 @@ static int letsDown(const Judge *J) {
 static int nearerEight(const Judge *a, const Judge *b) {
   if (a->o.twinAfter < 0 || b->o.twinAfter < 0 || a->o.twinAfter >= b->o.twinAfter || b->o.twinAfter >= 99 || spendsReserve(a)) return 0;
   return a->o.lives || (!b->o.lives && diesAt(a) >= diesAt(b));
+}
+// (AN EIGHT KEPT IN THE MAKING -- the owner: an eight is worth far more than a seven: in finish them, a line that fires a combo under eight
+// and breaks nothing goes after one that fires none and leaves a two-column eight TWIN_NEAR swaps away or nearer, TWIN_STEP nearer than
+// the combo leaves it -- the panels the small combo spends are the eight's -- lost no sooner, the window's reserve kept)
+#define TWIN_NEAR 3
+static int finishEightNearer(const Judge *o, const Judge *t) {
+  if (!finishAsked() || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apCombo >= 8 || t->apBroke > 0 || t->apChainAll >= 2) return 0;
+  if (o->o.twinAfter < 0 || o->o.twinAfter > TWIN_NEAR || (!o->hold && (o->apCombo > 0 || o->apChain > 0))) return 0;
+  int tt = t->o.twinAfter < 0 || t->o.twinAfter > 99 ? 99 : t->o.twinAfter;
+  if (tt - o->o.twinAfter < TWIN_STEP || (!o->hold && spendsReserve(o))) return 0;
+  return o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t));
 }
 // (x presses every swap y does, and more, its more chosen for what it does -- a line with work on its way, whose swap clears, brings the
 // break nearer or joins colours, or a route, whose second line makes something: y's swaps all among x's, in their order)
@@ -1090,6 +1101,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
   //   the other does or is lost no more than a break's time sooner (finishEightBy)
   if (finishEightBy(x, y)) return (cmpKey = __LINE__, -1);
   if (finishEightBy(y, x)) return (cmpKey = __LINE__, 1);
+  //   finish them: an eight kept in the making over a smaller combo that breaks nothing (finishEightNearer)
+  if (finishEightNearer(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishEightNearer(y, x)) return (cmpKey = __LINE__, 1);
   if (fillChainOverPlain(x, y)) return (cmpKey = __LINE__, -1);
   if (fillChainOverPlain(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
