@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # A LIVE DEATH'S WINDOW, PLAYED HERE: the game rebuilt from its replay up to the case's t0 (eval/breakpoints/, lua/breakpoint.lua), then
-# each build's Gambit plays the stack to the case's t1 at the game's pace -- about fifteen seconds a run, two runs at a time. A build is
+# each build's Gambit plays the stack to the case's t1 at the game's pace -- about fifteen seconds a run. A build is
 # a commit (built once into eval/breakpoints/out/builds/) or `here`, this checkout as it stands (rebuilt when a source is newer than
 # its library).
 #   ./breakpoint.sh [-n RUNS] [-t T0] CASE BUILD...   each build plays the window RUNS times (default 4): how many it survived, and
@@ -18,9 +18,9 @@ GC=$(cd "$GAMBIT/../../../.." && pwd)
 CASES=$GC/games/the-game/ai/eval/breakpoints
 OUT=$CASES/out
 PANEL=${PANEL_GAME:-$GC/../panel-game}
-# (Gambit's four workers, as gambit-24 plays, and two games at a time on four cores: the load a runner's game is under -- a death that
-# waits on the time a decision had comes back under it, and not on an idle machine)
-JOBS=${BP_JOBS:-2}
+# (one game at a time, Gambit's four workers, as gambit-24 plays them. A death that waits on the time a decision had comes back only on a
+# machine like the one it was lost on: gambit-breakpoint.yml plays a case on a runner; here is for building a case and reading it)
+JOBS=${BP_JOBS:-1}
 N=4 T0=
 while getopts n:t: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; *) exit 2 ;; esac; done
 shift $((OPTIND - 1))
