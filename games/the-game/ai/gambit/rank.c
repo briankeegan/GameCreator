@@ -721,9 +721,9 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
-// (THE LIFE FILL'S OWN LINE MAY GIVE: a break's time, but none under garbage with the window short of three breaks' walks -- there every
+// (THE LIFE FILL'S OWN LINE MAY GIVE: a break's time, but none under garbage with the window short of two breaks' walks -- there every
 // action is the next break's, and a line lost sooner is a board the window cannot save)
-static double fillSlack(void) { return decF.under && pressAllowance >= 0 && allowLeftAt(0, 0) < 3 * BREAK_WALK ? 0 : rankSave; }
+static double fillSlack(void) { return decF.under && pressAllowance >= 0 && allowLeftAt(0, 0) < 2 * BREAK_WALK ? 0 : rankSave; }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
 // lost no sooner than fillSlack allows, the window's reserve kept as reserveKeptOver says)
