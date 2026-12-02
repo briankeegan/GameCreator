@@ -1,24 +1,42 @@
-# THE GAME TOLD TO GAMBIT AT A BREAKPOINT'S TAKEOVER -- patched into a build's source by breakpoint.sh, never into a build the games play:
+# A BUILD MADE FOR A BREAKPOINT'S REPLAY -- patched into a build's source by breakpoint.sh, never into a build the games play:
 #   python3 breakpoint_tell.py GAMBIT_DIR
-# adds gn_tell(n, seq, opener, openerAt) to libgambit.so: the line the game had in progress at the takeover (its swaps still to press,
+# THE GAME TOLD: gn_tell(n, seq, opener, openerAt) -- the line the game had in progress at the takeover (its swaps still to press,
 # row*8+col in the rows of the board as it stands, 0 of them: none), carried by the next decision as the game carried it (decide.c
-# carryInto), and the opener's state (0 played out at openerAt, 1 on with its line in progress, 2 on with none). A build already patched
-# is left as it is; one the patch does not fit says so and exits 1, and is built without it.
+# carryInto), and the opener's state (0 played out at openerAt, 1 on with its line in progress, 2 on with none).
+# THINKING ON WORK, NOT TIME (GC_GAMBIT_FIXED=R units of work a millisecond): every thread's clock is the work it has done over R, from
+# where it began -- the game's frame, Gambit's decision, a job handed out, a slice of the search between decisions. The game and Gambit's
+# decisions take turns: a decision runs until it reaches the next frame's start, the game plays that frame (and drops, replaces or cuts the
+# question as it would), the decision goes on; its answer is the frame loop's on the frame its work ends on. A decision's jobs are waited
+# for whole where they are handed out (a job's clock its own, so on a worker beside the decision or ahead of it is the same job), and the
+# decision's clock is moved on to their end where it would have waited for them. The same build makes the same moves on the same board,
+# on any machine, every time.
+# A build already patched is left as it is; one a patch does not fit says so and exits 1, and is built without it.
 import os, sys
 
 d = sys.argv[1]
-dec, nat = os.path.join(d, 'decide.c'), os.path.join(d, 'native.c')
-ds, ns = open(dec).read(), open(nat).read()
-if 'toldInto' in ds and 'gn_tell' in ns:
+paths = {k: os.path.join(d, f) for k, f in (('dec', 'decide.c'), ('nat', 'native.c'), ('clk', 'core/clock.h'), ('hst', 'host.c'), ('ans', 'answer.c'),
+                                            ('srch', '../eval/native/search.h'))}
+src = {k: open(p).read() for k, p in paths.items()}
+if 'toldInto' in src['dec'] and 'fixedEnd' in src['nat'] and 'fixedJobIn' in src['srch']:
     sys.exit(0)
+
+
+def put(k, old, new, what):
+    if src[k].count(old) != 1:
+        print('breakpoint_tell: the patch does not fit %s (%s)' % (d, what), file=sys.stderr)
+        sys.exit(1)
+    src[k] = src[k].replace(old, new)
+
+
+# THE GAME TOLD
 RANKED = 'static int ranked(const Read *R, const Found *S) {'
 CARRIED = '    if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre)))'
-if ds.count(RANKED) != 1 or ds.count(CARRIED) != 1 or 'static int carryInto(Carry *C' not in ds:
-    print('breakpoint_tell: the patch does not fit %s' % d, file=sys.stderr)
+if 'static int carryInto(Carry *C' not in src['dec']:
+    print('breakpoint_tell: the patch does not fit %s (carryInto)' % d, file=sys.stderr)
     sys.exit(1)
-ds = ds.replace(RANKED, 'static void toldInto(const Read *R);   // (breakpoint_tell.py)\n' + RANKED)
-ds = ds.replace(CARRIED, '    toldInto(R);\n' + CARRIED)
-ds += '''
+put('dec', RANKED, 'static void toldInto(const Read *R);   // (breakpoint_tell.py)\n' + RANKED, 'ranked')
+put('dec', CARRIED, '    toldInto(R);\n' + CARRIED, 'carriedCand')
+src['dec'] += '''
 // (breakpoint_tell.py: the line told at a replay's takeover, carried by the decision after it as the game carried it)
 static int32_t toldN = -1, toldSeq[MAXLINE];
 static void toldInto(const Read *R) {
@@ -30,7 +48,7 @@ static void toldInto(const Read *R) {
   carryInto(&theCarry, R, &J, -1, 0);
 }
 '''
-ns += '''
+src['nat'] += '''
 // (breakpoint_tell.py: the game told at a replay's takeover -- the line in progress, the opener's state)
 void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock) {
   toldN = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
@@ -39,5 +57,156 @@ void gn_tell(int n, const int32_t *seq, int opener, int openerAtClock) {
   else if (opener == 1) opLineOn = 1;
 }
 '''
-open(dec, 'w').write(ds)
-open(nat, 'w').write(ns)
+
+# THINKING ON WORK, NOT TIME
+put('clk', 'static void clockCharge(int64_t units) { clockWork += units > 0 ? units : 1; }',
+    "// (breakpoint_tell.py: this thread's work, the clock a replay runs on; every thread's, what a decision did on the real clock)\n"
+    "static LOCAL int64_t fixedMyWork; static LOCAL int32_t fixedIn; static int64_t *fixedAll[64]; static int32_t fixedAllN;\n"
+    "static void clockCharge(int64_t units) {\n"
+    "  clockWork += units > 0 ? units : 1; fixedMyWork += units > 0 ? units : 1;\n"
+    "  if (!fixedIn) { fixedIn = 1; int k = __atomic_fetch_add(&fixedAllN, 1, __ATOMIC_SEQ_CST); if (k < 64) __atomic_store_n(&fixedAll[k], &fixedMyWork, __ATOMIC_SEQ_CST); }\n"
+    "}\n"
+    "static int64_t fixedAllWork(void) {\n"
+    "  int64_t s = 0; int n = __atomic_load_n(&fixedAllN, __ATOMIC_SEQ_CST); if (n > 64) n = 64;\n"
+    "  for (int i = 0; i < n; i++) { int64_t *w = __atomic_load_n(&fixedAll[i], __ATOMIC_SEQ_CST); if (w) s += __atomic_load_n(w, __ATOMIC_RELAXED); }\n"
+    "  return s;\n"
+    "}",
+    'clockCharge')
+# (the pool's jobs: each on the clock of the thread that handed it out, from then; handed out, waited for whole; the hand back at the
+# jobs' end, unless they were told to stop)
+put('srch', 'static void runTask(int32_t i) {',
+    'static void fixedJobIn(void), fixedJobOut(void), fixedHandOut(void), fixedJobsWait(int32_t n), fixedCatchUp(void);   // (breakpoint_tell.py)\n'
+    'static void runTask(int32_t i) {', 'runTask')
+put('srch', '  if (mv == JOB_TASK) { pool.job(t[0]); PUT(t[3], 0); return; }',
+    '  if (mv == JOB_TASK) { fixedJobIn(); pool.job(t[0]); fixedJobOut(); PUT(t[3], 0); return; }', 'runTask job')
+put('srch', '  pool.job = job;\n  __atomic_store_n(&side.open, 1, __ATOMIC_RELEASE);', '  fixedHandOut();\n  pool.job = job;\n  __atomic_store_n(&side.open, 1, __ATOMIC_RELEASE);', 'startJobs hand')
+put('srch', '  __atomic_store_n(&poolBusy, 1, __ATOMIC_RELEASE);\n  return 1;\n}', '  __atomic_store_n(&poolBusy, 1, __ATOMIC_RELEASE);\n  fixedJobsWait(n);\n  return 1;\n}', 'startJobs wait')
+put('srch', '  if (x->n > x->cap) x->n = x->cap;\n}\nstatic int runPhase', '  if (x->n > x->cap) x->n = x->cap;\n  fixedCatchUp();\n}\nstatic int runPhase', 'finishPhase')
+# (the search between decisions: a slice a frame, on the frame's clock, the frame waiting for it)
+put('ans', '        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;',
+    '        { void fixedSliceIn(void); fixedSliceIn(); }   // (breakpoint_tell.py)\n'
+    '        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;', 'slice')
+put('nat', '  onGrant(0);', '  onGrant(fixedOn());', 'onGrant')
+put('nat', 'double clock_ms(void) { return hostNowMs(); }', """double hostFixedRate(void);
+// (breakpoint_tell.py: the clock on work -- each thread's own: the game's, its frame's start and its work since; Gambit's, its decision's
+// start and its work since (and the jobs it waited on); a job's, when it was handed out and its work since; a slice of the search between
+// decisions, its frame's start and its work since. Gambit's thread, deciding, waits where it reaches the next frame's start while the game
+// plays that frame)
+#define FIXED_FRAME (1000.0 / 60)
+static double fixedRate = -1, fixedFrameMs, fixedNextMs, fixedStart, fixedBusyUntil, fixedPostedMs, fixedHand;
+static int64_t fixedFrameWork0, fixedJobsEndUs; static int32_t fixedDeciding, fixedTurn, fixedGo, fixedStop0, fixedJobsOn, gambitDoing;
+static LOCAL int32_t fixedRole, fixedTook, fixedSRole; static LOCAL double fixedBase, fixedCatch, fixedSBase; static LOCAL int64_t fixedWork0, fixedSWork0;
+enum { FX_OTHER, FX_GAMBIT, FX_JOB, FX_SLICE, FX_GAME };
+static int fixedOn(void) { if (fixedRate < 0) fixedRate = hostFixedRate(); return fixedRate > 0; }
+static double fixedNow(void) {
+  switch (fixedRole) {
+    case FX_GAMBIT: return fixedStart + fixedCatch + (double)(fixedMyWork - fixedWork0) / fixedRate;
+    case FX_JOB: case FX_SLICE: return fixedBase + (double)(fixedMyWork - fixedWork0) / fixedRate;
+    case FX_GAME: return fixedFrameMs + (double)(fixedMyWork - fixedFrameWork0) / fixedRate;
+    default: return fixedFrameMs;
+  }
+}
+double clock_ms(void) {
+  if (!fixedOn()) return hostNowMs();
+  double v = fixedNow();
+  while (fixedRole == FX_GAMBIT && __atomic_load_n(&gambitDoing, __ATOMIC_SEQ_CST) == 2 && __atomic_load_n(&fixedDeciding, __ATOMIC_SEQ_CST) && v >= fixedNextMs) {
+    __atomic_store_n(&fixedTurn, 0, __ATOMIC_SEQ_CST);
+    while (!__atomic_load_n(&fixedTurn, __ATOMIC_SEQ_CST)) __builtin_ia32_pause();
+  }
+  return v;
+}
+static void fixedJobIn(void) {
+  if (!fixedOn()) return;
+  fixedSRole = fixedRole; fixedSBase = fixedBase; fixedSWork0 = fixedWork0;
+  fixedRole = FX_JOB; fixedBase = fixedHand; fixedWork0 = fixedMyWork;
+}
+static void fixedJobOut(void) {
+  if (!fixedOn()) return;
+  int64_t e = (int64_t)(fixedNow() * 1000), o = __atomic_load_n(&fixedJobsEndUs, __ATOMIC_SEQ_CST);
+  while (e > o && !__atomic_compare_exchange_n(&fixedJobsEndUs, &o, e, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST)) {}
+  fixedRole = fixedSRole; fixedBase = fixedSBase; fixedWork0 = fixedSWork0;
+}
+static void fixedHandOut(void) {
+  if (!fixedOn()) return;
+  fixedHand = clock_ms(); __atomic_store_n(&fixedJobsEndUs, (int64_t)(fixedHand * 1000), __ATOMIC_SEQ_CST);
+  fixedStop0 = __atomic_load_n(&jobStop, __ATOMIC_SEQ_CST); fixedJobsOn = 1;
+}
+static void fixedJobsWait(int32_t n) {
+  if (!fixedOn()) return;
+  for (int32_t i = 0; i < n; i++) while (__atomic_load_n(&jobRes.a[i], __ATOMIC_SEQ_CST) == PENDING) __builtin_ia32_pause();
+}
+static void fixedCatchUp(void) {
+  if (!fixedOn() || !fixedJobsOn) return;
+  fixedJobsOn = 0;
+  if (fixedRole != FX_GAMBIT || __atomic_load_n(&jobStop, __ATOMIC_SEQ_CST) != fixedStop0) return;
+  double e = (double)__atomic_load_n(&fixedJobsEndUs, __ATOMIC_SEQ_CST) / 1000, v = fixedNow();
+  if (e > v) fixedCatch += e - v;
+}
+void fixedSliceIn(void) { if (fixedOn()) { fixedRole = FX_SLICE; fixedBase = fixedFrameMs; fixedWork0 = fixedMyWork; } }""", 'clock_ms')
+put('nat', 'static void postQuestion(FQuestion *q) {', """// (breakpoint_tell.py: answers held until the frame their work ends on)
+#define FIXEDN 8
+static FAnswer fixedHeld[FIXEDN]; static int32_t fixedHeldAt[FIXEDN], fixedHeldN;
+static void fixedRelease(int32_t clock) {
+  int k = 0;
+  for (int i = 0; i < fixedHeldN; i++) {
+    if (fixedHeldAt[i] <= clock) { if (ansN == ANSN) { ansHead = (ansHead + 1) % ANSN; ansN--; } answers[(ansHead + ansN) % ANSN] = fixedHeld[i]; ansN++; }
+    else { fixedHeld[k] = fixedHeld[i]; fixedHeldAt[k] = fixedHeldAt[i]; k++; }
+  }
+  fixedHeldN = k;
+}
+// (the end of a frame: Gambit's thread has its turn up to the next frame's start -- the decision going on, and once it ends the question
+// waiting, begun no sooner than it was posted or the last ended)
+static void fixedEnd(int32_t clock) {
+  fixedNextMs = (clock + 1) * FIXED_FRAME;
+  for (int guard = 0; guard < 64; guard++) {
+    if (!__atomic_load_n(&fixedDeciding, __ATOMIC_SEQ_CST)) {
+      hostLock(); int has = qHas; hostUnlock();
+      if (!has) return;
+      double start = fixedPostedMs > fixedBusyUntil ? fixedPostedMs : fixedBusyUntil;
+      if (start >= fixedNextMs) return;
+      fixedStart = start;
+      __atomic_store_n(&fixedTurn, 1, __ATOMIC_SEQ_CST);
+      __atomic_store_n(&fixedDeciding, 1, __ATOMIC_SEQ_CST);
+      hostLock(); fixedGo = 1; hostSignal(); hostUnlock();
+    } else __atomic_store_n(&fixedTurn, 1, __ATOMIC_SEQ_CST);
+    while (__atomic_load_n(&fixedTurn, __ATOMIC_SEQ_CST)) __builtin_ia32_pause();
+    if (__atomic_load_n(&fixedDeciding, __ATOMIC_SEQ_CST)) return;   // (paused at the next frame's start)
+  }
+}
+static void postQuestion(FQuestion *q) {""", 'postQuestion head')
+put('nat', """  qSlot = *q; copyBoard(qSlotBoard, q->b); qSlot.b = qSlotBoard;
+  qHas = 1;
+  hostSignal();
+  hostUnlock();
+}""", """  qSlot = *q; copyBoard(qSlotBoard, q->b); qSlot.b = qSlotBoard;
+  qHas = 1;
+  if (fixedOn()) { fixedPostedMs = fixedNow(); hostUnlock(); return; }
+  hostSignal();
+  hostUnlock();
+}""", 'postQuestion body')
+# (Gambit's thread at the top of its loop: a decision it took has ended -- answered, dropped or cut -- and the game's turn is back)
+put('nat', '    doing(0);\n    hostLock();\n    while (!qHas && !qReset && !gnQuit) hostWait();',
+    '    if (fixedOn()) fixedRole = FX_GAMBIT;\n'
+    '    if (fixedOn() && fixedTook) { fixedTook = 0; fixedBusyUntil = fixedNow(); __atomic_store_n(&fixedDeciding, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&fixedTurn, 0, __ATOMIC_SEQ_CST); }\n'
+    '    doing(0);\n    hostLock();\n'
+    '    while ((!qHas || (fixedOn() && !fixedGo)) && !qReset && !gnQuit) hostWait();', 'worker wait')
+put('nat', '    q = qSlot; copyBoard(b, qSlotBoard); q.b = b; qHas = 0;',
+    '    q = qSlot; copyBoard(b, qSlotBoard); q.b = b; qHas = 0; fixedGo = 0; fixedWork0 = fixedMyWork; fixedCatch = 0; fixedTook = 1;', 'worker take')
+put('nat', '      answers[(ansHead + ansN) % ANSN] = a; ansN++;',
+    '      if (fixedOn()) { if (fixedHeldN < FIXEDN) { fixedHeld[fixedHeldN] = a; fixedHeldAt[fixedHeldN] = (int32_t)(fixedNow() / FIXED_FRAME) + 1; fixedHeldN++; } }\n'
+    '      else { answers[(ansHead + ansN) % ANSN] = a; ansN++; }', 'answer push')
+put('nat', 'static void framePublish(int32_t clock) {', """static void fixedFrame(int32_t clock) { fixedRole = FX_GAME; fixedFrameMs = clock * FIXED_FRAME; fixedFrameWork0 = fixedMyWork; hostLock(); fixedRelease(clock); hostUnlock(); }
+static void framePublish(int32_t clock) {
+  if (fixedOn()) fixedFrame(clock);""", 'framePublish')
+put('nat', '  gapMark();\n  return bits;\n}', '  gapMark();\n  if (fixedOn()) fixedEnd(clock);\n  return bits;\n}', 'gn_frame end')
+put('nat', '  if (!workerOn) return 0;\n  return frontCountdown(left);\n}',
+    '  if (!workerOn) return 0;\n  { int r = frontCountdown(left); if (fixedOn()) fixedEnd(clock); return r; }\n}', 'gn_countdown end')
+put('nat', '  double t0 = clock_ms();\n  doing(2);', '  double t0 = clock_ms();\n  int64_t qWork0 = fixedMyWork, qAll0 = fixedAllWork();\n  doing(2);', 'answerOne start')
+put('nat', '"%s wallMs=%d out=%d heapMB=%d rssMB=%d wait=%d given=%d fl=%d", s, (int)(clock_ms() - t0),',
+    '"%s work=%lld all=%lld wallMs=%d out=%d heapMB=%d rssMB=%d wait=%d given=%d fl=%d", s, (long long)(fixedMyWork - qWork0), (long long)(fixedAllWork() - qAll0), (int)(clock_ms() - t0),', 'decision log')
+src['hst'] += """
+// (breakpoint_tell.py: GC_GAMBIT_FIXED, the units of work a millisecond each thread's clock runs at in place of the host's; 0 or unset: the host's)
+double hostFixedRate(void) { const char *e = getenv("GC_GAMBIT_FIXED"); return e && *e ? atof(e) : 0; }
+"""
+for k, p in paths.items():
+    open(p, 'w').write(src[k])

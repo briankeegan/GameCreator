@@ -42,6 +42,9 @@ local SHADOW = not REBUILD and (tonumber(os.getenv("BP_SHADOW") or "") or CASE.s
 -- (under 0: that many frames before the takeover)
 if SHADOW and SHADOW < 0 then SHADOW = math.max(1, (tonumber(os.getenv("BP_T0") or "") or CASE.t0) + SHADOW) end
 local socket = require("socket")
+-- (Gambit thinking on work, not time -- GC_GAMBIT_FIXED, breakpoint_tell.py: no frame is paced to the wall, the game waits on each answer)
+local FIXED = (tonumber(os.getenv("GC_GAMBIT_FIXED") or "") or 0) > 0
+local function pace(due) if not FIXED then while socket.gettime() < due do socket.sleep(0.001) end end end
 local bot, watchFr, watchAt
 -- (the stack's clock at each row it rose: a logged line names rows of the board it was decided on)
 local risenAt = {}
@@ -101,8 +104,7 @@ local function watch(fr, key)
     for i = 1, #pressedBefore - 1 do bot.inputs:press(pressedBefore[i][1], pressedBefore[i][2]) end
     watchFr, watchAt = fr, socket.gettime()
   end
-  local due = watchAt + (fr - watchFr) / 60
-  while socket.gettime() < due do socket.sleep(0.001) end
+  pace(watchAt + (fr - watchFr) / 60)
   bot:input(a, match.garbageSources[a], viewAt and viewAt(fr, a.clock))
   bot.inputs:press(key, a.clock)
 end
@@ -282,8 +284,7 @@ if T0 and T1 and not first and not REBUILD then
   local fr, t0, pressed = T0, socket.gettime(), 0
   while fr < T1 and not a:game_ended() do
     fr = fr + 1
-    local due = t0 + (fr - T0) / 60
-    while socket.gettime() < due do socket.sleep(0.001) end
+    pace(t0 + (fr - T0) / 60)
     local ch = bot:input(a, match.garbageSources[a], viewAt(fr, a.clock))
     if ch ~= K.idle then pressed = pressed + 1 end
     a:receiveConfirmedInput(ch)

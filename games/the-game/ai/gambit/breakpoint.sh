@@ -3,7 +3,10 @@
 # each build's Gambit plays the stack to the case's t1 at the game's pace -- about fifteen seconds a run. A build is
 # a commit (built once into eval/breakpoints/out/builds/) or `here`, this checkout as it stands (rebuilt when a source is newer than
 # its library).
-#   ./breakpoint.sh [-n RUNS] [-t T0] CASE BUILD...   each build plays the window RUNS times (default 4): how many it survived, and
+#   ./breakpoint.sh [-n RUNS] [-t T0] [-f RATE] CASE BUILD...   each build plays the window RUNS times (default 4): how many it survived,
+#                                                      -f: every thread's clock the work it did, RATE units a millisecond -- the same
+#                                                      moves every run on any machine (breakpoint_tell.py; a run on the clock prints
+#                                                      this machine's RATE); and
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
 #   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
@@ -18,11 +21,12 @@ GC=$(cd "$GAMBIT/../../../.." && pwd)
 CASES=$GC/games/the-game/ai/eval/breakpoints
 OUT=$CASES/out
 PANEL=${PANEL_GAME:-$GC/../panel-game}
-# (one game at a time, Gambit's four workers, as gambit-24 plays them. A death that waits on the time a decision had comes back only on a
-# machine like the one it was lost on: gambit-breakpoint.yml plays a case on a runner; here is for building a case and reading it)
+# (one game at a time, Gambit's four workers, as gambit-24 plays them. On the clock, a death that waits on the time a decision had comes
+# back only on a machine like the one it was lost on; on work (-f), the same on every machine: gambit-breakpoint.yml plays a case on a
+# runner at a runner's rate)
 JOBS=${BP_JOBS:-1}
-N=4 T0=
-while getopts n:t: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; *) exit 2 ;; esac; done
+N=4 T0= FIXED=${BP_FIXED:-}
+while getopts n:t:f: o; do case $o in n) N=$OPTARG ;; t) T0=$OPTARG ;; f) FIXED=$OPTARG ;; *) exit 2 ;; esac; done
 shift $((OPTIND - 1))
 [ $# -ge 2 ] || { sed -n '6,13p' "$0"; exit 2; }
 [ -d "$PANEL/common/engine" ] || { echo "breakpoint: no panel-game checkout at $PANEL (set PANEL_GAME)" >&2; exit 2; }
@@ -55,10 +59,13 @@ built() {
   local sha
   sha=$(git -C "$GC" rev-parse --verify -q "$b^{commit}") || { echo "breakpoint: no commit $b" >&2; return 1; }
   root=$OUT/builds/${sha:0:12} src=$OUT/builds/${sha:0:12}/games/the-game/ai/gambit lib=$OUT/builds/${sha:0:12}/games/the-game/ai/gambit/libgambit.so
-  if [ ! -f "$lib" ] || ! nm -D "$lib" 2> /dev/null | grep -q ' gn_tell$'; then
+  local psum; psum=$(sha256sum "$GAMBIT/breakpoint_tell.py" | cut -c1-16)
+  if [ ! -f "$lib" ] || [ "$(cat "$root.patch" 2> /dev/null)" != "$psum" ]; then
     [ -d "$src" ] || { git -C "$GC" worktree prune; git -C "$GC" worktree add -f --detach "$root" "$sha" > /dev/null 2>&1 || { echo "breakpoint: cannot check out $b" >&2; return 1; }; }
+    git -C "$root" checkout -q -- games/the-game/ai/gambit games/the-game/ai/eval/native   # (its own source again, the patch put on it once)
     told "$src" "$b"
     "$src/build.sh" native > "$root.build.log" 2>&1 || { echo "breakpoint: $b does not build ($root.build.log)" >&2; return 1; }
+    echo "$psum" > "$root.patch"
   fi
   [ -s "$root.words-$prof" ] || GC_SURVIVOR_PROFILE=$root/games/the-game/ai/eval/survivor-profiles/$prof node "$src/words.js" > "$root.words-$prof" 2> "$root.words.log" || return 1
   echo "$root"
@@ -73,8 +80,16 @@ playOnce() {
   local root=$1 c=$2 log=$3
   : > "$log.log"   # (GambitNative appends to its log)
   (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
-    GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} \
+    GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} GC_GAMBIT_FIXED=$FIXED \
     luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | tail -1 > "$log.txt")
+}
+
+# LOGS -> on the clock, the work Gambit's thread did a millisecond of its decisions: the rate -f gives each thread to think as this
+# machine's do (a decision's waits on its jobs counted in, so a little under a thread's own)
+rateOf() {
+  [ -z "$FIXED" ] || return 0
+  cat "$1"-*.log 2> /dev/null | grep '^GAMBITD' | grep -o ' work=[0-9]* all=[0-9]* wallMs=[0-9]*' | tr '=' ' ' |
+    awk '{ w += $2; m += $6 } END { if (m > 0) printf ", %d work a ms", w / m }'
 }
 
 # CASE BUILD... -> RUNS of each, two at a time; prints a line a build; returns 1 if any run was lost or the rebuild differed
@@ -102,7 +117,7 @@ window() {
         *) other="$other [$line]" ;;
       esac
     done
-    printf '  %-12s survived %d/%d%s%s\n' "${names[$k]}" "$s" "$N" "${lost:+, lost at$lost}" "$other"
+    printf '  %-12s survived %d/%d%s%s%s\n' "${names[$k]}" "$s" "$N" "${lost:+, lost at$lost}" "$other" "$(rateOf "$f")"
     [ "$s" = "$N" ] || bad=1
   done
   return $bad
