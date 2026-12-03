@@ -761,6 +761,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   { int32_t a = __atomic_load_n(&readyJobSeen[0], __ATOMIC_RELAXED), b = __atomic_load_n(&readyJobSeen[1], __ATOMIC_RELAXED), c = __atomic_load_n(&readyJobSeen[2], __ATOMIC_RELAXED);
     if (a + b + c) { L_s(" rjob="); L_i(a); L_s("/"); L_i(b); L_s("/"); L_i(c); } }   // (readiness searches on the decision's thread that found none with their share run out, of all)   // (the board's tower: its tallest column of panels over the median, judge.c towerOf)
   if (comboTimed) { L_s(" timed="); L_i(comboTimed); }
+  if (riseBroke) { L_s(" rise="); L_i(riseBroke); }
   if (freeSetup) { L_s(" free8="); L_i(freeSetup); if (twinKeptSet) { L_s("/"); L_i(twinKept.cost); } }
   if (windowCut) { L_s(" windowCut="); L_i(windowCut); }   // (lines taken out: the window not back before their board is lost)
   // (the queue held off by the board's own motion: the frame it drops left alone, the frames the line played puts that off -- taken out of

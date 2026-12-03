@@ -29,6 +29,7 @@ typedef struct {
   int32_t nages, ages[512], window;          // the input window at the question's frame: how long before it each action inside went down
   int32_t noRaise;                           // a raise not offered: the countdown's, asked before any garbage is shown (frontCountdown)
   int32_t threeOwed;                         // the line in progress made a three it has not yet followed through (FOLLOW_FOR): decide.c carryOwed
+  int32_t threeOpen;                         // a three a swap of ours made is on the board unsettled: the chain it begins is ours (judge.c chainOurs)
   double ms, posted;
   Arrival arr[MAXARRIVALS];
   Board *b;
@@ -588,6 +589,7 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   q.moveOff = moveOffBy(at);
   q.noRaise = F.askNoRaise;
   q.threeOwed = 0;
+  q.threeOpen = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) q.threeOpen = 1;
   for (int i = 0; F.haveLineOf && i < F.nw3; i++) if (F.now < F.w3[i].until && sameLine(F.w3[i].lid, F.lineOfId + 1)) q.threeOwed = 1;
   // (and the line in progress played for its threes -- on its way to a break, or as the save -- begun by the frame asked for: its first
   // swap pressed or planned before it. The board asked on has the three made, or on its way, whatever frame it pops on)
@@ -1002,18 +1004,6 @@ static int32_t planKeyAt(int32_t f) { Planned *q = planOf(F.now + f + 1); return
 static Arrival guardPendG[MAXARRIVALS], guardPendA[MAXARRIVALS]; static int32_t guardNpG, guardNpA;
 static void guardLand(Board *g, Board *a) { landOn(g, guardPendG, &guardNpG); landOn(a, guardPendA, &guardNpA); }
 #define GUARD_MS 2.5   // (the guard's time in a frame, all its tests: the frame's think budget holds the board's load and the frame loop besides)
-// (A THREE THE RISE WILL MAKE: a column whose two lowest panels and the rising row's panel under them share a colour -- the row comes up
-// into play under them and the three is made, breaking nothing; a panel a swap moved in it makes it the swap's three, front.c movesOn)
-#define RISE_LOOK 40
-static int risePending(const Board *b) {
-  if (b->nrows < 3) return 0;
-  for (int c = 1; c <= W; c++) {
-    const int32_t *f0 = b->p[0][c].f, *f1 = b->p[1][c].f, *f2 = b->p[2][c].f;
-    if (f0[COLOR] > 0 && !f0[ISGARBAGE] && !f1[ISGARBAGE] && !f2[ISGARBAGE] && f1[COLOR] == f0[COLOR] && f2[COLOR] == f0[COLOR] &&
-        f1[STATE] != MATCHED && f2[STATE] != MATCHED) return 1;
-  }
-  return 0;
-}
 static int wastedSwap(const Board *t, int32_t bits) {
   if (!guardBoard) guardBoard = nb_new();
   if (!aloneBoard) aloneBoard = nb_new();
@@ -1033,7 +1023,7 @@ static int wastedSwap(const Board *t, int32_t bits) {
   for (int f = 0; f < RISE_LOOK && guardBoard->gameOverClock <= 0; f++) {
     run(guardBoard); run(aloneBoard); guardBoard->input = aloneBoard->input = 0; guardBoard->pressSwap = aloneBoard->pressSwap = 0;
   }
-  if (risePending(guardBoard) && !risePending(aloneBoard)) return 1;
+  if (riseThree(guardBoard) && !riseThree(aloneBoard)) return 1;
   // (and the board's own chain spoiled by the swap, the board left alone after it -- as the judge asks it of every swap of a line; a
   // chain the mode asks, rules.c ownChainAsked)
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);

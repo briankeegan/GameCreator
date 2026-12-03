@@ -144,6 +144,19 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 #define FIRST_LOOK 60
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
 #define THREE_SETTLE 400
+// A THREE THE RISE WILL MAKE: a column whose two lowest panels, not matched, share the colour of the rising row's panel under them, and the
+// panel over them does not -- the row comes up into play under them and the three is made, breaking nothing. The column (1..W), 0 none
+#define RISE_LOOK 40   // (the frames a swap's panels are let settle before the rise's three is looked for: front.c wastedSwap, decide.c)
+static int riseThree(const Board *b) {
+  if (b->nrows < 3) return 0;
+  for (int c = 1; c <= W; c++) {
+    const int32_t *f0 = b->p[0][c].f, *f1 = b->p[1][c].f, *f2 = b->p[2][c].f, *f3 = b->nrows > 3 ? b->p[3][c].f : 0;
+    if (f0[COLOR] > 0 && !f0[ISGARBAGE] && !f1[ISGARBAGE] && !f2[ISGARBAGE] && f1[COLOR] == f0[COLOR] && f2[COLOR] == f0[COLOR] &&
+        f1[STATE] != MATCHED && f2[STATE] != MATCHED && f1[STATE] != POPPING && f2[STATE] != POPPING &&
+        !(f3 && !f3[ISGARBAGE] && f3[COLOR] == f0[COLOR])) return c;
+  }
+  return 0;
+}
 // (THE PRESS GUARD'S TIME, front.c: the frame loop's own deadline for the guard's tests, in the host's ms, 0 none -- a test the deadline
 // stops answers "no": the judge played the line on the board it predicted, and the guard is the second look within the frame's budget.
 // The searches never set it, so every judging is the same work every time)
@@ -195,6 +208,9 @@ static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
 // landing on each as the game lands it (land) -- a's chain two or more
 // and g's shorter, no more garbage broken: the three that began the board's chain made for nothing -- a chain the mode asks, or any
 // (anyChain) where one of our threes began it. g and a are played on.
+// (THE CHAIN OUR THREE BEGAN: a three a swap of ours made is still on the board, unsettled -- the chain it begins is the line's, and a
+// swap that cuts it short wastes it whatever garbage it breaks (front.c, the question's threeOpen; rank.c cutsShort))
+static int32_t chainOurs;
 static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*land)(Board *g, Board *a), int anyChain) {
   int32_t gc = g->chainCounter, ac = a->chainCounter;
   for (int f = 0; f < FIRST_LOOK + THREE_SETTLE && g->gameOverClock <= 0; f++) {
@@ -206,7 +222,7 @@ static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*l
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (f >= FIRST_LOOK && g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
   }
-  return ac >= 2 && gc < ac && garbageCells(g) >= garbageCells(a) && (anyChain || ownChainAsked(ac));
+  return ac >= 2 && gc < ac && (anyChain || (garbageCells(g) >= garbageCells(a) && ownChainAsked(ac)));
 }
 // THE FIRST SWAP'S OWN CLEAR (the line's wasted three, as the game makes it): the board the swap is pressed on beside the board left
 // alone as long, by the one test
@@ -698,7 +714,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       Stats sa, ss;
       if (liveNode(x, al) && liveNode(x, sw) && statsOf(x, al, &sa) && statsOf(x, sw, &ss)) {
         int32_t ca = sa.cleared > 0 ? chainOfStats(&sa) : 0, cs = ss.cleared > 0 ? chainOfStats(&ss) : 0;
-        if (ca >= 2 && cs < ca && ss.broke <= sa.broke) threes++;
+        if (ca >= 2 && cs < ca && (ss.broke <= sa.broke || chainOurs)) threes++;
       }
     }
     j->done = NODE(x, out)->t;

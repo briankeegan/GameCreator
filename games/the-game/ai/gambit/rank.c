@@ -595,8 +595,9 @@ static int wastesThree(const Judge *J) {
   if (J->o.j.threes > 0) { wasteWhy = 1; return 1; }
   if (chains) return 0;
   if (comboOutside(J) && !(J->apBroke > 0)) { wasteWhy = 2; return 1; }   // (a combo the mode does not ask for that breaks nothing: the owner, only where the board dies without it)
-  if (cutsShort(J) && !(J->apBroke > 0)) { wasteWhy = 3; return 1; }   // (the board's own chain cut short: the three that began it made for nothing -- unless the
-  // line breaks more garbage than the board left alone, its chain and all: a break is never a three for nothing, the chain key weighs it)
+  if (cutsShort(J) && (!(J->apBroke > 0) || chainOurs)) { wasteWhy = 3; return 1; }   // (the board's own chain cut short: the three that began it made for nothing -- unless the
+  // line breaks more garbage than the board left alone, its chain and all: a break is never a three for nothing, the chain key weighs it;
+  // but a chain our own three began, cut short, wastes that three whatever is broken: judge.c chainOurs)
   wasteWhy = 4;
   return (J->apCombo > 0 || J->apChain > 0) && !(J->apBroke > 0) && J->apCombo <= 3 && J->apChain <= 1 && thrownOf(J) == 0;
 }
@@ -648,8 +649,9 @@ static void markIdle(Judge **a, int n) {
 // played it makes a shorter one
 static int cutsShort(const Judge *J) {
   if (J->hold || !J->apPlayed) return 0;
-  if (ownChainBy > 0 && J->o.j.keepsChain >= 0) return !J->o.j.keepsChain && ownChainAsked(ownChainN);   // (judge.c ownChainOf: by the frame its last link comes)
-  return aloneChain > 1 && J->apWhole < aloneChain && ownChainAsked(aloneChain);
+  // (a chain the mode asks, or any our own three began: judge.c chainOurs)
+  if (ownChainBy > 0 && J->o.j.keepsChain >= 0) return !J->o.j.keepsChain && (ownChainAsked(ownChainN) || chainOurs);   // (judge.c ownChainOf: by the frame its last link comes)
+  return aloneChain > 1 && J->apWhole < aloneChain && (ownChainAsked(aloneChain) || chainOurs);
 }
 #define FLAT_ROWS 2
 #define BREAK_WALK 20   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)

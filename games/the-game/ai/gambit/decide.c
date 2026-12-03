@@ -628,6 +628,32 @@ static int loadedAfter(const int32_t *seq, int n) {
   cloneBoard(eb, e);
   return twinCostOn(eb) == 0;
 }
+static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -1 none of them taken, -2 left alone it begins a chain, 0 not asked: the log's)
+// (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
+// in RISE_FOR frames)
+#define RISE_FOR 900
+static LOCAL Board *riseB;
+static int32_t riseChainOf(const Board *b, int col) {
+  if (!riseB) riseB = nb_new();
+  if (!riseB) return 0;
+  copyBoard(riseB, b); riseB->input = 0; riseB->pressSwap = 0;
+  int made = 0; int32_t ch = 0;
+  for (int f = 0; f < RISE_FOR && riseB->gameOverClock <= 0; f++) {
+    run(riseB); riseB->input = 0; riseB->pressSwap = 0;
+    ch = imax(ch, riseB->chainCounter);
+    for (int r = 1; r <= 3 && r < riseB->nrows && !made; r++) made = riseB->p[r][col].f[STATE] == MATCHED;
+    if (made && riseB->chainCounter == 0 && !hasActivePanels(riseB)) break;
+  }
+  return made ? ch : 0;
+}
+// (the swap pressed on a copy of the board and its panels let settle RISE_LOOK frames: 1 when no column is left a three the rise makes)
+static int riseLeft(const Board *b, int32_t sw) {
+  if (!riseB) riseB = nb_new();
+  if (!riseB) return 0;
+  copyBoard(riseB, b); riseB->curRow = CR(sw); riseB->curCol = CC(sw); riseB->input = 0; riseB->pressSwap = 1;
+  for (int f = 0; f < RISE_LOOK && riseB->gameOverClock <= 0; f++) { run(riseB); riseB->input = 0; riseB->pressSwap = 0; }
+  return riseB->gameOverClock <= 0 && !riseThree(riseB);
+}
 static int32_t freeSetup;   // (the second hand this decision: 1 a set-up swap pressed over the hold, 2 one before the carried line, 3 the whole eight before it; -1 to -6 asked and turned down, -7 the whole eight turned down, -8 the second eight's swap unloading the first; 0 not asked: the log's)
 static int32_t reachCut;   // (lines taken out for walking past the reach this decision: the log's reach=)
 static int goalKeyOf(const Judge *J);
@@ -2532,6 +2558,38 @@ static Played playOf(const Read *R, int n) {
     const Judge *after = in ? in : openHold;
     if (!(after && !P.line->o.dead && outlives(P.line, after))) {
       P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
+    }
+  }
+  // (THE RISE'S THREE BROKEN UP -- the owner: zero wasted threes: a column whose two lowest panels share the colour of the rising row's
+  // panel under them makes a three when the row comes up, breaking nothing (judge.c riseThree). Where no chain is going and the move
+  // breaks and attacks nothing, a swap moving one of the two out sideways, judged on the engine, is pressed instead -- the nearest that
+  // leaves no such three, lives, wastes no three, cuts no chain short and keeps the window's reserve. A three the board left alone
+  // carries into a chain of its own is left to make it)
+  riseBroke = 0;
+  if (!R->up && !P.deferred && !clockOut() && decQ.b->chainCounter == 0) {
+    int col = riseThree(decQ.b);
+    const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
+    const Judge *T = P.line ? P.line : P.top ? P.top : H;
+    int mine = T && !T->hold && T->k.nseq > 0 && CR(T->k.seq[0]) >= 1 && CR(T->k.seq[0]) <= 2 && (CC(T->k.seq[0]) == col || CC(T->k.seq[0]) == col - 1);
+    if (col > 0 && T && !T->o.dead && !mine && (T->hold || (!(T->apBroke > 0) && T->apChain < 2 && T->apCombo < 4))) {
+      riseBroke = -1;
+      if (riseChainOf(decQ.b, col) >= 2) riseBroke = -2;
+      else {
+        int32_t sw[4]; int ns = 0;
+        for (int r = 1; r <= 2; r++) { if (col > 1) sw[ns++] = (r << 3) | (col - 1); if (col < W) sw[ns++] = (r << 3) | col; }
+        for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++)   // (the nearest first)
+          if (actionsFor(decQ.b->curRow, decQ.b->curCol, CR(sw[b]), CC(sw[b]), HOLDTIGHT + 1) < actionsFor(decQ.b->curRow, decQ.b->curCol, CR(sw[a]), CC(sw[a]), HOLDTIGHT + 1)) { int32_t t = sw[a]; sw[a] = sw[b]; sw[b] = t; }
+        for (int i = 0; i < ns && riseBroke < 1 && !clockOut(); i++) {
+          if (!riseLeft(decQ.b, sw[i])) continue;
+          static Judge RB; Cand k; int32_t one[1] = { sw[i] };
+          if (!candOf(&k, PLAY_LEVEL, one, 1, -1, 0)) continue;
+          k.settled = 0;
+          if (!judgeCand(R, &k, &RB) || RB.o.dead) continue;
+          if (!RB.o.lives) continue;   // (only where the board lives with it: a board on its way out has more to do than this)
+          if (cutsShort(&RB) || wastesThree(&RB) || spendsReserve(&RB)) continue;
+          P.line = P.top = &RB; P.wait = 0; P.deferred = 0; riseBroke = 1;
+        }
+      }
     }
   }
   P.name = P.line ? P.line->k.play : R->up ? -2 : PLAY_HOLD;   // -2: the raise
