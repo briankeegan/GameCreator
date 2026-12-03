@@ -42,6 +42,7 @@ typedef struct {
   int32_t brokeLink;            // the garbage broken by a link of a chain, beyond the board left alone: its panels chain, and the chain lives while it pops
   int32_t singles[MAXCOMBOS], nsingles;   // sizes of 4 or more the line clears as a clear of its own, no link of a chain
   int32_t threes;               // WASTED THREES: the line's clears of three that break nothing and begin no chain, beyond the board left alone's
+  int32_t threesSettled;        // of them, those the board settles from before the line's next swap is pressed: no chain of the line's is begun off them
   int32_t blocks;               // THE BLOCKS THE LINE THROWS, every attack its own (rules.c blocksOf): each clear of four or more a combo's
                                 // pieces, each chain a slab a link past the first -- a line that fires two ideas throws both -- beyond what
                                 // the board left alone throws
@@ -522,7 +523,7 @@ static LOCAL int32_t winWaitOff, winWaitAgain;
 static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const JudgeOpts *o, Judged *j) {
   memset(j, 0, sizeof *j);
   winWaitAgain = 0;
-  j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
+  j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
   Ctx *x = judgeCtx = ctxOf(judgeCtx);
   int root = rootOf(x, q), n = root;
   if (root < 0) { j->dead = 1; return; }
@@ -541,6 +542,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   int winWaited = -1;   // (the first swap whose walk waited for the window)
   int kb = root;   // (the line's last node by ownChainBy)
   int32_t prevA = NUL, prevB = NUL;   // (the pair the swap before swapped, its ids as it was pressed: a swap back of it is a no-op)
+  // (a three for nothing and the frame the board settles from it left alone: the line's next swap pressed no sooner, the three has settled
+  // with no chain begun off it -- front.c counts it wasted unless the line breaks garbage)
+  int32_t pendThree = 0, pendSettle = -1;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
   for (int k = 0; k <= nseq; k++) {
     int last = k == nseq, mr = last ? 0 : CR(seq[k]), mc = last ? 0 : CC(seq[k]);
@@ -636,6 +640,8 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // not there; a later one is pressed from the frame its walk begins (ats), handed on with that frame, its keys made on the board
       // where the walk begins)
       if (k == 0 && NODE(x, from)->t - NODE(x, n)->t > cfgReaction) { j->cut = k; j->cutWhy = 3; break; }
+      if (pendThree && NODE(x, from)->t >= pendSettle) j->threesSettled += pendThree;
+      pendThree = 0;
       if (pressTight && liveNode(x, out)) out = step(x, from, kind, mr, mc, 0);
       n = from; KB(n);
       { const Board *bf = ensureBoard(x, n);
@@ -679,6 +685,8 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     if (o->settled || last) links += imax(0, chainOfStats(&st) - 1);
     if (chainOfStats(&st) > chain) chain = chainOfStats(&st);
     broke += st.broke; brokeLink += linkBrokeOf(&st); clearedAll += st.cleared; threes += threesOf(&st);
+    if (last) j->threesSettled += pendThree + threesOf(&st);
+    else if (threesOf(&st) > 0) { int al = settleOf(x, out); pendThree += threesOf(&st); pendSettle = liveNode(x, al) ? NODE(x, al)->t : NODE(x, out)->t; }
     // (A SWAP THAT SPOILS THE BOARD'S OWN CHAIN, a swap at a time: the board it is pressed on left alone to rest makes a chain of two or
     // more, and with the swap pressed and let rest a shorter one, no more garbage broken -- the three that began that chain made for
     // nothing, whatever the line's later swaps make; the press guard's test, front.c wastedSwap)
@@ -722,6 +730,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   if (!o->settled) links = imax(links, imax(0, chain - 1));
   j->blocks = imax(0, pieces + links - blocksOf(baseCombo, baseChain));
   j->threes = imax(0, threes - baseThrees);
+  j->threesSettled = imin(j->threesSettled, j->threes);
   // (and the first swap settled alone: a three it makes for nothing is wasted whatever the line does after -- a line pressed straight
   // through takes its first clear into a step its later chain is counted in, where the step's count does not see it)
   if (nseq > 0 && !j->threes) j->threes = firstThree(x, root, CR(seq[0]), CC(seq[0]));

@@ -595,9 +595,11 @@ static int wastesThree(const Judge *J) {
   // after it: only a save lets one through)
   // (and under garbage with the panels below the floor, in every mode, a chain begun with a three of its own that breaks nothing is no
   // exception -- the owner: don't spend the panels on clears that break nothing when low: the three spends the next break's panels on a
-  // chain that converts none, and the board changing under it lets the line go with the three made. Only the save lets it through)
+  // chain that converts none, and the board changing under it lets the line go with the three made. Nor, with no garbage on the board or
+  // on its way, one whose three the board settles from before the line's next swap (judge.c threesSettled): no chain is begun off it,
+  // and there is no garbage for the line to break -- front.c counts it wasted. Only the save lets either through)
   int chains = J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain;
-  int setUp = decF.under && decF.belowFloor && J->o.j.threes > 0 && !(J->apBroke > 0);
+  int setUp = ((decF.under && decF.belowFloor && J->o.j.threes > 0) || (!decF.under && !garbageComing() && J->o.j.threesSettled > 0)) && !(J->apBroke > 0);
   if (chains && (J->met >= 0 || !finishAsked()) && !setUp) return 0;
   if (J->o.j.threes > 0) { wasteWhy = 1; return 1; }
   if (chains) return 0;
