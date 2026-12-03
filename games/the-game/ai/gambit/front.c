@@ -702,7 +702,8 @@ static void take(void) {
     if (a.kind == 1 && F.loggedKeys < LOGGED_KEYS) { char l[160]; snprintf(l, sizeof l, "GAMBITK %d judged=%d cur=%d,%d sw=%d,%d keys=%d press=%d q=%d taken=%d", at, at, F.pBoard->curRow, F.pBoard->curCol, CR(a.move), CC(a.move), k.n, at + k.n - 1, F.pPosted, F.now); flog(l); F.loggedKeys++; }
     for (int i = 0; i < k.n; i++) planSet(at + i, (Planned){ k.ins[i], k.hl[i], k.hs[i], a.kind == 1, a.wastes, F.pPosted, a.play >= 0 ? a.play + 1 : 0, a.kind == 1 ? a.id + 1 : 0, 0 });
     { LineRec *o = F.haveLineOf ? lineRec(F.lineOfId + 1) : 0;
-      lineEnds(a.ended);
+      // (an answer whose swap is the one the line in progress would press next carries that line on, whatever it is called)
+      lineEnds(a.kind == 1 && o && F.lineN > 0 && a.move == F.line[0] ? END_ON : a.ended);
       if (a.kind == 1) { LineRec *r = &lineRecs[a.id % LINE_RECS]; r->id = a.id + 1; r->q = a.at; r->total = a.nhand + 1; r->pressed = 0; r->why = 0; r->next = 0; r->dropped = 0;
         if (o && o->why == END_ON && o != r) { o->next = r->id; r->acts = r->inh = o->acts; } else r->acts = r->inh = 0; } }
     F.nextAt = at + k.n;

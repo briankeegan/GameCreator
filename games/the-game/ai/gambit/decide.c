@@ -636,7 +636,7 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
     if (K->o.lives ? !J->o.lives : (!J->o.lives && !lostAlike(J, K) && !(walkTurns(J, K) && diesAt(J) > diesAt(K)))) return 1; }
   return 0;
 }
-static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -1 none of them taken, -2 left alone it begins a chain, 0 not asked: the log's)
+static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -2 left alone it begins a chain, -3 to -8 each swap turned down (decide.c), 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
 // in RISE_FOR frames)
 #define RISE_FOR 900
@@ -2572,6 +2572,7 @@ static Played playOf(const Read *R, int n) {
   // leaves no such three, lives as the move does or is lost no sooner than any line offered, wastes no three, cuts no chain short and
   // keeps the window's reserve. A three the board left alone carries into a chain of its own is left to make it)
   riseBroke = 0;
+  { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }   // (judged to the host's hard stop, as the line in progress is)
   if (!R->up && !P.deferred && !clockOut() && decQ.b->chainCounter == 0) {
     int col = riseThree(decQ.b);
     const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
@@ -2585,20 +2586,28 @@ static Played playOf(const Read *R, int n) {
         for (int r = 1; r <= 2; r++) { if (col > 1) sw[ns++] = (r << 3) | (col - 1); if (col < W) sw[ns++] = (r << 3) | col; }
         for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++)   // (the nearest first)
           if (actionsFor(decQ.b->curRow, decQ.b->curCol, CR(sw[b]), CC(sw[b]), HOLDTIGHT + 1) < actionsFor(decQ.b->curRow, decQ.b->curCol, CR(sw[a]), CC(sw[a]), HOLDTIGHT + 1)) { int32_t t = sw[a]; sw[a] = sw[b]; sw[b] = t; }
-        for (int i = 0; i < ns && riseBroke < 1 && !clockOut(); i++) {
-          if (!riseLeft(decQ.b, sw[i], col)) continue;
+        // (each turned down says how far it got, the furthest kept: -3 the clock out, -4 the three still made, -5 judged dead, -6 lost
+        // sooner than the move, -7 lost sooner than a line offered, -8 a wasted three, a chain cut short or the reserve spent)
+        int far = -3;
+#define RISE_NO(c) { if ((c) < far) far = (c); continue; }
+        for (int i = 0; i < ns && riseBroke < 1; i++) {
+          if (clockOut()) break;
+          if (!riseLeft(decQ.b, sw[i], col)) RISE_NO(-4)
           static Judge RB; Cand k; int32_t one[1] = { sw[i] };
-          if (!candOf(&k, PLAY_LEVEL, one, 1, -1, 0)) continue;
+          if (!candOf(&k, PLAY_LEVEL, one, 1, -1, 0)) RISE_NO(-4)
           k.settled = 0;
-          if (!judgeCand(R, &k, &RB) || RB.o.dead) continue;
-          if (!(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) continue;   // (an unknown loss is never no sooner)
-          if (soonerThanOffered(&RB, order, n)) continue;
-          if (cutsShort(&RB) || wastesThree(&RB) || spendsReserve(&RB)) continue;
+          if (!judgeCand(R, &k, &RB) || RB.o.dead) RISE_NO(-5)
+          if (!(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) RISE_NO(-6)   // (an unknown loss is never no sooner)
+          if (soonerThanOffered(&RB, order, n)) RISE_NO(-7)
+          if (cutsShort(&RB) || wastesThree(&RB) || spendsReserve(&RB)) RISE_NO(-8)
           P.line = P.top = &RB; P.wait = 0; P.deferred = 0; riseBroke = 1;
         }
+#undef RISE_NO
+        if (riseBroke < 1) riseBroke = far;
       }
     }
   }
+  clockDue = pd; clockShare = ps; }
   P.name = P.line ? P.line->k.play : R->up ? -2 : PLAY_HOLD;   // -2: the raise
   for (int i = 0; i < n; i++) if (order[i]->o.lives) P.nlive++;
   P.ncands = n; orderN = n;
