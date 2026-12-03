@@ -593,8 +593,12 @@ static int wastesThree(const Judge *J) {
   // the mode is not finish them. In finish them -- the owner: no three unless it is absolutely necessary, none made for a set-up and then
   // something else done -- a clear of three that breaks nothing and is no link (judge.c threesOf) is wasted whatever the line chains
   // after it: only a save lets one through)
+  // (and under garbage with the panels below the floor, in every mode, a chain begun with a three of its own that breaks nothing is no
+  // exception -- the owner: don't spend the panels on clears that break nothing when low: the three spends the next break's panels on a
+  // chain that converts none, and the board changing under it lets the line go with the three made. Only the save lets it through)
   int chains = J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain;
-  if (chains && (J->met >= 0 || !finishAsked())) return 0;
+  int setUp = decF.under && decF.belowFloor && J->o.j.threes > 0 && !(J->apBroke > 0);
+  if (chains && (J->met >= 0 || !finishAsked()) && !setUp) return 0;
   if (J->o.j.threes > 0) { wasteWhy = 1; return 1; }
   if (chains) return 0;
   if (comboOutside(J) && !(J->apBroke > 0)) { wasteWhy = 2; return 1; }   // (a combo the mode does not ask for that breaks nothing: the owner, only where the board dies without it)
