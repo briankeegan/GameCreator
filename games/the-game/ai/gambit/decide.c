@@ -2546,7 +2546,8 @@ static Played playOf(const Read *R, int n) {
           seq[nq++] = sw[i]; if (!T->hold) for (int q = 0; q < T->k.nseq && nq < MAXLINE; q++) seq[nq++] = T->k.seq[q];
           if (!candOf(&k, T->hold ? PLAY_LEVEL : PLAY_SETUP, seq, nq, -1, 0)) RISE_NO(-4)
           k.settled = T->hold ? 0 : T->settled;
-          if (!judgeCand(R, &k, &RB) || RB.o.dead) RISE_NO(-5)
+          if (!judgeCand(R, &k, &RB)) RISE_NO(-5)
+          if (RB.o.dead && !(T->o.dead || (!T->o.lives && diesAt(&RB) >= diesAt(T)))) RISE_NO(-5)   // (lost in its play, but no sooner than the move: near the top every line is)
           if (!(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) RISE_NO(-6)   // (an unknown loss is never no sooner)
           if (!T->hold && (imax(0, RB.apBroke) < imax(0, T->apBroke) || RB.apChain < T->apChain || RB.apCombo < T->apCombo)) RISE_NO(-6)   // (and makes no less)
           if (soonerThanOffered(&RB, order, n)) RISE_NO(-7)
