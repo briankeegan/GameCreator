@@ -1217,7 +1217,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // does not outlive it -- let go, the three is wasted)
   if (lx == ly && carryOwed && x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
-    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2) && c->o.j.threes <= c->o.j.threesThrough && !outlives(o, c))
+    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && c->o.j.threes <= c->o.j.threesThrough && !outlives(o, c))
       return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no

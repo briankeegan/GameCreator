@@ -43,7 +43,7 @@ typedef struct {
   int32_t singles[MAXCOMBOS], nsingles;   // sizes of 4 or more the line clears as a clear of its own, no link of a chain
   int32_t threes;               // WASTED THREES: the line's clears of three that break nothing and begin no chain, beyond the board left alone's
   int32_t threesSettled;        // of them, those the board settles from before the line's next swap is pressed: no chain of the line's is begun off them
-  int32_t threesThrough;        // of them, those the line follows through: a later step of its own breaks garbage or makes a chain within FOLLOW_FOR
+  int32_t threesThrough;        // of them, those the line follows through: a later step of its own breaks garbage, makes a chain or a combo of four or more within FOLLOW_FOR
   int32_t blocks;               // THE BLOCKS THE LINE THROWS, every attack its own (rules.c blocksOf): each clear of four or more a combo's
                                 // pieces, each chain a slab a link past the first -- a line that fires two ideas throws both -- beyond what
                                 // the board left alone throws
@@ -568,8 +568,8 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   // (a three for nothing and the frame the board settles from it left alone: the line's next swap pressed no sooner, the three has settled
   // with no chain begun off it -- front.c counts it wasted unless the line breaks garbage)
   int32_t pendThree = 0, pendSettle = -1;
-  // (A THREE FOLLOWED THROUGH: the frame each step's threes are made, waiting for a later step of the line to break garbage or make a
-  // chain within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
+  // (A THREE FOLLOWED THROUGH: the frame each step's threes are made, waiting for a later step of the line to break garbage, make a
+  // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
   int32_t followT[32]; int nfollow = 0, followed = 0;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
   for (int k = 0; k <= nseq; k++) {
@@ -712,7 +712,8 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     if (chainOfStats(&st) > chain) chain = chainOfStats(&st);
     broke += st.broke; brokeLink += linkBrokeOf(&st); clearedAll += st.cleared; threes += threesOf(&st);
     { int32_t tz = NODE(x, out)->t;
-      if (st.broke > 0 || (st.cleared > 0 && chainOfStats(&st) >= 2)) {
+      int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) bigger = 1;
+      if (st.broke > 0 || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2)) {
         int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW) followed++; else followT[k2++] = followT[q]; } nfollow = k2; }
       for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = tz; }
     if (last) j->threesSettled += pendThree + threesOf(&st);
@@ -767,7 +768,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   if (nseq > 0 && !j->threes) {
     j->threes = firstThree(x, root, CR(seq[0]), CC(seq[0]));
     // (followed through where the line breaks or chains and is done within THREE_FOLLOW of the root)
-    if (j->threes && (j->made.broke > 0 || chain >= 2) && j->done - NODE(x, root)->t <= THREE_FOLLOW) j->threesThrough = j->threes;
+    if (j->threes && (j->made.broke > 0 || chain >= 2 || combo >= 4) && j->done - NODE(x, root)->t <= THREE_FOLLOW) j->threesThrough = j->threes;
   }
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
   Node *e = NODE(x, n);
