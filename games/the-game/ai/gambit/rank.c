@@ -1555,6 +1555,15 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (db >= 0 && dn >= 0 && db < 1e299 && db - dn >= rankSave / 2) return (cmpKey = __LINE__, (b == x ? -1 : 1));
   }
   if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
+  // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
+  // or are lost alike, the one whose swaps make fewer threes that are no link and break nothing (judge.c wastedThree, Outcome.j.threes)
+  // first, where it makes the other's chain or longer, throws as many blocks and breaks as much garbage -- the mode's own keys below
+  // decide only between lines that waste alike)
+  if (!x->hold && !y->hold && ((lx && ly) || lostAlike(x, y)) && x->o.j.threes != y->o.j.threes) {
+    const Judge *f = x->o.j.threes < y->o.j.threes ? x : y, *m = f == x ? y : x;
+    if (f->apChainAll >= m->apChainAll && blocksOf(f->apCombo, f->apChain) >= blocksOf(m->apCombo, m->apChain) && imax(0, f->apBroke) >= imax(0, m->apBroke) && !f->o.dead)
+      return (cmpKey = __LINE__, (f == x ? -1 : 1));
+  }
   // (neither lives, lost alike, under garbage, the window short) OF TWO BREAKS, THE CHEAPER: the game allows 76 actions in 600 frames, a
   // block lands every 100-150 in factory and a break walks 15-25 -- once the window holds less than three breaks' walks, the break that
   // spends CHEAP_STEP actions fewer comes first, before the panels and the mode: the actions it keeps are the next break's (run 4604,
