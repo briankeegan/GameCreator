@@ -7,14 +7,19 @@
 #define OUT_SEQ 16
 #define OUT_DEPTH 10   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
                        // while the time it takes is left -- and a board with time to spare is searched further, not left at six)
-typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts; } OItem;   // acts: the cursor's actions for its swaps, from the root's cursor
+typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three; } OItem;   // acts: the cursor's actions for its swaps, from the root's cursor; three: the frame (plus one) of a three of the line no later step has paid off yet, 0 none
 typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts; } Outlived;
 static LOCAL int outFree;   // (the save pass: steps not held to the list -- outliveSave)
-// (A STEP THE SEARCH NEVER TAKES, list or none -- the owner: no wasted threes, turn it into a 4: a clear of three that breaks nothing and is
-// no link, judge.c threesOf. A four, a chain, a break or a swap that clears nothing is a step)
-static int stepOut(Ctx *x, int n) {
-  if (!outFree && !stepFitsAt(x, n)) return 1;
-  Stats st; return statsOf(x, n, &st) && threesOf(&st) > 0;
+static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
+// (A THREE THE LINE PAYS OFF -- the owner: a three that breaks garbage or sets up a chain is not wasted: a step's clear of three that breaks
+// nothing and is no link (judge.c threesOf) is carried as owed until a later step of the line breaks garbage, makes a chain or a combo
+// of four or more; owed past THREE_FOLLOW frames the line is no line, and a line ending owed is no answer)
+static int32_t owedAfter(Ctx *x, int out, int32_t owed) {
+  Stats st; if (!statsOf(x, out, &st)) return owed;
+  int big = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) big = 1;
+  if (st.broke > 0 || big || (st.cleared > 0 && chainOfStats(&st) >= 2)) return 0;
+  if (threesOf(&st) > 0 && !owed) return NODE(x, out)->t + 1;
+  return owed;
 }
 static LOCAL Ctx *outCtx;   // (each thread its own: the survival search runs on a worker beside the decision -- answer.c)
 static int32_t heldOf(Ctx *x, int n) { Node *e = NODE(x, n); return e->t + imax(e->stopTime + e->preStopTime, e->shakeTime); }
@@ -121,12 +126,14 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         int out = stepTake(x, b, level[i].n, MK_SWAP, bMv[b]);
         if (!liveNode(x, out) || stepOut(x, out)) continue;
         if (d == 1) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(ms1[j]), CC(ms1[j]), NODE(x, out)->brk > stillAt(&still, NODE(x, out)->t) ? 2 : st.cleared > 0)) continue; }
+        int32_t owed = owedAfter(x, out, level[i].three);
+        if (owed && NODE(x, out)->t - (owed - 1) > THREE_FOLLOW) continue;
         Node *on = NODE(x, out);
         int dup = 0;
         for (int q2 = 0; q2 < nk && !dup; q2++) { Node *kn = NODE(x, kids[q2].n); dup = kn->hash == on->hash && kn->keyn == on->keyn && !memcmp(kn->key, on->key, sizeof(int32_t) * on->keyn); }
         if (dup) continue;
         OItem *k = &kids[nk++]; memset(k, 0, sizeof *k);
-        k->n = out; k->nseq = imin(level[i].nseq + 1, OUT_SEQ);
+        k->n = out; k->nseq = imin(level[i].nseq + 1, OUT_SEQ); k->three = owed;
         for (int s2 = 0; s2 < level[i].nseq && s2 < OUT_SEQ; s2++) k->seq[s2] = level[i].seq[s2];
         if (level[i].nseq < OUT_SEQ) k->seq[level[i].nseq] = ms1[j];
         k->room = ensureBoard(x, out)->height - on->top; k->h = heldOf(x, out); k->g = on->garb; k->p = panelsOn(ensureBoard(x, out));
@@ -149,6 +156,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       if (best.set && best.lostAt == FOREVER && top[i].acts >= best.acts) continue;
       top[i].lost = lostAlone(x, top[i].n, imax(to, NODE(x, top[i].n)->t + rest));
       if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; continue; }
+      if (top[i].three) continue;   // (owing a three: carried in the beam for the step that pays it, never the answer)
       Outlived *o = top[i].acts <= keep ? &best : &over;
       if (!o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts)) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
@@ -166,8 +174,8 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
 // (its boards let go once it has answered: every thread that searches has a context of its own, and a tree held is thousands of boards)
 static Outlived outlive(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) { Outlived r = outliveIn(q, to, rest, ms, depth, width); outCtx = ctxLetGo(outCtx); return r; }
 // THE SAVE (the owner: death is never an option): where no line held to the list lives, the search again in the time left with its steps
-// free of the list -- a combo the mode does not ask, a four where the board offers a three (stepOut). Its line is offered only; the
-// decision plays a combo outside the mode only where every line within it is lost and the combo outlasts them (decide.c)
+// free of the list -- a combo the mode does not ask, a three its line pays off. Its line is offered only; the decision plays a combo
+// outside the mode only where every line within it is lost and the combo outlasts them (decide.c)
 static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   double t0 = nowMs();
   Outlived best = outlive(q, to, rest, ms, depth, width);
