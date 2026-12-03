@@ -1159,6 +1159,18 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // line that is no chain, is necessary.
   //   finish them: a combo the list asks over a line whose clears are threes;
   //   fill: a line that extends or lines up a chain of three or more, or meets a chain the room takes, over one that is none
+  // (THE MODE'S FIRST ENTRY BEFORE THE FLOORS -- the owner: modes respected, only survival passes the mode over: of two that are no
+  // hold, the line that meets the mode's first entry (goalLine) goes before one that does not wherever it lives as the other does or is
+  // lost no sooner on the frame its board is lost, and breaks as much garbage -- before the plan kept, the panels kept for the next
+  // break and the flatness floors; never over the line in progress owing its three (carryOwed, above), nor where it leaves a tower
+  // TOWER_HIGH rows tall with garbage on the board or on its way)
+  if (!x->hold && !y->hold && goalLine(x) != goalLine(y)) {
+    const Judge *g = goalLine(x) ? x : y, *o = g == x ? y : x;
+    int towers = g->o.j.tower >= TOWER_HIGH && (decF.under || garbageComing());
+    int noSooner = g->o.lives || (!o->o.lives && diesAt(g) >= diesAt(o) && diesAt(g) < 1e299);
+    if (!g->o.dead && noSooner && imax(0, g->apBroke) >= imax(0, o->apBroke) && !towers && !(carryOwed && o->carried))
+      return (cmpKey = __LINE__, (g == x ? -1 : 1));
+  }
   if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
   if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   //   finish them: an eight or more -- the list's first, worth far more than a seven -- over a line that makes less, where it lives as
