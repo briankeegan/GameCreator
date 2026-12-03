@@ -819,9 +819,9 @@ static int follow(void) {
 static uint8_t wasGarbage[WASG];
 static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke);
 // A THREE FOLLOWED THROUGH (the owner: never a three unless it follows through): a swap's three that breaks nothing waits FOLLOW_FOR
-// frames for a break, a chain's link or a combo of four or more by a swap of its own line -- the line it was pressed in, or one that line
-// was carried on as; one that comes is no waste (through), one that does not is counted wasted then. A three that begins a chain is no
-// waste either (open ones dropped)
+// frames for a break or a combo of four or more by a swap of its own line -- the line it was pressed in, or one that line was carried on
+// as -- or for a chain by any swap; one that comes is no waste (through), one that does not is counted wasted then. A three that begins a
+// chain is no waste either (open ones dropped)
 static int sameLine(int32_t from, int32_t lid) {
   const LineRec *r = lineRec(from);
   for (int hop = 0; r && hop < LINE_RECS; hop++) { if (r->id == lid) return 1; if (r->why != END_ON || !r->next) return 0; r = lineRec(r->next); }
@@ -885,9 +885,11 @@ static void countAttacks(const Board *b) {
     }
     F.pendLog[0] = 0;
   }
-  // (a combo of four or more, or a chain's link, made by a swap of the line: its threes waiting are followed through -- the owner: a three
-  // that continues the line)
-  if (bySwap && (fresh >= 4 || (cc >= 2 && fresh > 0)) && !brokeNow) threeThrough(F.matchLid);
+  // (a combo of four or more made by a swap of the line: its threes waiting are followed through -- the owner: a three that continues the
+  // line; and a chain made by a swap, whatever line pressed it: every three waiting set it up -- the owner: a three that breaks garbage
+  // or sets up a chain is not wasted)
+  if (bySwap && fresh >= 4 && cc < 2 && !brokeNow) threeThrough(F.matchLid);
+  if (bySwap && cc >= 2 && fresh > 0) { F.st.through += F.nw3; F.nw3 = 0; F.commitUntil = 0; }
   if (fresh == 3 && cc < 2 && brokeNow && bySwap) {
     F.st.threeBroke++;
     // (each logged, the first few hundred: GAMBIT3 <frame> <the frame its swap was pressed> -- the decision that pressed it is the last before)
