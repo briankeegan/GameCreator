@@ -418,8 +418,8 @@ typedef struct {
   int32_t sooner;   // the line played is lost sooner than one offered, and not alike (rank.c lostAlike): survival was not first
   int32_t ended;   // what ended the line in progress (front.c lineEnds): 1 carried on, 2 held over it, 3 none carried, 4-6 the carry
                     // dropped it (carryDrop 1-3), or the line number of the order's key that put it down (rank.c cmpKey)
-  int32_t wastes;   // 1: the line played makes a three for nothing as the judge saw it, and the survival search found the board needed it (decide.c
-                    // saveOk); 2: it makes one on its way to the garbage it breaks (rank.c wastesThree) -- the press guard lets either through
+  int32_t wastes;   // 2: the line played makes threes it follows through itself, a later step breaking garbage or making a chain (judge.c
+                    // threesThrough) -- the press guard lets them through, and the count waits for the line as for any three
   int32_t empty;                 // a hold the clock left no time to judge anything for (the frame loop plays the move in hand)
   int32_t nalt, alt[MAXLINE];    // the move in hand: the best line that lives and is no hold, a ready one first
   int32_t aim;                   // a hold's: the first swap of the best line that is no hold -- the frame loop walks the cursor there (0: none)
@@ -597,10 +597,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (a line in progress the judging dropped -- carryNone 19 -- ends as 200 and the judge's drop, rank.c DROP_*: the log's GAMBITE says why)
   A->ended = carryDrop >= 1 && carryDrop <= 3 ? 3 + carryDrop : !carriedJ ? (carryNone == 19 && carryJudgeDrop >= 0 ? 200 + carryJudgeDrop : carryNone ? carryNone : 3) : P.line && (P.line == carriedJ || P.line->carried) ? 1
            : top && top != carriedJ && compareJudged(top, carriedJ) < 0 && cmpKey >= 10 ? cmpKey : 2;
-  // (a three the survival search found the board needed not to die, or one on the way to a break or to the line's own chain -- a set-up
-  // three: the line begun is owed what it was for, front.c threeOwed)
-  { int chainsOwn = P.line && P.line->o.j.whole.chain >= 2 && P.line->o.j.whole.chain > aloneChain;
-    A->wastes = !P.line || R.up ? 0 : wastesThree(P.line) && saveOk ? 1 : P.line->o.j.threes > 0 && (P.line->apBroke > 0 || chainsOwn) ? 2 : 0; }
+  // (threes on the way to the line's own break or chain -- a set-up three: the line begun is owed what it was for, front.c threeOwed)
+  A->wastes = !P.line || R.up ? 0 : P.line->o.j.threes > 0 && P.line->o.j.threesThrough >= P.line->o.j.threes ? 2 : 0;
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));

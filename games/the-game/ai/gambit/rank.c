@@ -592,7 +592,9 @@ static int wastesThree(const Judge *J) {
   // threesOf), whatever the line chains or breaks after it, is a three wasted; only the save lets one through. A line that makes a chain
   // longer than the board makes alone, the hold's judging (aloneChain), with no such three, is links)
   int chains = J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain;
-  if (J->o.j.threes > 0) { wasteWhy = 1; return 1; }
+  // (but a three the line itself follows through -- a later step of its own breaks garbage or makes a chain within the count's time,
+  // judge.c threesThrough -- is no three for nothing: the owner, a three that continues the line)
+  if (J->o.j.threes > J->o.j.threesThrough) { wasteWhy = 1; return 1; }
   if (chains) return 0;
   if (comboOutside(J) && !(J->apBroke > 0)) { wasteWhy = 2; return 1; }   // (a combo the mode does not ask for that breaks nothing: the owner, only where the board dies without it)
   if (cutsShort(J) && (!(J->apBroke > 0) || chainOurs)) { wasteWhy = 3; return 1; }   // (the board's own chain cut short: the three that began it made for nothing -- unless the

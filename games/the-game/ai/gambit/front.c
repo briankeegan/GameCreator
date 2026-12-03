@@ -1158,6 +1158,9 @@ static int frontFrame(void) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
     guardUntil = 0;
+    // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
+    // threesThrough) -- is pressed, and the count waits for the line as for any three)
+    if (wasted && save == 2 && !F.guardSpoil) { wasted = 0; guard = 2; F.st.guardLet++; }
   }
   // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
