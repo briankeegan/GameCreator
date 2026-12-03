@@ -628,6 +628,14 @@ static int loadedAfter(const int32_t *seq, int n) {
   cloneBoard(eb, e);
   return twinCostOn(eb) == 0;
 }
+// (lost sooner than a line offered, as the answer's own check reads it -- answer.c sooner: one offered is lost later, its walk charged,
+// and not alike)
+static int soonerThanOffered(const Judge *J, Judge **order, int n) {
+  for (int q = 0; q < n; q++) { const Judge *K = order[q]; if (K == J || K->o.dead) continue;
+    if (!(K->o.lives || lostOf(K) > lostOf(J))) continue;
+    if (K->o.lives ? !J->o.lives : (!J->o.lives && !lostAlike(J, K) && !(walkTurns(J, K) && diesAt(J) > diesAt(K)))) return 1; }
+  return 0;
+}
 static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -1 none of them taken, -2 left alone it begins a chain, 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
 // in RISE_FOR frames)
@@ -2536,11 +2544,7 @@ static Played playOf(const Read *R, int n) {
       if (!enRoute(J) || farForNothing(J) || undoesLast(J) || spendsReserve(J)) continue;
       // (lost no sooner than the line it takes the place of, nor a break's time sooner than any line offered)
       if (!(J->o.lives || (!T->o.lives && diesAt(J) >= diesAt(T)))) continue;
-      // (as the answer's own check reads it -- answer.c sooner: no line offered is lost later, its walk charged, and not alike)
-      { int sooner = 0; for (int q = 0; q < n && !sooner; q++) { const Judge *K = order[q]; if (K == J || K->o.dead) continue;
-          if (!(K->o.lives || lostOf(K) > lostOf(J))) continue;
-          sooner = K->o.lives ? !J->o.lives : (!J->o.lives && !lostAlike(J, K) && !(walkTurns(J, K) && diesAt(J) > diesAt(K))); }
-        if (sooner) continue; }
+      if (soonerThanOffered(J, order, n)) continue;
       P.line = P.top = J; P.deferred = 0; enPlayed++; break; }
   }
   // (THE REACH HELD TO THE END: a line put in the order's place after the cut -- a set-up, a plan, a trigger -- keeps to the reach and
@@ -2563,8 +2567,8 @@ static Played playOf(const Read *R, int n) {
   // (THE RISE'S THREE BROKEN UP -- the owner: zero wasted threes: a column whose two lowest panels share the colour of the rising row's
   // panel under them makes a three when the row comes up, breaking nothing (judge.c riseThree). Where no chain is going and the move
   // breaks and attacks nothing, a swap moving one of the two out sideways, judged on the engine, is pressed instead -- the nearest that
-  // leaves no such three, lives, wastes no three, cuts no chain short and keeps the window's reserve. A three the board left alone
-  // carries into a chain of its own is left to make it)
+  // leaves no such three, lives as the move does or is lost no sooner than any line offered, wastes no three, cuts no chain short and
+  // keeps the window's reserve. A three the board left alone carries into a chain of its own is left to make it)
   riseBroke = 0;
   if (!R->up && !P.deferred && !clockOut() && decQ.b->chainCounter == 0) {
     int col = riseThree(decQ.b);
@@ -2585,7 +2589,8 @@ static Played playOf(const Read *R, int n) {
           if (!candOf(&k, PLAY_LEVEL, one, 1, -1, 0)) continue;
           k.settled = 0;
           if (!judgeCand(R, &k, &RB) || RB.o.dead) continue;
-          if (!RB.o.lives) continue;   // (only where the board lives with it: a board on its way out has more to do than this)
+          if (!(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) continue;   // (an unknown loss is never no sooner)
+          if (soonerThanOffered(&RB, order, n)) continue;
           if (cutsShort(&RB) || wastesThree(&RB) || spendsReserve(&RB)) continue;
           P.line = P.top = &RB; P.wait = 0; P.deferred = 0; riseBroke = 1;
         }
