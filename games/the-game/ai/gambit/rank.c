@@ -1102,10 +1102,13 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
   // THE THREE OWED (the owner: a three only where it is used, never thrown away): the line in progress that has made its three and not yet
-  // what the three was for goes on before any other line -- unless the other lives where it does not, or outlives it by a break's time
+  // what the three was for goes on before any other line -- unless the other lives where it does not, or outlives it by a break's time,
+  // or it leaves the input window under a break's walk at the next landing where the other does not: the next block's break is pressed
+  // from that window, and survival comes first
   if (carryOwed && x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
-    if (!c->hold && !c->o.dead && !(o->o.lives && !c->o.lives) && lostOf(o) - lostOf(c) < rankSave) return (cmpKey = __LINE__, (c == x ? -1 : 1));
+    int drains = pressAllowance >= 0 && allowAtLanding(lineWalk(c)) < BREAK_WALK && (o->hold || allowAtLanding(lineWalk(o)) >= BREAK_WALK);
+    if (!c->hold && !c->o.dead && !(o->o.lives && !c->o.lives) && lostOf(o) - lostOf(c) < rankSave && !drains) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // THE CHAIN A THREE SET OFF (the owner: a three only where it is used, never thrown away): while a swap's three has not settled and the
   // board makes a chain of it on its own (aloneChain), a line that cuts that chain short goes after one that keeps it -- unless it lives
