@@ -819,9 +819,9 @@ static void threeOpen(int32_t lid, int32_t now) {
   F.w3[F.nw3].lid = lid; F.w3[F.nw3].until = now + FOLLOW_FOR; F.w3[F.nw3].open = 1; F.w3[F.nw3].log[0] = 0; F.nw3++;
 }
 static void threesOpenDrop(void) { int k = 0; for (int i = 0; i < F.nw3; i++) if (!F.w3[i].open) F.w3[k++] = F.w3[i]; F.nw3 = k; }
-static int threesSettle(const char *log) {
+static int threesSettle(void) {
   int took = 0;
-  for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) { F.w3[i].open = 0; if (log[0] && !took) { snprintf(F.w3[i].log, sizeof F.w3[i].log, "%s", log); took = 1; } }
+  for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) { F.w3[i].open = 0; took = 1; }
   return took;
 }
 static void threeThrough(int32_t lid) {
@@ -861,7 +861,7 @@ static void countAttacks(const Board *b) {
   threesDue(b->clock);
   if (cc == 0 && (F.pendThree || F.pendThreeAlone || F.pendSave) && !hasActivePanels((Board *)b)) {
     // (a swap's three waiting for its line's break is logged when it is counted wasted, threesDue: one no record took has gone through)
-    if (threesSettle(F.pendLog) || F.pendLogWaits) F.pendLog[0] = 0;
+    if (threesSettle() || F.pendLogWaits) F.pendLog[0] = 0;
     F.st.wastedAlone += F.pendThreeAlone; F.st.saved += F.pendSave; F.pendThree = F.pendThreeAlone = F.pendSave = 0;
     if (F.pendLog[0] && F.loggedWasted < 400) {
       flog(F.pendLog);
@@ -878,10 +878,11 @@ static void countAttacks(const Board *b) {
   }
   if (fresh == 3 && cc < 2 && !brokeNow) {
     if (bySwap && F.matchSave) F.pendSave++; else if (bySwap) { F.pendThree++; threeOpen(F.matchLid, b->clock); } else F.pendThreeAlone++;
-    // (each logged, the first few hundred: where, and the swap it came of -- to find what pressed it)
-    if (F.loggedWasted < 400 && !F.pendLog[0]) {
-      char *l = F.pendLog; int k = snprintf(l, sizeof F.pendLog, "GAMBITW %d three", b->clock);
-      for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) { const int32_t *f = b->p[r][c].f; for (int q = 0; q < fresh; q++) if (f[ID] == freshIds[q] && k < (int)sizeof F.pendLog) k += snprintf(l + k, sizeof F.pendLog - (unsigned long)k, " %d,%d", r, c); }
+    // (each logged, the first few hundred: where, and the swap it came of -- to find what pressed it; a swap's three waiting for its
+    // line keeps its own line, logged if it is counted wasted)
+    if (F.loggedWasted < 400 && (!F.pendLog[0] || (bySwap && !F.matchSave))) {
+      static char l[sizeof F.pendLog]; int k = snprintf(l, sizeof l, "GAMBITW %d three", b->clock);
+      for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) { const int32_t *f = b->p[r][c].f; for (int q = 0; q < fresh; q++) if (f[ID] == freshIds[q] && k < (int)sizeof l) k += snprintf(l + k, sizeof l - (unsigned long)k, " %d,%d", r, c); }
       // (touch: a garbage cell beside one of its cells -- a three beside garbage breaks it, whatever frame the garbage is matched on)
       int touch = 0;
       for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) {
@@ -891,8 +892,9 @@ static void countAttacks(const Board *b) {
         static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
         for (int d = 0; d < 4; d++) { int rr = r + DR[d], cc2 = c + DC[d]; if (rr >= 1 && rr < b->nrows && cc2 >= 1 && cc2 <= W && b->p[rr][cc2].f[ISGARBAGE]) touch = 1; }
       }
-      F.pendSwapAt = bySwap ? F.matchAt : -1; F.pendLogWaits = bySwap && !F.matchSave;
-      if (k < (int)sizeof F.pendLog) snprintf(l + k, sizeof F.pendLog - (unsigned long)k, " by=%s swapAt=%d after=%d touch=%d save=%d guard=%d", bySwap ? "swap" : "alone", bySwap ? F.matchAt : -1, bySwap ? F.matchAfter : -1, touch, bySwap && F.matchSave ? 1 : 0, bySwap ? F.matchGuard : -1);
+      if (k < (int)sizeof l) snprintf(l + k, sizeof l - (unsigned long)k, " by=%s swapAt=%d after=%d touch=%d save=%d guard=%d", bySwap ? "swap" : "alone", bySwap ? F.matchAt : -1, bySwap ? F.matchAfter : -1, touch, bySwap && F.matchSave ? 1 : 0, bySwap ? F.matchGuard : -1);
+      if (bySwap && !F.matchSave && F.nw3 > 0) snprintf(F.w3[F.nw3 - 1].log, sizeof F.w3[0].log, "%s", l);
+      if (!F.pendLog[0]) { memcpy(F.pendLog, l, sizeof F.pendLog); F.pendSwapAt = bySwap ? F.matchAt : -1; F.pendLogWaits = bySwap && !F.matchSave; }
     }
   }
   if (fresh > 0 && nn > fresh && !(cc > F.chainMax)) F.st.together++;

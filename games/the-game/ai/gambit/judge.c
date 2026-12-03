@@ -147,16 +147,18 @@ static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrow
 // A THREE THE RISE WILL MAKE: a column whose two lowest panels, not matched, share the colour of the rising row's panel under them, and the
 // panel over them does not -- the row comes up into play under them and the three is made, breaking nothing. The column (1..W), 0 none
 #define RISE_LOOK 40   // (the frames a swap's panels are let settle before the rise's three is looked for: front.c wastedSwap, decide.c)
-static int riseThree(const Board *b) {
+static int riseThrees(const Board *b) {   // (every such column, a bit each: 1 << c)
+  int m = 0;
   if (b->nrows < 3) return 0;
   for (int c = 1; c <= W; c++) {
     const int32_t *f0 = b->p[0][c].f, *f1 = b->p[1][c].f, *f2 = b->p[2][c].f, *f3 = b->nrows > 3 ? b->p[3][c].f : 0;
     if (f0[COLOR] > 0 && !f0[ISGARBAGE] && !f1[ISGARBAGE] && !f2[ISGARBAGE] && f1[COLOR] == f0[COLOR] && f2[COLOR] == f0[COLOR] &&
         f1[STATE] != MATCHED && f2[STATE] != MATCHED && f1[STATE] != POPPING && f2[STATE] != POPPING &&
-        !(f3 && !f3[ISGARBAGE] && f3[COLOR] == f0[COLOR])) return c;
+        !(f3 && !f3[ISGARBAGE] && f3[COLOR] == f0[COLOR])) m |= 1 << c;
   }
-  return 0;
+  return m;
 }
+static int riseThree(const Board *b) { int m = riseThrees(b); for (int c = 1; c <= W; c++) if (m & (1 << c)) return c; return 0; }
 // (THE PRESS GUARD'S TIME, front.c: the frame loop's own deadline for the guard's tests, in the host's ms, 0 none -- a test the deadline
 // stops answers "no": the judge played the line on the board it predicted, and the guard is the second look within the frame's budget.
 // The searches never set it, so every judging is the same work every time)

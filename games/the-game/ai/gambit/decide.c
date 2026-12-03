@@ -654,13 +654,15 @@ static int32_t riseChainOf(const Board *b, int col) {
   }
   return made ? ch : 0;
 }
-// (the swap pressed on a copy of the board and its panels let settle RISE_LOOK frames: 1 when no column is left a three the rise makes)
-static int riseLeft(const Board *b, int32_t sw) {
+// (the swap pressed on a copy of the board and its panels let settle RISE_LOOK frames: 1 when the column is a three the rise makes no
+// more, and no other column has become one)
+static int riseLeft(const Board *b, int32_t sw, int col) {
   if (!riseB) riseB = nb_new();
   if (!riseB) return 0;
+  int before = riseThrees(b) & ~(1 << col);
   copyBoard(riseB, b); riseB->curRow = CR(sw); riseB->curCol = CC(sw); riseB->input = 0; riseB->pressSwap = 1;
   for (int f = 0; f < RISE_LOOK && riseB->gameOverClock <= 0; f++) { run(riseB); riseB->input = 0; riseB->pressSwap = 0; }
-  return riseB->gameOverClock <= 0 && !riseThree(riseB);
+  return riseB->gameOverClock <= 0 && !(riseThrees(riseB) & ~before);
 }
 static int32_t freeSetup;   // (the second hand this decision: 1 a set-up swap pressed over the hold, 2 one before the carried line, 3 the whole eight before it; -1 to -6 asked and turned down, -7 the whole eight turned down, -8 the second eight's swap unloading the first; 0 not asked: the log's)
 static int32_t reachCut;   // (lines taken out for walking past the reach this decision: the log's reach=)
@@ -2584,7 +2586,7 @@ static Played playOf(const Read *R, int n) {
         for (int a = 0; a < ns; a++) for (int b = a + 1; b < ns; b++)   // (the nearest first)
           if (actionsFor(decQ.b->curRow, decQ.b->curCol, CR(sw[b]), CC(sw[b]), HOLDTIGHT + 1) < actionsFor(decQ.b->curRow, decQ.b->curCol, CR(sw[a]), CC(sw[a]), HOLDTIGHT + 1)) { int32_t t = sw[a]; sw[a] = sw[b]; sw[b] = t; }
         for (int i = 0; i < ns && riseBroke < 1 && !clockOut(); i++) {
-          if (!riseLeft(decQ.b, sw[i])) continue;
+          if (!riseLeft(decQ.b, sw[i], col)) continue;
           static Judge RB; Cand k; int32_t one[1] = { sw[i] };
           if (!candOf(&k, PLAY_LEVEL, one, 1, -1, 0)) continue;
           k.settled = 0;
