@@ -321,9 +321,14 @@ static int extCounts(const Judge *x) {
   if (decF.under && !(x->apBroke > 0) && lostAtOf(x->o.lostAt, 0) - rankHoldOwn < (double)WALK_FRAMES * lineWalk(x)) return 0;
   return lostAtOf(x->o.lostAt, 0) >= rankHoldOwn;
 }
+// (A BOARD LOST SOONER PLAYED ON: a line whose board, its next moves played (extLost: the survival search run on from it, or readiness's
+// break), is lost a break's time sooner than left alone is read as lost then -- left alone, the garbage it holds back lands all at once
+// and the window it spent is the one those moves are pressed from; run 9463 large_garbage 6 finish, 10745: a break lost at 250 alone and
+// at 83 played on, the board lost 92 frames later)
 static double diesAt(const Judge *x) {
   double own = lostAtOf(x->o.lostAt, x->hold);
   if (extCounts(x)) { double ext = lostAtOf(x->extLost, 0); if (ext > own) own = ext; }
+  if (!x->hold && x->extLost != NOT_ASKED && !x->o.lives && lostAtOf(x->extLost, 0) < lostAtOf(x->o.lostAt, 0) - rankSave) own = lostAtOf(x->extLost, 0);
   return own;
 }
 // (THE WALK NEVER TURNS A LIFE INTO A DEATH: two boards lost a break's time apart or more on the frame each is lost, the later of them,
@@ -413,6 +418,7 @@ static double lostOf(const Judge *x) {
   if (x->idle) return x->idleLost;   // (a move must beat doing nothing: markIdle)
   double own = lostAtOf(x->o.lostAt, x->hold);
   if (extCounts(x)) { double ext = lostAtOf(x->extLost, 0); if (ext > own) own = ext; }
+  if (!x->hold && x->extLost != NOT_ASKED && !x->o.lives && lostAtOf(x->extLost, 0) < lostAtOf(x->o.lostAt, 0) - rankSave) own = lostAtOf(x->extLost, 0);
   if (x->hold || own >= 1e299 || own < 0 || waitWalks(x)) return own;
   int walk = lineWalk(x);
   double charge = (double)WALK_FRAMES * walk, delay = nextBreakDelay(walk);
@@ -1211,8 +1217,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (A BREAK IN PROGRESS IS NOT PUT DOWN FOR LESS: under garbage, the line in progress that breaks garbage, no worse than when it was
     // played and its board standing a break's time, before a line that breaks less however much later that one is lost -- garbage
     // broken comes off the board for good, panels cleared for the frames buy them only until the next block lands)
+    // (never where the other's board played on outlives its own played on by a break's time: the break that leaves the window empty is
+    // lost with its next moves where the other stands -- run 9463 large_garbage 6 finish, 10745: a break of 6 lost at 250 alone and at 83
+    // played on, kept over a line lost at 366 alone and 447 played on, the board lost at 10837 with no actions left)
+    int playedShort = c->extLost != NOT_ASKED && o->extLost != NOT_ASKED && lostAtOf(o->extLost, 0) - lostAtOf(c->extLost, 0) >= rankSave;
     if (decF.under && carriedSame(c) && c->apBroke > 0 && diesAt(c) >= rankSave && imax(0, o->apBroke) < c->apBroke &&
-        imax(0, brokeSeen(o)) < imax(1, brokeSeen(c)) && !o->o.lives && !finishEightBy(o, c))
+        imax(0, brokeSeen(o)) < imax(1, brokeSeen(c)) && !o->o.lives && !finishEightBy(o, c) && !playedShort)
       return (cmpKey = __LINE__, (x->carried ? -1 : 1));
   }
   // (AND NEVER THE LINE IN PROGRESS PUT DOWN FOR A FLATTER ONE IT OUTLIVES: of the floors below, none puts the line in progress after
@@ -1301,7 +1311,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
                     (double)k->apBroke / imax(1, lineWalk(k)) > (double)d->apBroke / imax(1, lineWalk(d));
       int ok = !begun && (k->hold || cheaper || (imax(0, k->apBroke) >= imax(0, d->apBroke) && (k->apBroke > 0 || (!clears(k) && !(k->o.j.clearedPanels > 0)))));
       int stands = (diesAt(k) >= rankSave && diesAt(k) < 1e299) || (k->played != NOT_ASKED && (k->played >= FOREVER || k->played >= rankSave));
-      if (ok && stands) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
+      // (and never where the other's board played on outlives its own played on by a break's time: the window kept now is spent by the
+      // next moves that board needs, and lost with them -- run 9463 large_garbage 6 finish, 10745, as the break kept above)
+      int playedShort = k->extLost != NOT_ASKED && d->extLost != NOT_ASKED && lostAtOf(d->extLost, 0) - lostAtOf(k->extLost, 0) >= rankSave;
+      if (ok && stands && !playedShort) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
   }
   // 1. NO DEEP WELL UNDER THE GARBAGE (the owner: flatten, leave the board where moves are easy): under garbage, of two that do not live,
   // where either leaves DEEP_WELL or more empty cells under the garbage on the board it ends on (judge.c hollowOf), the one that leaves
