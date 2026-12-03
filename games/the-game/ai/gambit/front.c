@@ -40,7 +40,7 @@ typedef struct {
   int32_t raiseWait;           // a raise held from this many frames after `at`, the first the stack takes one (0: from `at`)
   int32_t handAt[MAXLINE];     // the frame each swap handed on was judged pressed from (0: as soon as the one before is done)
   int32_t empty;               // a hold the clock left no time to judge anything for
-  int32_t wastes;              // the line makes a three for nothing, kept by the order as the board's save (answer.c)
+  int32_t wastes;              // the line's threes: 1 a three for nothing kept by the order as the board's save, 2 threes on its way to the garbage it breaks or its own chain (answer.c)
   int32_t play;                // the kind of line played (facts.c PLAY_NAME; -2 the raise)
   int32_t ended;               // what ended the line in progress before it (front.c lineEnds; answer.c)
   int32_t nalt, alt[MAXLINE];  // the move in hand: the best line that lives and is no hold, its swaps (0: none)
@@ -1024,7 +1024,7 @@ static int wastedSwap(const Board *t, int32_t bits) {
 }
 // THE SAVE: the board played on for GUARD_DIE frames, the garbage on its way landing as the game lands it -- with the swap not pressed
 // and nothing after it (livesFor 0), or with it pressed and the plan's keys after it as they will be pressed (livesFor 1). A three the
-// judge saw on the line's way to the garbage it breaks (Planned.save 2, rank.c wastesThree) is let through as the judge let it, and the
+// judge saw on the line's way to the garbage it breaks or its own chain (Planned.save 2, rank.c wastesThree) is let through as the judge let it, and the
 // survival search's save (Planned.save 1) when the board is lost without it; any other -- one the judge did not see, a colour it could
 // not know shown -- when the board is lost without it and lives longer with it pressed: refused there, the next decision comes after the
 // stop time it was pressed in has run out. Otherwise the swap is refused and the next decision asked.

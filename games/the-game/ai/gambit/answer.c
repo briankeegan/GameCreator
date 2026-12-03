@@ -595,7 +595,10 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (a line in progress the judging dropped -- carryNone 19 -- ends as 200 and the judge's drop, rank.c DROP_*: the log's GAMBITE says why)
   A->ended = carryDrop >= 1 && carryDrop <= 3 ? 3 + carryDrop : !carriedJ ? (carryNone == 19 && carryJudgeDrop >= 0 ? 200 + carryJudgeDrop : carryNone ? carryNone : 3) : P.line && (P.line == carriedJ || P.line->carried) ? 1
            : top && top != carriedJ && compareJudged(top, carriedJ) < 0 && cmpKey >= 10 ? cmpKey : 2;
-  A->wastes = !P.line || R.up ? 0 : wastesThree(P.line) && saveOk ? 1 : P.line->o.j.threes > 0 && P.line->apBroke > 0 ? 2 : 0;   // (a three the survival search found the board needed not to die, or one on the way to a break)
+  // (a three the survival search found the board needed not to die, or one on the way to a break or to the line's own chain -- a set-up
+  // three: the line begun is owed what it was for, front.c threeOwed)
+  { int chainsOwn = P.line && P.line->o.j.whole.chain >= 2 && P.line->o.j.whole.chain > aloneChain;
+    A->wastes = !P.line || R.up ? 0 : wastesThree(P.line) && saveOk ? 1 : P.line->o.j.threes > 0 && (P.line->apBroke > 0 || chainsOwn) ? 2 : 0; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
