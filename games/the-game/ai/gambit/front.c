@@ -1018,7 +1018,8 @@ static int wastedSwap(const Board *t, int32_t bits) {
   aloneBoard->input = bits & ~IN_SWAP; aloneBoard->pressSwap = 0;
   memcpy(guardPendG, F.arr, sizeof(Arrival) * (unsigned long)F.narr); memcpy(guardPendA, F.arr, sizeof(Arrival) * (unsigned long)F.narr);
   guardNpG = guardNpA = F.narr;
-  int s = spoilsChain(guardBoard, aloneBoard, 0, guardLand);
+  int open = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) open = 1;
+  int s = spoilsChain(guardBoard, aloneBoard, 0, guardLand, open);
   F.guardSpoil = s;
   return s;
 }
@@ -1205,7 +1206,7 @@ static int frontFrame(void) {
     __atomic_store_n(&undoFresh, 1, __ATOMIC_RELEASE);
   }
   if (bits & IN_SWAP & ~F.prevBits) {
-    moveBegin(t, save == 1, guard, play, lid, idx);   // (save: the survival search's three, for the count)
+    moveBegin(t, save == 1 || guard == 2, guard, play, lid, idx);   // (save: the survival search's three, or one the guard found the board lost without, for the count)
     if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) { F.swapA = t->p[t->curRow][t->curCol].f[ID]; F.swapB = t->p[t->curRow][t->curCol + 1].f[ID]; }
   }
   F.curWalked = !!(bits & (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT));

@@ -141,7 +141,7 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // not (the panels matched on the first frame any are, as the game counts a clear), exactly three -- and then on till both are still
 // (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole. g and a are played on (the
 // caller's copies).
-#define FIRST_LOOK 30
+#define FIRST_LOOK 60
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
 #define THREE_SETTLE 400
 // (THE PRESS GUARD'S TIME, front.c: the frame loop's own deadline for the guard's tests, in the host's ms, 0 none -- a test the deadline
@@ -177,7 +177,7 @@ static int wastedThree(Board *g, Board *a) {
   if (n != 3) return 0;
   int32_t gc = g->chainCounter, ac = a->chainCounter;
   for (int k = 0; k < THREE_SETTLE && g->gameOverClock <= 0; k++) {
-    if (guardOut(k)) return 0;
+    if (guardOut(k)) return 1;   // (the three is made and no chain of it seen in the time: wasted -- the owner: zero wasted threes)
     run(g); if (a->gameOverClock <= 0) run(a);
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
@@ -191,8 +191,9 @@ static int wastedThree(Board *g, Board *a) {
 // THE BOARD'S OWN CHAIN SPOILED (rank.c cutsShort, a line at a time): g the board with the swap pressed and every key after it the line
 // presses (keyAt: the bits on the f-th frame after the press), a the same board left alone, both played to rest, the garbage on its way
 // landing on each as the game lands it (land) -- a's chain two or more
-// and g's shorter, no more garbage broken: the three that began the board's chain made for nothing. g and a are played on.
-static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*land)(Board *g, Board *a)) {
+// and g's shorter, no more garbage broken: the three that began the board's chain made for nothing -- a chain the mode asks, or any
+// (anyChain) where one of our threes began it. g and a are played on.
+static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*land)(Board *g, Board *a), int anyChain) {
   int32_t gc = g->chainCounter, ac = a->chainCounter;
   for (int f = 0; f < FIRST_LOOK + THREE_SETTLE && g->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
@@ -203,7 +204,7 @@ static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*l
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (f >= FIRST_LOOK && g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
   }
-  return ac >= 2 && gc < ac && garbageCells(g) >= garbageCells(a) && ownChainAsked(ac);
+  return ac >= 2 && gc < ac && garbageCells(g) >= garbageCells(a) && (anyChain || ownChainAsked(ac));
 }
 // THE FIRST SWAP'S OWN CLEAR (the line's wasted three, as the game makes it): the board the swap is pressed on beside the board left
 // alone as long, by the one test
