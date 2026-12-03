@@ -63,6 +63,8 @@ static int32_t taxBase, taxLong, taxN, taxMs;   // (the chain going, the log's: 
 #define FULL_ROOM 2        // (the rows short of the top at which a board the garbage told of fills counts as full -- Read.full)
 #define OPEN_TOP 6         // (the tallest column the opening's raise leaves, in rows)
 static int32_t openTop = OPEN_TOP;   // (OPEN_TOP; test/decide_check.c lifts it where the raise's keying is checked on boards it would stop)
+static int32_t riseChainOf(const Board *b, int col);
+static int32_t riseRaiseHeld;   // (the raise over the rise's three this decision: 1 held, a swap breaking it up pressed first, 2 raised as asked, none taken: the log's)
 static int32_t taLog;      // (the log's: 3 the chain going taken on, 1 swaps handed, 2 the trigger, -1 the design lost, -2 no order, -3 not in time, -4 too few full rows, -10 - the judge's drop)   // (the planned opener handed on and not yet done: carried, not grown over)
 static int carryHeld(void);
 #define OP_TRIES 3            // (the opening plans judged in a decision, the best first)
@@ -389,6 +391,12 @@ static int readBoard_(Read *R) {
     if (opening) rows = imin(rows, openTop - panelTop(rq.b));
     if (rows <= 0) { R->up = R->low = 0; raiseWait = 0; } else to = fullTop(rq.b) + rows;
   }
+  // (THE RAISE AFTER THE RISE'S THREE IS BROKEN UP -- the owner: even on a raise it is preventable: a raise brings the rising row up under
+  // a column it makes a three of, breaking nothing (judge.c riseThree). The decision is asked as if no raise were due, and where it
+  // presses a swap breaking the column up (riseBroke), the raise comes at the next decision; where it does not, the raise is pressed as
+  // asked. A three the board carries into a chain is raised into)
+  riseRaiseHeld = 0;
+  if (R->up && decQ.b->chainCounter == 0) { int c = riseThree(decQ.b); if (c > 0 && riseChainOf(decQ.b, c) < 2) { R->up = 0; riseRaiseHeld = 1; } }
   R->to = to;
   R->pop = popLeft(decQ.b) > 0;
   // (what the board left alone makes while a chain falls or a slab pops, as the game counts it -- for the log)
@@ -1192,84 +1200,15 @@ static int ranked(const Read *R, const Found *S) {
     }
     if (ns) sortJudged(order, n);
   }
-  // NO WASTED THREE (the owner: only when not doing it would kill it): a line whose clears break nothing and throw nothing is taken out
-  // of the order -- unless every other line is lost within a break's time (rankSave) and a three lives, or is lost later: only there is
-  // a three a save
-  { int keeps = 0, wasteLives = 0; double wasteLost = -1, keptLost = -1;
-    for (int i = 0; i < n; i++) {
-      if (wastesThree(order[i])) { if (order[i]->o.lives) wasteLives = 1; else if (lostOf(order[i]) > wasteLost) wasteLost = lostOf(order[i]); }
-      else if (order[i]->o.lives) keeps = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]);
-    }
-    // (A SAVE NEAR THE END: every line that keeps its threes lost within NEAR_SAVE breaks' time, and the three lost a break's time later or
-    // lives -- the three is the save, asked of no search: by the time the rule's break's time comes the window is too short to press it.
-    // Live p65, r661, 8348: the hold lost in 104 frames, a break's time and seven, the line that would have lived 242 frames longer
-    // dropped as a wasted three, and the board lost 50 frames later)
-    int nearSave = raceOn && keptLost >= 0 && keptLost < NEAR_SAVE * rankSave && (wasteLives || wasteLost - keptLost >= rankSave);
-    // (the owner: don't die -- a three is kept out only where a line that keeps it lives, or is lost no sooner than the best that wastes one)
-    if (!keeps && !wasteLives && keptLost >= 0 && wasteLost <= keptLost) keeps = 1;
-    if (!keeps && nearSave) saveOk = 1;
-    // (THE SAVE ASKED: where the rule would let a three through, the best line that wastes one and the best that does not -- the hold
-    // among them -- are each played to their end and the survival search asked of the boards they leave, the garbage on its way
-    // landing as it would. A three whose board, with the best line on, outlasts the other's by nothing was not needed not to die: it
-    // is wasted)
-    if (!keeps && !saveOk && saveRoomMs() > SAVE_KEEP_MS + 2) {
-      const Judge *bw = 0, *bk = 0;
-      for (int i = 0; i < n; i++) {
-        const Judge *J = order[i];
-        if (wastesThree(J)) { if (!bw || J->o.lives > bw->o.lives || (J->o.lives == bw->o.lives && lostOf(J) > lostOf(bw))) bw = J; }
-        else if (!bk || lostOf(J) > lostOf(bk)) bk = J;
-      }
-      if (bw && bk) {
-        // (the side without a three: the survival search's own line from now when it wastes none -- searched already, on a worker -- else
-        // the best line without one played to its end and searched on; the decision's time all the three's side's when it need not)
-        // (the three's side first, with the time; then the side without, bounded below by what is known already -- the best line's own
-        // loss, the survival line's when it wastes none: a three that does not beat that is not needed, and only
-        // otherwise is the side without searched, in what time is left)
-        int have = svLost >= 0 && svClean;
-        double kLow = lostOf(bk); if (have && svLost > kLow) kLow = svLost;
-        double give = saveRoomMs() - SAVE_KEEP_MS; if (give > SAVE_MS) give = SAVE_MS;
-        double cw = contLostOf(bw, give), ck = -1;
-        // (and the survival search's own loss on the three's side where its line wastes one: each side is bounded below by what the
-        // decision's longer search already found for it, not only the one without)
-        if (svLost >= 0 && !svClean && cw >= 0 && svLost > cw) cw = svLost;
-        if (cw >= 0 && kLow >= cw) ck = kLow;
-        else if (cw >= 0) {
-          double give2 = saveRoomMs() - SAVE_KEEP_MS; if (give2 > SAVE_MS) give2 = SAVE_MS;
-          double c2 = give2 >= 1 ? contLostOf(bk, give2) : -1;
-          ck = c2 > kLow ? c2 : (c2 >= 0 ? kLow : -1);
-        }
-        saveAsked++;
-        saveCw = cw; saveCk = ck;
-        if (cw >= 0 && ck >= 0 && ck >= cw) { keeps = 1; saveNot++; }
-        else if (cw >= 0 && ck >= 0) saveOk = 1;
-      }
-    }
-    // (A SAVE THE CHECK COULD NOT ANSWER -- no time left to ask it, or no answer in the time it had: every line that keeps its threes is
-    // lost within a break's time and the three lives or is lost later, so the three is the save -- death is never an option. Only a
-    // check that answered takes a three out)
-    if (!keeps && !saveOk && (wasteLives || wasteLost >= 0) && !(saveAsked && saveCw >= 0 && saveCk >= 0)) { saveOk = 1; saveBlind = 1; }
-    // (only a three the save confirmed is played: any other line that wastes one goes, the hold always left -- the press guard refuses
-    // what the order lets through, a walk spent for nothing)
-    // (and never the line in progress begun on its three as the save, or owing its three, where what is left of it makes no three of its
-    // own: the input pressed of it is spent, and taken out now it is spent for nothing. What is left making another is asked as any line:
-    // the save lets it through where the board needs it)
+  // NO WASTED THREE (the owner: no wasted threes, no excuses): a line whose clears break nothing and throw nothing is taken out of the
+  // order, whatever the board's life -- no three is a save
+  {
+    // (every line that wastes one goes, the hold always left -- the press guard refuses what the order lets through, a walk spent for
+    // nothing)
+    // (and never the line in progress owing its three, where what is left of it makes no three of its
+    // own: the input pressed of it is spent, and taken out now it is spent for nothing. What is left making another is asked as any line)
     memset(twinWaste, 0, sizeof twinWaste); twinWasteC = twinWasteX = twinWasteN = 0;
-    // (UNDER GARBAGE A BREAK IS NEVER A THREE FOR NOTHING where it is the only break and lost no sooner than the best line that keeps
-    // its threes: no line lives and no line breaks without a three -- the three is on the way to the break, and taken out the board
-    // is held, or its panels cleared for stop time, until it is lost)
-    // (lost on the frame the engine has it, no walk charged: rank.c diesAt)
-    int breakThrough = 0; double keptDies = -1;
-    if (!saveOk && decF.under) {
-      int lives = 0, clean = 0;
-      for (int i = 0; i < n; i++) {
-        if (order[i]->o.lives) lives = 1;
-        if (wastesThree(order[i])) continue;
-        if (!order[i]->hold && order[i]->apBroke > 0) clean = 1;
-        if (diesAt(order[i]) > keptDies) keptDies = diesAt(order[i]);
-      }
-      breakThrough = !lives && !clean;
-    }
-    if (!saveOk) { int m = 0; for (int i = 0; i < n; i++) { if (wastesThree(order[i]) && order[i] != opCarried && !(order[i] == carriedJ && (carrySave || carryOwed) && !(order[i]->o.j.threes > 0)) && !(breakThrough && order[i]->apBroke > 0 && diesAt(order[i]) >= keptDies)) { dropAs(order[i]->k.play, DROP_WASTE); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
+    { int m = 0; for (int i = 0; i < n; i++) { if (wastesThree(order[i]) && !(order[i] == carriedJ && (carrySave || carryOwed) && !(order[i]->o.j.threes > 0)) ) { dropAs(order[i]->k.play, DROP_WASTE); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
   // THE REACH (the owner: can't move more than five, keep moves close by -- and no emergency lets one through): no line may walk the
   // cursor more than REACH_STEPS steps, rows and columns, from the cursor to its first swap or from one swap to the next
   // (THE LINE UP TO ITS FIRST FAR STEP: a line past the reach is offered as its swaps before the step that leaves it -- re-judged as a line
@@ -2568,9 +2507,10 @@ static Played playOf(const Read *R, int n) {
   }
   // (THE RISE'S THREE BROKEN UP -- the owner: zero wasted threes: a column whose two lowest panels share the colour of the rising row's
   // panel under them makes a three when the row comes up, breaking nothing (judge.c riseThree). Where no chain is going and the move
-  // breaks and attacks nothing, a swap moving one of the two out sideways, judged on the engine, is pressed instead -- the nearest that
-  // leaves no such three, lives as the move does or is lost no sooner than any line offered, wastes no three, cuts no chain short and
-  // keeps the window's reserve. A three the board left alone carries into a chain of its own is left to make it)
+  // is no line in progress owing its three, a swap moving one of the two out sideways is pressed first, the move's own line after it --
+  // judged whole on the engine: the nearest that leaves no such three, lives as the move does or is lost no sooner than any line offered,
+  // breaks and makes no less, wastes no three, cuts no chain short and keeps the window's reserve. A three the board left alone carries
+  // into a chain of its own is left to make it)
   riseBroke = 0;
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }   // (judged to the host's hard stop, as the line in progress is)
   if (!R->up && !P.deferred && !clockOut() && decQ.b->chainCounter == 0) {
@@ -2578,7 +2518,8 @@ static Played playOf(const Read *R, int n) {
     const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     const Judge *T = P.line ? P.line : P.top ? P.top : H;
     int mine = T && !T->hold && T->k.nseq > 0 && CR(T->k.seq[0]) >= 1 && CR(T->k.seq[0]) <= 2 && (CC(T->k.seq[0]) == col || CC(T->k.seq[0]) == col - 1);
-    if (col > 0 && T && !T->o.dead && !mine && (T->hold || (!(T->apBroke > 0) && T->apChain < 2 && T->apCombo < 4))) {
+    int owes = T && T->carried && threeOwed;   // (a line in progress owing its three is carried on as it is: front.c sameLine)
+    if (col > 0 && T && !T->o.dead && !mine && !owes && (T->hold || T->k.nseq + 1 <= MAXLINE)) {
       riseBroke = -1;
       if (riseChainOf(decQ.b, col) >= 2) riseBroke = -2;
       else {
@@ -2593,11 +2534,14 @@ static Played playOf(const Read *R, int n) {
         for (int i = 0; i < ns && riseBroke < 1; i++) {
           if (clockOut()) break;
           if (!riseLeft(decQ.b, sw[i], col)) RISE_NO(-4)
-          static Judge RB; Cand k; int32_t one[1] = { sw[i] };
-          if (!candOf(&k, PLAY_LEVEL, one, 1, -1, 0)) RISE_NO(-4)
-          k.settled = 0;
+          // (the swap, and the move's own line after it where the move is a line: judged whole, it makes what the move makes)
+          static Judge RB; Cand k; int32_t seq[MAXLINE]; int nq = 0;
+          seq[nq++] = sw[i]; if (!T->hold) for (int q = 0; q < T->k.nseq && nq < MAXLINE; q++) seq[nq++] = T->k.seq[q];
+          if (!candOf(&k, T->hold ? PLAY_LEVEL : PLAY_SETUP, seq, nq, -1, 0)) RISE_NO(-4)
+          k.settled = T->hold ? 0 : T->settled;
           if (!judgeCand(R, &k, &RB) || RB.o.dead) RISE_NO(-5)
           if (!(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) RISE_NO(-6)   // (an unknown loss is never no sooner)
+          if (!T->hold && (imax(0, RB.apBroke) < imax(0, T->apBroke) || RB.apChain < T->apChain || RB.apCombo < T->apCombo)) RISE_NO(-6)   // (and makes no less)
           if (soonerThanOffered(&RB, order, n)) RISE_NO(-7)
           if (cutsShort(&RB) || wastesThree(&RB) || spendsReserve(&RB)) RISE_NO(-8)
           P.line = P.top = &RB; P.wait = 0; P.deferred = 0; riseBroke = 1;

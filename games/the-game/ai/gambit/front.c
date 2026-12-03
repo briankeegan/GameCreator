@@ -878,10 +878,10 @@ static void countAttacks(const Board *b) {
     if (F.loggedThreeBroke < 400) { char l[64]; snprintf(l, sizeof l, "GAMBIT3 %d %d", b->clock, F.matchAt); flog(l); F.loggedThreeBroke++; }
   }
   if (fresh == 3 && cc < 2 && !brokeNow) {
-    if (bySwap && F.matchSave) F.pendSave++; else if (bySwap) { F.pendThree++; threeOpen(F.matchLid, b->clock); } else F.pendThreeAlone++;
+    if (bySwap) { if (F.matchSave) F.pendSave++; F.pendThree++; threeOpen(F.matchLid, b->clock); } else F.pendThreeAlone++;   // (a save waits for its line as any three: no excuses)
     // (each logged, the first few hundred: where, and the swap it came of -- to find what pressed it; a swap's three waiting for its
     // line keeps its own line, logged if it is counted wasted)
-    if (F.loggedWasted < 400 && (!F.pendLog[0] || (bySwap && !F.matchSave))) {
+    if (F.loggedWasted < 400 && (!F.pendLog[0] || bySwap)) {
       static char l[sizeof F.pendLog]; int k = snprintf(l, sizeof l, "GAMBITW %d three", b->clock);
       for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) { const int32_t *f = b->p[r][c].f; for (int q = 0; q < fresh; q++) if (f[ID] == freshIds[q] && k < (int)sizeof l) k += snprintf(l + k, sizeof l - (unsigned long)k, " %d,%d", r, c); }
       // (touch: a garbage cell beside one of its cells -- a three beside garbage breaks it, whatever frame the garbage is matched on)
@@ -894,8 +894,8 @@ static void countAttacks(const Board *b) {
         for (int d = 0; d < 4; d++) { int rr = r + DR[d], cc2 = c + DC[d]; if (rr >= 1 && rr < b->nrows && cc2 >= 1 && cc2 <= W && b->p[rr][cc2].f[ISGARBAGE]) touch = 1; }
       }
       if (k < (int)sizeof l) snprintf(l + k, sizeof l - (unsigned long)k, " by=%s swapAt=%d after=%d touch=%d save=%d guard=%d", bySwap ? "swap" : "alone", bySwap ? F.matchAt : -1, bySwap ? F.matchAfter : -1, touch, bySwap && F.matchSave ? 1 : 0, bySwap ? F.matchGuard : -1);
-      if (bySwap && !F.matchSave && F.nw3 > 0) snprintf(F.w3[F.nw3 - 1].log, sizeof F.w3[0].log, "%s", l);
-      if (!F.pendLog[0]) { memcpy(F.pendLog, l, sizeof F.pendLog); F.pendSwapAt = bySwap ? F.matchAt : -1; F.pendLogWaits = bySwap && !F.matchSave; }
+      if (bySwap && F.nw3 > 0) snprintf(F.w3[F.nw3 - 1].log, sizeof F.w3[0].log, "%s", l);
+      if (!F.pendLog[0]) { memcpy(F.pendLog, l, sizeof F.pendLog); F.pendSwapAt = bySwap ? F.matchAt : -1; F.pendLogWaits = bySwap; }
     }
   }
   if (fresh > 0 && nn > fresh && !(cc > F.chainMax)) F.st.together++;
@@ -1001,7 +1001,6 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke) 
 // -- beside the board with it not pressed, by the judge's own test (judge.c wastedThree) -- and refused when it makes a three for
 // nothing. The judge saw the board predicted for its question's frame; this one is the board as it is, every colour shown since. 1: refuse it.
 #define REFUSE_BLOCK 60      // the frames a refused swap's pair is kept out of the next decisions' first swaps
-#define GUARD_DIE 120   // the frames the board is played on, with the swap and without, to tell a three that saves it
 static Board *guardBoard, *aloneBoard;
 static int32_t planKeyAt(int32_t f) { Planned *q = planOf(F.now + f + 1); return q ? q->bits : 0; }
 static Arrival guardPendG[MAXARRIVALS], guardPendA[MAXARRIVALS]; static int32_t guardNpG, guardNpA;
@@ -1038,37 +1037,6 @@ static int wastedSwap(const Board *t, int32_t bits) {
   int s = spoilsChain(guardBoard, aloneBoard, 0, guardLand, open);
   F.guardSpoil = s;
   return s;
-}
-// THE SAVE: the board played on for GUARD_DIE frames, the garbage on its way landing as the game lands it -- with the swap not pressed
-// and nothing after it (livesFor 0), or with it pressed and the plan's keys after it as they will be pressed (livesFor 1). A three the
-// judge saw on the line's way to the garbage it breaks or its own chain (Planned.save 2, rank.c wastesThree) is let through as the judge let it, and the
-// survival search's save (Planned.save 1) when the board is lost without it; any other -- one the judge did not see, a colour it could
-// not know shown -- when the board is lost without it and lives longer with it pressed: refused there, the next decision comes after the
-// stop time it was pressed in has run out. Otherwise the swap is refused and the next decision asked.
-static Board *dieBoard;
-// (the frames the board is played on before it is lost, GUARD_DIE when it is not)
-static int32_t livesFor(const Board *t, int32_t bits, int press) {
-  Board *g = dieBoard;
-  copyBoard(g, t);
-  static Arrival pend[MAXARRIVALS];
-  int32_t np = F.narr;
-  memcpy(pend, F.arr, sizeof(Arrival) * (unsigned long)np);
-  if (receiverTimed) landOn(g, pend, &np);
-  g->input = bits & ~(IN_SWAP | IN_RAISE); g->pressSwap = press;
-  for (int f = 0; f < GUARD_DIE && g->gameOverClock <= 0; f++) {
-    if (guardOut(f)) return GUARD_DIE;   // (out of the guard's time: no loss seen, so the three is not shown to be the save)
-    run(g); landOn(g, pend, &np);
-    Planned *q = press ? planOf(F.now + f + 1) : 0;
-    g->input = q ? q->bits & ~(IN_SWAP | IN_RAISE) : 0; g->pressSwap = q && (q->bits & IN_SWAP);
-  }
-  return g->gameOverClock > 0 ? g->gameOverClock - t->clock : GUARD_DIE;
-}
-static int threeSaves(const Board *t, int32_t bits, int planned) {
-  if (!dieBoard) dieBoard = nb_new();
-  if (!dieBoard) return 0;
-  int32_t without = livesFor(t, bits, 0);
-  if (without >= GUARD_DIE) return 0;
-  return planned == 1 || livesFor(t, bits, 1) > without;
 }
 // ---------------------------------------------------------------- the countdown
 // THE OPENING THOUGHT THROUGH THE COUNTDOWN: the board does not move while the countdown runs, so the board of the first frame in play
@@ -1183,17 +1151,17 @@ static int frontFrame(void) {
   // (only where colours were shown since the question the swap came of was asked: otherwise the board is the one the judge played the
   // line on -- the truth held -- and its test, the guard's own, said the same)
   int32_t guard = 0;
-  int wasted = 0, saves = 1;
+  int wasted = 0;
   // (every swap, in every mode, the board shown or not -- the owner: zero wasted threes, and the judge's chain from a three whose next
   // link is the line's later swaps is no link the game counts)
   if (bits & IN_SWAP & ~F.prevBits) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
-    if (wasted) saves = threeSaves(t, bits, save);
     guardUntil = 0;
   }
+  // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
-    if (!saves) {
+    {
       // (the first few refused boards, the plan's keys after the swap and the garbage on its way, for replaying the guard and the judge
       // on them: GAMBITR board, GAMBITRK f:bits..., GAMBITRA at,w,h,chain,metal,capped...)
       if (F.loggedRefusedBoards < 12) {
@@ -1212,7 +1180,7 @@ static int frontFrame(void) {
       if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) {
         F.refA = t->p[t->curRow][t->curCol].f[ID]; F.refB = t->p[t->curRow][t->curCol + 1].f[ID]; F.refUntil = now + REFUSE_BLOCK;
       }
-    } else { guard = 2; F.st.guardLet++; }
+    }
   }
   // (THE SWAP PRESSED NOW, every one the frame loop presses -- a line's later swaps and those timed after the decision too: the two panels
   // as they stand once it is pressed, for the next decision's no flip and back -- decide.c undoesLast)
@@ -1222,7 +1190,7 @@ static int frontFrame(void) {
     __atomic_store_n(&undoFresh, 1, __ATOMIC_RELEASE);
   }
   if (bits & IN_SWAP & ~F.prevBits) {
-    moveBegin(t, save == 1 || guard == 2, guard, play, lid, idx);   // (save: the survival search's three, or one the guard found the board lost without, for the count)
+    moveBegin(t, save == 1, guard, play, lid, idx);   // (save: the survival search's three, for the count -- it waits for its line as any)
     if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) { F.swapA = t->p[t->curRow][t->curCol].f[ID]; F.swapB = t->p[t->curRow][t->curCol + 1].f[ID]; }
   }
   F.curWalked = !!(bits & (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT));

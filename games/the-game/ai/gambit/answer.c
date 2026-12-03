@@ -524,6 +524,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (rd >= 0 && !(H && H->readyNext == 1)) { R.up = R.low = 0; Judge *t = order[0]; order[0] = order[rd]; order[rd] = t; opReadyNow = 1; }
   }
   Played P = playOf(&R, n);
+  // (the raise held for the rise's three and the three not broken up: the raise as asked -- decide.c riseRaiseHeld)
+  if (riseRaiseHeld == 1 && riseBroke < 1) { R.up = 1; P.line = 0; P.top = 0; P.wait = 0; P.deferred = 0; P.name = -2; riseRaiseHeld = 2; }
   if (opFlatPlayed) R.up = R.low = 0;   // (the opener's flattening before its raise: decide.c opTarget)
   if (opLineOn && P.line && P.line->carried) R.up = R.low = 0;   // (the opener's line in progress pressed through: no raise in its middle)
   // (NO MOVE WITHOUT ITS REASON -- the owner: a move made for nothing is a bug. The line chosen that makes nothing, shapes nothing and leaves
@@ -762,6 +764,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (a + b + c) { L_s(" rjob="); L_i(a); L_s("/"); L_i(b); L_s("/"); L_i(c); } }   // (readiness searches on the decision's thread that found none with their share run out, of all)   // (the board's tower: its tallest column of panels over the median, judge.c towerOf)
   if (comboTimed) { L_s(" timed="); L_i(comboTimed); }
   if (riseBroke) { L_s(" rise="); L_i(riseBroke); }
+  if (riseRaiseHeld) { L_s(" riseRaise="); L_s(riseRaiseHeld == 1 ? "held" : "raised"); }
   if (freeSetup) { L_s(" free8="); L_i(freeSetup); if (twinKeptSet) { L_s("/"); L_i(twinKept.cost); } }
   if (windowCut) { L_s(" windowCut="); L_i(windowCut); }   // (lines taken out: the window not back before their board is lost)
   // (the queue held off by the board's own motion: the frame it drops left alone, the frames the line played puts that off -- taken out of
