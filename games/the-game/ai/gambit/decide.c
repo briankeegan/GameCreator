@@ -662,10 +662,11 @@ static int undoesLast(const Judge *J) {
 static int cutAlways(Judge **ord, int n, int (*named)(const Judge *), int32_t *cut, int carryWhy) {
   int m = 0;
   for (int i = 0; i < n; i++) { Judge *J = ord[i];
-    // (the line in progress owing its three (carryOwed) is taken out by none of the spending cuts, nor by the flip back: its spend is
-    // made, and dropped it is made for nothing; its swaps were judged together, a pair swapped again after it fell among them -- the
-    // reach still holds)
-    if (named(J) && J == carriedJ && carryOwed && ((carryWhy >= 30 && carryWhy <= 37) || carryWhy == 29)) { ord[m++] = J; continue; }
+    // (the line in progress owing its three (carryOwed) is taken out neither by the stall, the dear break and the perch cuts nor by the
+    // flip back: its spend is made, and dropped it is made for nothing; its swaps were judged together, a pair swapped again after it
+    // fell among them. The reach still holds, and so do the cuts that keep the window and the panels for the next break -- overspends,
+    // spendsStock, drainsWin, spendsLanding: the actions it has still to press are not spent yet, and survival comes first)
+    if (named(J) && J == carriedJ && carryOwed && (carryWhy == 29 || carryWhy == 30 || carryWhy == 32 || carryWhy == 34)) { ord[m++] = J; continue; }
     if (named(J)) { (*cut)++; if (J == carriedJ) { carriedJ = 0; carryNone = carryWhy; } if (J == opCarried) opCarried = 0; continue; }
     ord[m++] = J; }
   return m;
