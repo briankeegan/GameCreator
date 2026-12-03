@@ -143,7 +143,9 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
 // on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
 #define FIRST_LOOK 60
-#define THREE_FOLLOW 360   // (the frames a three's line has to break or chain after it: front.c FOLLOW_FOR, the count's own)
+#define THREE_FOLLOW 120   // (the frames a three's line has to break, chain or combo after it for the three to be played: a third of the
+                           // count's own (front.c FOLLOW_FOR) -- a line whose payoff is further off is put down for a later-lost one
+                           // before it comes, and the three is wasted)
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
 #define THREE_SETTLE 400
 // A THREE THE RISE WILL MAKE: a column whose two lowest panels, not matched, share the colour of the rising row's panel under them, and the
