@@ -646,12 +646,14 @@ static void take(void) {
     // (THE SET-UP THREE PAID OFF -- the owner: no wasted threes: a line whose three the guard let through for its own payoff is pressed on
     // to it, the swaps it has left followed as they come due, whatever answer comes meanwhile -- one pressing the line's next swap is
     // the line itself, taken)
-    if (F.commitUntil > F.now && F.haveLineOf && F.lineOfId == F.commitLine && F.lineN > 0 && !(a.kind == 1 && a.move == F.line[0])) {
+    // (the line followed through the answers that carried it on: sameLine)
+    int committedOn = F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1);
+    if (committedOn && F.lineN > 0 && !(a.kind == 1 && a.move == F.line[0])) {
       F.committed++;
       if (F.nextAt < at) F.nextAt = at;
       continue;
     }
-    if (F.commitUntil && (F.commitUntil <= F.now || !F.haveLineOf || F.lineOfId != F.commitLine || !F.lineN)) F.commitUntil = 0;
+    if (F.commitUntil && (!committedOn || !F.lineN)) F.commitUntil = 0;
     // (THE MOVE IN HAND: a hold the clock left no time to judge for is no answer -- the line already in hand, or else the last answer's
     // line that lives and is no hold, is played on, from the frame it was asked for, each swap checked by the keys it makes)
     if (a.kind == 0 && a.empty) {
