@@ -1002,6 +1002,18 @@ static int32_t planKeyAt(int32_t f) { Planned *q = planOf(F.now + f + 1); return
 static Arrival guardPendG[MAXARRIVALS], guardPendA[MAXARRIVALS]; static int32_t guardNpG, guardNpA;
 static void guardLand(Board *g, Board *a) { landOn(g, guardPendG, &guardNpG); landOn(a, guardPendA, &guardNpA); }
 #define GUARD_MS 2.5   // (the guard's time in a frame, all its tests: the frame's think budget holds the board's load and the frame loop besides)
+// (A THREE THE RISE WILL MAKE: a column whose two lowest panels and the rising row's panel under them share a colour -- the row comes up
+// into play under them and the three is made, breaking nothing; a panel a swap moved in it makes it the swap's three, front.c movesOn)
+#define RISE_LOOK 40
+static int risePending(const Board *b) {
+  if (b->nrows < 3) return 0;
+  for (int c = 1; c <= W; c++) {
+    const int32_t *f0 = b->p[0][c].f, *f1 = b->p[1][c].f, *f2 = b->p[2][c].f;
+    if (f0[COLOR] > 0 && !f0[ISGARBAGE] && !f1[ISGARBAGE] && !f2[ISGARBAGE] && f1[COLOR] == f0[COLOR] && f2[COLOR] == f0[COLOR] &&
+        f1[STATE] != MATCHED && f2[STATE] != MATCHED) return 1;
+  }
+  return 0;
+}
 static int wastedSwap(const Board *t, int32_t bits) {
   if (!guardBoard) guardBoard = nb_new();
   if (!aloneBoard) aloneBoard = nb_new();
@@ -1010,7 +1022,18 @@ static int wastedSwap(const Board *t, int32_t bits) {
   guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
   aloneBoard->input = bits & ~IN_SWAP; aloneBoard->pressSwap = 0;
   F.guardSpoil = 0;
-  if (wastedThree(guardBoard, aloneBoard)) return 1;
+  memcpy(guardPendG, F.arr, sizeof(Arrival) * (unsigned long)F.narr); memcpy(guardPendA, F.arr, sizeof(Arrival) * (unsigned long)F.narr);
+  guardNpG = guardNpA = F.narr;
+  if (wastedThree(guardBoard, aloneBoard, guardLand)) return 1;
+  // (and a three the rise will make that the swap set up: the swap's panels settled, the column it leaves over the rising row matches
+  // it where the board left alone does not -- the owner: zero wasted threes)
+  copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
+  guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
+  aloneBoard->input = bits & ~IN_SWAP; aloneBoard->pressSwap = 0;
+  for (int f = 0; f < RISE_LOOK && guardBoard->gameOverClock <= 0; f++) {
+    run(guardBoard); run(aloneBoard); guardBoard->input = aloneBoard->input = 0; guardBoard->pressSwap = aloneBoard->pressSwap = 0;
+  }
+  if (risePending(guardBoard) && !risePending(aloneBoard)) return 1;
   // (and the board's own chain spoiled by the swap, the board left alone after it -- as the judge asks it of every swap of a line; a
   // chain the mode asks, rules.c ownChainAsked)
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);

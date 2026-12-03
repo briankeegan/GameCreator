@@ -139,8 +139,8 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // A WASTED THREE -- the one test, the judge's (firstThree) and the press guard's (front.c wastedSwap): g the board on the frame its swap
 // is pressed, a the same board with it not pressed, both played on FIRST_LOOK frames side by side -- the first clear g makes that a does
 // not (the panels matched on the first frame any are, as the game counts a clear), exactly three -- and then on till both are still
-// (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole. g and a are played on (the
-// caller's copies).
+// (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
+// on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
 #define FIRST_LOOK 60
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
 #define THREE_SETTLE 400
@@ -149,13 +149,14 @@ static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrow
 // The searches never set it, so every judging is the same work every time)
 static LOCAL double guardUntil;
 static int guardOut(int f) { return guardUntil > 0 && (f & 7) == 7 && clock_ms() >= guardUntil; }
-static int wastedThree(Board *g, Board *a) {
+static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
   static LOCAL int32_t was[MAXROWS * W * 2], got[MAXROWS * W * 2];
   int nw = 0, ng = 0, touch = 0, first = -1;
   static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
   for (int f = 0; f < FIRST_LOOK && g->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
     run(g); run(a); g->input = a->input = 0; g->pressSwap = a->pressSwap = 0;
+    if (land) land(g, a);
     for (int r = 1; r < a->nrows; r++) for (int c = 1; c <= W; c++) {
       const int32_t *p = a->p[r][c].f;
       if (p[STATE] != MATCHED || p[ISGARBAGE]) continue;
@@ -179,6 +180,7 @@ static int wastedThree(Board *g, Board *a) {
   for (int k = 0; k < THREE_SETTLE && g->gameOverClock <= 0; k++) {
     if (guardOut(k)) return 1;   // (the three is made and no chain of it seen in the time: wasted -- the owner: zero wasted threes)
     run(g); if (a->gameOverClock <= 0) run(a);
+    if (land) land(g, a);
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
   }
@@ -215,7 +217,7 @@ static int32_t firstThree(Ctx *x, int root, int mr, int mc) {
   const Board *ba = ensureBoard(x, a), *bl = liveNode(x, al) ? ensureBoard(x, al) : 0;
   if (!ba || !bl) return 0;
   Board *g = nb_new(), *h = nb_new();
-  int w = g && h ? (cloneBoard(g, ba), cloneBoard(h, bl), wastedThree(g, h)) : 0;
+  int w = g && h ? (cloneBoard(g, ba), cloneBoard(h, bl), wastedThree(g, h, 0)) : 0;
   if (g) nb_free(g);
   if (h) nb_free(h);
   return w;
