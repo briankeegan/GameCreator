@@ -91,6 +91,7 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
 #define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
 #define COMMIT_FOR 150   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
+#define COMMIT_AHEAD 300   // (the frames from a set-up three's answer its line is held to before the three is made: its walks and swaps)
 #define MOVE_FALL 60
 typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
 // (the lines whose swaps are followed: each answer's swaps in all and how many of them were pressed, by the answer's id)
@@ -727,6 +728,10 @@ static void take(void) {
     unseenOf(F.pBoard);
     F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineMode = modeAt(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
     F.haveLineOf = 1; F.lineOfId = a.id; F.lineOfPressed = 0; F.lineOfSwap = a.kind == 1; F.lineOfMoved = 0;
+    // (a line making a set-up three its own swaps pay off is committed to from the answer taken -- answers are taken ahead of the frames
+    // they press from, so the next is in hand before the three is made: COMMIT_AHEAD frames to its last swap, COMMIT_FOR once the guard
+    // lets the three through (wastedSwap))
+    if (a.kind == 1 && a.wastes == 2 && a.nhand > 0 && !(F.commitUntil > F.now && sameLine(F.commitLine + 1, a.id + 1))) { F.commitLine = a.id; F.commitUntil = at + k.n + COMMIT_AHEAD; }
   }
 }
 // The frame the line's next swap is pressed from: where the plan ends, or later when it was judged pressed later.
