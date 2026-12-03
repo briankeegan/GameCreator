@@ -90,6 +90,7 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define MOVE_FOR 600
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
 #define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
+#define COMMIT_FOR 150   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
 #define MOVE_FALL 60
 typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
 // (the lines whose swaps are followed: each answer's swaps in all and how many of them were pressed, by the answer's id)
@@ -144,6 +145,7 @@ static struct {
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
+  int32_t commitLine, commitUntil, committed;   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB;
   int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
@@ -641,6 +643,15 @@ static void take(void) {
       continue;
     }
     int32_t at = a.at;
+    // (THE SET-UP THREE PAID OFF -- the owner: no wasted threes: a line whose three the guard let through for its own payoff is pressed on
+    // to it, the swaps it has left followed as they come due, whatever answer comes meanwhile -- one pressing the line's next swap is
+    // the line itself, taken)
+    if (F.commitUntil > F.now && F.haveLineOf && F.lineOfId == F.commitLine && F.lineN > 0 && !(a.kind == 1 && a.move == F.line[0])) {
+      F.committed++;
+      if (F.nextAt < at) F.nextAt = at;
+      continue;
+    }
+    if (F.commitUntil && (F.commitUntil <= F.now || !F.haveLineOf || F.lineOfId != F.commitLine || !F.lineN)) F.commitUntil = 0;
     // (THE MOVE IN HAND: a hold the clock left no time to judge for is no answer -- the line already in hand, or else the last answer's
     // line that lives and is no hold, is played on, from the frame it was asked for, each swap checked by the keys it makes)
     if (a.kind == 0 && a.empty) {
@@ -828,6 +839,7 @@ static int threesSettle(void) {
 }
 static void threeThrough(int32_t lid) {
   int k = 0; for (int i = 0; i < F.nw3; i++) { if (sameLine(F.w3[i].lid, lid)) F.st.through++; else F.w3[k++] = F.w3[i]; } F.nw3 = k;
+  if (F.commitUntil && sameLine(F.commitLine + 1, lid)) F.commitUntil = 0;   // (paid off: the line is the decisions' again)
 }
 static void threesDue(int32_t now) {
   int k = 0;
@@ -1164,7 +1176,7 @@ static int frontFrame(void) {
     guardUntil = 0;
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
     // threesThrough) -- is pressed, and the count waits for the line as for any three)
-    if (wasted && save == 2 && !F.guardSpoil) { wasted = 0; guard = 2; F.st.guardLet++; }
+    if (wasted && save == 2 && !F.guardSpoil) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
   }
   // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
@@ -1306,8 +1318,8 @@ static void statsLine(char *out, int cap) {
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), "}");
   // (the swaps still followed when the match ends are counted by what they came to so far: nothing yet; a swap's three still waiting
   // for its line when the match ends, its FOLLOW_FOR not run out, is counted apart: wastedOpen)
-  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d}",
-                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke);
+  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d}",
+                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed);
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"noneBy\":{");
   first = 1;
   for (int z = 0; z < NPLAYS && k < cap; z++) if (F.st.noneBy[z]) { k += snprintf(out + k, (unsigned long)(cap - k), "%s\"%s\":%d", first ? "" : ",", PLAY_NAME[z], F.st.noneBy[z]); first = 0; }
