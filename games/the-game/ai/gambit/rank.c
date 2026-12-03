@@ -588,19 +588,10 @@ static int breaksFirst(const Judge *J, int lx) { return J->apBroke > 0 && !(lx &
 static int32_t wasteWhy;   // (the test that called the last line a wasted three: 1 its threes, 2 a combo outside, 3 a chain cut short, 4 a lone clear)
 static int wastesThree(const Judge *J) {
   if (J->hold) return 0;
-  // (a line that makes a chain longer than the board makes alone -- the hold's judging, aloneChain, judged before this is asked, 0 where
-  // the chain falling makes no more links -- is links, never a three wasted, where the chain is the mode's (the list's entry it meets) or
-  // the mode is not finish them. In finish them -- the owner: no three unless it is absolutely necessary, none made for a set-up and then
-  // something else done -- a clear of three that breaks nothing and is no link (judge.c threesOf) is wasted whatever the line chains
-  // after it: only a save lets one through)
-  // (and under garbage with the panels below the floor, in every mode, a chain begun with a three of its own that breaks nothing is no
-  // exception -- the owner: don't spend the panels on clears that break nothing when low: the three spends the next break's panels on a
-  // chain that converts none, and the board changing under it lets the line go with the three made. Nor, with no garbage on the board or
-  // on its way, one whose three the board settles from before the line's next swap (judge.c threesSettled): no chain is begun off it,
-  // and there is no garbage for the line to break -- front.c counts it wasted. Only the save lets either through)
+  // (NO THREE FOR NOTHING, IN ANY MODE -- the owner: zero wasted threes: a clear of three that breaks nothing and is no link (judge.c
+  // threesOf), whatever the line chains or breaks after it, is a three wasted; only the save lets one through. A line that makes a chain
+  // longer than the board makes alone, the hold's judging (aloneChain), with no such three, is links)
   int chains = J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain;
-  int setUp = ((decF.under && decF.belowFloor && J->o.j.threes > 0) || (!decF.under && !garbageComing() && J->o.j.threesSettled > 0)) && !(J->apBroke > 0);
-  if (chains && (J->met >= 0 || !finishAsked()) && !setUp) return 0;
   if (J->o.j.threes > 0) { wasteWhy = 1; return 1; }
   if (chains) return 0;
   if (comboOutside(J) && !(J->apBroke > 0)) { wasteWhy = 2; return 1; }   // (a combo the mode does not ask for that breaks nothing: the owner, only where the board dies without it)
@@ -2144,6 +2135,9 @@ static int walkTried(const Read *R, const Cand *k, Judge *J, int ok, int most) {
 static int judgeWalkedIn(const Read *R, const Cand *k, Judge *J, int most) { int ok = judgeCand(R, k, J); return walkTried(R, k, J, ok, most) || ok; }
 static int judgeWalked(const Read *R, const Cand *k, Judge *J) { return judgeWalkedIn(R, k, J, 1); }
 // sorted stably by the one order
+// (lost later than the top played on, the two not alike, rank.c lostOf, lostAlike: the line played is never lost sooner than one offered
+// that beats it alone -- answer.c sooner)
+static int lostLaterApart(const Judge *o, const Judge *c) { return !c->o.lives && !o->o.lives && !o->o.dead && lostOf(o) > lostOf(c) && !lostAlike(c, o); }
 static void outlivingFirst(Judge **a, int n) {
   // (THE LINE THAT OUTLIVES THE TOP AND BEATS IT IS THE TOP: the keys are not transitive, and a line that loses to another head to head
   // on survival can end on top through a third -- r1350, 4490: the hold played, lost at 156, over a break in progress lost at 264 that
@@ -2151,7 +2145,7 @@ static void outlivingFirst(Judge **a, int n) {
   // after the sort, and after the hold is put on top in place of a line that does nothing: decide.c)
   { int32_t keep = cmpKey;
     for (int pass = 0; pass < 4 && n > 1; pass++) { int moved = 0;
-      for (int i = 1; i < n; i++) if (!a[i]->o.dead && outlives(a[i], a[0]) && compareJudged(a[i], a[0]) < 0) {
+      for (int i = 1; i < n; i++) if (!a[i]->o.dead && (outlives(a[i], a[0]) || lostLaterApart(a[i], a[0])) && compareJudged(a[i], a[0]) < 0) {
         Judge *e = a[i]; for (int q = i; q > 0; q--) a[q] = a[q - 1]; a[0] = e; moved = 1; break; }
       if (!moved) break; }
     cmpKey = keep; }

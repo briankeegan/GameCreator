@@ -1049,7 +1049,6 @@ static int32_t livesFor(const Board *t, int32_t bits, int press) {
 static int threeSaves(const Board *t, int32_t bits, int planned) {
   if (!dieBoard) dieBoard = nb_new();
   if (!dieBoard) return 0;
-  if (planned == 2) return 1;
   int32_t without = livesFor(t, bits, 0);
   if (without >= GUARD_DIE) return 0;
   return planned == 1 || livesFor(t, bits, 1) > without;
@@ -1168,9 +1167,9 @@ static int frontFrame(void) {
   // line on -- the truth held -- and its test, the guard's own, said the same)
   int32_t guard = 0;
   int wasted = 0, saves = 1;
-  // (and in finish them every swap of the line, the board shown or not -- the owner: no wasted three, and the judge's chain from a three
-  // whose next link is the line's later swaps is no link the game counts)
-  if ((bits & IN_SWAP & ~F.prevBits) && ((F.lastReveal >= asked && F.lastReveal > 0) || F.lineGuardAll)) {
+  // (every swap, in every mode, the board shown or not -- the owner: zero wasted threes, and the judge's chain from a three whose next
+  // link is the line's later swaps is no link the game counts)
+  if (bits & IN_SWAP & ~F.prevBits) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
     if (wasted) saves = threeSaves(t, bits, save);
