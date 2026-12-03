@@ -779,7 +779,7 @@ static int32_t landShape(const Judge *J) { return decF.under ? J->o.j.hollow : J
 // touching (judge.c spreadOf). flatHold: the decision's hold, decide.c ranked)
 static const Judge *flatHold;
 // (THE THREE OWED: the line in progress made a three and has not yet made what it was for -- front.c threeOwed, decide.c ranked)
-static int32_t threeOwed, carryOwed;
+static int32_t threeOwed, carryOwed, threeUnsettled;
 static int landsBetter(const Judge *J) {
   const Judge *H = flatHold;
   if (!H || H == J || J->hold || H->o.dead) return 0;
@@ -1101,6 +1101,16 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
     if (!c->hold && !c->o.dead && !(o->o.lives && !c->o.lives) && lostOf(o) - lostOf(c) < rankSave) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
+  // THE CHAIN A THREE SET OFF (the owner: a three only where it is used, never thrown away): while a swap's three has not settled and the
+  // board makes a chain of it on its own (aloneChain), a line that cuts that chain short goes after one that keeps it -- unless it lives
+  // where the other does not, or outlives it by a break's time: a few cells broken are no reason to throw away what the three was for
+  if (threeUnsettled && aloneChain >= 2) {
+    int sx = !x->hold && x->apPlayed && x->apWhole < aloneChain, sy = !y->hold && y->apPlayed && y->apWhole < aloneChain;
+    if (sx != sy) {
+      const Judge *k = sx ? y : x, *s = sx ? x : y;
+      if (!k->o.dead && !(s->o.lives && !k->o.lives) && lostOf(s) - lostOf(k) < rankSave) return (cmpKey = __LINE__, (k == x ? -1 : 1));
+    }
+  }
   // THE LAST CHANCE: the hold lost inside a break's time, beside a line lost no sooner whose next moves promise a break's time more (the
   // readiness break, the survival search after it): the line first -- holding is the loss for certain. Only against the hold: the
   // promise is never weighed against another line's own life. 244 of 419 lost games held, dying, over such a line.
@@ -1108,6 +1118,18 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
     if (!l->o.dead && !l->o.lives && l->extLost != NOT_ASKED && lostAtOf(l->o.lostAt, 0) >= rankHoldOwn && lostAtOf(l->extLost, 0) - rankHoldOwn >= rankSave)
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
+  }
+  // (THE MODE'S FIRST ENTRY BEFORE THE FLOORS -- the owner: modes respected, only survival passes the mode over: the line that meets the
+  // mode's first entry (goalLine) goes before one that does not, the hold too, wherever it lives as the other does or is lost no sooner
+  // on the frame its board is lost, and lost alike or no sooner played on, and breaks as much garbage -- before the panels kept for the
+  // next break, the plan kept and the flatness floors; never over the line in progress owing its three (carryOwed, above), nor a hold
+  // that waits for a line's moment, nor where it leaves a tower TOWER_HIGH rows tall with garbage on the board or on its way)
+  if (goalLine(x) != goalLine(y) && !(x->hold && x->wait) && !(y->hold && y->wait)) {
+    const Judge *g = goalLine(x) ? x : y, *o = g == x ? y : x;
+    int towers = g->o.j.tower >= TOWER_HIGH && (decF.under || garbageComing());
+    int noSooner = g->o.lives || (!o->o.lives && diesAt(g) >= diesAt(o) && diesAt(g) < 1e299 && (lostAlike(g, o) || lostOf(g) >= lostOf(o)));
+    if (!g->o.dead && noSooner && imax(0, g->apBroke) >= imax(0, o->apBroke) && !towers && !(carryOwed && o->carried))
+      return (cmpKey = __LINE__, (g == x ? -1 : 1));
   }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
   // the same rows and neither lives, the one that spends more panels goes first only where it is lost later by a break's time (rankSave)
@@ -1159,18 +1181,6 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // line that is no chain, is necessary.
   //   finish them: a combo the list asks over a line whose clears are threes;
   //   fill: a line that extends or lines up a chain of three or more, or meets a chain the room takes, over one that is none
-  // (THE MODE'S FIRST ENTRY BEFORE THE FLOORS -- the owner: modes respected, only survival passes the mode over: of two that are no
-  // hold, the line that meets the mode's first entry (goalLine) goes before one that does not wherever it lives as the other does or is
-  // lost no sooner on the frame its board is lost, and breaks as much garbage -- before the plan kept, the panels kept for the next
-  // break and the flatness floors; never over the line in progress owing its three (carryOwed, above), nor where it leaves a tower
-  // TOWER_HIGH rows tall with garbage on the board or on its way)
-  if (!x->hold && !y->hold && goalLine(x) != goalLine(y)) {
-    const Judge *g = goalLine(x) ? x : y, *o = g == x ? y : x;
-    int towers = g->o.j.tower >= TOWER_HIGH && (decF.under || garbageComing());
-    int noSooner = g->o.lives || (!o->o.lives && diesAt(g) >= diesAt(o) && diesAt(g) < 1e299);
-    if (!g->o.dead && noSooner && imax(0, g->apBroke) >= imax(0, o->apBroke) && !towers && !(carryOwed && o->carried))
-      return (cmpKey = __LINE__, (g == x ? -1 : 1));
-  }
   if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
   if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   //   finish them: an eight or more -- the list's first, worth far more than a seven -- over a line that makes less, where it lives as

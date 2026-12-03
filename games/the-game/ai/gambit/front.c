@@ -29,6 +29,7 @@ typedef struct {
   int32_t nages, ages[512], window;          // the input window at the question's frame: how long before it each action inside went down
   int32_t noRaise;                           // a raise not offered: the countdown's, asked before any garbage is shown (frontCountdown)
   int32_t threeOwed;                         // the line in progress made a three it has not yet followed through (FOLLOW_FOR): decide.c carryOwed
+  int32_t threeOpen;                         // a swap's three not yet settled, whatever line made it: the chain the board makes of it is what it was for (rank.c)
   double ms, posted;
   Arrival arr[MAXARRIVALS];
   Board *b;
@@ -592,6 +593,7 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   // (and the line in progress played for its threes -- on its way to a break, or as the save -- begun by the frame asked for: its first
   // swap pressed or planned before it. The board asked on has the three made, or on its way, whatever frame it pops on)
   if (F.haveLineOf && F.lineOfSwap && F.lineWastes && !moveOffBy(at)) q.threeOwed = 1;
+  q.threeOpen = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) q.threeOpen = 1;
   q.holdLeft = hl; q.holdStarted = hs; q.narr = F.pNarr; memcpy(q.arr, F.pArr, sizeof(Arrival) * (unsigned long)F.pNarr);
   { int32_t prev = F.prevBits; q.nages = 0; q.window = F.window;
     for (int i = 0; i < F.npress && q.nages < 512; i++) if (at - F.pressFrames[i] < F.window) q.ages[q.nages++] = at - F.pressFrames[i];

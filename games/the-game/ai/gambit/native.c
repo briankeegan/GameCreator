@@ -177,7 +177,7 @@ static void answerOne(FQuestion *q, Board *b, FAnswer *out) {
   double t0 = clock_ms();
   doing(2);
   if (gnPlanHealth) { b->health = imin(b->health, gnPlanHealth); b->maxHealth = imin(b->maxHealth, gnPlanHealth); }
-  dueFrame = q->at - 1; clockFrameOut = frameOut; rescueOn = 0; threeOwed = q->threeOwed;
+  dueFrame = q->at - 1; clockFrameOut = frameOut; rescueOn = 0; threeOwed = q->threeOwed; threeUnsettled = q->threeOpen;
   { int32_t room = dueFrame - __atomic_load_n(&gameFrame, __ATOMIC_SEQ_CST) - THINK_FRAMES, burst = burstOf();
     __atomic_store_n(&decBurst, burst > room ? imax(MARGIN_FRAMES, room) : burst, __ATOMIC_SEQ_CST); }
   // (the searches' deadline is the frame loop's own: the start of the frame the decision is cut at -- the one before its move, sooner by
