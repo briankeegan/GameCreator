@@ -148,6 +148,8 @@ static struct {
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
   int32_t commitLine, commitUntil, committed;   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
+  int32_t refWhy[5];   // (swaps the guard refused, by why: 0 the rise's three or a chain spoiled, 1 its time ran out, 2 beside garbage it broke none, 3 nothing beside it)
+  int32_t deferUntil, deferRow, deferCol, deferSave, deferPlay, deferLid, deferIdx, deferred, deferPressed;   // (a swap held for the garbage beside its three to come to rest: GUARD_DEFER)
   int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB;
   int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
@@ -1034,6 +1036,7 @@ static Board *guardBoard, *aloneBoard;
 static int32_t planKeyAt(int32_t f) { Planned *q = planOf(F.now + f + 1); return q ? q->bits : 0; }
 static Arrival guardPendG[MAXARRIVALS], guardPendA[MAXARRIVALS]; static int32_t guardNpG, guardNpA;
 static void guardLand(Board *g, Board *a) { landOn(g, guardPendG, &guardNpG); landOn(a, guardPendA, &guardNpA); }
+#define GUARD_DEFER 24   // (the frames a line's last swap is held, its three beside garbage still falling or landing, for the garbage to rest: pressed then it breaks it)
 #define GUARD_MS 2.5   // (the guard's time in a frame, all its tests: the frame's think budget holds the board's load and the frame loop besides)
 static int wastedSwap(const Board *t, int32_t bits) {
   if (!guardBoard) guardBoard = nb_new();
@@ -1098,7 +1101,7 @@ static int planFollows(const Board *t, int32_t bits) {
     if (fresh >= 4 && guardBoard->chainCounter < 2) big = 1;
     if (f >= THREE_FOLLOW && guardBoard->chainCounter == 0 && !hasActivePanels(guardBoard) && aloneBoard->chainCounter == 0 && !hasActivePanels(aloneBoard)) break;
   }
-  return (gc >= 2 && gc > ac) || garbageCells(guardBoard) < garbageCells(aloneBoard) || big;
+  return (gc >= 2 && gc > ac) || guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard) || big;
 }
 // ---------------------------------------------------------------- the countdown
 // THE OPENING THOUGHT THROUGH THE COUNTDOWN: the board does not move while the countdown runs, so the board of the first frame in play
@@ -1202,6 +1205,12 @@ static int frontFrame(void) {
     if (F.holdLeft > 0) holdRaise(t, &F.holdLeft, &F.holdStarted, &bits);
     F.st.idle++;
   }
+  // (A SWAP HELD FOR ITS GARBAGE TO REST: the line's last swap the guard held -- its three beside garbage not at rest yet, which a clear
+  // does not break -- pressed again each frame the cursor is still on it and nothing else is planned, till GUARD_DEFER runs out)
+  if (F.deferUntil) {
+    if ((p && p->bits) || now >= F.deferUntil || t->curRow != F.deferRow || t->curCol != F.deferCol) F.deferUntil = 0;
+    else if (!(F.prevBits & IN_SWAP) && !(bits & ~IN_RAISE)) { bits |= IN_SWAP; save = F.deferSave; play = F.deferPlay; lid = F.deferLid; idx = F.deferIdx; }
+  }
   // (never raised while topped out: the raise is let go, and what was planned with it dropped)
   if ((bits & IN_RAISE) && (F.toppedNow || t->wasToppedOut)) {
     bits &= ~IN_RAISE; F.holdLeft = 0; F.holdStarted = 0;
@@ -1225,22 +1234,32 @@ static int frontFrame(void) {
     if (wasted && !F.guardSpoil && (save == 2 || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
     guardUntil = 0;
   }
+  // (held, not refused, where the three is beside garbage still falling or landing and the swap is the line's last: pressed once the
+  // garbage rests it breaks it -- the judge's line, pressed a few frames later)
+  if (wasted && wastedWhy == 2 && !F.guardSpoil && !F.lineN && (F.deferUntil ? now < F.deferUntil : 1)) {
+    int later = 0; for (int32_t f = 0; f < GUARD_DEFER && !later; f++) later = planKeyAt(f) != 0;
+    if (!later) {
+      if (!F.deferUntil) { F.deferUntil = now + GUARD_DEFER; F.deferRow = t->curRow; F.deferCol = t->curCol; F.deferSave = save; F.deferPlay = play; F.deferLid = lid; F.deferIdx = idx; F.deferred++; }
+      bits &= ~IN_SWAP; wasted = 0;
+    }
+  } else if (!wasted && F.deferUntil && (bits & IN_SWAP & ~F.prevBits)) { F.deferUntil = 0; F.deferPressed++; }
   // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
+    F.deferUntil = 0;
     {
       // (the first few refused boards, the plan's keys after the swap and the garbage on its way, for replaying the guard and the judge
       // on them: GAMBITR board, GAMBITRK f:bits..., GAMBITRA at,w,h,chain,metal,capped...)
       if (F.loggedRefusedBoards < 12) {
         F.loggedRefusedBoards++;
         dumpBoard("GAMBITR", now, t, 0, 0, -1);
-        static char l[8192]; int k = snprintf(l, sizeof l, "GAMBITRK %d spoil=%d bits=%d keys", now, F.guardSpoil, bits);
+        static char l[8192]; int k = snprintf(l, sizeof l, "GAMBITRK %d spoil=%d why=%d bits=%d keys", now, F.guardSpoil, wastedWhy, bits);
         for (int32_t f = 0; f < 430 && k < (int)sizeof l - 24; f++) { int32_t b = planKeyAt(f); if (b) k += snprintf(l + k, sizeof l - (unsigned long)k, " %d:%d", f, b); }
         flog(l);
         k = snprintf(l, sizeof l, "GAMBITRA %d", now);
         for (int i = 0; i < F.narr && k < (int)sizeof l - 48; i++) k += snprintf(l + k, sizeof l - (unsigned long)k, " %d,%d,%d,%d,%d,%d", F.arr[i].at, F.arr[i].g.width, F.arr[i].g.height, F.arr[i].g.isChain, F.arr[i].g.isMetal, F.arr[i].capped);
         flog(l);
       }
-      bits &= ~IN_SWAP; dropAll(); F.st.wasteRefused++; F.st.refusedSpoil += F.guardSpoil;
+      bits &= ~IN_SWAP; dropAll(); F.st.wasteRefused++; F.st.refusedSpoil += F.guardSpoil; F.refWhy[F.guardSpoil ? 0 : wastedWhy >= 1 && wastedWhy <= 3 ? wastedWhy : 4]++;
       F.lineOfSwap = 0;   // (a swap the guard refused is not carried on)
       // (and its pair kept out of the next decisions' first swaps a while: a three the judge did not see is not planned again)
       if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) {
@@ -1365,8 +1384,8 @@ static void statsLine(char *out, int cap) {
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), "}");
   // (the swaps still followed when the match ends are counted by what they came to so far: nothing yet; a swap's three still waiting
   // for its line when the match ends, its FOLLOW_FOR not run out, is counted apart: wastedOpen)
-  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d}",
-                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed);
+  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
+                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed, F.deferred, F.deferPressed, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"noneBy\":{");
   first = 1;
   for (int z = 0; z < NPLAYS && k < cap; z++) if (F.st.noneBy[z]) { k += snprintf(out + k, (unsigned long)(cap - k), "%s\"%s\":%d", first ? "" : ",", PLAY_NAME[z], F.st.noneBy[z]); first = 0; }

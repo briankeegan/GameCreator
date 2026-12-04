@@ -168,7 +168,9 @@ static int riseThree(const Board *b) { int m = riseThrees(b); for (int c = 1; c 
 // The searches never set it, so every judging is the same work every time)
 static LOCAL double guardUntil;
 static int guardOut(int f) { return guardUntil > 0 && (f & 7) == 7 && clock_ms() >= guardUntil; }
+static LOCAL int32_t wastedWhy;   // (each thread its own: why the last wastedThree said wasted: 1 its time ran out settling, 2 it broke no garbage beside it, 3 no garbage beside it: front.c's refusal log)
 static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
+  wastedWhy = 0;
   static LOCAL int32_t was[MAXROWS * W * 2], got[MAXROWS * W * 2];
   int nw = 0, ng = 0, touch = 0, first = -1;
   static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
@@ -197,7 +199,7 @@ static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
   if (n != 3) return 0;
   int32_t gc = g->chainCounter, ac = a->chainCounter;
   for (int k = 0; k < THREE_SETTLE && g->gameOverClock <= 0; k++) {
-    if (guardOut(k)) return 1;   // (the three is made and no chain of it seen in the time: wasted -- the owner: zero wasted threes)
+    if (guardOut(k)) { wastedWhy = 1; return 1; }   // (the three is made and no chain of it seen in the time: wasted -- the owner: zero wasted threes)
     run(g); if (a->gameOverClock <= 0) run(a);
     if (land) land(g, a);
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
@@ -206,8 +208,12 @@ static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
   // (beside garbage, a three that breaks it is no waste -- but only one the engine lets break it: a block still falling, landing or
   // off the screen is not broken by a clear beside it (pa.c getConnectedGarbagePanels: its panels at rest and on screen), so the three
   // pressed against it too soon breaks nothing and is wasted like any other)
-  if (touch && garbageCells(g) < garbageCells(a)) return 0;
-  return !(gc >= 2 && gc > ac);   // (its fall made a link the board's own did not)
+  // (broken: a row of garbage turned to panels beside the board left alone -- a count of cells is not one, where the clear lets the next
+  // block drop that the stack topped out holds back)
+  if (touch && (g->unseenBreaks > a->unseenBreaks || garbageCells(g) < garbageCells(a))) return 0;
+  if (gc >= 2 && gc > ac) return 0;   // (its fall made a link the board's own did not)
+  wastedWhy = touch ? 2 : 3;
+  return 1;
 }
 // THE BOARD'S OWN CHAIN SPOILED (rank.c cutsShort, a line at a time): g the board with the swap pressed and every key after it the line
 // presses (keyAt: the bits on the f-th frame after the press), a the same board left alone, both played to rest, the garbage on its way
@@ -228,7 +234,7 @@ static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*l
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (f >= FIRST_LOOK && g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
   }
-  return ac >= 2 && gc < ac && (anyChain || (garbageCells(g) >= garbageCells(a) && ownChainAsked(ac)));
+  return ac >= 2 && gc < ac && (anyChain || (!(g->unseenBreaks > a->unseenBreaks) && garbageCells(g) >= garbageCells(a) && ownChainAsked(ac)));
 }
 // THE FIRST SWAP'S OWN CLEAR (the line's wasted three, as the game makes it): the board the swap is pressed on beside the board left
 // alone as long, by the one test

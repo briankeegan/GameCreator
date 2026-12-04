@@ -645,6 +645,8 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
   return 0;
 }
 static int32_t fourOffered;   // (the nearest four offered where nothing lives this decision: the log's)
+static const Judge *fourOf;   // (and its judging, while the order holds it: the log's four= -- 2 kept by the waste cut, its combo, its threes owed, its loss)
+static int32_t fourLog[4];
 static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
 static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -2 left alone it begins a chain, -3 to -8 each swap turned down (decide.c), 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
@@ -924,7 +926,7 @@ static int32_t twoRemade;   // (2x lines made a plain break: the log's)
 static int32_t carryShort;   // (the swaps of the line in progress let go past a walk the window does not hold: the log's carryShort=)
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
+  fourOffered = 0; fourOf = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1074,7 +1076,7 @@ static int ranked(const Read *R, const Found *S) {
     if (sv.set && sv.nseq && candOf(&sk, PLAY_SURVIVE, sv.seq, sv.nseq, -1, 0)) { sk.settled = 0; if (judgeWalkedIn(R, &sk, &theJudged[n + 1], sk.nseq)) { readyNextFor(&theJudged[n + 1]); svClean = !wastesThree(&theJudged[n + 1]); order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
     // (THE NEAREST FOUR -- the owner: you could always turn it into a 4: where nothing lives, the fewest swaps that line up four of a
     // colour anywhere (search/break.c clearNearLine) offered as a line, pressed straight)
-    fourOffered = 0;
+    fourOffered = 0; fourOf = 0;
     if (!R->pop && !hasActivePanels(decQ.b) && !clockOut()) {
       int32_t fl[MAXPATH]; int nf = 0;
       if (clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
@@ -1083,7 +1085,8 @@ static int ranked(const Read *R, const Found *S) {
         if (candOf(&fk, PLAY_CLEAR, fl, nf, -1, 0)) { fk.settled = 0; offered[PLAY_CLEAR]++;
           outRooted = 1; int ok = judgeCand(R, &fk, &fourJ); outRooted = 0;
           if (ok) { for (int s2 = 0; s2 < fourJ.o.j.nats && s2 < fourJ.k.nseq && s2 < MAXLINE; s2++) fourJ.k.seq[s2] = (CR(fourJ.k.seq[s2]) + fourJ.o.j.risen[s2]) * 8 + CC(fourJ.k.seq[s2]);
-            readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; } }
+            readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; fourOf = &fourJ;
+            fourLog[0] = 1; fourLog[1] = fourJ.apCombo; fourLog[2] = fourJ.o.j.threes - fourJ.o.j.threesThrough; fourLog[3] = fourJ.o.lostAt; } }
       }
     }
     clockDue = svDue; clockShare = svShare;
@@ -1235,6 +1238,7 @@ static int ranked(const Read *R, const Found *S) {
     int keepLives = 0; double keptLost = -1;
     for (int i = 0; i < n; i++) { if (wastesThree(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     { int m = 0; for (int i = 0; i < n; i++) { if (wastesThree(order[i]) && !(wasteWhy == 2 && !keepLives && (order[i]->o.lives || lostOf(order[i]) >= keptLost)) && !(order[i] == carriedJ && ((carrySave && !(order[i]->o.j.threes > 0)) || (carryOwed && (order[i]->apBroke > 0 || order[i]->apChain >= 2 || order[i]->apCombo >= 4 || order[i]->o.j.threes <= 0)))) ) { dropAs(order[i]->k.play, DROP_WASTE); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
+    if (fourOf) for (int i = 0; i < n; i++) if (order[i] == fourOf) fourLog[0] = 2;
   // THE REACH (the owner: can't move more than five, keep moves close by -- and no emergency lets one through): no line may walk the
   // cursor more than REACH_STEPS steps, rows and columns, from the cursor to its first swap or from one swap to the next
   // (THE LINE UP TO ITS FIRST FAR STEP: a line past the reach is offered as its swaps before the step that leaves it -- re-judged as a line
