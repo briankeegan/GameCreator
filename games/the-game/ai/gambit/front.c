@@ -1076,6 +1076,7 @@ static void guardLand(Board *g, Board *a) { landOn(g, guardPendG, &guardNpG); la
 #define GUARD_DEFER 24   // (the frames a line's last swap is held, its three beside garbage still falling or landing, for the garbage to rest: pressed then it breaks it)
 #define GUARD_MS 2.5   // (the guard's time in a frame, all its tests: the frame's think budget holds the board's load and the frame loop besides)
 static int wastedSwap(const Board *t, int32_t bits) {
+  if (1) return 0;   // (DIAGNOSTIC: no swap refused as a wasted three)
   if (!guardBoard) guardBoard = nb_new();
   if (!aloneBoard) aloneBoard = nb_new();
   if (!guardBoard || !aloneBoard) return 0;

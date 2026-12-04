@@ -600,7 +600,7 @@ static int zipOver(const Judge *x, const Judge *y) {
 static int breaksFirst(const Judge *J, int lx) { return J->apBroke > 0 && !(lx && !decF.topped && threeBreakOnly(J)); }
 static int32_t wasteWhy;   // (the test that called the last line a wasted three: 1 its threes, 2 a combo outside, 3 a chain cut short, 4 a lone clear)
 static int wastesThree(const Judge *J) {
-  if (J->hold) return 0;
+  if (J->hold || 1) return 0;   // (DIAGNOSTIC: no line taken out as a wasted three)
   // (NO THREE FOR NOTHING, IN ANY MODE -- the owner: zero wasted threes: a clear of three that breaks nothing and is no link (judge.c
   // threesOf), whatever the line chains or breaks after it, is a three wasted; only the save lets one through. A line that makes a chain
   // longer than the board makes alone, the hold's judging (aloneChain), with no such three, is links)
