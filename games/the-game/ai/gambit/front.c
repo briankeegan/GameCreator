@@ -1215,8 +1215,10 @@ static int frontFrame(void) {
   }
   // (A SWAP HELD FOR ITS GARBAGE TO REST: the line's last swap the guard held -- its three beside garbage not at rest yet, which a clear
   // does not break -- pressed again each frame the cursor is still on it and nothing else is planned, till GUARD_DEFER runs out)
+  // (run out, or the cursor moved off it, the swap is refused after all: the line behind it dropped, as the guard drops it)
   if (F.deferUntil) {
-    if ((p && p->bits) || now >= F.deferUntil || t->curRow != F.deferRow || t->curCol != F.deferCol) F.deferUntil = 0;
+    if (p && p->bits) F.deferUntil = 0;
+    else if (now >= F.deferUntil || t->curRow != F.deferRow || t->curCol != F.deferCol) { F.deferUntil = 0; dropAll(); F.lineOfSwap = 0; F.st.wasteRefused++; }
     else if (!(F.prevBits & IN_SWAP) && !(bits & ~IN_RAISE)) { bits |= IN_SWAP; save = F.deferSave; play = F.deferPlay; lid = F.deferLid; idx = F.deferIdx; }
   }
   // (never raised while topped out: the raise is let go, and what was planned with it dropped)
@@ -1242,15 +1244,17 @@ static int frontFrame(void) {
     if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
     guardUntil = 0;
   }
-  // (held, not refused, where the three is beside garbage still falling or landing and the swap is the line's last: pressed once the
-  // garbage rests it breaks it -- the judge's line, pressed a few frames later)
-  if (wasted && wastedWhy == 2 && !F.guardSpoil && !F.lineN && (F.deferUntil ? now < F.deferUntil : 1)) {
+  // (held, not refused, where the three is beside garbage still falling or landing: pressed once the garbage rests it breaks it -- the
+  // judge's line, pressed a few frames later, its next swaps after it)
+  // (and where nothing is beside it yet but garbage is still falling: pressed once that block has landed, it may be -- the guard asks again)
+  if (wasted && (wastedWhy == 2 || (wastedWhy == 3 && hasFallingGarbage((Board *)t))) && !F.guardSpoil && (F.deferUntil ? now < F.deferUntil : 1)) {
     int later = 0; for (int32_t f = 0; f < GUARD_DEFER && !later; f++) later = planKeyAt(f) != 0;
     if (!later) {
       if (!F.deferUntil) { F.deferUntil = now + GUARD_DEFER; F.deferRow = t->curRow; F.deferCol = t->curCol; F.deferSave = save; F.deferPlay = play; F.deferLid = lid; F.deferIdx = idx; F.deferred++; }
+      if (F.lineN && F.nextAt <= F.deferUntil) F.nextAt = F.deferUntil + 1;   // (the line's next swap waits for this one)
       bits &= ~IN_SWAP; wasted = 0;
     }
-  } else if (!wasted && F.deferUntil && (bits & IN_SWAP & ~F.prevBits)) { F.deferUntil = 0; F.deferPressed++; }
+  } else if (!wasted && F.deferUntil && (bits & IN_SWAP & ~F.prevBits)) { F.deferUntil = 0; F.deferPressed++; if (F.lineN) F.nextAt = now + 1; }
   // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
     F.deferUntil = 0;
