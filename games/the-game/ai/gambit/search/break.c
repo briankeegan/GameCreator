@@ -122,7 +122,7 @@ static int runAt(int32_t g[][W + 2], int top, int r, int c, int dr, int dc) {
   return n;
 }
 static int walkClean(const Bits *B, const int32_t *seq, int n) {
-  static int32_t g[MAXROWS + 2][W + 2];
+  static LOCAL int32_t g[MAXROWS + 2][W + 2];   // (each thread its own: the judge asks it on the workers)
   int top = B->top;
   for (int r = 0; r <= top + 1 && r < MAXROWS + 2; r++) for (int c = 0; c <= W + 1; c++) g[r][c] = B->code[r][c];
   for (int i = 0; i < n; i++) {

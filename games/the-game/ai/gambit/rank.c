@@ -672,6 +672,8 @@ static int cutsShort(const Judge *J) {
   return aloneChain > 1 && J->apWhole < aloneChain && (ownChainAsked(aloneChain) || chainOurs);
 }
 #define FLAT_ROWS 2
+#define FOUR_READY 2   // (the swaps a four may be from for the board to hold one in reserve -- the owner: zip so a four is always there)
+#define FOUR_READY_BY(J) ((J)->o.j.fourNear >= 0 && (J)->o.j.fourNear <= FOUR_READY)
 #define BREAK_WALK 20   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)
 static int downtime(void) {
   return !decF.under && (decF.next == NOT_ASKED || decF.next > 2 * rankSave) && decQ.b->chainCounter < 2 &&
@@ -2044,12 +2046,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (nr->o.lives || (!fr->o.lives && diesAt(nr) >= diesAt(fr))) return (cmpKey = __LINE__, (t8x - t8y));
   }
   // 7e. THE FINISH'S STACK (the owner: zip and flatten for the eights -- multiple combos of eight, quickly, under pressure): in finish
-  // them, of two lines every key above leaves equal, the one leaving more crossed seams ready (judge.c seamsOf: one swap finishing two
+  // them, of two lines every key above leaves equal, the one holding a four in reserve (FOUR_READY), then more crossed seams ready (judge.c seamsOf: one swap finishing two
   // colours at once), then the flatter by FLAT_ROWS or more, then the more zipped (judge.c spreadOf) -- under garbage too, where no eight
   // is in reach and the rows it is sorted from are made; only between lines meeting the same entry, and where it is lost no sooner or alike
   if (finishAsked() && (x->met >= 0 ? x->met : MAXAIMS) == (y->met >= 0 ? y->met : MAXAIMS)) {
     const Judge *fb = 0; int fk = 0;
-    if (x->o.j.seams != y->o.j.seams) { fb = x->o.j.seams > y->o.j.seams ? x : y; fk = __LINE__; }
+    // (a four held in reserve first -- the owner: zip and flatten, so there is always a way that is no three)
+    if (FOUR_READY_BY(x) != FOUR_READY_BY(y)) { fb = FOUR_READY_BY(x) ? x : y; fk = __LINE__; }
+    else if (x->o.j.seams != y->o.j.seams) { fb = x->o.j.seams > y->o.j.seams ? x : y; fk = __LINE__; }
     else if (x->o.j.even >= 0 && y->o.j.even >= 0 && iabs(x->o.j.even - y->o.j.even) >= FLAT_ROWS) { fb = x->o.j.even < y->o.j.even ? x : y; fk = __LINE__; }
     else if (x->o.j.spread != y->o.j.spread) { fb = x->o.j.spread > y->o.j.spread ? x : y; fk = __LINE__; }
     if (fb) { const Judge *ob = fb == x ? y : x;

@@ -1836,7 +1836,8 @@ static Played playOf(const Read *R, int n) {
   // be doing things -- setting, flattening, zipping): the hold ranked first, the best ranked line lost no sooner than it by its own
   // judging (or living where it lives) and within a break's time of the longest life offered, that leaves the window its reserve, wastes
   // no three, spends no panels below the floor for nothing, and leaves the board better for the next break -- a break ready next where the
-  // hold's is not, or flatter by FLAT_ROWS, or more zipped and no less flat -- is played instead
+  // hold's is not, a four held in reserve (FOUR_READY swaps off) where the hold's has none, or flatter by FLAT_ROWS, or more zipped and
+  // no less flat -- is played instead
   holdLast = 0;
   if (P.top && P.top->hold && !P.top->o.dead) {
     const Judge *h = P.top; double dh = lostAtOf(h->o.lostAt, 1), best = -1;
@@ -1847,7 +1848,8 @@ static Played playOf(const Read *R, int n) {
       double dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
       int noSooner = h->o.lives ? l->o.lives : (dh >= 0 && dl >= dh);
       int nearBest = best >= 1e299 ? l->o.lives : dl > best - rankSave;
-      int better = (l->readyNext == 1 && h->readyNext != NOT_ASKED && h->readyNext != 1) ||
+      int better = FOUR_READY_BY(l) && !FOUR_READY_BY(h) && (l->o.j.even < 0 || h->o.j.even < 0 || l->o.j.even <= h->o.j.even) ? 1 :
+                   (l->readyNext == 1 && h->readyNext != NOT_ASKED && h->readyNext != 1) ||
                    (l->o.j.even >= 0 && h->o.j.even >= 0 && h->o.j.even - l->o.j.even >= FLAT_ROWS) ||
                    (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even <= h->o.j.even && l->o.j.spread > h->o.j.spread);
       // (and never one the answer would call played over a line lost later -- answer.c sooner, the hold among them: the walk charged)

@@ -83,6 +83,7 @@ typedef struct {
   int32_t near;                 // and how near a break it is (search/break.c nearOf: swaps, past NEAR_MISS how short; -1 no garbage on it)
   int32_t spread;               // and how its colours are spread (spreadOf): the pairs a swap from a match less the pairs touching
   int32_t seams;                // and its crossed seams (seamsOf): the swaps on it that finish two colours at once
+  int32_t fourNear;             // and the swaps to its nearest four with no three on the way (search/break.c clearNearLine; 99 none, -1 not known)
   int32_t tower;                // and its tower (towerOf): its tallest column of panels less its lowest, in rows (-1 not known)
   int32_t edgeMid;              // and its taller edge over the middle columns' mean, in quarter rows (edgeMidOf; -1 not known)
   int32_t perch;                // and its lowest garbage's perch (restsFewOf): rows its one or two supports stand over the lowest column under it (-1 not known)
@@ -340,7 +341,7 @@ static int32_t underLowestOf(const Board *b) {
   return h;
 }
 static int32_t materialOn(const Board *b);   // (facts.c)
-static int nearOf(const Board *b); static int garbageOn(const Board *b);   // (search/break.c)
+static int nearOf(const Board *b); static int garbageOn(const Board *b); static int clearNearLine(const Board *b, int32_t *seq, int *nseq);   // (search/break.c)
 static LOCAL int32_t readyRow1Buf[W + 1];
 // A LINE'S ANCHOR: a bottom-row cell's id, where the cell is a coloured panel at rest -- an empty cell keeps its id too, and goes up
 // the stack as each panel above it falls into its place (pa.c switchPanels), so a line anchored to one is found rows above where it was
@@ -578,7 +579,7 @@ static LOCAL int32_t winWaitOff, winWaitAgain;
 static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const JudgeOpts *o, Judged *j) {
   memset(j, 0, sizeof *j);
   winWaitAgain = 0;
-  j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
+  j->fourNear = -1; j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
   Ctx *x = judgeCtx = ctxOf(judgeCtx);
   int root = rootOf(x, q), n = root;
   if (root < 0) { j->dead = 1; return; }
@@ -814,7 +815,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
   Node *e = NODE(x, n);
   j->endNode = n;
-  { const Board *eb = ensureBoard(x, n); j->even = eb ? evenOf(eb) : -1; j->hollow = eb ? hollowOf(eb) : -1; j->near = eb && garbageOn(eb) ? nearOf(eb) : -1; j->spread = eb ? spreadOf(eb) : 0; j->seams = eb ? seamsOf(eb) : 0; j->tower = eb ? towerOf(eb) : -1; j->perch = eb ? restsFewOf(eb) : -1; j->edgeMid = eb ? edgeMidOf(eb) : -1; }
+  { const Board *eb = ensureBoard(x, n); j->even = eb ? evenOf(eb) : -1; j->hollow = eb ? hollowOf(eb) : -1; j->near = eb && garbageOn(eb) ? nearOf(eb) : -1; j->spread = eb ? spreadOf(eb) : 0; j->seams = eb ? seamsOf(eb) : 0; j->fourNear = eb ? imin(clearNearLine(eb, 0, 0), 99) : -1; j->tower = eb ? towerOf(eb) : -1; j->perch = eb ? restsFewOf(eb) : -1; j->edgeMid = eb ? edgeMidOf(eb) : -1; }
   j->dropAt = j->dead ? 0 : e->t + imax(e->stopTime + e->preStopTime, e->shakeTime);
   j->fire = j->nats ? j->ats[j->nats - 1] : -1;
   if (o->lifeTo >= 0) j->lostAt = j->dead ? j->deadAt : lostAlone(x, n, imax(o->lifeTo, imax(lastAt, o->lifeStop ? j->dropAt : 0) + o->lifeRest));
