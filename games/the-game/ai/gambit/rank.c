@@ -674,7 +674,6 @@ static int cutsShort(const Judge *J) {
 #define FLAT_ROWS 2
 #define FOUR_READY 2   // (the swaps a four may be from for the board to hold one in reserve -- the owner: zip so a four is always there)
 #define FOUR_READY_BY(J) ((J)->o.j.fourNear >= 0 && (J)->o.j.fourNear <= FOUR_READY)
-#define FOUR_NEAR 4   // (the swaps off a four the hold gives way to one bringing nearer: decide.c, the hold last among equals)
 #define BREAK_WALK 20   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)
 static int downtime(void) {
   return !decF.under && (decF.next == NOT_ASKED || decF.next > 2 * rankSave) && decQ.b->chainCounter < 2 &&
