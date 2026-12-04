@@ -502,8 +502,8 @@ static double contLostOf(const Judge *J, double give) {
   if (lost < 0) return -1;
   return lost == FOREVER ? 1e9 : (double)dt + lost;
 }
-// THE BOARD PLAYED ON (the owner: there is no death -- plans/gambit-infra.md G): with garbage on the board or on its way, where nothing
-// lives, each line, the hold too, is played on from the board it leaves to the horizon by one fixed policy: a break in reach pressed
+// THE BOARD PLAYED ON (the owner: there is no death -- plans/gambit-infra.md G): where nothing lives, each line, the hold too, is played
+// on from the board it leaves to the horizon by one fixed policy: a break in reach pressed
 // (search/break.c breakNearLine); else, where the board left alone is lost within a break's time, the nearest four (search/break.c
 // clearNearLine: never a three, which the press guard refuses); else the garbage let down off the columns it rests on (propose.c letDownLineOf); else the tallest column's top walked
 // onto a lower neighbour (propose.c levelLine); else PLAY_WAIT frames left alone. Each swap is pressed
@@ -1074,11 +1074,14 @@ static int ranked(const Read *R, const Found *S) {
     clockDue = svDue; clockShare = svShare;
     if (sv.set) svLost = sv.lostAt == FOREVER ? 1e9 : sv.lostAt;
   }
-  // (THE BOARD PLAYED ON: with garbage on the board or on its way, where nothing lives, the policy's own move offered as a line, then the
+  // (THE BOARD PLAYED ON: where nothing lives, the policy's own move offered as a line, then the
   // hold, that line and the best PLAY_LINES others each played on (playedLostOf), each its own PLAY_MS, up to the move's own frame, and
   // the order made again -- before the life after the line, which takes CONT_MS a line to the move's own frame)
   playAsked = playOut = playBeat = playOffered = 0; playTopLog = NOT_ASKED; playedHold = NOT_ASKED; playedHoldClock = decQ.b->clock;
-  if ((decF.under || garbageComing()) && n && !order[0]->o.lives && clockFrameOut && !clockFrameOut()) {
+  // (and with no garbage at all, where nothing lives: the stack rising into the top is lost as surely, and what the line leaves the
+  // window to clear with -- a four, never the three the press guard refuses -- decides it as much: endless, run 10520 endless 3, the
+  // window spent to 5 on the mode's combos and the board lost at 1048 where only a three would have saved it)
+  if (n && !order[0]->o.lives && clockFrameOut && !clockFrameOut()) {
     double due = clockDue, share = clockShare; clockDue = 0; clockShare = 0;
     static Judge playJ; Judge *PJ = 0;
     if (!R->pop) {
