@@ -658,9 +658,10 @@ static void take(void) {
     // (the line followed through the answers that carried it on: sameLine; an answer whose first swap is the line's next swap is passed
     // over too -- what it presses after that swap is its own, and the line's payoff is in the line's own swaps)
     int committedOn = F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1);
+    // (passed over, it moves nothing: the line's next swap is keyed from the frame the judge pressed it from, never the answer's -- a
+    // frame late is a panel its own three has locked)
     if (committedOn && F.lineN > 0) {
       F.committed++;
-      if (F.nextAt < at) F.nextAt = at;
       continue;
     }
     if (F.commitUntil && (!committedOn || !F.lineN)) F.commitUntil = 0;
