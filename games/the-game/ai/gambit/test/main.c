@@ -19,6 +19,7 @@ int gb_bits_agree(void);
 int gb_bits_boards(void);
 int gb_perch_counts(int which);
 int gb_let_counts(int which);
+int gb_four_counts(int which);
 double gb_bits_ms(int cells);
 int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap);
 void gb_replay_last(int32_t *v);
@@ -517,7 +518,9 @@ int main(int argc, char **argv) {
   printf("%s: perched blocks -- %d lines offered, %d let their block down\n", offered && !dropped ? "FAIL" : "ok", offered, dropped);
   int letOff = gb_let_counts(0), letDown = gb_let_counts(1);
   printf("%s: the garbage let down -- %d lines offered, %d left it nearer coming down a row at rest\n", letOff && !letDown ? "FAIL" : "ok", letOff, letDown);
-  fail |= wrong || !boards || (offered && !dropped) || (letOff && !letDown);
+  int fourOff = gb_four_counts(0), fourMade = gb_four_counts(1), fourEarly = gb_four_counts(2);
+  printf("%s: the nearest four -- %d lines offered, %d made four or more on their last swap, %d cleared before it\n", !fourOff || fourEarly * 4 > fourOff ? "FAIL" : "ok", fourOff, fourMade, fourEarly);
+  fail |= wrong || !boards || (offered && !dropped) || (letOff && !letDown) || !fourOff || fourEarly * 4 > fourOff;
   // ---- the decisions
   snprintf(path, sizeof path, "%s/rules.words", dir);
   if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }

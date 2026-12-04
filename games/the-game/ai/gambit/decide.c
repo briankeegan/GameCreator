@@ -644,6 +644,7 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
     if (K->o.lives ? !J->o.lives : (!J->o.lives && !lostAlike(J, K) && !(walkTurns(J, K) && diesAt(J) > diesAt(K)))) return 1; }
   return 0;
 }
+static int32_t fourOffered;   // (the nearest four offered where nothing lives this decision: the log's)
 static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
 static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -2 left alone it begins a chain, -3 to -8 each swap turned down (decide.c), 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
@@ -1071,6 +1072,20 @@ static int ranked(const Read *R, const Found *S) {
     // (judged to the host's hard stop, as the line in progress is: it comes after every line proposed, and dying is not an option)
     double svDue = clockDue, svShare = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     if (sv.set && sv.nseq && candOf(&sk, PLAY_SURVIVE, sv.seq, sv.nseq, -1, 0)) { sk.settled = 0; if (judgeWalkedIn(R, &sk, &theJudged[n + 1], sk.nseq)) { readyNextFor(&theJudged[n + 1]); svClean = !wastesThree(&theJudged[n + 1]); order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
+    // (THE NEAREST FOUR -- the owner: you could always turn it into a 4: where nothing lives, the fewest swaps that line up four of a
+    // colour anywhere (search/break.c clearNearLine) offered as a line, pressed straight)
+    fourOffered = 0;
+    if (!R->pop && !hasActivePanels(decQ.b) && !clockOut()) {
+      int32_t fl[MAXPATH]; int nf = 0;
+      if (clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
+        Cand fk; static Judge fourJ;
+        // (pressed straight, rooted: each swap where its panels have risen to by then, and handed on named so)
+        if (candOf(&fk, PLAY_CLEAR, fl, nf, -1, 0)) { fk.settled = 0; offered[PLAY_CLEAR]++;
+          outRooted = 1; int ok = judgeCand(R, &fk, &fourJ); outRooted = 0;
+          if (ok) { for (int s2 = 0; s2 < fourJ.o.j.nats && s2 < fourJ.k.nseq && s2 < MAXLINE; s2++) fourJ.k.seq[s2] = (CR(fourJ.k.seq[s2]) + fourJ.o.j.risen[s2]) * 8 + CC(fourJ.k.seq[s2]);
+            readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; } }
+      }
+    }
     clockDue = svDue; clockShare = svShare;
     if (sv.set) svLost = sv.lostAt == FOREVER ? 1e9 : sv.lostAt;
   }

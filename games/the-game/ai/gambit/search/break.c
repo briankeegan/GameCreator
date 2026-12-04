@@ -110,6 +110,42 @@ static int walkTo(int q, int from, int k, int32_t *seq, int n) {
 // each other panel of the match brought along its own row, over cells that hold it up and are not garbage (bitsBring). NEAR_MISS when
 // none. (And the line that makes it: seq, *nseq -- each panel walked in turn; 0 for none.) With `any`, the nearest match anywhere on the
 // board, beside garbage or not -- of four for clearNearLine.
+// (A LINE OF FOUR PRESSED ON THE COLOURS: each swap made on a copy of the board's cells, nothing let fall; whether nothing lines up three
+// before the last swap and the last lines up four or more -- a walk passes columns, and the panels it pushes aside move one along, either
+// of which can line up a three of its own on the way. A swap into garbage, into a cell with nothing under it, or out from under a panel
+// is no clean walk either: what falls is not on the copy)
+static int runAt(int32_t g[][W + 2], int top, int r, int c, int dr, int dc) {
+  int32_t v = g[r][c]; if (v <= 0 || !seenColour(v)) return 0;
+  int n = 1;
+  for (int k = 1; r + k * dr >= 1 && r + k * dr <= top && c + k * dc >= 1 && c + k * dc <= W && g[r + k * dr][c + k * dc] == v; k++) n++;
+  for (int k = 1; r - k * dr >= 1 && r - k * dr <= top && c - k * dc >= 1 && c - k * dc <= W && g[r - k * dr][c - k * dc] == v; k++) n++;
+  return n;
+}
+static int walkClean(const Bits *B, const int32_t *seq, int n) {
+  static int32_t g[MAXROWS + 2][W + 2];
+  int top = B->top;
+  for (int r = 0; r <= top + 1 && r < MAXROWS + 2; r++) for (int c = 0; c <= W + 1; c++) g[r][c] = B->code[r][c];
+  for (int i = 0; i < n; i++) {
+    int r = CR(seq[i]), c = CC(seq[i]);
+    if (r < 1 || r > top || c < 1 || c >= W) return 0;
+    int32_t a = g[r][c], b = g[r][c + 1];
+    if (a < 0 || b < 0) return 0;
+    g[r][c] = b; g[r][c + 1] = a;
+    for (int x = c; x <= c + 1; x++) {
+      if (g[r][x] == 0 && r < top && g[r + 1][x] != 0) return 0;
+      if (g[r][x] != 0 && r > 1 && g[r - 1][x] == 0) return 0;
+    }
+    int most = 0, cells = 0;
+    for (int x = c; x <= c + 1; x++) {
+      int h = runAt(g, top, r, x, 0, 1), v = runAt(g, top, r, x, 1, 0);
+      if (h >= 3) { most = imax(most, h); cells += h; }
+      if (v >= 3) { most = imax(most, v); cells += v; }
+    }
+    if (i < n - 1) { if (most >= 3) return 0; }
+    else return most >= 4 || cells >= 5;
+  }
+  return 0;
+}
 static int nearLineLen(const Bits *B, int any, int len, int32_t *seq, int *nseq) {
   int top = B->top, best = 1 << 30;
   if (nseq) *nseq = 0;
@@ -123,10 +159,20 @@ static int nearLineLen(const Bits *B, int any, int len, int32_t *seq, int *nseq)
         if (r0 < 1 || r0 + len - 1 > top) continue;
         int dv = 0, from, fr[4] = { 0 }, qs[4] = { 0 }, nq = 0;
         for (int q = r0; q <= r0 + len - 1 && dv < best; q++) { if (q == r) continue; int d = bitsBring(B, q, c, k, 0, &from); if (d >= 0) { dv += d; qs[nq] = q; fr[nq++] = from; } else dv = 1 << 30; }
+        // (walked ends first, a middle row last: three in a row before the last panel is in would clear as a three of its own)
+        if (len >= 4) for (int i = 1; i < nq; i++) for (int j = i; j > 0; j--) {
+          int a = iabs(2 * qs[j - 1] - (2 * r0 + len - 1)), b2 = iabs(2 * qs[j] - (2 * r0 + len - 1));
+          if (b2 <= a) break;
+          int tq = qs[j]; qs[j] = qs[j - 1]; qs[j - 1] = tq; int tf = fr[j]; fr[j] = fr[j - 1]; fr[j - 1] = tf;
+        }
+        if (dv < best && len >= 4) {
+          int32_t ws[MAXPATH]; int wn = 0; for (int i = 0; i < nq; i++) wn = walkTo(qs[i], fr[i], c, ws, wn);
+          if (!walkClean(B, ws, wn)) continue;
+        }
         if (dv < best) { best = dv; if (seq) { int n = 0; for (int i = 0; i < nq; i++) n = walkTo(qs[i], fr[i], c, seq, n); *nseq = n; } }
       }
-      // a row of `len` through it
-      for (int c0 = c - len + 1; c0 <= c; c0++) {
+      // a row of `len` through it (three at most: the last panel of a longer row walked in along it passes a run already three long)
+      for (int c0 = c - len + 1; c0 <= c && len <= 3; c0++) {
         if (c0 < 1 || c0 + len - 1 > W) continue;
         unsigned used = 1u << c;
         int dh = 0, from, fr[4] = { 0 }, ts[4] = { 0 }, nt = 0;

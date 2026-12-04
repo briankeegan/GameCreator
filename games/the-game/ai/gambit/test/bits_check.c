@@ -71,6 +71,28 @@ static void letOn(Ctx *x, int root) {
   if (e && a && perchOf(e, &ce) < perchOf(a, &ca)) letDowns++;
 }
 EXPORT(gb_let_counts) int gb_let_counts(int which) { return which ? letDowns : letOffered; }
+// THE NEAREST FOUR, on the engine: the line clearNearLine offers (search/break.c), each swap pressed where its panels have risen to and
+// the board let come to rest after it; how many clear nothing before the last swap and four or more on it -- never a three of their own
+// on the way
+static int32_t fourOffered, fourMade, fourEarly;
+static void fourOn(Ctx *x, int root) {
+  int n = step(x, root, MK_SETTLE, 0, 0, 0), early = 0, made = 0;
+  const Board *b = liveNode(x, n) ? ensureBoard(x, n) : 0;
+  if (!b || hasActivePanels((Board *)b)) return;
+  int32_t line[MAXPATH]; int len = 0;
+  if (clearNearLine(b, line, &len) >= NEAR_MISS || len <= 0) return;
+  int32_t feed0 = b->nRowFeed, unseen0 = b->unseenRows;
+  for (int k = 0; k < len && liveNode(x, n); k++) {
+    const Board *pb = ensureBoard(x, n); int up = pb ? imax(0, (feed0 - pb->nRowFeed) + (pb->unseenRows - unseen0)) : 0;
+    n = step(x, n, MK_SETTLE, CR(line[k]) + up, CC(line[k]), 0);
+    const Board *e = liveNode(x, n) ? ensureBoard(x, n) : 0;
+    int big = 0; if (e) for (int c = 0; c < e->sNCombo; c++) big = imax(big, e->sCombo[c]);
+    if (k < len - 1 && e && e->sNCombo > 0) early = 1;
+    if (k == len - 1 && big >= 4) made = 1;
+  }
+  fourOffered++; fourEarly += early; fourMade += made && !early;
+}
+EXPORT(gb_four_counts) int gb_four_counts(int which) { return which == 2 ? fourEarly : which ? fourMade : fourOffered; }
 static Ctx *bitsCtx;
 EXPORT(gb_bits_agree) int gb_bits_agree(void) {
   if (!hostBoard) return -1;
@@ -79,7 +101,7 @@ EXPORT(gb_bits_agree) int gb_bits_agree(void) {
   Ctx *x = bitsCtx = ctxOf(bitsCtx);
   int root = rootOf(x, &hostQ);
   if (root < 0) return bitsWrong;
-  perchOn(x, root); letOn(x, root);
+  perchOn(x, root); letOn(x, root); fourOn(x, root);
   static int32_t ms[MAXROWS * W], ms2[MAXROWS * W];
   int nm = swapsOfNode(x, root, ms);
   for (int i = 0; i < nm; i++) {
