@@ -1225,7 +1225,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (and never while the line in progress is no worse than when it was played -- carriedSame: living, or lost no sooner -- the owner:
     // a line begun is pressed to its end unless survival needs another; there the plan kept decides, below)
     int keeps = cj && x->carried != y->carried && (cj == x ? py > px : px > py) && ((px > py ? px - py : py - px) < rankSave || carriedSame(cj));
-    if (px != py && !keeps) return (cmpKey = __LINE__, (px > py ? -1 : 1));
+    // (and a promise never beats a life here either: the one ahead on its board played on goes first only where the other's own board,
+    // no next moves credited, does not outlive its own by a break's time -- a hold whose board is lost in a moment is no better than a
+    // break its own board lives through, for the policy's guess of what it presses next)
+    const Judge *w = px > py ? x : y, *o = w == x ? y : x;
+    double ow = lostAtOf(w->o.lostAt, w->hold), oo = lostAtOf(o->o.lostAt, o->hold);
+    int lifeAhead = !w->o.dead && !o->o.dead && ow >= 0 && oo >= 0 && ow < 1e299 && oo < 1e299 && oo - ow >= rankSave;
+    if (px != py && !keeps && !lifeAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
   // (THE THREE OWED, CARRIED THROUGH -- the owner: no wasted threes, no excuses: the line in progress made a three its own break or chain
