@@ -1849,10 +1849,14 @@ static Played playOf(const Read *R, int n) {
       double dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
       int noSooner = h->o.lives ? l->o.lives : (dh >= 0 && dl >= dh);
       int nearBest = best >= 1e299 ? l->o.lives : dl > best - rankSave;
-      int better = FOUR_READY_BY(l) && !FOUR_READY_BY(h) && (l->o.j.even < 0 || h->o.j.even < 0 || l->o.j.even <= h->o.j.even) ? 1 :
+      // (zip and flatten, a step at a time: a four nearer than the hold leaves one, within FOUR_NEAR swaps; or the stack flatter by a row,
+      // the four no farther; or a break ready next where the hold's is not; or more zipped and no less flat)
+      int lf4 = l->o.j.fourNear, hf4 = h->o.j.fourNear, flatOk = l->o.j.even < 0 || h->o.j.even < 0 || l->o.j.even <= h->o.j.even;
+      int nearer = lf4 >= 0 && lf4 <= FOUR_NEAR && (hf4 < 0 || lf4 < hf4);
+      int better = (nearer && flatOk) ||
+                   (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even < h->o.j.even && (lf4 < 0 || hf4 < 0 || lf4 <= hf4)) ||
                    (l->readyNext == 1 && h->readyNext != NOT_ASKED && h->readyNext != 1) ||
-                   (l->o.j.even >= 0 && h->o.j.even >= 0 && h->o.j.even - l->o.j.even >= FLAT_ROWS) ||
-                   (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even <= h->o.j.even && l->o.j.spread > h->o.j.spread);
+                   (flatOk && l->o.j.spread > h->o.j.spread && (lf4 < 0 || hf4 < 0 || lf4 <= hf4));
       // (and never one the answer would call played over a line lost later -- answer.c sooner, the hold among them: the walk charged)
       const Judge *late = 0;
       for (int q = 0; q < n; q++) { const Judge *j = order[q]; if (j != l && (j->o.lives || lostOf(j) > lostOf(l)) && (!late || (j->o.lives && !late->o.lives) || (j->o.lives == late->o.lives && lostOf(j) > lostOf(late)))) late = j; }
