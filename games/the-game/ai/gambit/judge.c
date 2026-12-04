@@ -146,6 +146,7 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
 // on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
 #define FIRST_LOOK 60
+#define THREE_FOLLOW_STEPS 3   // (and the swaps after its own it has to: a payoff further down a long line is one the board has changed under by then)
 #define THREE_FOLLOW 240   // (the frames a three's line has to break garbage, chain or combo four or more after it for the three to be played: two thirds of
                            // the count's own (front.c FOLLOW_FOR), the rest the payoff's own clear; the line is pressed on to it
                            // (front.c COMMIT_FOR) and kept while it owes the three (rank.c THE THREE OWED))
@@ -605,7 +606,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
   // (each three's frame read no later than it is made: a settled step's from the frame its walk begins, a step pressed straight on from
   // the frame the swap before it was pressed -- its clear is counted in the next step's)
-  int32_t followT[32]; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t;
+  int32_t followT[32], followK[32]; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
   int firstFrom = root;   // (the node the first swap's walk begins on: its own three and rise three are tested pressed from there, as the frame loop presses it)
   for (int k = 0; k <= nseq; k++) {
@@ -753,9 +754,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // front.c pays every three of a line its own break, chain or combo follows)
       int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) bigger = 1;
       if ((st.broke > 0 && broke > baseBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) {
-        int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW) followed++; else followT[k2++] = followT[q]; } nfollow = k2; }
+        int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW && k - followK[q] <= THREE_FOLLOW_STEPS) followed++; else { followT[k2] = followT[q]; followK[k2++] = followK[q]; } } nfollow = k2; }
       int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
-      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = t3;
+      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) { followK[nfollow] = kind == MK_SETTLE ? k : imax(0, k - 1); followT[nfollow++] = t3; }
       if (!last && liveNode(x, out)) prevPressT = tz; }
     if (last) j->threesSettled += pendThree + threesOf(&st);
     else if (threesOf(&st) > 0) { int al = settleOf(x, out); pendThree += threesOf(&st); pendSettle = liveNode(x, al) ? NODE(x, al)->t : NODE(x, out)->t; }
