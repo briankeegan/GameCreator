@@ -51,6 +51,8 @@ typedef struct {
   int32_t queueAt;              // the frame the engine drops the next queued block with the line played (queueWaits, queueDrops):
                                 // NOT_ASKED where none waits behind the board's own motion, or it drops none before the line's loss
   int32_t dead, deadAt, done, fire, nats, ats[MAXLINE];
+  int32_t pressT[MAXLINE];   // (the frame each swap of ats is pressed on, as the judge pressed it: the log's pt=)
+  int32_t riseMade;          // the first swap, its panels let settle, leaves a column over the rising row a three the rise makes, which the board left alone does not (front.c wastedSwap's own test)
   int32_t risen[MAXLINE];         // the rows the stack has risen, from the root, by the frame each swap is pressed: its row less this is its row on the root's board
   int32_t clearStep;              // the first step of the line after which something clears, -1 none (the log's cstep=)
   int64_t tightBits;             // the swaps pressed tight -- the input window short: their walks held (the log's tb=)
@@ -249,6 +251,24 @@ static int32_t firstThree(Ctx *x, int root, int mr, int mc) {
   if (g) nb_free(g);
   if (h) nb_free(h);
   return w;
+}
+// THE FIRST SWAP'S RISE THREE (the press guard's second test, front.c wastedSwap): the swap pressed and its panels let settle RISE_LOOK
+// frames, beside the board left alone as long -- a three the rising row makes that the swap set up is refused when it is pressed, so a line
+// that begins with one is judged as wasting it
+static int32_t firstRise(Ctx *x, int root, int mr, int mc) {
+  int a = step(x, root, MK_SWAP, mr, mc, 0);
+  if (!liveNode(x, a)) return 0;
+  int al = NODE(x, a)->t > NODE(x, root)->t ? step(x, root, MK_LONG, 0, 0, NODE(x, a)->t - NODE(x, root)->t) : root;
+  const Board *ba = ensureBoard(x, a), *bl = liveNode(x, al) ? ensureBoard(x, al) : 0;
+  if (!ba || !bl) return 0;
+  static LOCAL Board *g, *h;
+  if (!g) g = nb_new();
+  if (!h) h = nb_new();
+  if (!g || !h) return 0;
+  cloneBoard(g, ba); cloneBoard(h, bl);
+  g->input = h->input = 0; g->pressSwap = h->pressSwap = 0;
+  for (int f = 0; f < RISE_LOOK && g->gameOverClock <= 0; f++) { run(g); if (h->gameOverClock <= 0) run(h); }
+  return g->gameOverClock <= 0 && riseThree(g) && !riseThree(h);
 }
 // (a step's wasted threes, as the game's own count reads them (front.c countAttacks), a clear at a time: a clear of three that is no link
 // of a chain and has no garbage joined to it -- and no chain's link after it in the step, which its fall may have made)
@@ -687,7 +707,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
           prevA = a; prevB = b;
         } else prevA = prevB = NUL; }
       if (pressTight && j->nats < 64) j->tightBits |= (int64_t)1 << j->nats;
-      if (j->nats < MAXLINE) { j->risen[j->nats] = risenTo(x, n, rid); j->pressedAt[j->nats] = mr * 8 + mc; j->ats[j->nats++] = NODE(x, n)->t; }
+      if (j->nats < MAXLINE) { j->risen[j->nats] = risenTo(x, n, rid); j->pressedAt[j->nats] = mr * 8 + mc; j->pressT[j->nats] = liveNode(x, out) ? NODE(x, out)->t : -1; j->ats[j->nats++] = NODE(x, n)->t; }
     }
     // (a step the clock stopped is no answer: the judging is late, the line not lost)
     if (out == STEP_NULL && clockOut()) { j->late = 1; break; }
@@ -778,6 +798,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     // (followed through where the line breaks or chains and is done within THREE_FOLLOW of the root)
     if (j->threes && (j->made.broke > 0 || chain >= 2 || combo >= 4) && j->done - NODE(x, root)->t <= THREE_FOLLOW) j->threesThrough = j->threes;
   }
+  j->riseMade = nseq > 0 && !clockOut() ? firstRise(x, root, CR(seq[0]), CC(seq[0])) : 0;
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
   Node *e = NODE(x, n);
   j->endNode = n;

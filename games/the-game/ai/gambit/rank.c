@@ -608,6 +608,9 @@ static int wastesThree(const Judge *J) {
   // (but a three the line itself follows through -- a later step of its own breaks garbage or makes a chain within the count's time,
   // judge.c threesThrough -- is no three for nothing: the owner, a three that continues the line)
   if (J->o.j.threes > J->o.j.threesThrough) { wasteWhy = 1; return 1; }
+  // (and a first swap that sets up a three the rise makes, which the press guard refuses: front.c wastedSwap -- the owner: even on the raise
+  // it is preventable)
+  if (J->o.j.riseMade) { wasteWhy = 5; return 1; }
   if (chains) return 0;
   if (comboOutside(J) && !(J->apBroke > 0)) { wasteWhy = 2; return 1; }   // (a combo the mode does not ask for that breaks nothing: the owner, only where the board dies without it)
   if (cutsShort(J) && (!(J->apBroke > 0) || chainOurs)) { wasteWhy = 3; return 1; }   // (the board's own chain cut short: the three that began it made for nothing -- unless the
