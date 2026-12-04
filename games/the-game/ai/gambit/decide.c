@@ -644,7 +644,6 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
     if (K->o.lives ? !J->o.lives : (!J->o.lives && !lostAlike(J, K) && !(walkTurns(J, K) && diesAt(J) > diesAt(K)))) return 1; }
   return 0;
 }
-static int32_t stripAdded;   // (lines added with the three taken out this decision: the log's)
 static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
 static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -2 left alone it begins a chain, -3 to -8 each swap turned down (decide.c), 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
@@ -1177,30 +1176,21 @@ static int ranked(const Read *R, const Found *S) {
   }
   // THE THREE TAKEN OUT: each of the best lines that waste a three, judged again with one of its swaps left out at a time -- the line
   // without the swap that makes the three, where it does as well, is a line the order below keeps
-  strippedCarry = 0; stripAdded = 0;
-  // (judged to the host's hard stop, as the line in progress is -- the owner: there is always a way without a three; the decision's own
-  // clock is spent by the time a board near its end gets here. And each line also judged as the swaps before the one making its three:
-  // the set-up without the three)
-  { double sDue = clockDue, sShare = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
-    int ns = 0, tried = 0, none = !(n && order[0]->o.lives), n0 = n;
+  strippedCarry = 0;
+  { int ns = 0, tried = 0, none = !(n && order[0]->o.lives), n0 = n;
     // (the line in progress first, whatever its place: without the swap that makes its three it is still the line in progress -- carried,
     // its swaps pressed so far not for nothing -- where otherwise the order puts it down whole as a wasted three)
     // (not where the list asks a chain: a chain's line is its swaps' order, and one swap left out is a chain begun from another place --
     // fill on seed 86, 25 and 23 against 26 and 26 with it on)
     int asksChain = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) asksChain = 1;
     int ci = -1; if (!asksChain) for (int i = 0; i < n0; i++) if (order[i] == carriedJ) ci = i;
-    for (int i0 = -1; i0 < n0 && tried < STRIP_LINES && ns < NSTRIP && !clockOut(); i0++) {
+    for (int i0 = -1; i0 < n0 && tried < STRIP_LINES && ns < NSTRIP && leftMs() > 0; i0++) {
       int i = i0 < 0 ? ci : i0;
       if (i < 0 || (i0 >= 0 && i == ci)) continue;
       const Judge *J = order[i];
       if (J->hold || !wastesThree(J) || J->k.nseq < 2) continue;
       tried++;
-      { int cs = J->o.j.clearStep;
-        if (cs >= 1 && cs < J->k.nseq && ns < NSTRIP) {
-          Cand k;
-          if (candOf(&k, PLAY_SETUP, J->k.seq, cs, -1, 0)) { k.settled = J->k.settled;
-            if (judgeCand(R, &k, &stripped[ns]) && !wastesThree(&stripped[ns])) { if (none) readyNextFor(&stripped[ns]); order[n++] = &stripped[ns++]; stripAdded++; } } } }
-      for (int s = 0; s < J->k.nseq && ns < NSTRIP && !clockOut(); s++) {
+      for (int s = 0; s < J->k.nseq && ns < NSTRIP && leftMs() > 0; s++) {
         int32_t seq[MAXLINE]; int m = 0;
         for (int q = 0; q < J->k.nseq; q++) if (q != s) seq[m++] = J->k.seq[q];
         Cand k;
@@ -1209,10 +1199,9 @@ static int ranked(const Read *R, const Found *S) {
         if (!judgeCand(R, &k, &stripped[ns]) || wastesThree(&stripped[ns])) continue;
         if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
         if (none) readyNextFor(&stripped[ns]);
-        order[n++] = &stripped[ns++]; stripAdded++;
+        order[n++] = &stripped[ns++];
       }
     }
-    clockDue = sDue; clockShare = sShare;
     if (ns) sortJudged(order, n);
   }
   // NO WASTED THREE (the owner: no wasted threes, no excuses): a line whose clears break nothing and throw nothing is taken out of the
