@@ -1061,6 +1061,39 @@ static int wastedSwap(const Board *t, int32_t bits) {
   F.guardSpoil = s;
   return s;
 }
+// THE THREE ITS LINE PAYS OFF, AS THE PLAN PRESSES IT (the owner: a three that breaks garbage or sets up a chain is not wasted): the swap
+// pressed and the plan's keys after it pressed as they will be (planKeyAt), the garbage on its way landing, beside the board left alone,
+// for THREE_FOLLOW frames and on till both are still: a chain longer than the board left alone makes, garbage it leaves whole broken, or
+// a clear of four or more -- the line's own later swaps are what make the chain the three begins, which the swap alone cannot show
+static int planFollows(const Board *t, int32_t bits) {
+  copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
+  guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
+  aloneBoard->input = bits & ~IN_SWAP; aloneBoard->pressSwap = 0;
+  memcpy(guardPendG, F.arr, sizeof(Arrival) * (unsigned long)F.narr); memcpy(guardPendA, F.arr, sizeof(Arrival) * (unsigned long)F.narr);
+  guardNpG = guardNpA = F.narr;
+  static int32_t was[MAXROWS * W]; int nwas = 0, big = 0;
+  int32_t gc = 0, ac = 0;
+  for (int f = 0; f < THREE_FOLLOW + THREE_SETTLE && guardBoard->gameOverClock <= 0; f++) {
+    if (guardOut(f)) return 0;
+    run(guardBoard); if (aloneBoard->gameOverClock <= 0) run(aloneBoard);
+    guardLand(guardBoard, aloneBoard);
+    int32_t k = f < THREE_FOLLOW ? planKeyAt(f) : 0;
+    guardBoard->input = k & ~(IN_SWAP | IN_RAISE); guardBoard->pressSwap = !!(k & IN_SWAP); aloneBoard->input = 0; aloneBoard->pressSwap = 0;
+    gc = imax(gc, guardBoard->chainCounter); ac = imax(ac, aloneBoard->chainCounter);
+    int fresh = 0; static int32_t now[MAXROWS * W]; int nn = 0;
+    for (int r = 1; r < guardBoard->nrows; r++) for (int c = 1; c <= W; c++) {
+      const int32_t *p = guardBoard->p[r][c].f;
+      if (p[STATE] != MATCHED || p[ISGARBAGE] || p[COLOR] <= 0) continue;
+      int old = 0; for (int q = 0; q < nwas && !old; q++) old = was[q] == p[ID];
+      if (!old) fresh++;
+      if (nn < MAXROWS * W) now[nn++] = p[ID];
+    }
+    memcpy(was, now, sizeof(int32_t) * (unsigned long)nn); nwas = nn;
+    if (fresh >= 4 && guardBoard->chainCounter < 2) big = 1;
+    if (f >= THREE_FOLLOW && guardBoard->chainCounter == 0 && !hasActivePanels(guardBoard) && aloneBoard->chainCounter == 0 && !hasActivePanels(aloneBoard)) break;
+  }
+  return (gc >= 2 && gc > ac) || garbageCells(guardBoard) < garbageCells(aloneBoard) || big;
+}
 // ---------------------------------------------------------------- the countdown
 // THE OPENING THOUGHT THROUGH THE COUNTDOWN: the board does not move while the countdown runs, so the board of the first frame in play
 // is the one shown now, its clock and stop-watch those it will have then. The opening's question is asked of it once, `left` frames before
@@ -1180,10 +1213,11 @@ static int frontFrame(void) {
   if (bits & IN_SWAP & ~F.prevBits) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
-    guardUntil = 0;
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
-    // threesThrough) -- is pressed, and the count waits for the line as for any three)
-    if (wasted && save == 2 && !F.guardSpoil) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
+    // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
+    // committed to, and the count waits for the line as for any three)
+    if (wasted && !F.guardSpoil && (save == 2 || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
+    guardUntil = 0;
   }
   // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
