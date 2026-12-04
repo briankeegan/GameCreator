@@ -1131,6 +1131,22 @@ static int compareJudged(const Judge *x, const Judge *y) {
         !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
   }
+  // THE HOLD GOES LAST AMONG EQUALS (the owner: holding only makes sense when you're trying to collect enough moves; otherwise you should
+  // be doing things -- setting, flattening, zipping): beside a line lost no sooner than the hold by its own judging (or living where it
+  // lives), that leaves the window its reserve, wastes no three, and spends no panels below the floor for nothing, and that leaves the
+  // board better for the next break -- a break ready next where the hold's is not, or flatter by FLAT_ROWS, or more zipped and no less
+  // flat -- the line goes first
+  if (x->hold != y->hold) {
+    const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
+    double dh = lostAtOf(h->o.lostAt, 1), dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
+    int noSooner = h->o.lives ? l->o.lives : (dh >= 0 && dl >= dh);
+    int better = (l->readyNext == 1 && h->readyNext != NOT_ASKED && h->readyNext != 1) ||
+                 (l->o.j.even >= 0 && h->o.j.even >= 0 && h->o.j.even - l->o.j.even >= FLAT_ROWS) ||
+                 (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even <= h->o.j.even && l->o.j.spread > h->o.j.spread);
+    int32_t ww = wasteWhy; int lw = wastesThree(l); wasteWhy = ww;
+    if (!l->o.dead && noSooner && better && !lw && !spendsReserve(l) && !(decF.belowFloor && clears(l) && !(l->apBroke > 0)))
+      return (cmpKey = __LINE__, (l == x ? -1 : 1));
+  }
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
   // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
