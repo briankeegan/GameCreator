@@ -779,6 +779,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (samesTrimmed) L_s(" samesTrimmed=1");   // (the line played had its swaps of one colour taken out)
   if (reachCut) { L_s(" reach="); L_i(reachCut); }
   if (stallCut) { L_s(" stall="); L_i(stallCut); }
+  if (aheadCut) { L_s(" ahead="); L_i(aheadCut); }   // (lines taken out for spending the panels the block on its way needs broken: decide.c spendsAhead)
   if (turnFull) L_s(" turnFull=1");
   if (overCut) { L_s(" over="); L_i(overCut); }
   if (overBegun) { L_s(" overBegun="); L_i(overBegun); }   // (the line in progress let through the window's floor: it outlives the hold)
