@@ -1342,6 +1342,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
       // (and never where the other's board played on outlives its own played on by a break's time: the window kept now is spent by the
       // next moves that board needs, and lost with them -- run 9463 large_garbage 6 finish, 10745, as the break kept above)
       int playedShort = k->extLost != NOT_ASKED && d->extLost != NOT_ASKED && lostAtOf(d->extLost, 0) - lostAtOf(k->extLost, 0) >= rankSave;
+      // (nor where the other's own board, no next moves credited, outlives the kept one's best -- played on where asked -- by a break's
+      // time: a window kept on a board lost that much sooner is the hold chosen over living -- the owner: holding is a dumb move, there
+      // being something to do)
+      { double kb = k->extLost != NOT_ASKED ? lostAtOf(k->extLost, 0) : lostAtOf(k->o.lostAt, k->hold), dl = lostAtOf(d->o.lostAt, d->hold);
+        if (kb >= 0 && dl >= 0 && kb < 1e299 && dl < 1e299 && dl - kb >= rankSave) playedShort = 1; }
       if (ok && stands && !playedShort) return (cmpKey = __LINE__, (kx ? -1 : 1)); }
   }
   // 1. NO DEEP WELL UNDER THE GARBAGE (the owner: flatten, leave the board where moves are easy): under garbage, of two that do not live,
