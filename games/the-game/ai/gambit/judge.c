@@ -598,7 +598,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   int32_t pendThree = 0, pendSettle = -1;
   // (A THREE FOLLOWED THROUGH: the frame each step's threes are made, waiting for a later step of the line to break garbage, make a
   // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
-  int32_t followT[32]; int nfollow = 0, followed = 0;
+  // (each three's frame read no later than it is made: a settled step's from the frame its walk begins, a step pressed straight on from
+  // the frame the swap before it was pressed -- its clear is counted in the next step's)
+  int32_t followT[32]; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
   int firstFrom = root;   // (the node the first swap's walk begins on: its own three and rise three are tested pressed from there, as the frame loop presses it)
   for (int k = 0; k <= nseq; k++) {
@@ -745,7 +747,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) bigger = 1;
       if (st.broke > 0 || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2)) {
         int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW) followed++; else followT[k2++] = followT[q]; } nfollow = k2; }
-      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = tz; }
+      int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
+      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = t3;
+      if (!last && liveNode(x, out)) prevPressT = tz; }
     if (last) j->threesSettled += pendThree + threesOf(&st);
     else if (threesOf(&st) > 0) { int al = settleOf(x, out); pendThree += threesOf(&st); pendSettle = liveNode(x, al) ? NODE(x, al)->t : NODE(x, out)->t; }
     // (A SWAP THAT SPOILS THE BOARD'S OWN CHAIN, a swap at a time: the board it is pressed on left alone to rest makes a chain of two or
