@@ -598,7 +598,12 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   A->ended = carryDrop >= 1 && carryDrop <= 3 ? 3 + carryDrop : !carriedJ ? (carryNone == 19 && carryJudgeDrop >= 0 ? 200 + carryJudgeDrop : carryNone ? carryNone : 3) : P.line && (P.line == carriedJ || P.line->carried) ? 1
            : top && top != carriedJ && compareJudged(top, carriedJ) < 0 && cmpKey >= 10 ? cmpKey : 2;
   // (threes on the way to the line's own break or chain -- a set-up three: the line begun is owed what it was for, front.c threeOwed)
-  A->wastes = !P.line || R.up ? 0 : P.line->o.j.threes > 0 && P.line->o.j.threesThrough >= P.line->o.j.threes ? 2 : 0;
+  // (and the line in progress owing its three, kept for its own chain, combo or break done within the count's time (front.c FOLLOW_FOR):
+  // its threes are paid by it -- rank.c THE THREE OWED -- so the guard presses them)
+  { const Judge *L = P.line;
+    int paid = L && L->o.j.threes > 0 && (L->o.j.threesThrough >= L->o.j.threes ||
+               (L->carried && carryOwed && (L->apBroke > 0 || L->apChain >= 2 || L->apCombo >= 4) && L->o.j.done >= 0 && L->o.j.done <= 300));
+    A->wastes = !L || R.up ? 0 : paid ? 2 : 0; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
