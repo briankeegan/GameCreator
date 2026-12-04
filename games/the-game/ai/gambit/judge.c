@@ -600,6 +600,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
   int32_t followT[32]; int nfollow = 0, followed = 0;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
+  int firstFrom = root;   // (the node the first swap's walk begins on: its own three and rise three are tested pressed from there, as the frame loop presses it)
   for (int k = 0; k <= nseq; k++) {
     int last = k == nseq, mr = last ? 0 : CR(seq[k]), mc = last ? 0 : CC(seq[k]);
     if (k == nseq - 1) j->preLast = n;
@@ -698,6 +699,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       pendThree = 0;
       if (pressTight && liveNode(x, out)) out = step(x, from, kind, mr, mc, 0);
       n = from; KB(n);
+      if (k == 0 && liveNode(x, from)) firstFrom = from;
       { const Board *bf = ensureBoard(x, n);
         if (bf && mr >= 0 && mr < bf->nrows && mc >= 1 && mc + 1 <= W) {
           int32_t a = bf->p[mr][mc].f[ID], b = bf->p[mr][mc + 1].f[ID];
@@ -794,11 +796,11 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   // (and the first swap settled alone: a three it makes for nothing is wasted whatever the line does after -- a line pressed straight
   // through takes its first clear into a step its later chain is counted in, where the step's count does not see it)
   if (nseq > 0 && !j->threes) {
-    j->threes = firstThree(x, root, CR(seq[0]), CC(seq[0]));
+    j->threes = firstThree(x, firstFrom, CR(seq[0]), CC(seq[0]));
     // (followed through where the line breaks or chains and is done within THREE_FOLLOW of the root)
     if (j->threes && (j->made.broke > 0 || chain >= 2 || combo >= 4) && j->done - NODE(x, root)->t <= THREE_FOLLOW) j->threesThrough = j->threes;
   }
-  j->riseMade = nseq > 0 && !clockOut() ? firstRise(x, root, CR(seq[0]), CC(seq[0])) : 0;
+  j->riseMade = nseq > 0 && !clockOut() ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0;
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
   Node *e = NODE(x, n);
   j->endNode = n;
