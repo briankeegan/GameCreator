@@ -1031,6 +1031,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (WHY THIS LINE: the order's key that put the line played before the best line it passed over, and what that line was -- rank.c's
   // line number, named by eval/rank_keys.js; none where nothing else was offered)
   if (opReadyNow) L_s(" opReady=1");
+  if (holdLast) L_s(" holdLast=1");
   // (THE HOLD OVER A LONGER LIFE: the hold ranked first beside a line whose own board is lost a break's time later -- the key that put the
   // hold first, the line's play and the frames it outlives the hold by: holdOver=k<key>:<play>:<frames>)
   if (top && top->hold && !top->o.lives && P.ncands > 1) {

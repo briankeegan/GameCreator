@@ -676,6 +676,7 @@ static int riseLeft(const Board *b, int32_t sw, int col) {
   for (int f = 0; f < RISE_LOOK && riseB->gameOverClock <= 0; f++) { run(riseB); riseB->input = 0; riseB->pressSwap = 0; }
   return riseB->gameOverClock <= 0 && !(riseThrees(riseB) & ~before);
 }
+static int32_t holdLast;   // (the hold ranked first gave way to a line no worse that leaves the board better: the log's holdLast=1)
 static int32_t freeSetup;   // (the second hand this decision: 1 a set-up swap pressed over the hold, 2 one before the carried line, 3 the whole eight before it; -1 to -6 asked and turned down, -7 the whole eight turned down, -8 the second eight's swap unloading the first; 0 not asked: the log's)
 static int32_t reachCut;   // (lines taken out for walking past the reach this decision: the log's reach=)
 static int goalKeyOf(const Judge *J);
@@ -1831,6 +1832,32 @@ static Played playOf(const Read *R, int n) {
   // (and never while a chain falls: the raise cannot come then, and the chain is extended)
   P.wait = R->low && !R->up && !(n && order[0]->k.extend) && holdLivesNow && !cascadeLive(decQ.b) && decQ.b->chainCounter == 0 && !cdAsk;
   P.top = R->up || P.wait ? 0 : (n ? order[0] : 0);
+  // THE HOLD GOES LAST AMONG EQUALS (the owner: holding only makes sense when you're trying to collect enough moves; otherwise you should
+  // be doing things -- setting, flattening, zipping): the hold ranked first, the best ranked line lost no sooner than it by its own
+  // judging (or living where it lives) and within a break's time of the longest life offered, that leaves the window its reserve, wastes
+  // no three, spends no panels below the floor for nothing, and leaves the board better for the next break -- a break ready next where the
+  // hold's is not, or flatter by FLAT_ROWS, or more zipped and no less flat -- is played instead
+  holdLast = 0;
+  if (P.top && P.top->hold && !P.top->o.dead) {
+    const Judge *h = P.top; double dh = lostAtOf(h->o.lostAt, 1), best = -1;
+    for (int i = 0; i < n; i++) { const Judge *J = order[i]; if (J->hold || J->o.dead) continue; double v = J->o.lives ? 1e300 : J->o.lostAt == NOT_ASKED ? -1 : lostAtOf(J->o.lostAt, 0); if (v > best) best = v; }
+    for (int i = 0; i < n && !holdLast; i++) {
+      const Judge *l = order[i];
+      if (l->hold || l->wait || l->o.dead || l->k.nseq < 1) continue;
+      double dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
+      int noSooner = h->o.lives ? l->o.lives : (dh >= 0 && dl >= dh);
+      int nearBest = best >= 1e299 ? l->o.lives : dl > best - rankSave;
+      int better = (l->readyNext == 1 && h->readyNext != NOT_ASKED && h->readyNext != 1) ||
+                   (l->o.j.even >= 0 && h->o.j.even >= 0 && h->o.j.even - l->o.j.even >= FLAT_ROWS) ||
+                   (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even <= h->o.j.even && l->o.j.spread > h->o.j.spread);
+      // (and never one the answer would call played over a line lost later -- answer.c sooner, the hold among them: the walk charged)
+      const Judge *late = 0;
+      for (int q = 0; q < n; q++) { const Judge *j = order[q]; if (j != l && (j->o.lives || lostOf(j) > lostOf(l)) && (!late || (j->o.lives && !late->o.lives) || (j->o.lives == late->o.lives && lostOf(j) > lostOf(late)))) late = j; }
+      int soon = !l->o.lives && late && !late->o.lives && !lostAlike(l, late) && !(walkTurns(l, late) && diesAt(l) > diesAt(late));
+      if (late && late->o.lives && !l->o.lives) soon = 1;
+      if (noSooner && nearBest && better && !soon && !wastesThree(l) && !spendsReserve(l) && !(decF.belowFloor && clears(l) && !(l->apBroke > 0))) { P.top = l; holdLast = 1; }
+    }
+  }
   // (the line in progress that waits for the board is played as it was judged: its next swap from the frame the judge pressed it from)
   P.line = P.top && !P.top->hold && (!P.top->wait || P.top->k.play == PLAY_CARRYWAIT) ? P.top : 0;
   // (A SWAP AND ITS SWAP BACK ARE A WAIT -- the owner: no flip and back: two swaps of the line played that swap a pair and straight back
