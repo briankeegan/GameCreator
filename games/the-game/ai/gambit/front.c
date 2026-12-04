@@ -89,6 +89,7 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define MOVE_IDS 32
 #define MOVE_FOR 600
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
+#define NOKEY_TRIES 12   // (the frames a line owing its three waits for its next swap's panels to be pressable before it is dropped)
 #define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
 #define COMMIT_FOR 270   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
 #define PLAN_LOOK 120    // (the frames of the plan's keys after a three the guard plays out for its payoff: the keys planned are the swap's own and a few after)
@@ -149,6 +150,7 @@ static struct {
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
   int32_t commitLine, commitUntil, committed;   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
+  int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
   int32_t refWhy[5];   // (swaps the guard refused, by why: 0 the rise's three or a chain spoiled, 1 its time ran out, 2 beside garbage it broke none, 3 nothing beside it)
   int32_t deferUntil, deferRow, deferCol, deferSave, deferPlay, deferLid, deferIdx, deferred, deferPressed;   // (a swap held for the garbage beside its three to come to rest: GUARD_DEFER)
   int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB;
@@ -798,7 +800,15 @@ static int follow(void) {
   }
   int32_t mv = F.line[0], hl, hs;
   if (!predict(F.expect, due, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs)) return lineDropped(due, "no board predicted", END_NOBOARD);
-  if (!keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k)) return lineDropped(due, "no keys press it", END_NOKEYS);
+  // (A LINE OWING ITS THREE WAITS FOR ITS NEXT SWAP: panels a moment from pressable -- landing, swapping -- are pressed a frame or a few
+  // later rather than the line, and the three it was made for, dropped)
+  if (!keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k)) {
+    int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = F.haveLineOf && sameLine(F.w3[i].lid, F.lineOfId + 1);
+    if (owes && F.noKeyTries < NOKEY_TRIES) { F.noKeyTries++; F.nextAt = due + 1; return 0; }
+    F.noKeyTries = 0;
+    return lineDropped(due, "no keys press it", END_NOKEYS);
+  }
+  F.noKeyTries = 0;
   if (F.pending) abortTo(F.pId);
   F.pending = 0;
   pressTap = F.lineTap;
