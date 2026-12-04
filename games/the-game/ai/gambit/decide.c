@@ -883,7 +883,10 @@ static int enRoute(const Judge *J) {
 // stall where it leaves the window a break's walk and its margin at the next landing; the panels' floor holds it as any line -- rank.c
 // fillChainLine, decide.c overspends)
 static int fillKeepsWindow(const Judge *J) { return fillChainLine(J) && pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) >= BREAK_WALK + OVER_MARGIN; }
-static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J); }
+// (a stall only where it spends the next break's window: the line leaves the window less than a break's walk at the next landing --
+// the owner: holding makes sense only to collect the moves; a set-up, a level or a zip that leaves the break its walk is something done)
+static int stallSpends(const Judge *J) { return pressAllowance < 0 || allowAtLanding(lineWalk(J)) < BREAK_WALK; }
+static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J) && stallSpends(J); }
 static int32_t needlessTrimmed;   // (swaps taken out of the line played that it lost nothing without: the log's)
 static int32_t combosDropped;   // (combos the mode does not ask for, played as a line without one: the log's)
 static void dropCombo(const Read *R, Judge *J) {
