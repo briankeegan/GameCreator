@@ -645,11 +645,11 @@ static void take(void) {
     }
     int32_t at = a.at;
     // (THE SET-UP THREE PAID OFF -- the owner: no wasted threes: a line whose three the guard let through for its own payoff is pressed on
-    // to it, the swaps it has left followed as they come due, whatever answer comes meanwhile -- one pressing the line's next swap is
-    // the line itself, taken)
-    // (the line followed through the answers that carried it on: sameLine)
+    // to it, the swaps it has left followed as they come due, whatever answer comes meanwhile)
+    // (the line followed through the answers that carried it on: sameLine; an answer whose first swap is the line's next swap is passed
+    // over too -- what it presses after that swap is its own, and the line's payoff is in the line's own swaps)
     int committedOn = F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1);
-    if (committedOn && F.lineN > 0 && !(a.kind == 1 && a.move == F.line[0])) {
+    if (committedOn && F.lineN > 0) {
       F.committed++;
       if (F.nextAt < at) F.nextAt = at;
       continue;
