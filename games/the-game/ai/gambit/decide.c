@@ -504,8 +504,8 @@ static double contLostOf(const Judge *J, double give) {
 }
 // THE BOARD PLAYED ON (the owner: there is no death -- plans/gambit-infra.md G): with garbage on the board or on its way, where nothing
 // lives, each line, the hold too, is played on from the board it leaves to the horizon by one fixed policy: a break in reach pressed
-// (search/break.c breakNearLine); else, where the board left alone is lost within a break's time, the nearest clear (search/break.c
-// clearNearLine); else the garbage let down off the columns it rests on (propose.c letDownLineOf); else the tallest column's top walked
+// (search/break.c breakNearLine); else, where the board left alone is lost within a break's time, the nearest four (search/break.c
+// clearNearLine: never a three, which the press guard refuses); else the garbage let down off the columns it rests on (propose.c letDownLineOf); else the tallest column's top walked
 // onto a lower neighbour (propose.c levelLine); else PLAY_WAIT frames left alone. Each swap is pressed
 // out of the window the line leaves, as the judge presses it. The frame that board is lost is the line's played life (Judge.played: from now, FOREVER alive at the
 // horizon); the hold's policy begins once the next decision can press (HOLD_GAP). The order puts the later played life first among
@@ -545,7 +545,7 @@ static int32_t playedOn(const Question *q, int32_t wait, int32_t to, double unti
     int32_t line[MAXPATH];
     int nl = 0, pressed = 0;
     if (garbageOn(b)) { int k = 0; if (breakNearLine(b, line, &k) < NEAR_MISS && k > 0) nl = k; }
-    // (no break in reach and the board left alone lost within a break's time: no break comes in time, and the nearest clear is the life
+    // (no break in reach and the board left alone lost within a break's time: no break comes in time, and the nearest four is the life
     // (search/break.c clearNearLine) -- pressed as late as that, so a line is never put first for panels spent sooner than they need be)
     if (!nl) {
       int32_t la = lostAlone(x, nd, NODE(x, nd)->t + rankSave);

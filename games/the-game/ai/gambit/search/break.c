@@ -108,9 +108,9 @@ static int walkTo(int q, int from, int k, int32_t *seq, int n) {
 }
 // HOW MANY SWAPS AWAY THE NEAREST BREAK IS (breakNear): the fewest swaps that line up a match of three with a panel touching garbage --
 // each other panel of the match brought along its own row, over cells that hold it up and are not garbage (bitsBring). NEAR_MISS when
-// none. (And the line that makes it: seq, *nseq -- each panel walked in turn; 0 for none.) With `any`, the nearest match of three
-// anywhere on the board, beside garbage or not (clearNearLine).
-static int nearLineIn(const Bits *B, int any, int32_t *seq, int *nseq) {
+// none. (And the line that makes it: seq, *nseq -- each panel walked in turn; 0 for none.) With `any`, the nearest match anywhere on the
+// board, beside garbage or not -- of four for clearNearLine.
+static int nearLineLen(const Bits *B, int any, int len, int32_t *seq, int *nseq) {
   int top = B->top, best = 1 << 30;
   if (nseq) *nseq = 0;
   for (int r = 1; r <= top; r++) {
@@ -118,28 +118,30 @@ static int nearLineIn(const Bits *B, int any, int32_t *seq, int *nseq) {
     for (int c = 1; c <= W; c++) {
       if (!(starts >> c & 1)) continue;
       int32_t k = B->code[r][c];
-      // a column of three through it
-      for (int r0 = r - 2; r0 <= r; r0++) {
-        if (r0 < 1 || r0 + 2 > top) continue;
-        int dv = 0, from, fr[3] = { 0 }, qs[3] = { 0 }, nq = 0;
-        for (int q = r0; q <= r0 + 2 && dv < best; q++) { if (q == r) continue; int d = bitsBring(B, q, c, k, 0, &from); if (d >= 0) { dv += d; qs[nq] = q; fr[nq++] = from; } else dv = 1 << 30; }
+      // a column of `len` through it
+      for (int r0 = r - len + 1; r0 <= r; r0++) {
+        if (r0 < 1 || r0 + len - 1 > top) continue;
+        int dv = 0, from, fr[4] = { 0 }, qs[4] = { 0 }, nq = 0;
+        for (int q = r0; q <= r0 + len - 1 && dv < best; q++) { if (q == r) continue; int d = bitsBring(B, q, c, k, 0, &from); if (d >= 0) { dv += d; qs[nq] = q; fr[nq++] = from; } else dv = 1 << 30; }
         if (dv < best) { best = dv; if (seq) { int n = 0; for (int i = 0; i < nq; i++) n = walkTo(qs[i], fr[i], c, seq, n); *nseq = n; } }
       }
-      // a row of three through it
-      for (int c0 = c - 2; c0 <= c; c0++) {
-        if (c0 < 1 || c0 + 2 > W) continue;
+      // a row of `len` through it
+      for (int c0 = c - len + 1; c0 <= c; c0++) {
+        if (c0 < 1 || c0 + len - 1 > W) continue;
         unsigned used = 1u << c;
-        int dh = 0, from, fr[3] = { 0 }, ts[3] = { 0 }, nt = 0;
-        for (int t = c0; t <= c0 + 2 && dh < best; t++) { if (t == c) continue; int d = bitsBring(B, r, t, k, used, &from); if (d >= 0) { used |= 1u << from; dh += d; ts[nt] = t; fr[nt++] = from; } else dh = 1 << 30; }
+        int dh = 0, from, fr[4] = { 0 }, ts[4] = { 0 }, nt = 0;
+        for (int t = c0; t <= c0 + len - 1 && dh < best; t++) { if (t == c) continue; int d = bitsBring(B, r, t, k, used, &from); if (d >= 0) { used |= 1u << from; dh += d; ts[nt] = t; fr[nt++] = from; } else dh = 1 << 30; }
         if (dh < best) { best = dh; if (seq) { int n = 0; for (int i = 0; i < nt; i++) n = walkTo(r, fr[i], ts[i], seq, n); *nseq = n; } }
       }
     }
   }
   return best;
 }
+static int nearLineIn(const Bits *B, int any, int32_t *seq, int *nseq) { return nearLineLen(B, any, 3, seq, nseq); }
 static int nearLineOf(const Bits *B, int32_t *seq, int *nseq) { return nearLineIn(B, 0, seq, nseq); }
 static int breakNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineOf(&scratchBits, seq, nseq); }
-static int clearNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineIn(&scratchBits, 1, seq, nseq); }
+// (the nearest clear that is no wasted three -- the owner: there is always a way without a three: a match of four anywhere, its own combo)
+static int clearNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineLen(&scratchBits, 1, 4, seq, nseq); }
 static int breakNear(const Board *b) { return breakNearLine(b, 0, 0); }
 // A PERCHED BLOCK (perchedDrops): a garbage block whose bottom row is held up by panels in some of the columns under it and by nothing in
 // the others -- a hollow under it. Its supports walked along their row past the block's nearer edge let it down, and the stack's height
