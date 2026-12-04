@@ -18,6 +18,7 @@ d = sys.argv[1]
 paths = {k: os.path.join(d, f) for k, f in (('dec', 'decide.c'), ('nat', 'native.c'), ('clk', 'core/clock.h'), ('hst', 'host.c'), ('ans', 'answer.c'),
                                             ('srch', '../eval/native/search.h'))}
 src = {k: open(p).read() for k, p in paths.items()}
+frontSrc = open(os.path.join(d, 'front.c')).read()   # (an older build's frame loop has fewer of the line's fields: only those it has are told)
 if 'toldInto' in src['dec'] and 'fixedEnd' in src['nat'] and 'fixedJobIn' in src['srch']:
     sys.exit(0)
 
@@ -76,12 +77,12 @@ void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int opene
   if (toldN > 0) {
     F.lineN = toldN; for (int i = 0; i < toldN; i++) { F.line[i] = toldSeq[i]; F.lineAt[i] = at ? at[i] : 0; }
     F.haveLineOf = 1; F.lineOfId = -1; F.lineOfPressed = 0; F.lineOfSwap = 0; F.lineOfMoved = 0;
-    F.lineMode = modeAt(F.truth ? F.truth->clock + 1 : 0); F.lineGuardAll = 0; F.lineTap = 0; F.lineKept = 1; F.lineAsked = F.now;
+    F.lineMode = modeAt(F.truth ? F.truth->clock + 1 : 0);%s F.lineAsked = F.now;
     F.lineWastes = 0; F.linePlay = PLAY_CARRY + 1;
   }
   __atomic_store_n(&toldPend, 1, __ATOMIC_SEQ_CST);
 }
-'''
+''' % ''.join(' F.%s = %s;' % (f, v) for f, v in (('lineGuardAll', 0), ('lineTap', 0), ('lineKept', 1)) if f in frontSrc)
 
 # THINKING ON WORK, NOT TIME
 put('clk', 'static void clockCharge(int64_t units) { clockWork += units > 0 ? units : 1; }',
