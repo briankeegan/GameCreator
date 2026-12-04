@@ -644,6 +644,7 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
     if (K->o.lives ? !J->o.lives : (!J->o.lives && !lostAlike(J, K) && !(walkTurns(J, K) && diesAt(J) > diesAt(K)))) return 1; }
   return 0;
 }
+static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
 static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -2 left alone it begins a chain, -3 to -8 each swap turned down (decide.c), 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
 // in RISE_FOR frames)
@@ -2511,6 +2512,33 @@ static Played playOf(const Read *R, int n) {
     if (!(after && !P.line->o.dead && outlives(P.line, after))) {
       P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
     }
+  }
+  // (NEVER IDLE -- the owner: holding is a dumb move; it only makes sense when collecting enough moves -- otherwise be doing things:
+  // setting up, zipping toward a four, five or six, flattening. Where the move is the hold and nothing waits on it (no raise, no combo
+  // timed, no line in progress waiting for the board), the best line the order kept that does something is played instead -- lost no
+  // sooner than the hold or any line offered, wasting no three, cutting no chain short, and leaving the next break's reserve (the moves
+  // being collected: spendsReserve) -- else one built for it: the eight's next swap, a zip, the stack levelled)
+  idleFilled = 0;
+  if (!P.line && (!P.top || P.top->hold) && !R->up && !P.wait && !P.deferred && !clockOut()) {
+    double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
+    const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
+    #define DOES_OK(J) (!(J)->hold && !(J)->o.dead && (J)->k.nseq > 0 && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))))) && \
+                        !soonerThanOffered((J), order, n) && !wastesThree(J) && !cutsShort(J) && !spendsReserve(J) && !undoesLast(J) && !farForNothing(J) && !openingSpends(J))
+    for (int i = 0; i < n && !idleFilled; i++) if (DOES_OK(order[i])) { P.line = P.top = order[i]; idleFilled = 1; }
+    if (!idleFilled) {
+      static Cand built[16]; static Judge BJ[16]; int nb = 0; int32_t sw, lv[MAXLINE];
+      if (twinNextSwap(decQ.b, &sw) && candOf(&built[nb], PLAY_SETUP, &sw, 1, -1, 0)) { built[nb].settled = 0; built[nb].twin = 2; nb++; }
+      nb = zipLines(R, built, nb, 12);
+      { int nl = levelLine(decQ.b, lv, 1); if (nl > 0 && candOf(&built[nb], PLAY_LEVEL, lv, nl, -1, 0)) { built[nb].settled = 1; nb++; } }
+      for (int i = 0; i < nb && !idleFilled && !clockOut(); i++) {
+        if (!judgeCand(R, &built[i], &BJ[i])) continue;
+        if (DOES_OK(&BJ[i])) { P.line = P.top = &BJ[i]; idleFilled = 2 + (built[i].play == PLAY_ZIP) + 2 * (built[i].play == PLAY_LEVEL); }
+      }
+      if (!idleFilled) idleFilled = -1;
+    }
+    #undef DOES_OK
+    if (idleFilled > 0) { P.wait = 0; P.deferred = 0; }
+    clockDue = pd; clockShare = ps;
   }
   // (THE RISE'S THREE BROKEN UP -- the owner: zero wasted threes: a column whose two lowest panels share the colour of the rising row's
   // panel under them makes a three when the row comes up, breaking nothing (judge.c riseThree). Where no chain is going and the move
