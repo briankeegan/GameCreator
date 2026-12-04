@@ -1131,6 +1131,20 @@ static int compareJudged(const Judge *x, const Judge *y) {
         !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
   }
+  // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
+  // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
+  // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
+  // garbage, or meets an earlier entry of the mode's list. Not a line in progress lost within a break's time, nor one that wastes a three,
+  // nor, beside the hold, one that walks the window below its reserve: there the hold collects the moves
+  if (x->carried != y->carried) {
+    const Judge *c = x->carried ? x : y, *n = c == x ? y : x;
+    double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
+    int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
+    int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met);
+    if (!c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && imax(0, n->apBroke) <= imax(0, c->apBroke) &&
+        !(n->hold && spendsReserve(c)) && dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave)
+      return (cmpKey = __LINE__, (c == x ? -1 : 1));
+  }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
   // the same rows and neither lives, the one that spends more panels goes first only where it is lost later by a break's time (rankSave)
   // for each three more it spends -- a three kept is the next break. Runs 4196-4220, large_garbage 7 and 8: every row broke for more than
