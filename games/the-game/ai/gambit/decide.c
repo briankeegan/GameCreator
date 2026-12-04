@@ -2522,7 +2522,8 @@ static Played playOf(const Read *R, int n) {
   if (!P.line && (!P.top || P.top->hold) && !R->up && !P.wait && !P.deferred && !clockOut()) {
     double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
-    #define DOES_OK(J) (!(J)->hold && !(J)->o.dead && (J)->k.nseq > 0 && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))))) && \
+    // (a line lost in its own play is taken where the hold is lost too and no sooner: doing something beats holding to the same loss)
+    #define DOES_OK(J) (!(J)->hold && (J)->k.nseq > 0 && (!(J)->o.dead || (H && !H->o.lives && diesAt(J) >= diesAt(H))) && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))) || ((J)->o.dead && diesAt(J) >= diesAt(H)))) && \
                         !soonerThanOffered((J), order, n) && !wastesThree(J) && !cutsShort(J) && !spendsReserve(J) && !undoesLast(J) && !farForNothing(J) && !openingSpends(J))
     for (int i = 0; i < n && !idleFilled; i++) if (DOES_OK(order[i])) { P.line = P.top = order[i]; idleFilled = 1; }
     if (!idleFilled) {
