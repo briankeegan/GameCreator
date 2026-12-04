@@ -676,7 +676,7 @@ static int riseLeft(const Board *b, int32_t sw, int col) {
   for (int f = 0; f < RISE_LOOK && riseB->gameOverClock <= 0; f++) { run(riseB); riseB->input = 0; riseB->pressSwap = 0; }
   return riseB->gameOverClock <= 0 && !(riseThrees(riseB) & ~before);
 }
-static int32_t holdLast;   // (the hold ranked first gave way to a line no worse that leaves the board better: the log's holdLast=1)
+static int32_t holdLast, holdWhyN[8];   // (holdWhyN: of the lines beside the hold first, how many failed each test -- sooner, far from the best, no better, the answer's sooner, a three, the reserve, the floor, taken)   // (the hold ranked first gave way to a line no worse that leaves the board better: the log's holdLast=1)
 static int32_t freeSetup;   // (the second hand this decision: 1 a set-up swap pressed over the hold, 2 one before the carried line, 3 the whole eight before it; -1 to -6 asked and turned down, -7 the whole eight turned down, -8 the second eight's swap unloading the first; 0 not asked: the log's)
 static int32_t reachCut;   // (lines taken out for walking past the reach this decision: the log's reach=)
 static int goalKeyOf(const Judge *J);
@@ -1839,7 +1839,7 @@ static Played playOf(const Read *R, int n) {
   // no three, spends no panels below the floor for nothing, and leaves the board better for the next break -- a break ready next where the
   // hold's is not, a four held in reserve (FOUR_READY swaps off) where the hold's has none, or flatter by FLAT_ROWS, or more zipped and
   // no less flat -- is played instead
-  holdLast = 0;
+  holdLast = 0; memset(holdWhyN, 0, sizeof holdWhyN);
   if (P.top && P.top->hold && !P.top->o.dead) {
     const Judge *h = P.top; double dh = lostAtOf(h->o.lostAt, 1), best = -1;
     for (int i = 0; i < n; i++) { const Judge *J = order[i]; if (J->hold || J->o.dead) continue; double v = J->o.lives ? 1e300 : J->o.lostAt == NOT_ASKED ? -1 : lostAtOf(J->o.lostAt, 0); if (v > best) best = v; }
@@ -1858,7 +1858,10 @@ static Played playOf(const Read *R, int n) {
       for (int q = 0; q < n; q++) { const Judge *j = order[q]; if (j != l && (j->o.lives || lostOf(j) > lostOf(l)) && (!late || (j->o.lives && !late->o.lives) || (j->o.lives == late->o.lives && lostOf(j) > lostOf(late)))) late = j; }
       int soon = !l->o.lives && late && !late->o.lives && !lostAlike(l, late) && !(walkTurns(l, late) && diesAt(l) > diesAt(late));
       if (late && late->o.lives && !l->o.lives) soon = 1;
-      if (noSooner && nearBest && better && !soon && !wastesThree(l) && !spendsReserve(l) && !(decF.belowFloor && clears(l) && !(l->apBroke > 0))) { P.top = l; holdLast = 1; }
+      int lw = wastesThree(l), lr = spendsReserve(l), lf = decF.belowFloor && clears(l) && !(l->apBroke > 0);
+      // (the first reason each line fails, counted for the log: holdWhy=)
+      holdWhyN[!noSooner ? 0 : !nearBest ? 1 : !better ? 2 : soon ? 3 : lw ? 4 : lr ? 5 : lf ? 6 : 7]++;
+      if (noSooner && nearBest && better && !soon && !lw && !lr && !lf) { P.top = l; holdLast = 1; }
     }
   }
   // (the line in progress that waits for the board is played as it was judged: its next swap from the frame the judge pressed it from)

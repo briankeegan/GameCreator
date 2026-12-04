@@ -1032,6 +1032,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // line number, named by eval/rank_keys.js; none where nothing else was offered)
   if (opReadyNow) L_s(" opReady=1");
   if (holdLast) L_s(" holdLast=1");
+  { int any = 0; for (int i = 0; i < 8; i++) any |= holdWhyN[i]; if (any) { L_s(" holdWhy="); for (int i = 0; i < 8; i++) { if (i) L_s("/"); L_i(holdWhyN[i]); } } }
   // (THE HOLD OVER A LONGER LIFE: the hold ranked first beside a line whose own board is lost a break's time later -- the key that put the
   // hold first, the line's play and the frames it outlives the hold by: holdOver=k<key>:<play>:<frames>)
   if (top && top->hold && !top->o.lives && P.ncands > 1) {
