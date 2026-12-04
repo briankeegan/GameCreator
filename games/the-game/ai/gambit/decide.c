@@ -1083,23 +1083,24 @@ static int ranked(const Read *R, const Found *S) {
     // (judged to the host's hard stop, as the line in progress is: it comes after every line proposed, and dying is not an option)
     double svDue = clockDue, svShare = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     if (sv.set && sv.nseq && candOf(&sk, PLAY_SURVIVE, sv.seq, sv.nseq, -1, 0)) { sk.settled = 0; if (judgeWalkedIn(R, &sk, &theJudged[n + 1], sk.nseq)) { readyNextFor(&theJudged[n + 1]); svClean = !wastesThree(&theJudged[n + 1]); order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
-    // (THE NEAREST FOUR -- the owner: you could always turn it into a 4: where nothing lives, the fewest swaps that line up four of a
-    // colour anywhere (search/break.c clearNearLine) offered as a line, pressed straight)
-    fourOffered = 0; fourOf = 0;
-    if (!R->pop && !hasActivePanels(decQ.b) && !clockOut()) {
-      int32_t fl[MAXPATH]; int nf = 0;
-      if (clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
-        Cand fk; static Judge fourJ;
-        // (pressed straight, rooted: each swap where its panels have risen to by then, and handed on named so)
-        if (candOf(&fk, PLAY_CLEAR, fl, nf, -1, 0)) { fk.settled = 0; offered[PLAY_CLEAR]++;
-          outRooted = 1; int ok = judgeCand(R, &fk, &fourJ); outRooted = 0;
-          if (ok) { for (int s2 = 0; s2 < fourJ.o.j.nats && s2 < fourJ.k.nseq && s2 < MAXLINE; s2++) fourJ.k.seq[s2] = (CR(fourJ.k.seq[s2]) + fourJ.o.j.risen[s2]) * 8 + CC(fourJ.k.seq[s2]);
-            readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; fourOf = &fourJ;
-            fourLog[0] = 1; fourLog[1] = fourJ.apCombo; fourLog[2] = fourJ.o.j.threes - fourJ.o.j.threesThrough; fourLog[3] = fourJ.o.lostAt; } }
-      }
-    }
     clockDue = svDue; clockShare = svShare;
     if (sv.set) svLost = sv.lostAt == FOREVER ? 1e9 : sv.lostAt;
+  }
+  // (THE NEAREST FOUR -- the owner: you could always turn it into a 4; zip and flatten, there is always a way that is no three: every
+  // decision on a board at rest, the fewest swaps that line up four of a colour anywhere with no three on the way (search/break.c
+  // clearNearLine) offered as a line, pressed straight)
+  fourOffered = 0; fourOf = 0;
+  if (!R->pop && !hasActivePanels(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
+    int32_t fl[MAXPATH]; int nf = 0;
+    if (clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
+      Cand fk; static Judge fourJ;
+      // (pressed straight, rooted: each swap where its panels have risen to by then, and handed on named so)
+      if (candOf(&fk, PLAY_CLEAR, fl, nf, -1, 0)) { fk.settled = 0; offered[PLAY_CLEAR]++;
+        outRooted = 1; int ok = judgeCand(R, &fk, &fourJ); outRooted = 0;
+        if (ok) { for (int s2 = 0; s2 < fourJ.o.j.nats && s2 < fourJ.k.nseq && s2 < MAXLINE; s2++) fourJ.k.seq[s2] = (CR(fourJ.k.seq[s2]) + fourJ.o.j.risen[s2]) * 8 + CC(fourJ.k.seq[s2]);
+          readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; fourOf = &fourJ;
+          fourLog[0] = 1; fourLog[1] = fourJ.apCombo; fourLog[2] = fourJ.o.j.threes - fourJ.o.j.threesThrough; fourLog[3] = fourJ.o.lostAt; } }
+    }
   }
   // (THE BOARD PLAYED ON: where nothing lives, the policy's own move offered as a line, then the
   // hold, that line and the best PLAY_LINES others each played on (playedLostOf), each its own PLAY_MS, up to the move's own frame, and
