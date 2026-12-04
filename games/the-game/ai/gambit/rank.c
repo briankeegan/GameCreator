@@ -1120,6 +1120,17 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (!l->o.dead && !l->o.lives && l->extLost != NOT_ASKED && lostAtOf(l->o.lostAt, 0) >= rankHoldOwn && lostAtOf(l->extLost, 0) - rankHoldOwn >= rankSave)
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
   }
+  // THE HOLD ONLY COLLECTS MOVES (the owner: holding is a really dumb move -- it could be setting, making, flattening, zipping; it only
+  // makes sense when you're trying to collect enough moves): a hold never goes before a line whose own board is lost a break's time
+  // (rankSave) later than the hold's, or lives, where the line leaves the window a break's walk (spendsReserve) -- except, under garbage
+  // below the floor, a line that breaks nothing: the panels it spends are the next break's
+  if (x->hold != y->hold) {
+    const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
+    double dh = lostAtOf(h->o.lostAt, 1), dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
+    if (!h->o.lives && !l->o.dead && dh >= 0 && dl >= 0 && dl - dh >= rankSave && !spendsReserve(l) &&
+        !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
+      return (cmpKey = __LINE__, (l == x ? -1 : 1));
+  }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
   // the same rows and neither lives, the one that spends more panels goes first only where it is lost later by a break's time (rankSave)
   // for each three more it spends -- a three kept is the next break. Runs 4196-4220, large_garbage 7 and 8: every row broke for more than

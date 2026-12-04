@@ -1024,6 +1024,15 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (WHY THIS LINE: the order's key that put the line played before the best line it passed over, and what that line was -- rank.c's
   // line number, named by eval/rank_keys.js; none where nothing else was offered)
   if (opReadyNow) L_s(" opReady=1");
+  // (THE HOLD OVER A LONGER LIFE: the hold ranked first beside a line whose own board is lost a break's time later -- the key that put the
+  // hold first, the line's play and the frames it outlives the hold by: holdOver=k<key>:<play>:<frames>)
+  if (top && top->hold && !top->o.lives && P.ncands > 1) {
+    const Judge *lo = 0; double best = -1, h = lostAtOf(top->o.lostAt, 1);
+    for (int i = 0; i < P.ncands; i++) { const Judge *j = order[i]; if (j == top || j->hold || j->o.dead) continue;
+      double v = j->o.lives ? 1e9 : lostAtOf(j->o.lostAt, 0); if (v > best) { best = v; lo = j; } }
+    if (lo && h >= 0 && best - h >= rankSave) { int32_t keepKey = cmpKey; int c = compareJudged(top, lo);
+      L_s(" holdOver=k"); L_i(c < 0 ? cmpKey : 0); L_s(":"); L_play(lo->k.play); L_s(":"); L_i((int64_t)(best >= 1e9 ? 9999 : best - h)); cmpKey = keepKey; }
+  }
   if (top && P.ncands > 1) { const Judge *ru = order[0] == top ? order[1] : order[0]; int32_t keepKey = cmpKey;
     if (ru && ru != top && compareJudged(top, ru) < 0) { L_s(" won=k"); L_i(cmpKey); L_s(":"); L_play(ru->hold ? PLAY_HOLD : ru->k.play);
       // (both sides as the order read them: the frame each board is lost on, then that less the walk charged -- inf a board that lives)
