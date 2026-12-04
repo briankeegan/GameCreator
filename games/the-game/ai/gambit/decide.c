@@ -1078,10 +1078,10 @@ static int ranked(const Read *R, const Found *S) {
   // hold, that line and the best PLAY_LINES others each played on (playedLostOf), each its own PLAY_MS, up to the move's own frame, and
   // the order made again -- before the life after the line, which takes CONT_MS a line to the move's own frame)
   playAsked = playOut = playBeat = playOffered = 0; playTopLog = NOT_ASKED; playedHold = NOT_ASKED; playedHoldClock = decQ.b->clock;
-  // (and with no garbage at all, where nothing lives: the stack rising into the top is lost as surely, and what the line leaves the
+  // (and in a game with no garbage at all, where nothing lives: the stack rising into the top is lost as surely, and what the line leaves the
   // window to clear with -- a four, never the three the press guard refuses -- decides it as much: endless, run 10520 endless 3, the
   // window spent to 5 on the mode's combos and the board lost at 1048 where only a three would have saved it)
-  if (n && !order[0]->o.lives && clockFrameOut && !clockFrameOut()) {
+  if ((decF.under || garbageComing() || !garbageSeen) && n && !order[0]->o.lives && clockFrameOut && !clockFrameOut()) {
     double due = clockDue, share = clockShare; clockDue = 0; clockShare = 0;
     static Judge playJ; Judge *PJ = 0;
     if (!R->pop) {
