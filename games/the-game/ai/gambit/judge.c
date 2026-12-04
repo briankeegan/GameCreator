@@ -153,6 +153,7 @@ static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrow
 // A THREE THE RISE WILL MAKE: a column whose two lowest panels, not matched, share the colour of the rising row's panel under them, and the
 // panel over them does not -- the row comes up into play under them and the three is made, breaking nothing. The column (1..W), 0 none
 #define RISE_LOOK 40   // (the frames a swap's panels are let settle before the rise's three is looked for: front.c wastedSwap, decide.c)
+#define RISE_LOOK_MAX 160   // (and on, while a clear the swap began still flashes or its panels still fall: a clear and its fall outlast RISE_LOOK)
 static int riseThrees(const Board *b) {   // (every such column, a bit each: 1 << c)
   int m = 0;
   if (b->nrows < 3) return 0;
@@ -267,7 +268,10 @@ static int32_t firstRise(Ctx *x, int root, int mr, int mc) {
   if (!g || !h) return 0;
   cloneBoard(g, ba); cloneBoard(h, bl);
   g->input = h->input = 0; g->pressSwap = h->pressSwap = 0;
-  for (int f = 0; f < RISE_LOOK && g->gameOverClock <= 0; f++) { run(g); if (h->gameOverClock <= 0) run(h); }
+  for (int f = 0; f < RISE_LOOK_MAX && g->gameOverClock <= 0; f++) {
+    if (f >= RISE_LOOK && !hasActivePanels(g) && g->swappingCount == 0 && !hasActivePanels(h) && h->swappingCount == 0) break;
+    run(g); if (h->gameOverClock <= 0) run(h);
+  }
   return g->gameOverClock <= 0 && riseThree(g) && !riseThree(h);
 }
 // (a step's wasted threes, as the game's own count reads them (front.c countAttacks), a clear at a time: a clear of three that is no link

@@ -1086,12 +1086,13 @@ static int wastedSwap(const Board *t, int32_t bits) {
   memcpy(guardPendG, F.arr, sizeof(Arrival) * (unsigned long)F.narr); memcpy(guardPendA, F.arr, sizeof(Arrival) * (unsigned long)F.narr);
   guardNpG = guardNpA = F.narr;
   if (wastedThree(guardBoard, aloneBoard, guardLand)) return 1;
-  // (and a three the rise will make that the swap set up: the swap's panels settled, the column it leaves over the rising row matches
-  // it where the board left alone does not -- the owner: zero wasted threes)
+  // (and a three the rise will make that the swap set up: the swap's panels settled -- a clear it began popped and fallen, RISE_LOOK_MAX
+  // at most -- the column it leaves over the rising row matches it where the board left alone does not -- the owner: zero wasted threes)
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
   guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
   aloneBoard->input = bits & ~IN_SWAP; aloneBoard->pressSwap = 0;
-  for (int f = 0; f < RISE_LOOK && guardBoard->gameOverClock <= 0; f++) {
+  for (int f = 0; f < RISE_LOOK_MAX && guardBoard->gameOverClock <= 0; f++) {
+    if (f >= RISE_LOOK && !hasActivePanels(guardBoard) && guardBoard->swappingCount == 0 && !hasActivePanels(aloneBoard) && aloneBoard->swappingCount == 0) break;
     run(guardBoard); run(aloneBoard); guardBoard->input = aloneBoard->input = 0; guardBoard->pressSwap = aloneBoard->pressSwap = 0;
   }
   if (riseThree(guardBoard) && !riseThree(aloneBoard)) return 1;
