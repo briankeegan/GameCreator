@@ -90,7 +90,8 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define MOVE_FOR 600
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
 #define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
-#define COMMIT_FOR 150   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
+#define COMMIT_FOR 270   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
+#define PLAN_LOOK 120    // (the frames of the plan's keys after a three the guard plays out for its payoff: the keys planned are the swap's own and a few after)
 #define COMMIT_AHEAD 300   // (the frames from a set-up three's answer its line is held to before the three is made: its walks and swaps)
 #define MOVE_FALL 60
 typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
@@ -1072,7 +1073,7 @@ static int wastedSwap(const Board *t, int32_t bits) {
 }
 // THE THREE ITS LINE PAYS OFF, AS THE PLAN PRESSES IT (the owner: a three that breaks garbage or sets up a chain is not wasted): the swap
 // pressed and the plan's keys after it pressed as they will be (planKeyAt), the garbage on its way landing, beside the board left alone,
-// for THREE_FOLLOW frames and on till both are still: a chain longer than the board left alone makes, garbage it leaves whole broken, or
+// for PLAN_LOOK frames and on till both are still: a chain longer than the board left alone makes, garbage it leaves whole broken, or
 // a clear of four or more -- the line's own later swaps are what make the chain the three begins, which the swap alone cannot show
 // (A LINE STILL TO PAY ITS THREE: the swap's line is the line in progress with a swap still to press, or a swap of it is still planned
 // after this frame -- a line an answer has ended since its keys were made pays off nothing, whatever it was judged to)
@@ -1090,11 +1091,11 @@ static int planFollows(const Board *t, int32_t bits) {
   guardNpG = guardNpA = F.narr;
   static int32_t was[MAXROWS * W]; int nwas = 0, big = 0;
   int32_t gc = 0, ac = 0;
-  for (int f = 0; f < THREE_FOLLOW + THREE_SETTLE && guardBoard->gameOverClock <= 0; f++) {
+  for (int f = 0; f < PLAN_LOOK + THREE_SETTLE && guardBoard->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
     run(guardBoard); if (aloneBoard->gameOverClock <= 0) run(aloneBoard);
     guardLand(guardBoard, aloneBoard);
-    int32_t k = f < THREE_FOLLOW ? planKeyAt(f) : 0;
+    int32_t k = f < PLAN_LOOK ? planKeyAt(f) : 0;
     guardBoard->input = k & ~(IN_SWAP | IN_RAISE); guardBoard->pressSwap = !!(k & IN_SWAP); aloneBoard->input = 0; aloneBoard->pressSwap = 0;
     gc = imax(gc, guardBoard->chainCounter); ac = imax(ac, aloneBoard->chainCounter);
     int fresh = 0; static int32_t now[MAXROWS * W]; int nn = 0;
@@ -1107,7 +1108,7 @@ static int planFollows(const Board *t, int32_t bits) {
     }
     memcpy(was, now, sizeof(int32_t) * (unsigned long)nn); nwas = nn;
     if (fresh >= 4 && guardBoard->chainCounter < 2) big = 1;
-    if (f >= THREE_FOLLOW && guardBoard->chainCounter == 0 && !hasActivePanels(guardBoard) && aloneBoard->chainCounter == 0 && !hasActivePanels(aloneBoard)) break;
+    if (f >= PLAN_LOOK && guardBoard->chainCounter == 0 && !hasActivePanels(guardBoard) && aloneBoard->chainCounter == 0 && !hasActivePanels(aloneBoard)) break;
   }
   return (gc >= 2 && gc > ac) || guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard) || big;
 }
