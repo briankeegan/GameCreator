@@ -146,7 +146,7 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
 // on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
 #define FIRST_LOOK 60
-#define THREE_FOLLOW_STEPS 3   // (and the swaps after its own it has to: a payoff further down a long line is one the board has changed under by then)
+#define THREE_FOLLOW_STEPS 6   // (and the swaps after its own it has to: a payoff further down a long line is one the board has changed under by then)
 #define THREE_FOLLOW 240   // (the frames a three's line has to break garbage, chain or combo four or more after it for the three to be played: two thirds of
                            // the count's own (front.c FOLLOW_FOR), the rest the payoff's own clear; the line is pressed on to it
                            // (front.c COMMIT_FOR) and kept while it owes the three (rank.c THE THREE OWED))
