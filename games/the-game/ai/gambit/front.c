@@ -1074,6 +1074,14 @@ static int wastedSwap(const Board *t, int32_t bits) {
 // pressed and the plan's keys after it pressed as they will be (planKeyAt), the garbage on its way landing, beside the board left alone,
 // for THREE_FOLLOW frames and on till both are still: a chain longer than the board left alone makes, garbage it leaves whole broken, or
 // a clear of four or more -- the line's own later swaps are what make the chain the three begins, which the swap alone cannot show
+// (A LINE STILL TO PAY ITS THREE: the swap's line is the line in progress with a swap still to press, or a swap of it is still planned
+// after this frame -- a line an answer has ended since its keys were made pays off nothing, whatever it was judged to)
+static int lineGoesOn(int32_t lid) {
+  if (lid <= 0) return 0;
+  if (F.haveLineOf && sameLine(lid, F.lineOfId + 1) && F.lineN > 0) return 1;
+  for (int32_t f = 1; f < PLANN; f++) { Planned *q = planOf(F.now + f); if (q && q->swap && q->lid == lid && (q->bits & IN_SWAP)) return 1; }
+  return 0;
+}
 static int planFollows(const Board *t, int32_t bits) {
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
   guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
@@ -1231,7 +1239,7 @@ static int frontFrame(void) {
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
     // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
     // committed to, and the count waits for the line as for any three)
-    if (wasted && !F.guardSpoil && (save == 2 || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
+    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
     guardUntil = 0;
   }
   // (held, not refused, where the three is beside garbage still falling or landing and the swap is the line's last: pressed once the
