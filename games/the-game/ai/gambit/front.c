@@ -771,6 +771,11 @@ static void lineEnds(int32_t why) {
     // to it, those it took over from the line it carried on, and its kind -- the actions of its own are the walk spent on it alone. A
     // line whose swaps not pressed are all still planned is played out)
     if (r->why != END_ON && done < r->total) { char l[120]; snprintf(l, sizeof l, "GAMBITE %d %d %d/%d %d %d", F.now, r->why, r->pressed, r->total, r->acts, r->inh); flog(l); }
+    // (and one owing a three, ended before its payoff: the commitment it was under and the swaps it had left -- GAMBITEO)
+    if (r->why != END_ON && done < r->total) {
+      int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = sameLine(F.w3[i].lid, F.lineOfId + 1);
+      if (owes) { char l[120]; snprintf(l, sizeof l, "GAMBITEO %d why=%d commit=%d/%d lineN=%d", F.now, r->why, F.commitLine + 1, F.commitUntil - F.now, F.lineN); flog(l); }
+    }
   }
 }
 static int lineDropped(int32_t due, const char *why, int32_t code) {
