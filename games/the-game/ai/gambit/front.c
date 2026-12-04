@@ -140,6 +140,7 @@ static struct {
   int32_t chainMax, pendCombo[16], npendCombo, pendThree, pendThreeAlone, pendSave, pendLogWaits, matchedIds[MAXROWS * W], nmatched, swapSince;   // (pendLogWaits: the three logged is a swap's, waiting for its line's break)
   // the swaps pressed still followed, the garbage cells matched last frame, and the cursor where it was and whether it was walked
   MoveOpen moves[MOVE_OPEN]; int32_t nmoves, gMatched, curRowWas, curColWas, curWalked;
+  int32_t gIds[MAXROWS * W], ngIds;   // (the garbage cells matched last frame, by id: a cell matched now that was not is a break begun now)
   int32_t unseenIds[MAXROWS * W], nunseen;   // (the panels whose colours the plan in force was made without: revealClears)
   int32_t reaction, ahead, gap, jitter;
   uint32_t rnd;
@@ -858,12 +859,15 @@ static void threesDue(int32_t now) {
   F.nw3 = k;
 }
 static void countAttacks(const Board *b) {
-  static int32_t now[MAXROWS * W], freshIds[MAXROWS * W];
-  int nn = 0, fresh = 0, fromGarbage = 0, gm = 0;
+  static int32_t now[MAXROWS * W], freshIds[MAXROWS * W], gNow[MAXROWS * W];
+  int nn = 0, fresh = 0, fromGarbage = 0, gm = 0, gFresh = 0;
   for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) {
     const int32_t *f = b->p[r][c].f;
     if (f[ISGARBAGE] && f[ID] != NUL) wasGarbage[f[ID] & (WASG - 1)] = 1;
-    if (f[ISGARBAGE] && f[STATE] == MATCHED) gm++;
+    if (f[ISGARBAGE] && f[STATE] == MATCHED) {
+      gm++;
+      if (f[ID] != NUL) { int seen = 0; for (int i = 0; i < F.ngIds && !seen; i++) seen = F.gIds[i] == f[ID]; if (!seen) gFresh++; gNow[gm - 1] = f[ID]; } else gNow[gm - 1] = NUL;
+    }
     if (f[STATE] == MATCHED && !f[ISGARBAGE] && f[COLOR] > 0) {
       now[nn++] = f[ID];
       int seen = 0;
@@ -872,7 +876,9 @@ static void countAttacks(const Board *b) {
     }
   }
   memcpy(F.matchedIds, now, sizeof(int32_t) * (unsigned long)nn); F.nmatched = nn;
-  int brokeNow = gm > F.gMatched;
+  // (a break begun this frame: a garbage cell matched that was not last frame -- another break's cells still flashing hide no new one)
+  int brokeNow = gFresh > 0 || gm > F.gMatched;
+  memcpy(F.gIds, gNow, sizeof(int32_t) * (unsigned long)gm); F.ngIds = gm;
   int bySwap = movesOn(b, freshIds, fresh, brokeNow); F.gMatched = gm;
   int32_t cc = b->chainCounter;
   // (a clear of three with no garbage broken waits: a chain it starts makes it a link, and it was no waste)
