@@ -574,13 +574,20 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   A->empty = (starved || carryLate) && d.kind == 0;
   // (THE MOVE IN HAND: of the lines that live and are no hold -- a ready one first -- the best ranked, kept by the frame loop for a
   // decision the clock leaves no time)
+  // (and where nothing lives -- under garbage, every line lost -- the best ranked that breaks garbage, then the best ranked lost no sooner
+  // than the hold: a decision starved while the board dies presses the way out found last, never a hold for want of time)
   A->nalt = 0;
-  for (int pass = 0; pass < 2 && !A->nalt; pass++)
-    for (int i = 0; i < n && !A->nalt; i++) {
-      const Judge *J = order[i];
-      if (J->hold || J->wait || !J->o.lives || J->k.nseq < 1 || (pass == 0 && J->o.ready != 1) || wastesThree(J)) continue;   // (the frame loop presses it with no decision: never a three wasted)
-      A->nalt = imin(J->k.nseq, MAXLINE); for (int q = 0; q < A->nalt; q++) A->alt[q] = J->k.seq[q];
-    }
+  { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
+    double hl = H ? lostAtOf(H->o.lostAt, 1) : -1;
+    for (int pass = 0; pass < 4 && !A->nalt; pass++)
+      for (int i = 0; i < n && !A->nalt; i++) {
+        const Judge *J = order[i];
+        if (J->hold || J->wait || J->o.dead || J->k.nseq < 1 || wastesThree(J)) continue;   // (the frame loop presses it with no decision: never a three wasted)
+        if (pass < 2 && (!J->o.lives || (pass == 0 && J->o.ready != 1))) continue;
+        if (pass == 2 && !(J->apBroke > 0 && lostAtOf(J->o.lostAt, 0) >= hl)) continue;
+        if (pass == 3 && !(J->o.lostAt != NOT_ASKED && lostAtOf(J->o.lostAt, 0) >= hl && hl >= 0)) continue;
+        A->nalt = imin(J->k.nseq, MAXLINE); for (int q = 0; q < A->nalt; q++) A->alt[q] = J->k.seq[q];
+      } }
   // (THE CURSOR NOT LEFT IDLE -- the owner: a person moves toward the next move while waiting: a hold names where the best line that is no
   // hold begins, and the frame loop walks the cursor there; a cursor walked changes nothing on the board)
   A->aim = 0;
