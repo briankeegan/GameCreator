@@ -857,9 +857,9 @@ static int follow(void) {
 static uint8_t wasGarbage[WASG];
 static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke);
 // A THREE FOLLOWED THROUGH (the owner: never a three unless it follows through): a swap's three that breaks nothing waits FOLLOW_FOR
-// frames for a break by a swap of its own line -- the line it was pressed in, or one that line was carried on as -- or for a chain or a
-// combo of four or more by any swap; one that comes is no waste (through), one that does not is counted wasted then. A three that begins
-// a chain is no waste either (open ones dropped)
+// frames for a break by a swap of its own line -- the line it was pressed in, or one that line was carried on as -- or a chain a three of
+// its own line begins, or for a chain or a combo of four or more by any swap; one that comes is no waste (through), one that does not is
+// counted wasted then. A three that begins a chain is no waste either (open ones dropped)
 static int sameLine(int32_t from, int32_t lid) {
   const LineRec *r = lineRec(from);
   for (int hop = 0; r && hop < LINE_RECS; hop++) { if (r->id == lid) return 1; if (r->why != END_ON || !r->next) return 0; r = lineRec(r->next); }
@@ -914,7 +914,15 @@ static void countAttacks(const Board *b) {
   // (a clear of three with no garbage broken waits: a chain it starts makes it a link, and it was no waste)
   // (wasted: a swap's -- a panel a followed swap moved is in it; wastedAlone: the stack's own, panels out of garbage or fallen)
   // (counted once its clear and every panel falling from it have settled: a three's chain comes after it pops)
-  if (cc >= 2) { F.pendThree = F.pendThreeAlone = F.pendSave = 0; F.pendLog[0] = 0; threesOpenDrop(); }
+  // (and a chain a line's own three begins pays every three of that line still waiting, as its break does: the owner, a three that sets
+  // up a chain is not wasted)
+  if (cc >= 2) {
+    F.pendThree = F.pendThreeAlone = F.pendSave = 0; F.pendLog[0] = 0;
+    int32_t lids[16]; int nl = 0;
+    for (int i = 0; i < F.nw3 && nl < 16; i++) if (F.w3[i].open) lids[nl++] = F.w3[i].lid;
+    threesOpenDrop();
+    for (int i = 0; i < nl; i++) threeThrough(lids[i]);
+  }
   threesDue(b->clock);
   if (cc == 0 && (F.pendThree || F.pendThreeAlone || F.pendSave) && !hasActivePanels((Board *)b)) {
     // (a swap's three waiting for its line's break is logged when it is counted wasted, threesDue: one no record took has gone through)

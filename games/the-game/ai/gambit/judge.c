@@ -43,7 +43,7 @@ typedef struct {
   int32_t singles[MAXCOMBOS], nsingles;   // sizes of 4 or more the line clears as a clear of its own, no link of a chain
   int32_t threes;               // WASTED THREES: the line's clears of three that break nothing and begin no chain, beyond the board left alone's
   int32_t threesSettled;        // of them, those the board settles from before the line's next swap is pressed: no chain of the line's is begun off them
-  int32_t threesThrough;        // of them, those the line follows through: a later step of its own breaks garbage or makes a combo of four or more within THREE_FOLLOW
+  int32_t threesThrough;        // of them, those the line follows through: a later step of its own breaks garbage, makes a chain or a combo of four or more within THREE_FOLLOW
   int32_t blocks;               // THE BLOCKS THE LINE THROWS, every attack its own (rules.c blocksOf): each clear of four or more a combo's
                                 // pieces, each chain a slab a link past the first -- a line that fires two ideas throws both -- beyond what
                                 // the board left alone throws
@@ -145,7 +145,7 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
 // on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
 #define FIRST_LOOK 60
-#define THREE_FOLLOW 240   // (the frames a three's line has to break garbage or combo four or more after it for the three to be played: two thirds of
+#define THREE_FOLLOW 240   // (the frames a three's line has to break garbage, chain or combo four or more after it for the three to be played: two thirds of
                            // the count's own (front.c FOLLOW_FOR), the rest the payoff's own clear; the line is pressed on to it
                            // (front.c COMMIT_FOR) and kept while it owes the three (rank.c THE THREE OWED))
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
@@ -596,8 +596,8 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   // (a three for nothing and the frame the board settles from it left alone: the line's next swap pressed no sooner, the three has settled
   // with no chain begun off it -- front.c counts it wasted unless the line breaks garbage)
   int32_t pendThree = 0, pendSettle = -1;
-  // (A THREE FOLLOWED THROUGH: the frame each step's threes are made, waiting for a later step of the line to break garbage or make a
-  // combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
+  // (A THREE FOLLOWED THROUGH: the frame each step's threes are made, waiting for a later step of the line to break garbage, make a
+  // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
   // (each three's frame read no later than it is made: a settled step's from the frame its walk begins, a step pressed straight on from
   // the frame the swap before it was pressed -- its clear is counted in the next step's)
   int32_t followT[32]; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t;
@@ -744,10 +744,10 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     if (chainOfStats(&st) > chain) chain = chainOfStats(&st);
     broke += st.broke; brokeLink += linkBrokeOf(&st); clearedAll += st.cleared; threes += threesOf(&st);
     { int32_t tz = NODE(x, out)->t;
-      // (the line's own: garbage broken past what the board breaks left alone, or a combo of four or more bigger than its own. A chain a
-      // later step begins pays the three that begins it, not one before it -- front.c pays an earlier three only for a link a swap makes)
+      // (the line's own: garbage broken past what the board breaks left alone, a combo of four or more or a chain longer than its own --
+      // front.c pays every three of a line its own break, chain or combo follows)
       int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) bigger = 1;
-      if ((st.broke > 0 && broke > baseBroke) || bigger) {
+      if ((st.broke > 0 && broke > baseBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) {
         int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW) followed++; else followT[k2++] = followT[q]; } nfollow = k2; }
       int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
       for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = t3;
@@ -804,7 +804,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   if (nseq > 0 && !j->threes) {
     j->threes = firstThree(x, firstFrom, CR(seq[0]), CC(seq[0]));
     // (followed through where the line breaks or chains and is done within THREE_FOLLOW of the root)
-    if (j->threes && (j->made.broke > 0 || j->made.combo >= 4) && j->done - NODE(x, root)->t <= THREE_FOLLOW) j->threesThrough = j->threes;
+    if (j->threes && (j->made.broke > 0 || j->made.chain >= 2 || j->made.combo >= 4) && j->done - NODE(x, root)->t <= THREE_FOLLOW) j->threesThrough = j->threes;
   }
   j->riseMade = nseq > 0 && !clockOut() ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0;
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
