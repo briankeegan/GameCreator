@@ -754,8 +754,10 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     { int32_t tz = NODE(x, out)->t;
       // (the line's own: garbage broken past what the board breaks left alone, a combo of four or more or a chain longer than its own --
       // front.c pays every three of a line its own break, chain or combo follows)
-      int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) bigger = 1;
-      if ((st.broke > 0 && broke > baseBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) {
+      // (the line in progress: the clears its own earlier swaps left under way are its own, not the board's -- none taken off as base)
+      int32_t fCombo = o->inProgress ? 0 : baseCombo, fChain = o->inProgress ? 0 : baseChain, fBroke = o->inProgress ? 0 : baseBroke;
+      int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > fCombo) bigger = 1;
+      if ((st.broke > 0 && broke > fBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > fChain)) {
         int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE)) followed++; else followT[k2++] = followT[q]; } nfollow = k2; }
       int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
       for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = t3;
@@ -812,7 +814,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   if (nseq > 0 && !j->threes) {
     j->threes = firstThree(x, firstFrom, CR(seq[0]), CC(seq[0]));
     // (followed through where the line breaks or chains and is done within THREE_FOLLOW of the root)
-    if (j->threes && (j->made.broke > 0 || j->made.chain >= 2 || j->made.combo >= 4) && j->done - NODE(x, root)->t <= (o->inProgress ? THREE_FOLLOW : THREE_TIMELINE)) j->threesThrough = j->threes;
+    if (j->threes && (o->inProgress ? (broke > 0 || chain >= 2 || combo >= 4) : (j->made.broke > 0 || j->made.chain >= 2 || j->made.combo >= 4)) && j->done - NODE(x, root)->t <= (o->inProgress ? THREE_FOLLOW : THREE_TIMELINE)) j->threesThrough = j->threes;
   }
   j->riseMade = nseq > 0 && !clockOut() ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0;
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
