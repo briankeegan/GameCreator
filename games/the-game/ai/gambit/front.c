@@ -65,6 +65,7 @@ typedef struct {
   int32_t winChecked, winShort, winShortWorst;   // (THE WINDOW HELD: a line's later swaps checked against the window as the judge read it, those it held too few actions for, and by how many at most)
   int32_t behind, behindWorst;   // (a line's swaps whose keys began later than the frame the judge pressed them from, and by how much at most)
   int32_t clearWaits;   // (frames a line owing its three waited for its next swap's panels to finish a clear: CLEAR_WAIT)
+  int32_t askedSooner;  // (questions asked sooner for a board lost before an answer asked for later could act)
   int32_t revealCleared;         // (plans dropped for a panel unseen when they were made coming to a clear: front.c revealClears)
   int32_t early;                 // (frames the queue held garbage the telegraph had due a frame or few later: front.c arrivedEarly)
   int32_t queueOnly;             // (divergences in the queue alone, the plan kept: front.c frontFrame)
@@ -1398,6 +1399,19 @@ static void afterFrame(int32_t bits) {
     ok = want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0;
     if (ok) at = want;
   }
+  // (AND LOST BEFORE THE ANSWER CAN ACT: alive at the frame asked for, lost before a swap pressed then comes down -- a walk across the board
+  // and its press, two reactions -- the answer is asked for that much before the loss, or as soon as one can be had: a line judged from a
+  // frame its first swap cannot act in time from is a line on a board already lost)
+  else if (ok && at > now + soon()) {
+    static Board *look;
+    if (!look) look = nb_new();
+    int32_t lh, ls, act = 2 * F.reaction;
+    if (look && predict(next, at + act, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, look, &lh, &ls) && look->gameOverClock > 0) {
+      int32_t alive = look->gameOverClock - 1, want = imax(now + soon(), alive - act);
+      if (want < at && want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0) { at = want; F.st.askedSooner++; }
+      else predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
+    }
+  }
   if (!ok || F.pr->gameOverClock > 0) {
     if (F.loggedAskNow < 40) {
       char l[200]; snprintf(l, sizeof l, "ASKNOW clock %d: the board for frame %d %s (engine error %d, queued %d)", now, at, !ok ? "could not be predicted" : "is lost by then", predictErr, next->ninc);
@@ -1434,8 +1448,8 @@ static void statsLine(char *out, int cap) {
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), "}");
   // (the swaps still followed when the match ends are counted by what they came to so far: nothing yet; a swap's three still waiting
   // for its line when the match ends, its FOLLOW_FOR not run out, is counted apart: wastedOpen)
-  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"clearWaits\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
-                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed, F.deferred, F.deferPressed, F.st.clearWaits, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
+  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"clearWaits\":%d,\"askedSooner\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
+                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed, F.deferred, F.deferPressed, F.st.clearWaits, F.st.askedSooner, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"noneBy\":{");
   first = 1;
   for (int z = 0; z < NPLAYS && k < cap; z++) if (F.st.noneBy[z]) { k += snprintf(out + k, (unsigned long)(cap - k), "%s\"%s\":%d", first ? "" : ",", PLAY_NAME[z], F.st.noneBy[z]); first = 0; }
