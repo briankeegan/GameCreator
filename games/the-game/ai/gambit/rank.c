@@ -1124,12 +1124,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
   }
   // THE HOLD ONLY COLLECTS MOVES (the owner: holding is a really dumb move -- it could be setting, making, flattening, zipping; it only
   // makes sense when you're trying to collect enough moves): a hold never goes before a line whose own board is lost a break's time
-  // (rankSave) later than the hold's, or lives, where the line leaves the window a break's walk (spendsReserve) -- except, under garbage
+  // (rankSave) later than the hold's, or lives, or breaks garbage and is lost later at all, where the line leaves the window a break's
+  // walk (spendsReserve) -- except, under garbage
   // below the floor, a line that breaks nothing: the panels it spends are the next break's
   if (x->hold != y->hold) {
     const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
     double dh = lostAtOf(h->o.lostAt, 1), dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
-    if (!h->o.lives && !l->o.dead && dh >= 0 && dl >= 0 && dl - dh >= rankSave && !spendsReserve(l) &&
+    // (a break lost no sooner than the hold by any margin: the garbage it converts is the board's next panels, never churn -- beatsHold)
+    if (!h->o.lives && !l->o.dead && dh >= 0 && dl >= 0 && (dl - dh >= rankSave || (l->apBroke > 0 && dl > dh)) && !spendsReserve(l) &&
         !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
   }
