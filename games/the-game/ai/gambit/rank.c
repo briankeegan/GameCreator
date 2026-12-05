@@ -1113,7 +1113,8 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
   *lxo = lx; *lyo = ly;
 }
 // (the line in progress c kept over n: neither living by its own judging, n not lost a break's time later, not breaking more garbage with
-// the window holding two breaks' walks, not meeting an earlier entry of the mode's list; c not lost within a break's time, wasting no three)
+// the window holding two breaks' walks, not meeting an earlier entry of the mode's list; c not lost within a break's time, wasting no three,
+// nor, beside the hold, walking the window below its reserve: there the hold collects the moves)
 static int carriedKept(const Judge *c, const Judge *n) {
   double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
@@ -1121,7 +1122,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
+         !(n->hold && spendsReserve(c)) && dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
@@ -1149,8 +1150,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
   // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
-  // garbage with the window holding two breaks' walks, or meets an earlier entry of the mode's list. Not a line in progress lost within a break's time, nor one that wastes a three:
-  // its walk was held to the window's reserve when it was begun, and the hold does not take it over halfway for the moves it has left
+  // garbage with the window holding two breaks' walks, or meets an earlier entry of the mode's list. Not a line in progress lost within a break's time, nor one that wastes a three,
+  // nor, beside the hold, one that walks the window below its reserve: there the hold collects the moves (carriedKept)
   if (x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *n = c == x ? y : x;
     if (carriedKept(c, n)) return (cmpKey = __LINE__, (c == x ? -1 : 1));
