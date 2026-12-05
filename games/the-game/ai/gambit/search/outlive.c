@@ -238,13 +238,16 @@ static Outlived outliveSaveAt(const Question *q, int32_t to, int32_t rest, doubl
   if (f.set && f.nseq && (!best.set || (f.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && f.lostAt > best.lostAt))) return f;
   return best;
 }
-// (WIDER WHILE TIME IS LEFT: where no line lives, the search again at twice the width, then four times, in the time the narrower left --
-// a narrow beam reaches deep fast and saturates, and the escapes it misses are found wider: a line lost at least as late is kept)
-#define OUT_WIDEN 4
+// (WIDER WHILE TIME IS LEFT: where no line lives, the search again at twice the width, and twice again up to OUT_WIDEN times, in the time
+// the narrower left -- a narrow beam reaches deep fast and saturates, and the escapes it misses are found wider: a line lost at least as
+// late is kept; with OUT_WIDE_MS or more to spend it begins twice as wide)
+#define OUT_WIDEN 8
+#define OUT_WIDE_MS 250   // (the time from which the search begins twice as wide: a narrow beam's first pass is the time a wide one needs)
 static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   double t0 = nowMs();
-  Outlived best = outliveSaveAt(q, to, rest, ms, depth, width);
-  for (int w = width * 2; w <= width * OUT_WIDEN && !(best.set && best.lostAt == FOREVER); w *= 2) {
+  int w0 = ms >= OUT_WIDE_MS ? width * 2 : width;
+  Outlived best = outliveSaveAt(q, to, rest, ms, depth, w0);
+  for (int w = w0 * 2; w <= width * OUT_WIDEN && !(best.set && best.lostAt == FOREVER); w *= 2) {
     double left = ms - (nowMs() - t0);
     if (left < 5) break;
     Outlived b = outliveSaveAt(q, to, rest, left, depth, w);
