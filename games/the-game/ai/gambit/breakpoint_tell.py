@@ -240,6 +240,17 @@ put('nat', '  if (!workerOn) return 0;\n  return frontCountdown(left);\n}',
 put('nat', '  double t0 = clock_ms();\n  doing(2);', '  double t0 = clock_ms();\n  int64_t qWork0 = fixedMyWork, qAll0 = fixedAllWork();\n  doing(2);', 'answerOne start')
 put('nat', '"%s wallMs=%d out=%d heapMB=%d rssMB=%d wait=%d given=%d fl=%d", s, (int)(clock_ms() - t0),',
     '"%s work=%lld all=%lld wallMs=%d out=%d heapMB=%d rssMB=%d wait=%d given=%d fl=%d", s, (long long)(fixedMyWork - qWork0), (long long)(fixedAllWork() - qAll0), (int)(clock_ms() - t0),', 'decision log')
+# (WHY A DECISION FIRST RAN OUT, on its log line: oy=CAUSE@MS -- 1 its question aborted, 2 the frame loop's hard stop, 3 a share, 4 its due --
+# and ab=COUNT:FRAME:ID/QID, the aborts the frame loop made, the frame and id of the last, and the question's id)
+put('clk', '\n  if (abort_poll() == 1) { clockAborted = 1; return 1; }', '\n  if (abort_poll() == 1) { clockAborted = 1; if (!fxOutWhy) { fxOutWhy = 1; fxOutAt = nowMs(); } return 1; }', 'oy abort')
+put('clk', '  if (clockFrameOut && clockFrameOut()) { if (!clockWentOut) clockWentOut = nowMs(); return 1; }',
+    '  if (clockFrameOut && clockFrameOut()) { if (!clockWentOut) clockWentOut = nowMs(); if (!fxOutWhy) { fxOutWhy = 2; fxOutAt = nowMs(); } return 1; }', 'oy frame')
+put('clk', '  return (clockShare && t >= clockShare) || (clockDue && t >= clockDue);\n}',
+    '  { int sh = clockShare && t >= clockShare, du = clockDue && t >= clockDue; if ((sh || du) && !fxOutWhy) { fxOutWhy = sh ? 3 : 4; fxOutAt = t; } return sh || du; }\n}', 'oy share')
+put('clk', 'static void clockStart(double due) { clockDue = due;', 'static LOCAL int32_t fxOutWhy; static LOCAL double fxOutAt;   // (breakpoint_tell.py)\nstatic void clockStart(double due) { fxOutWhy = 0; clockDue = due;', 'oy reset')
+put('nat', 'static void abortTo(int32_t id) {\n', 'static int32_t fxAbN, fxAbFrame, fxAbId;   // (breakpoint_tell.py)\nstatic void abortTo(int32_t id) {\n  __atomic_add_fetch(&fxAbN, 1, __ATOMIC_SEQ_CST); __atomic_store_n(&fxAbFrame, F.now, __ATOMIC_SEQ_CST); __atomic_store_n(&fxAbId, id, __ATOMIC_SEQ_CST);\n', 'ab')
+put('nat', '"%s work=%lld all=%lld wallMs=', '"%s oy=%d@%d ab=%d:%d:%d/%d work=%lld all=%lld wallMs=', 'oy log fmt')
+put('nat', ', s, (long long)(fixedMyWork - qWork0),', ', s, fxOutWhy, (int)(fxOutAt - t0), __atomic_load_n(&fxAbN, __ATOMIC_SEQ_CST), __atomic_load_n(&fxAbFrame, __ATOMIC_SEQ_CST), __atomic_load_n(&fxAbId, __ATOMIC_SEQ_CST), q->id, (long long)(fixedMyWork - qWork0),', 'oy log args')
 src['hst'] += """
 // (breakpoint_tell.py: GC_GAMBIT_FIXED, the units of work a millisecond each thread's clock runs at in place of the host's; 0 or unset: the host's)
 double hostFixedRate(void) { const char *e = getenv("GC_GAMBIT_FIXED"); return e && *e ? atof(e) : 0; }
