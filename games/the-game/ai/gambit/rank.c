@@ -1114,6 +1114,17 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
   }
   *lxo = lx; *lyo = ly;
 }
+// (the line in progress c kept over n: neither living by its own judging, n not lost a break's time later, not breaking more garbage with
+// the window holding two breaks' walks, not meeting an earlier entry of the mode's list; c not lost within a break's time, wasting no three)
+static int carriedKept(const Judge *c, const Judge *n) {
+  double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
+  int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
+  int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met);
+  // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
+  int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
+  return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
+         dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
+}
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
   // THE LAST CHANCE: the hold lost inside a break's time, beside a line lost no sooner whose next moves promise a break's time more (the
@@ -1144,14 +1155,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // its walk was held to the window's reserve when it was begun, and the hold does not take it over halfway for the moves it has left
   if (x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *n = c == x ? y : x;
-    double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
-    int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
-    int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met);
-    // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
-    int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
-    if (!c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-        dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave)
-      return (cmpKey = __LINE__, (c == x ? -1 : 1));
+    if (carriedKept(c, n)) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
   // the same rows and neither lives, the one that spends more panels goes first only where it is lost later by a break's time (rankSave)
@@ -2227,6 +2231,9 @@ static void sortJudged(Judge **a, int n) {
       for (k = lo; k < hi; k++) a[k] = tmp[k];
     }
   outlivingFirst(a, n);
+  // (THE LINE IN PROGRESS KEPT OVER THE TOP IS THE TOP -- the owner: a line begun is finished: the keys are not transitive, and the line in
+  // progress that the top loses to head to head, by the key that keeps it (carriedKept), can end below it through a third)
+  for (int i = 1; i < n; i++) if (a[i]->carried && !a[0]->carried && carriedKept(a[i], a[0])) { Judge *e = a[i]; for (int q = i; q > 0; q--) a[q] = a[q - 1]; a[0] = e; break; }
   // (THE EIGHT THAT BEATS THE TOP IS THE TOP: the keys are not transitive -- an eight put first by the finish's own key beside the line
   // on top can end below it through a third line -- so in finish them, the first eight offered whole that the order puts before the top
   // line, compared with it alone, is moved up to the top)
