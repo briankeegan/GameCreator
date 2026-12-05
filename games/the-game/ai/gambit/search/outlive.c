@@ -5,8 +5,8 @@
 // answer; else the line whose board is lost latest. And THE FRAMES UNTIL THE BOARD IS LOST IF NOTHING IS DONE (diesIn).
 
 #define OUT_SEQ 16
-#define OUT_DEPTH 10   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
-                       // while the time it takes is left -- and a board with time to spare is searched further, not left at six)
+#define OUT_DEPTH 16   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
+                       // while the time it takes is left -- and a board with time to spare is searched further: OUT_SEQ holds the line)
 typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three; } OItem;   // acts: the cursor's actions for its swaps, from the root's cursor; three: the frame (plus one) of a three of the line no later step has paid off yet, 0 none
 typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts; } Outlived;
 static LOCAL int outFree;   // (the save pass: steps not held to the list -- outliveSave)
@@ -177,7 +177,7 @@ static Outlived outlive(const Question *q, int32_t to, int32_t rest, double ms, 
 // THE SAVE (the owner: death is never an option): where no line held to the list lives, the search again in the time left with its steps
 // free of the list -- a combo the mode does not ask, a three its line pays off. Its line is offered only; the decision plays a combo
 // outside the mode only where every line within it is lost and the combo outlasts them (decide.c)
-static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
+static Outlived outliveSaveAt(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   double t0 = nowMs();
   Outlived best = outlive(q, to, rest, ms, depth, width);
   if (best.set && best.lostAt == FOREVER) return best;
@@ -187,6 +187,20 @@ static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double 
   Outlived f = outlive(q, to, rest, left, depth, width);
   outFree = 0;
   if (f.set && f.nseq && (!best.set || (f.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && f.lostAt > best.lostAt))) return f;
+  return best;
+}
+// (WIDER WHILE TIME IS LEFT: where no line lives, the search again at twice the width, then four times, in the time the narrower left --
+// a narrow beam reaches deep fast and saturates, and the escapes it misses are found wider: a line lost at least as late is kept)
+#define OUT_WIDEN 4
+static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
+  double t0 = nowMs();
+  Outlived best = outliveSaveAt(q, to, rest, ms, depth, width);
+  for (int w = width * 2; w <= width * OUT_WIDEN && !(best.set && best.lostAt == FOREVER); w *= 2) {
+    double left = ms - (nowMs() - t0);
+    if (left < 5) break;
+    Outlived b = outliveSaveAt(q, to, rest, left, depth, w);
+    if (b.set && b.nseq && (!best.set || (b.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && b.lostAt > best.lostAt))) best = b;
+  }
   return best;
 }
 static int32_t diesInOn(const Question *q, double horizon) {
