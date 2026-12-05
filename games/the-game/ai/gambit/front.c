@@ -152,7 +152,8 @@ static struct {
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
-  int32_t commitLine, commitUntil, committed, commitVoided, commitLet;   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
+  int32_t commitLine, commitUntil, committed, commitVoided, commitLet;
+  int32_t soonerLast;   // (the last frame asked sooner for a board lost: each frame asked so once)   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
   int32_t noKeyClear;   // (frames of them its next swap's panels were in a clear: CLEAR_WAIT)
   int32_t refWhy[5];   // (swaps the guard refused, by why: 0 the rise's three or a chain spoiled, 1 its time ran out, 2 beside garbage it broke none, 3 nothing beside it)
@@ -1412,10 +1413,13 @@ static void afterFrame(int32_t bits) {
   int ok = predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
   // (the board predicted lost by then: asked a reaction before the last frame it is still alive, or as soon as an answer can be had
   // when that is later -- never for the last frame itself, where no swap pressed comes down before the board is lost)
+  // (each frame asked so once: the loss and the reaction before it stay where they are frame after frame, and a frame asked again is the
+  // line in hand replanned from it -- the line put down halfway, and the next answer's time spent on a frame already answered)
   if (ok && F.pr->gameOverClock > 0) {
     int32_t alive = F.pr->gameOverClock - 1, want = imin(alive - 1, imax(now + soon(), alive - F.reaction));
-    ok = want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0;
-    if (ok) at = want;
+    if (want <= F.soonerLast) want = F.soonerLast + 1;
+    ok = want > now + 1 && want < alive && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0;
+    if (ok) { at = want; F.soonerLast = want; }
   }
   // (AND LOST BEFORE THE ANSWER CAN ACT: alive at the frame asked for, lost before a swap pressed then comes down -- a walk across the board
   // and its press, two reactions -- the answer is asked for that much before the loss, or as soon as one can be had: a line judged from a
@@ -1426,7 +1430,8 @@ static void afterFrame(int32_t bits) {
     int32_t lh, ls, act = 2 * F.reaction;
     if (look && predict(next, at + act, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, look, &lh, &ls) && look->gameOverClock > 0) {
       int32_t alive = look->gameOverClock - 1, want = imax(now + soon(), alive - act);
-      if (want < at && want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0) { at = want; F.st.askedSooner++; }
+      if (want <= F.soonerLast) want = F.soonerLast + 1;
+      if (want < at && want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0) { at = want; F.soonerLast = want; F.st.askedSooner++; }
       else predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
     }
   }
