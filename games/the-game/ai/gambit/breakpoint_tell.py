@@ -16,7 +16,7 @@ import os, sys
 
 d = sys.argv[1]
 paths = {k: os.path.join(d, f) for k, f in (('dec', 'decide.c'), ('nat', 'native.c'), ('clk', 'core/clock.h'), ('hst', 'host.c'), ('ans', 'answer.c'),
-                                            ('srch', '../eval/native/search.h'))}
+                                            ('srch', '../eval/native/search.h'), ('out', 'search/outlive.c'))}
 src = {k: open(p).read() for k, p in paths.items()}
 frontSrc = open(os.path.join(d, 'front.c')).read()   # (an older build's frame loop has fewer of the line's fields: only those it has are told)
 if 'toldInto' in src['dec'] and 'fixedEnd' in src['nat'] and 'fixedJobIn' in src['srch']:
@@ -254,6 +254,18 @@ put('clk', 'static void clockStart(double due) { clockDue = due;', 'static LOCAL
 put('nat', 'static void abortTo(int32_t id) {\n', 'static int32_t fxAbN, fxAbFrame, fxAbId;   // (breakpoint_tell.py)\nstatic void abortTo(int32_t id) {\n  __atomic_add_fetch(&fxAbN, 1, __ATOMIC_SEQ_CST); __atomic_store_n(&fxAbFrame, F.now, __ATOMIC_SEQ_CST); __atomic_store_n(&fxAbId, id, __ATOMIC_SEQ_CST);\n', 'ab')
 put('nat', '"%s work=%lld all=%lld wallMs=', '"%s oy=%d@%d ab=%d:%d:%d/%d work=%lld all=%lld wallMs=', 'oy log fmt')
 put('nat', ', s, (long long)(fixedMyWork - qWork0),', ', s, fxOutWhy, (int)(fxOutAt - t0), __atomic_load_n(&fxAbN, __ATOMIC_SEQ_CST), __atomic_load_n(&fxAbFrame, __ATOMIC_SEQ_CST), __atomic_load_n(&fxAbId, __ATOMIC_SEQ_CST), q->id, (long long)(fixedMyWork - qWork0),', 'oy log args')
+# (THE SURVIVAL SEARCH'S PASSES, a line each (DBGSV): the clock, the width, the save pass or not, the ms it took of those it had, the
+# depth it reached, the frame its best line is lost (-1 lives... FOREVER) and that line's first swaps)
+SV_AT = ('#define OUT_SEQ 16', 'static Outlived outliveIn(const Question *q,', '  for (int d = 1; d <= depth && nlev; d++) {\n    double tl = nowMs();',
+         'static Outlived outlive(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) { Outlived r = outliveIn(q, to, rest, ms, depth, width); outCtx = ctxLetGo(outCtx); return r; }')
+if 'outDbgD' not in src['out'] and all(src['out'].count(x) == 1 for x in SV_AT):   # (a build whose survival search differs goes untraced)
+    put('out', '#define OUT_SEQ 16', '#include <stdio.h>\nstatic void flog(const char *s);   // (breakpoint_tell.py)\n#define OUT_SEQ 16', 'sv head')
+    put('out', 'static Outlived outliveIn(const Question *q,', 'static LOCAL int outDbgD;   // (breakpoint_tell.py)\nstatic Outlived outliveIn(const Question *q,', 'sv depth decl')
+    put('out', '  for (int d = 1; d <= depth && nlev; d++) {\n    double tl = nowMs();', '  outDbgD = 0;\n  for (int d = 1; d <= depth && nlev; d++) {\n    double tl = nowMs(); outDbgD = d;', 'sv depth')
+    put('out', 'static Outlived outlive(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) { Outlived r = outliveIn(q, to, rest, ms, depth, width); outCtx = ctxLetGo(outCtx); return r; }',
+        'static Outlived outlive(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) { double t0 = nowMs(); Outlived r = outliveIn(q, to, rest, ms, depth, width); outCtx = ctxLetGo(outCtx);\n'
+        '  { char l[200]; snprintf(l, sizeof l, "DBGSV clock %d w=%d free=%d ms=%.0f/%.0f d=%d lost=%d n=%d first=%d,%d;%d,%d", q->b->clock, width, outFree, nowMs() - t0, ms, outDbgD, r.set ? r.lostAt : -2, r.nseq,\n'
+        '    r.nseq > 0 ? CR(r.seq[0]) : 0, r.nseq > 0 ? CC(r.seq[0]) : 0, r.nseq > 1 ? CR(r.seq[1]) : 0, r.nseq > 1 ? CC(r.seq[1]) : 0); flog(l); }\n  return r; }', 'sv log')
 src['hst'] += """
 // (breakpoint_tell.py: GC_GAMBIT_FIXED, the units of work a millisecond each thread's clock runs at in place of the host's; 0 or unset: the host's)
 double hostFixedRate(void) { const char *e = getenv("GC_GAMBIT_FIXED"); return e && *e ? atof(e) : 0; }
