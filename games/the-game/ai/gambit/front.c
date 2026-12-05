@@ -748,7 +748,7 @@ static void take(void) {
     memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
     F.lineWastes = a.wastes; F.linePlay = a.play >= 0 ? a.play + 1 : 0;
     unseenOf(F.pBoard);
-    F.lineN = a.nhand; F.noKeyTries = 0; F.noKeyClear = 0; F.lineAsked = F.pPosted; F.lineMode = modeAt(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
+    F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineMode = modeAt(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
     F.haveLineOf = 1; F.lineOfId = a.id; F.lineOfPressed = 0; F.lineOfSwap = a.kind == 1; F.lineOfMoved = 0;
     // (a line making a set-up three its own swaps pay off is committed to from the answer taken -- answers are taken ahead of the frames
     // they press from, so the next is in hand before the three is made: COMMIT_AHEAD frames to its last swap, COMMIT_FOR once the guard
@@ -1407,10 +1407,7 @@ static void afterFrame(int32_t bits) {
   if (gap >= 0 && F.lastSwapEnd + gap > at) { at = F.lastSwapEnd + gap; paced = 1; }
   // (A LINE IN HAND: asked no later than the frame its next swap is due -- a board predicted past it is one without the swap, and the
   // answer to it takes the line's place, so the swap is never pressed and the board the line was judged to leave never is)
-  // (save while its next swap waits for its pair -- in a clear, or a moment from pressable (follow: CLEAR_WAIT, NOKEY_TRIES): its due
-  // frame moves on one a frame, and a question held to it has no time to it, frame after frame, for as long as the wait lasts; the swap
-  // is keyed by follow the frame its pair is free, the question out let go then)
-  if (F.lineN && lineDue() > now && at > lineDue() && !F.noKeyClear && !F.noKeyTries) { at = lineDue(); paced = 0; }
+  if (F.lineN && lineDue() > now && at > lineDue()) { at = lineDue(); paced = 0; }
   if (at - now > aheadOf()) return;
   int32_t hl, hs;
   int ok = predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
