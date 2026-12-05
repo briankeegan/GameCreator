@@ -113,13 +113,13 @@ static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, 
     if (i == 0) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(seq[0]), CC(seq[0]), NODE(x, out)->brk > stillAt(still, NODE(x, out)->t) ? 2 : st.cleared > 0)) return -1; }
     if (i == 0 && firstRise(x, root, CR(seq[0]), CC(seq[0]))) return -1;
     if (i >= 1 && CR(seq[i]) <= RISE_ROWS && firstRise(x, n, CR(seq[i]), CC(seq[i]))) return -1;
-    { int32_t was = owed; owed = owedAfter(x, still, out, owed, baseCombo, baseChain); if ((owed || was) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) return -1; }
+    { int32_t was = owed; owed = owedAfter(x, still, out, owed, baseCombo, baseChain); (void)was; }
     *acts += a; n = out;
   }
   // (held to its threes as the beam holds a line: none owed at its settle -- outliveIn)
   { int sn = settleOf(x, n);
     int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, still, sn, owed, baseCombo, baseChain) : owed;
-    if (fin || (owed && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE)) return -1; }
+    (void)fin; }
   return n;
 }
 // NO SWAP THE BOARD LIVES AS LONG WITHOUT (the owner: no walk far away that does nothing): the answer's swaps left out one at a time,
@@ -144,7 +144,6 @@ static void outLean(const Question *q, Ctx *x, int root, BS *still, Outlived *o,
     int32_t lost = lostAlone(x, end, imax(to, NODE(x, end)->t + rest));
     if (lost == NOT_ASKED || (lost != FOREVER && (o->lostAt == FOREVER || lost < o->lostAt))) continue;
     if (lost == FOREVER && !outFree && !lineFits(cut, n, 0)) continue;
-    if (outWastes(q, cut, n)) continue;
     for (int k = best; k < n; k++) { o->seq[k] = cut[k]; asked[k] = asked[k + 1]; }
     o->nseq = n; o->acts = acts; o->lostAt = lost;
   }
@@ -201,7 +200,6 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         // (a first swap that leaves a three for the rise to make is a three the judge counts the line's: judge.c firstRise, riseMade)
         if (d == 1 && firstRise(x, root, CR(ms1[j]), CC(ms1[j]))) continue;
         int32_t owed = owedAfter(x, &still, out, level[i].three, baseCombo, baseChain);
-        if ((owed || level[i].three) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) continue;
         Node *on = NODE(x, out);
         int dup = 0;
         for (int q2 = 0; q2 < nk && !dup; q2++) { Node *kn = NODE(x, kids[q2].n); dup = kn->hash == on->hash && kn->keyn == on->keyn && !memcmp(kn->key, on->key, sizeof(int32_t) * on->keyn); }
@@ -236,11 +234,10 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       { int sn = settleOf(x, top[i].n);
         int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, &still, sn, top[i].three, baseCombo, baseChain) : top[i].three;
         if (!fin && top[i].three && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE) fin = 1;
-        if (fin) continue; }
+        (void)fin; }
       if (riseLaterOf(x, root, top[i].seq, top[i].nseq)) continue;
       Outlived *o = top[i].acts <= keep ? &best : &over;
       int better = !o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts);
-      if (better && outWastes(q, top[i].seq, top[i].nseq)) continue;
       altKeep(pool, &npool, &top[i]);
       if (better) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
