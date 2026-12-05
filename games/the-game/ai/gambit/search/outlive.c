@@ -13,12 +13,13 @@ static LOCAL int outFree;   // (the save pass: steps not held to the list -- out
 static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
 // (A THREE THE LINE PAYS OFF -- the owner: a three that breaks garbage or sets up a chain is not wasted: a step's clear of three that breaks
 // nothing and is no link (judge.c threesOf) is carried as owed until a later step of the line breaks garbage standing still would not have
-// broken by its frame (search/break.c stillAt), makes a chain or a combo of four or more; owed or paid past THREE_TIMELINE frames of the
-// root the line is no line -- the judge's payoff, judge.c -- and a line ending owed is no answer)
-static int32_t owedAfter(Ctx *x, BS *still, int out, int32_t owed) {
+// broken by its frame (search/break.c stillAt), makes a chain or a combo of four or more longer or bigger than the board's own clears under
+// way make; owed or paid past THREE_TIMELINE frames of the root the line is no line -- the judge's payoff, judge.c -- and a line ending
+// owed is no answer)
+static int32_t owedAfter(Ctx *x, BS *still, int out, int32_t owed, int32_t baseCombo, int32_t baseChain) {
   Stats st; if (!statsOf(x, out, &st)) return owed;
-  int big = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) big = 1;
-  if ((st.broke > 0 && NODE(x, out)->brk > stillAt(still, NODE(x, out)->t)) || big || (st.cleared > 0 && chainOfStats(&st) >= 2)) return 0;
+  int big = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) big = 1;
+  if ((st.broke > 0 && NODE(x, out)->brk > stillAt(still, NODE(x, out)->t)) || big || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) return 0;
   if (threesOf(&st) > 0 && !owed) return NODE(x, out)->t + 1;
   return owed;
 }
@@ -91,6 +92,9 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   int root = rootOf(x, q);
   if (root < 0) return best;
   BS still; memset(&still, 0, sizeof still); still.x = x; still.root = root;
+  // (the board's own: the chain and the biggest combo its clears under way make settled -- a three is paid by the line's own, judge.c)
+  int32_t baseCombo = 0, baseChain = 0;
+  { int sb = settleOf(x, root); Stats bs; if (liveNode(x, sb) && statsOf(x, sb, &bs) && bs.cleared > 0) { baseChain = chainOfStats(&bs); baseCombo = biggestOf(&bs); } }
   static OItem level[PLAN_POOL], kids[PLAN_KIDS];
   static int32_t idx[PLAN_KIDS], tmpI[PLAN_KIDS], kh[PLAN_KIDS], kr[PLAN_KIDS], kg[PLAN_KIDS], kl[PLAN_KIDS], ka[PLAN_KIDS], kp[PLAN_KIDS], ms1[MAXROWS * W];
   int nlev = 1;
@@ -127,7 +131,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         int out = stepTake(x, b, level[i].n, MK_SWAP, bMv[b]);
         if (!liveNode(x, out) || stepOut(x, out)) continue;
         if (d == 1) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(ms1[j]), CC(ms1[j]), NODE(x, out)->brk > stillAt(&still, NODE(x, out)->t) ? 2 : st.cleared > 0)) continue; }
-        int32_t owed = owedAfter(x, &still, out, level[i].three);
+        int32_t owed = owedAfter(x, &still, out, level[i].three, baseCombo, baseChain);
         if ((owed || level[i].three) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) continue;
         Node *on = NODE(x, out);
         int dup = 0;
