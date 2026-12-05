@@ -42,8 +42,8 @@ static int outBetter(int32_t l, int32_t a, int32_t ol, int32_t oa) {
 }
 // THE LINE PLAYED FROM THE ROOT as the beam steps it -- each swap one the board has there, its walk one the window pays for, its step
 // held to the list, the first never the swap back: the node it ends on and the actions it walks (*acts), or -1.
-static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, int32_t *acts) {
-  int32_t ms1[MAXROWS * W];
+static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, int32_t *acts, int32_t baseCombo, int32_t baseChain) {
+  int32_t ms1[MAXROWS * W], owed = 0;
   int n = root; *acts = 0;
   for (int i = 0; i < nseq; i++) {
     const Board *pb = ensureBoard(x, n);
@@ -56,14 +56,20 @@ static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, 
     int out = step(x, n, MK_SWAP, CR(seq[i]), CC(seq[i]), 0);
     if (!liveNode(x, out) || stepOut(x, out)) return -1;
     if (i == 0) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(seq[0]), CC(seq[0]), NODE(x, out)->brk > stillAt(still, NODE(x, out)->t) ? 2 : st.cleared > 0)) return -1; }
+    if (i == 0 && firstRise(x, root, CR(seq[0]), CC(seq[0]))) return -1;
+    { int32_t was = owed; owed = owedAfter(x, still, out, owed, baseCombo, baseChain); if ((owed || was) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) return -1; }
     *acts += a; n = out;
   }
+  // (held to its threes as the beam holds a line: none owed at its settle -- outliveIn)
+  { int sn = settleOf(x, n);
+    int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, still, sn, owed, baseCombo, baseChain) : owed;
+    if (fin || (owed && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE)) return -1; }
   return n;
 }
 // NO SWAP THE BOARD LIVES AS LONG WITHOUT (the owner: no walk far away that does nothing): the answer's swaps left out one at a time,
 // the one whose leaving saves the cursor the most actions first -- the line played again without it, and kept so where its board, left
 // alone, is lost no sooner and it walks fewer actions; each swap asked once, while the search's time lasts.
-static void outLean(Ctx *x, int root, BS *still, Outlived *o, int32_t to, int32_t rest, double until) {
+static void outLean(Ctx *x, int root, BS *still, Outlived *o, int32_t to, int32_t rest, double until, int32_t baseCombo, int32_t baseChain) {
   int32_t asked[OUT_SEQ] = { 0 };
   const Board *rb = ensureBoard(x, root);
   while (rb && o->set && o->nseq > 1 && nowMs() < until) {
@@ -77,7 +83,7 @@ static void outLean(Ctx *x, int root, BS *still, Outlived *o, int32_t to, int32_
     if (best < 0) break;
     asked[best] = 1;
     for (int k = 0; k < o->nseq; k++) if (k != best) cut[n++] = o->seq[k];
-    int32_t acts, end = outPlayed(x, root, still, cut, n, &acts);
+    int32_t acts, end = outPlayed(x, root, still, cut, n, &acts, baseCombo, baseChain);
     if (end < 0 || acts >= o->acts) continue;
     int32_t lost = lostAlone(x, end, imax(to, NODE(x, end)->t + rest));
     if (lost == NOT_ASKED || (lost != FOREVER && (o->lostAt == FOREVER || lost < o->lostAt))) continue;
@@ -174,7 +180,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       Outlived *o = top[i].acts <= keep ? &best : &over;
       if (!o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts)) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
-    if (best.set && best.lostAt == FOREVER) { outLean(x, root, &still, &best, to, rest, t0 + ms); return best; }
+    if (best.set && best.lostAt == FOREVER) { outLean(x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain); return best; }
     for (int i = 0; i < nkeep; i++) { idx[i] = i; kl[i] = top[i].lost; }
     sortByKeyDesc(idx, nkeep, kl, tmpI);
     nlev = imin(nkeep, width);
@@ -182,7 +188,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
     perStep = nsteps ? (nowMs() - tl) / nsteps : 0;
   }
   if (over.set && (!best.set || (over.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && over.lostAt > best.lostAt + OUT_LATER))) best = over;
-  outLean(x, root, &still, &best, to, rest, t0 + ms);
+  outLean(x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain);
   return best;
 }
 // (its boards let go once it has answered: every thread that searches has a context of its own, and a tree held is thousands of boards)
