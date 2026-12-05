@@ -132,6 +132,8 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         int out = stepTake(x, b, level[i].n, MK_SWAP, bMv[b]);
         if (!liveNode(x, out) || stepOut(x, out)) continue;
         if (d == 1) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(ms1[j]), CC(ms1[j]), NODE(x, out)->brk > stillAt(&still, NODE(x, out)->t) ? 2 : st.cleared > 0)) continue; }
+        // (a first swap that leaves a three for the rise to make is a three the judge counts the line's: judge.c firstRise, riseMade)
+        if (d == 1 && firstRise(x, root, CR(ms1[j]), CC(ms1[j]))) continue;
         int32_t owed = owedAfter(x, &still, out, level[i].three, baseCombo, baseChain);
         if ((owed || level[i].three) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) continue;
         Node *on = NODE(x, out);
