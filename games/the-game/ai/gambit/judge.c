@@ -86,6 +86,8 @@ typedef struct {
   int32_t spread;               // and how its colours are spread (spreadOf): the pairs a swap from a match less the pairs touching
   int32_t seams;                // and its crossed seams (seamsOf): the swaps on it that finish two colours at once
   int32_t fourNear;             // and the swaps to its nearest four with no three on the way (search/break.c clearNearLine; 99 none, -1 not known)
+  int32_t w3At, payAt, payWhy;  // (the log's cw3=: its first three's frame from the root, the first break, chain or combo of four after a three,
+                                // and why that paid nothing: 0 it paid, 1 the board's own, 2 past the follow's frames; -1 none)
   int32_t tower;                // and its tower (towerOf): its tallest column of panels less its lowest, in rows (-1 not known)
   int32_t edgeMid;              // and its taller edge over the middle columns' mean, in quarter rows (edgeMidOf; -1 not known)
   int32_t perch;                // and its lowest garbage's perch (restsFewOf): rows its one or two supports stand over the lowest column under it (-1 not known)
@@ -582,6 +584,7 @@ static LOCAL int32_t winWaitOff, winWaitAgain;
 static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const JudgeOpts *o, Judged *j) {
   memset(j, 0, sizeof *j);
   winWaitAgain = 0;
+  j->w3At = -1; j->payAt = -1; j->payWhy = -1;
   j->fourNear = -1; j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
   Ctx *x = judgeCtx = ctxOf(judgeCtx);
   int root = rootOf(x, q), n = root;
@@ -755,9 +758,15 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // (the line's own: garbage broken past what the board breaks left alone, a combo of four or more or a chain longer than its own --
       // front.c pays every three of a line its own break, chain or combo follows)
       int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) bigger = 1;
+      { int big4 = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) big4 = 1;
+        if (nfollow > 0 && j->payAt < 0 && (st.broke > 0 || big4 || (st.cleared > 0 && chainOfStats(&st) >= 2))) {
+          int own = (st.broke > 0 && broke > baseBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain);
+          int inTime = tz - followT[0] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE);
+          j->payAt = tz - NODE(x, root)->t; j->payWhy = !own ? 1 : !inTime ? 2 : 0; } }
       if ((st.broke > 0 && broke > baseBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) {
         int k2 = 0; for (int q = 0; q < nfollow; q++) { if (tz - followT[q] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE)) followed++; else followT[k2++] = followT[q]; } nfollow = k2; }
       int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
+      if (threesOf(&st) > 0 && j->w3At < 0) j->w3At = t3 - NODE(x, root)->t;
       for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) followT[nfollow++] = t3;
       if (!last && liveNode(x, out)) prevPressT = tz; }
     if (last) j->threesSettled += pendThree + threesOf(&st);
