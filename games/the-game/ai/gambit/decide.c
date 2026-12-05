@@ -1851,7 +1851,7 @@ static Played playOf(const Read *R, int n) {
   // judging (or living where it lives) and within a break's time of the longest life offered, that leaves the window its reserve, wastes
   // no three, spends no panels below the floor for nothing, and leaves the board better for the next break -- a break ready next where the
   // hold's is not, the next break nearer (setting), a four held in reserve (FOUR_READY swaps off) where the hold's has none, or flatter
-  // by FLAT_ROWS, or more zipped and no less flat -- is played instead
+  // by FLAT_ROWS, or more zipped and no less flat, or simply lost later where the hold is lost inside a break's time -- is played instead
   holdLast = 0; memset(holdWhyN, 0, sizeof holdWhyN);
   if (P.top && P.top->hold && !P.top->o.dead) {
     const Judge *h = P.top; double dh = lostAtOf(h->o.lostAt, 1), best = -1;
@@ -1866,7 +1866,8 @@ static Played playOf(const Read *R, int n) {
                    (l->readyNext == 1 && h->readyNext != NOT_ASKED && h->readyNext != 1) ||
                    (l->o.j.near >= 0 && h->o.j.near >= 0 && l->o.j.near < h->o.j.near) ||   // (setting: the next break nearer -- search/break.c nearOf)
                    (l->o.j.even >= 0 && h->o.j.even >= 0 && h->o.j.even - l->o.j.even >= FLAT_ROWS) ||
-                   (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even <= h->o.j.even && l->o.j.spread > h->o.j.spread);
+                   (l->o.j.even >= 0 && h->o.j.even >= 0 && l->o.j.even <= h->o.j.even && l->o.j.spread > h->o.j.spread) ||
+                   (!h->o.lives && dh >= 0 && dh < rankSave && dl > dh);   // (the hold lost inside a break's time: no break is pressed out of the moves it collects)
       // (and never one the answer would call played over a line lost later -- answer.c sooner, the hold among them: the walk charged)
       const Judge *late = 0;
       for (int q = 0; q < n; q++) { const Judge *j = order[q]; if (j != l && (j->o.lives || lostOf(j) > lostOf(l)) && (!late || (j->o.lives && !late->o.lives) || (j->o.lives == late->o.lives && lostOf(j) > lostOf(late)))) late = j; }
