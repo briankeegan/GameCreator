@@ -1303,7 +1303,7 @@ static int frontFrame(void) {
       if (F.loggedRefusedBoards < 12) {
         F.loggedRefusedBoards++;
         dumpBoard("GAMBITR", now, t, 0, 0, -1);
-        static char l[8192]; int k = snprintf(l, sizeof l, "GAMBITRK %d spoil=%d why=%d save=%d lid=%d goes=%d lineN=%d play=%d bits=%d keys", now, F.guardSpoil, wastedWhy, save, lid, lineGoesOn(lid), F.lineN, play, bits);
+        static char l[8192]; int k = snprintf(l, sizeof l, "GAMBITRK %d spoil=%d why=%d save=%d lid=%d goes=%d lineN=%d play=%d bits=%d idx=%d lineOf=%d due=%d judgedAt=%d keys", now, F.guardSpoil, wastedWhy, save, lid, lineGoesOn(lid), F.lineN, play, bits, idx, F.haveLineOf ? F.lineOfId + 1 : -1, F.lineN ? lineDue() : -1, F.lineAt[0]);
         for (int32_t f = 0; f < 430 && k < (int)sizeof l - 24; f++) { int32_t b = planKeyAt(f); if (b) k += snprintf(l + k, sizeof l - (unsigned long)k, " %d:%d", f, b); }
         flog(l);
         k = snprintf(l, sizeof l, "GAMBITRA %d", now);
