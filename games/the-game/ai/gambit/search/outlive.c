@@ -8,7 +8,10 @@
 #define OUT_DEPTH 16   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
                        // while the time it takes is left -- and a board with time to spare is searched further: OUT_SEQ holds the line)
 typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three; } OItem;   // acts: the cursor's actions for its swaps, from the root's cursor; three: the frame (plus one) of a three of the line no later step has paid off yet, 0 none
-typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts; } Outlived;
+#define OUT_ALTS 2
+#define OUT_POOL 8
+// (alt: the next answers, each begun by a swap of its own -- the decision judges them in turn where the judge takes the first out, decide.c)
+typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts, nalt, altN[OUT_ALTS], alt[OUT_ALTS][OUT_SEQ], altLost[OUT_ALTS]; } Outlived;
 static LOCAL int outFree;   // (the save pass: steps not held to the list -- outliveSave)
 static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
 // (A THREE THE LINE PAYS OFF -- the owner: a three that breaks garbage or sets up a chain is not wasted: a step's clear of three that breaks
@@ -39,6 +42,30 @@ static int outBetter(int32_t l, int32_t a, int32_t ol, int32_t oa) {
   if (l == FOREVER || ol == FOREVER) return l == FOREVER && (ol != FOREVER || a < oa);
   double v = l - (double)OUT_ACT * a, ov = ol - (double)OUT_ACT * oa;
   return v > ov || (v == ov && a < oa);
+}
+// (THE ANSWERS BESIDE IT: every line the beam would answer with, the best OUT_POOL of them kept, one to a first swap)
+typedef struct { int32_t nseq, seq[OUT_SEQ], lost, acts; } OAlt;
+static void altKeep(OAlt *pool, int *np, const OItem *it) {
+  int same = -1, worst = -1;
+  for (int a = 0; a < *np; a++) { if (pool[a].seq[0] == it->seq[0]) same = a; if (worst < 0 || outBetter(pool[worst].lost, pool[worst].acts, pool[a].lost, pool[a].acts)) worst = a; }
+  int at = same >= 0 ? (outBetter(it->lost, it->acts, pool[same].lost, pool[same].acts) ? same : -1) : *np < OUT_POOL ? (*np)++ : (outBetter(it->lost, it->acts, pool[worst].lost, pool[worst].acts) ? worst : -1);
+  if (at < 0) return;
+  pool[at].nseq = it->nseq; pool[at].lost = it->lost; pool[at].acts = it->acts;
+  for (int q = 0; q < it->nseq; q++) pool[at].seq[q] = it->seq[q];
+}
+static void altsOn(Outlived *o, OAlt *pool, int np) {
+  o->nalt = 0;
+  if (!o->set || !o->nseq) return;
+  int used[OUT_POOL] = { 0 };
+  while (o->nalt < OUT_ALTS) {
+    int b = -1;
+    for (int a = 0; a < np; a++) if (!used[a] && pool[a].seq[0] != o->seq[0] && (b < 0 || outBetter(pool[a].lost, pool[a].acts, pool[b].lost, pool[b].acts))) b = a;
+    if (b < 0) break;
+    used[b] = 1;
+    o->altN[o->nalt] = pool[b].nseq; o->altLost[o->nalt] = pool[b].lost;
+    for (int q = 0; q < pool[b].nseq; q++) o->alt[o->nalt][q] = pool[b].seq[q];
+    o->nalt++;
+  }
 }
 // THE LINE PLAYED FROM THE ROOT as the beam steps it -- each swap one the board has there, its walk one the window pays for, its step
 // held to the list, the first never the swap back: the node it ends on and the actions it walks (*acts), or -1.
@@ -94,6 +121,7 @@ static void outLean(Ctx *x, int root, BS *still, Outlived *o, int32_t to, int32_
 }
 static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   Outlived best, over; memset(&best, 0, sizeof best); memset(&over, 0, sizeof over);
+  static LOCAL OAlt pool[OUT_POOL]; int npool = 0;
   double t0 = nowMs(), perStep = 0;
   Ctx *x = outCtx = ctxOf(outCtx);
   int root = rootOf(x, q);
@@ -177,10 +205,11 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, &still, sn, top[i].three, baseCombo, baseChain) : top[i].three;
         if (!fin && top[i].three && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE) fin = 1;
         if (fin) continue; }
+      altKeep(pool, &npool, &top[i]);
       Outlived *o = top[i].acts <= keep ? &best : &over;
       if (!o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts)) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
-    if (best.set && best.lostAt == FOREVER) { outLean(x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain); return best; }
+    if (best.set && best.lostAt == FOREVER) { outLean(x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain); altsOn(&best, pool, npool); return best; }
     for (int i = 0; i < nkeep; i++) { idx[i] = i; kl[i] = top[i].lost; }
     sortByKeyDesc(idx, nkeep, kl, tmpI);
     nlev = imin(nkeep, width);
@@ -189,6 +218,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   }
   if (over.set && (!best.set || (over.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && over.lostAt > best.lostAt + OUT_LATER))) best = over;
   outLean(x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain);
+  altsOn(&best, pool, npool);
   return best;
 }
 // (its boards let go once it has answered: every thread that searches has a context of its own, and a tree held is thousands of boards)
