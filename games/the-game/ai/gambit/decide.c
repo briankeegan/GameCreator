@@ -27,9 +27,8 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
-// (THE LINE IN PROGRESS THAT DOES NOT PAY IN TIME: judged, its first break, chain or combo of four of its own not a break's time before its
-// board is lost (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer
-// is taken over it)
+// (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
+// (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
 static int32_t carryUnpaid;
 static int32_t carryJudgeDrop = -1;   // (and for 19, why the judging dropped it: rank.c DROP_*, -1 none said)
 static int32_t rescues; static int32_t rescueOn;   // (decisions whose lines were all judged again past the clock: ranked, nothing judged in time)   // (the mode a named opener gives way to at the top-out; -1: none)

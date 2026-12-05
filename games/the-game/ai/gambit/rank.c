@@ -1029,14 +1029,14 @@ static int livesOn(const Judge *J) {
 }
 // (A BOARD THAT OUTLIVES ANOTHER: c's is lost -- past the horizon or not -- and o's lives, stands the whole judging, or is lost a break's
 // time (rankSave) or more later, on the frame each is lost, no walk charged; a loss not asked outlives nothing)
-// (THE LINE'S OWN PAYOFF WITH A BREAK'S TIME TO SPARE: its first break, chain or combo of four of its own comes a break's time (rankSave)
-// or more before its board is lost, or it lives -- the three it owes is paid, and the board has a line's time after it)
+// (THE LINE'S OWN PAYOFF BEFORE ITS BOARD IS LOST: its first break, chain or combo of four of its own comes before the frame its board is
+// lost, or it lives -- the three it owes is paid)
 static int paysInTime(const Judge *c) {
   if (c->o.dead || c->o.j.payFirst < 0) return 0;
   if (c->o.lives) return 1;
   int32_t la = c->o.lostAt;
   if (la == NOT_ASKED || la == FOREVER) return 1;
-  return la - c->o.j.payFirst >= rankSave;
+  return c->o.j.payFirst < la;
 }
 static int outlives(const Judge *o, const Judge *c) {
   double dc = diesAt(c), dn = diesAt(o);
@@ -1289,11 +1289,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
   #undef WINDOW_KEPT
   // (THE THREE OWED, CARRIED THROUGH -- the owner: no wasted threes, no excuses: the line in progress made a three its own break or chain
   // is to follow through (decide.c carryOwed), and that break or chain is still in it: it is played on over any line, the hold too, that
-  // does not outlive it, or that does where the line in progress pays a break's time before its board is lost (paysInTime) -- let go, the
-  // three is wasted. Threes of its own on the way to it are paid by the same chain or combo)
+  // does not outlive it -- let go, the three is wasted. Threes of its own on the way to it are paid by the same chain or combo)
   if (lx == ly && carryOwed && x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
-    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && (!outlives(o, c) || paysInTime(c)))
+    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c))
       return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no

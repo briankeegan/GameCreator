@@ -87,8 +87,8 @@ typedef struct {
   int32_t spread;               // and how its colours are spread (spreadOf): the pairs a swap from a match less the pairs touching
   int32_t seams;                // and its crossed seams (seamsOf): the swaps on it that finish two colours at once
   int32_t fourNear;             // and the swaps to its nearest four with no three on the way (search/break.c clearNearLine; 99 none, -1 not known)
-  int32_t payFirst;             // the frame from the root of the line's first break, chain or combo of four of its own (-1 none): the line in progress
-                                // owing a three is kept for it where its board stands a break's time past it (rank.c paysInTime)
+  int32_t payFirst;             // the frame from the root of the line's first break, chain or combo of four of its own (-1 none): the frame loop's
+                                // commitment to the line in progress ends where its board is lost before it (rank.c paysInTime)
   int32_t w3At, payAt, payWhy, w3Path;  // (the log's cw3=: its first three's frame from the root, the first break, chain or combo of four after a three,
                                 // why that paid nothing: 0 it paid, 1 the board's own, 2 past the follow's frames; -1 none -- and what counted the three: 1 a step's
                                 // clear, 2 a swap spoiling the board's own chain, 3 the first swap settled alone; 0 none)
