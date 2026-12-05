@@ -17,6 +17,7 @@ var aims = {};   // by the mode a game played throughout: { met, all }
 var carrySkip = { n: 0, by: {}, c16n: 0, c16: {} };   // (the lines of two swaps or more played, and why each was not handed on to the next decision: answer.c cof=)
 var sentIn = {};    // (THE GARBAGE SENT: each mode's attacks by kind and size -- chain n as 2x..13x, combo n -- their count, the rows each sends and whether the mode asked it)
 var wrongIn = {};   // (THE WRONG ATTACKS: each mode's attacks that met none of its aims, by what they were and what made them -- the swap pressed within 120 frames before, or the board alone)
+var collapse = { followed: 0, n: 0, nearLoss: 0, losses: 0, lossesWith: 0, low: 0, lowN: 0 };   // (PLANS THAT COLLAPSE: a line played whose predicted loss frame, at the next decision within 60 frames that plays a line too, falls more than COLLAPSE_BY sooner)
 var heapMost = { mb: -1, game: '', over: 0 };   // (GAMBITD heapMB=: the most memory a game's instance held; GAMBITHEAP: an instance stopped at the cap)
 var purp = { lines: 0, swaps: 0, none: 0, firstNone: 0, asked: 0 };   // (GAMBITD purpose=: each swap of the line played judged without it -- n where nothing is lost; the first swap is the one pressed now)
 var aimsIn = {}, goalMiss = { n: 0, dec: 0, keys: {} }, outMiss = { n: 0, keys: {} }, brkOver = { n: 0, keys: {} }, dips = { n: 0, none: 0, up: 0, upNone: 0 };   var overG = { n: 0, none: 0, all: 0, acts: 0, useful: 0 };   var lostOwn = { lines: 0, acts: 0, own: 0, never: 0, neverOwn: 0, by: {} };   var idleM = { wins: 0, keyed: 0, games: 0 };   // (GAMBITI: the half-seconds in play and those with a key pressed -- the goal's never idle)
@@ -193,6 +194,22 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
           if (brk) { whyNot.brk[key] = (whyNot.brk[key] || 0) + 1; if (late) whyNot.lateBrk[key] = (whyNot.lateBrk[key] || 0) + 1; }
         }
       }); }
+    // (PLANS THAT COLLAPSE: each decision playing a line beside the next within 60 frames -- its opts' first entry the line played, its
+    // loss frame from now -- counted where the next one's loss frame is more than COLLAPSE_BY (a break's time) sooner; and in a lost
+    // game's last 300 frames, apart. The window then (allow= at or under 10) apart too)
+    { var COLLAPSE_BY = 150, cl = [], cseen = {}, lossAt2 = m[2] === 'lost' ? +m[3] : null, nearOne = false;
+      lines.forEach(function (l) { if (l.indexOf('GAMBITD ') !== 0) return; var at = +l.split(' ')[1]; if (cseen[at]) return; cseen[at] = 1;
+        var op = / opts=(\S+)/.exec(l), pl = / play=(\S+)/.exec(l), al = / allow=(-?\d+)/.exec(l); if (!op || !pl) return;
+        cl.push({ t: at, play: pl[1], lost: op[1].split(',')[0].split(':')[1], allow: al ? +al[1] : -1 }); });
+      cl.sort(function (x, y) { return x.t - y.t; });
+      for (var ci = 1; ci < cl.length; ci++) {
+        var a0 = cl[ci - 1], a1 = cl[ci];
+        if (a0.play === 'hold' || !/^\d+$/.test(a0.lost) || a1.t - a0.t > 60) continue;
+        collapse.followed++; if (a0.allow >= 0 && a0.allow <= 10) collapse.lowN++;
+        if (!/^-?\d+$/.test(a1.lost)) continue;
+        if (a0.t + +a0.lost - (a1.t + +a1.lost) > COLLAPSE_BY) { collapse.n++; if (a0.allow >= 0 && a0.allow <= 10) collapse.low++;
+          if (lossAt2 !== null && lossAt2 - a1.t >= 0 && lossAt2 - a1.t <= 300) { collapse.nearLoss++; nearOne = true; } } }
+      if (lossAt2 !== null) { collapse.losses++; if (nearOne) collapse.lossesWith++; } }
     // (the decisions the clock cut: what a faster or slower machine would have played differently)
     lines.forEach(function (l) { if (l.indexOf('GAMBITD ') !== 0) return; var c = / out=(\d+)/.exec(l); if (!c) return; budget.decisions++; if (+c[1]) budget.out++; });
     // (the memory Gambit's instance held, heapMB=: the most in any game, and the game)
@@ -675,6 +692,7 @@ if (Object.keys(actsLost).length) { var lostN = 0; Object.keys(actsLost).forEach
     Object.keys(actsLost).sort(function (a, b) { return actsLost[b] - actsLost[a]; }).map(function (k) { return (END_NAME[k] || 'put down by rank.c:' + k) + ' ' + actsLost[k]; }).join(', ')); }
 if (Object.keys(noneWhy).length) console.log('moves wasted, the dropped by what ended their line: ' + Object.keys(noneWhy).sort(function (a, b) { return noneWhy[b] - noneWhy[a]; })
   .map(function (k) { return (END_NAME[k] || 'put down by rank.c:' + k) + ' ' + noneWhy[k]; }).join(', '));
+console.log('plans that collapse: ' + collapse.n + ' of ' + collapse.followed + ' lines played whose predicted loss fell more than a break\'s time (150 frames) by the next decision (' + (collapse.followed ? (100 * collapse.n / collapse.followed).toFixed(1) : '0') + '%; ' + collapse.low + ' of ' + collapse.lowN + ' with the window at 10 or under); ' + collapse.nearLoss + ' in a lost game\'s last 300 frames, ' + collapse.lossesWith + ' of ' + collapse.losses + ' losses with one');
 console.log('wasted threes: ' + moves.wasted + ' clears of three that broke no garbage, were no link of a chain, and were followed in the count\'s time by no break of their line and no chain or combo of four or more (front.c FOLLOW_FOR), made by a swap; ' + moves.through + ' more followed through' + (aggr.frames ? ' (' + (moves.wasted * 3600 / aggr.frames).toFixed(2) + ' a minute)' : '') + '; ' + moves.wastedOpen + ' more still waiting for their line when the game ended; ' + moves.wastedAlone + ' more the stack made alone; ' + moves.refusedWaste + ' swaps refused at the press for one (' + moves.refusedSpoil + ' of them spoiling the board\'s own chain); ' + moves.saved + ' of them made as the board\'s save (counted as any three: no three is a save); ' + moves.guardLet + ' let through at the press as the board\'s save (lost without it in 120 frames, alive with it)');
 console.log('several ideas at once: ' + moves.together + ' clears begun while another was still clearing; lines firing two ideas ' + several.pairOff +
             ' offered, ' + several.pairPlayed + ' played; of ' + several.thrownLines + ' lines played that threw, ' + several.thrown2 + ' threw two blocks or more (' +
