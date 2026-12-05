@@ -1286,7 +1286,9 @@ static int frontFrame(void) {
   // (held, not refused, where the three is beside garbage still falling or landing: pressed once the garbage rests it breaks it -- the
   // judge's line, pressed a few frames later, its next swaps after it)
   // (and where nothing is beside it yet but garbage is still falling: pressed once that block has landed, it may be -- the guard asks again)
-  if (wasted && (wastedWhy == 2 || (wastedWhy == 3 && hasFallingGarbage((Board *)t))) && !F.guardSpoil && (F.deferUntil ? now < F.deferUntil : 1)) {
+  // (and held where the judge saw no three in the swap (save 0): the board it is pressed on is not the frame the judge pressed it on, and
+  // a few frames on the guard may see what the judge did -- refused once GUARD_DEFER runs out as any other)
+  if (wasted && (wastedWhy == 2 || (wastedWhy == 3 && hasFallingGarbage((Board *)t)) || (save == 0 && lid > 0)) && !F.guardSpoil && (F.deferUntil ? now < F.deferUntil : 1)) {
     int later = 0; for (int32_t f = 0; f < GUARD_DEFER && !later; f++) later = planKeyAt(f) != 0;
     if (!later) {
       if (!F.deferUntil) { F.deferUntil = now + GUARD_DEFER; F.deferRow = t->curRow; F.deferCol = t->curCol; F.deferSave = save; F.deferPlay = play; F.deferLid = lid; F.deferIdx = idx; F.deferred++; }
