@@ -67,6 +67,18 @@ static void altsOn(Outlived *o, OAlt *pool, int np) {
     o->nalt++;
   }
 }
+// (A LATER SWAP THAT LEAVES THE RISE A THREE: the judge tests each swap of a line after its first, in the rows the rise reaches, as the
+// press guard tests every press (judge.c riseLater) -- a line with one is dropped there, so it is never the answer here)
+static int riseLaterOf(Ctx *x, int root, const int32_t *seq, int nseq) {
+  int n = root;
+  for (int i = 0; i < nseq; i++) {
+    if (i >= 1 && CR(seq[i]) <= RISE_ROWS && firstRise(x, n, CR(seq[i]), CC(seq[i]))) return 1;
+    int out = step(x, n, MK_SWAP, CR(seq[i]), CC(seq[i]), 0);
+    if (!liveNode(x, out)) return 0;
+    n = out;
+  }
+  return 0;
+}
 // THE LINE PLAYED FROM THE ROOT as the beam steps it -- each swap one the board has there, its walk one the window pays for, its step
 // held to the list, the first never the swap back: the node it ends on and the actions it walks (*acts), or -1.
 static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, int32_t *acts, int32_t baseCombo, int32_t baseChain) {
@@ -84,6 +96,7 @@ static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, 
     if (!liveNode(x, out) || stepOut(x, out)) return -1;
     if (i == 0) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(seq[0]), CC(seq[0]), NODE(x, out)->brk > stillAt(still, NODE(x, out)->t) ? 2 : st.cleared > 0)) return -1; }
     if (i == 0 && firstRise(x, root, CR(seq[0]), CC(seq[0]))) return -1;
+    if (i >= 1 && CR(seq[i]) <= RISE_ROWS && firstRise(x, n, CR(seq[i]), CC(seq[i]))) return -1;
     { int32_t was = owed; owed = owedAfter(x, still, out, owed, baseCombo, baseChain); if ((owed || was) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) return -1; }
     *acts += a; n = out;
   }
@@ -205,6 +218,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, &still, sn, top[i].three, baseCombo, baseChain) : top[i].three;
         if (!fin && top[i].three && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE) fin = 1;
         if (fin) continue; }
+      if (riseLaterOf(x, root, top[i].seq, top[i].nseq)) continue;
       altKeep(pool, &npool, &top[i]);
       Outlived *o = top[i].acts <= keep ? &best : &over;
       if (!o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts)) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
