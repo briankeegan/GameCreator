@@ -1125,8 +1125,9 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
   *lxo = lx; *lyo = ly;
 }
 // (the line in progress c kept over n: neither living by its own judging, n not lost a break's time later, not breaking more garbage with
-// the window holding two breaks' walks, not meeting an earlier entry of the mode's list; c not lost within a break's time, wasting no three,
-// nor, beside the hold, walking the window below its reserve: there the hold collects the moves)
+// the window holding two breaks' walks, not meeting an earlier entry of the mode's list; c not lost before its own last swap is pressed
+// (a break's time at most), wasting no three, nor, beside the hold, walking the window below its reserve: there the hold collects the
+// moves. Near the loss too: a line half pressed, put down for one lost a few frames later, is its walk and the window thrown away)
 static int carriedKept(const Judge *c, const Judge *n) {
   double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
@@ -1137,7 +1138,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
+         !(n->hold && spendsReserve(c) && !sooner) && dc >= (c->apDone >= 0 ? imin(rankSave, c->apDone + 1) : rankSave) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
