@@ -68,20 +68,6 @@ static int riseLaterOf(Ctx *x, int root, const int32_t *seq, int nseq) {
   }
   return 0;
 }
-// (A SAVE THE DECISION WOULD DROP AS A THREE WASTED IS NO SAVE: the line judged as the decision judges the survival line -- pressed
-// straight through, its walks waiting for the window under garbage, re-judged settled where a swap is not there while the board moves
-// (rank.c judgeCand) -- and its threes held to the decision's test (rank.c wastesThree: a three not followed through, a three left for
-// the rise). Dropped here, the beam searches on for a line that wastes none. A line the judge cannot play out, or not in the time, is
-// left to the decision)
-static int outWastes(const Question *q, const int32_t *seq, int nseq) {
-  JudgeOpts jo = { 0, q->tight, NOT_ASKED, 0, 0, -1, 0, 0 };
-  jo.winWait = decF.under;
-  Judged j;
-  judge(q, seq, nseq, &jo, &j);
-  if (!j.dead && !j.late && j.cut >= 0 && j.cutWhy == 2) { jo.settled = 1; judge(q, seq, nseq, &jo, &j); }
-  if (j.dead || j.late || j.cut >= 0) return 0;
-  return j.threes > j.threesThrough || j.riseMade;
-}
 // THE LINE PLAYED FROM THE ROOT as the beam steps it -- each swap one the board has there, its walk one the window pays for, its step
 // held to the list, the first never the swap back: the node it ends on and the actions it walks (*acts), or -1.
 static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, int32_t *acts) {
@@ -107,7 +93,7 @@ static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, 
 // NO SWAP THE BOARD LIVES AS LONG WITHOUT (the owner: no walk far away that does nothing): the answer's swaps left out one at a time,
 // the one whose leaving saves the cursor the most actions first -- the line played again without it, and kept so where its board, left
 // alone, is lost no sooner and it walks fewer actions; each swap asked once, while the search's time lasts.
-static void outLean(const Question *q, Ctx *x, int root, BS *still, Outlived *o, int32_t to, int32_t rest, double until) {
+static void outLean(Ctx *x, int root, BS *still, Outlived *o, int32_t to, int32_t rest, double until) {
   int32_t asked[OUT_SEQ] = { 0 };
   const Board *rb = ensureBoard(x, root);
   while (rb && o->set && o->nseq > 1 && nowMs() < until) {
@@ -126,7 +112,6 @@ static void outLean(const Question *q, Ctx *x, int root, BS *still, Outlived *o,
     int32_t lost = lostAlone(x, end, imax(to, NODE(x, end)->t + rest));
     if (lost == NOT_ASKED || (lost != FOREVER && (o->lostAt == FOREVER || lost < o->lostAt))) continue;
     if (lost == FOREVER && !outFree && !lineFits(cut, n, 0)) continue;
-    if (outWastes(q, cut, n)) continue;
     for (int k = best; k < n; k++) { o->seq[k] = cut[k]; asked[k] = asked[k + 1]; }
     o->nseq = n; o->acts = acts; o->lostAt = lost;
   }
@@ -210,11 +195,10 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       if (riseLaterOf(x, root, top[i].seq, top[i].nseq)) continue;
       Outlived *o = top[i].acts <= keep ? &best : &over;
       int better = !o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts);
-      if (better && outWastes(q, top[i].seq, top[i].nseq)) continue;
       altKeep(pool, &npool, &top[i]);
       if (better) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
-    if (best.set && best.lostAt == FOREVER) { outLean(q, x, root, &still, &best, to, rest, t0 + ms); altsOn(&best, pool, npool); return best; }
+    if (best.set && best.lostAt == FOREVER) { outLean(x, root, &still, &best, to, rest, t0 + ms); altsOn(&best, pool, npool); return best; }
     for (int i = 0; i < nkeep; i++) { idx[i] = i; kl[i] = top[i].lost; }
     sortByKeyDesc(idx, nkeep, kl, tmpI);
     nlev = imin(nkeep, width);
@@ -222,7 +206,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
     perStep = nsteps ? (nowMs() - tl) / nsteps : 0;
   }
   if (over.set && (!best.set || (over.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && over.lostAt > best.lostAt + OUT_LATER))) best = over;
-  outLean(q, x, root, &still, &best, to, rest, t0 + ms);
+  outLean(x, root, &still, &best, to, rest, t0 + ms);
   altsOn(&best, pool, npool);
   return best;
 }
