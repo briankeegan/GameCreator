@@ -251,16 +251,34 @@ static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*l
   }
   return ac >= 2 && gc < ac && (anyChain || (!(g->unseenBreaks > a->unseenBreaks) && garbageCells(g) >= garbageCells(a) && ownChainAsked(ac)));
 }
+// (the garbage on its way landed on both boards as the look runs, a frame at a time, as the search's frames land it (search.h runFrame)
+// and the press guard's look does (front.c guardLand))
+static LOCAL Arr jlArrG[MAXARR], jlArrA[MAXARR];
+static LOCAL int32_t jlNG, jlNA, jlF;
+static void jlLandOne(Board *b, Arr *arr, int32_t *narr) {
+  int k = 0, first = 0x7fffffff;
+  for (int i = 0; i < *narr; i++) if ((arr[i].isMetal & 2) && arr[i].at <= jlF && arr[i].at < first) first = arr[i].at;
+  int open = first != 0x7fffffff && b->ninc < CAPPED_AT;
+  for (int i = 0; i < *narr; i++) {
+    if (arr[i].at <= jlF && (!(arr[i].isMetal & 2) || (open && arr[i].at == first))) pushArrival(b, &arr[i]);
+    else arr[k++] = arr[i];
+  }
+  *narr = k;
+}
+static void judgeLand(Board *g, Board *a) { jlF++; jlLandOne(g, jlArrG, &jlNG); jlLandOne(a, jlArrA, &jlNA); }
 // THE FIRST SWAP'S OWN CLEAR (the line's wasted three, as the game makes it): the board the swap is pressed on beside the board left
-// alone as long, by the one test
+// alone as long, by the one test, the garbage on its way landing on each
 static int32_t firstThree(Ctx *x, int root, int mr, int mc) {
   int a = step(x, root, MK_SWAP, mr, mc, 0);
   if (!liveNode(x, a)) return 0;
   int al = NODE(x, a)->t > NODE(x, root)->t ? step(x, root, MK_LONG, 0, 0, NODE(x, a)->t - NODE(x, root)->t) : root;
   const Board *ba = ensureBoard(x, a), *bl = liveNode(x, al) ? ensureBoard(x, al) : 0;
   if (!ba || !bl) return 0;
+  jlNG = NODE(x, a)->narr; for (int i = 0; i < jlNG; i++) jlArrG[i] = NODE(x, a)->arr[i];
+  jlNA = NODE(x, al)->narr; for (int i = 0; i < jlNA; i++) jlArrA[i] = NODE(x, al)->arr[i];
+  jlF = 0;
   Board *g = nb_new(), *h = nb_new();
-  int w = g && h ? (cloneBoard(g, ba), cloneBoard(h, bl), wastedThree(g, h, 0)) : 0;
+  int w = g && h ? (cloneBoard(g, ba), cloneBoard(h, bl), wastedThree(g, h, judgeLand)) : 0;
   if (g) nb_free(g);
   if (h) nb_free(h);
   return w;
