@@ -87,6 +87,8 @@ typedef struct {
   int32_t spread;               // and how its colours are spread (spreadOf): the pairs a swap from a match less the pairs touching
   int32_t seams;                // and its crossed seams (seamsOf): the swaps on it that finish two colours at once
   int32_t fourNear;             // and the swaps to its nearest four with no three on the way (search/break.c clearNearLine; 99 none, -1 not known)
+  int32_t payFirst;             // the frame from the root of the line's first break, chain or combo of four of its own (-1 none): the line in progress
+                                // owing a three is kept for it where its board stands a break's time past it (rank.c paysInTime)
   int32_t w3At, payAt, payWhy, w3Path;  // (the log's cw3=: its first three's frame from the root, the first break, chain or combo of four after a three,
                                 // why that paid nothing: 0 it paid, 1 the board's own, 2 past the follow's frames; -1 none -- and what counted the three: 1 a step's
                                 // clear, 2 a swap spoiling the board's own chain, 3 the first swap settled alone; 0 none)
@@ -589,7 +591,7 @@ static LOCAL int32_t winWaitOff, winWaitAgain;
 static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const JudgeOpts *o, Judged *j) {
   memset(j, 0, sizeof *j);
   winWaitAgain = 0;
-  j->w3At = -1; j->payAt = -1; j->payWhy = -1; j->w3Path = 0;
+  j->w3At = -1; j->payAt = -1; j->payWhy = -1; j->w3Path = 0; j->payFirst = -1;
   j->riseLater = 0;
   j->fourNear = -1; j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
   Ctx *x = judgeCtx = ctxOf(judgeCtx);
@@ -827,6 +829,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   j->threes = imax(0, threes - baseThrees);
   j->threesSettled = imin(j->threesSettled, j->threes);
   j->threesThrough = imin(followed, j->threes);
+  j->payFirst = payT >= 0 ? payT - NODE(x, root)->t : -1;
   // (and the first swap settled alone: a three it makes for nothing is wasted whatever the line does after -- a line pressed straight
   // through takes its first clear into a step its later chain is counted in, where the step's count does not see it)
   if (nseq > 0 && !j->threes) {

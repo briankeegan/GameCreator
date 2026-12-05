@@ -41,6 +41,7 @@ typedef struct {
   int32_t raiseWait;           // a raise held from this many frames after `at`, the first the stack takes one (0: from `at`)
   int32_t handAt[MAXLINE];     // the frame each swap handed on was judged pressed from (0: as soon as the one before is done)
   int32_t empty;               // a hold the clock left no time to judge anything for
+  int32_t commitVoid;          // the line in progress judged lost before its payoff (decide.c unpaidCarry): the commitment to it ends
   int32_t wastes;              // the line's threes: 1 a three for nothing kept by the order as the board's save, 2 threes on its way to the garbage it breaks or its own chain (answer.c)
   int32_t play;                // the kind of line played (facts.c PLAY_NAME; -2 the raise)
   int32_t ended;               // what ended the line in progress before it (front.c lineEnds; answer.c)
@@ -151,7 +152,7 @@ static struct {
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
-  int32_t commitLine, commitUntil, committed;   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
+  int32_t commitLine, commitUntil, committed, commitVoided;   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
   int32_t noKeyClear;   // (frames of them its next swap's panels were in a clear: CLEAR_WAIT)
   int32_t refWhy[5];   // (swaps the guard refused, by why: 0 the rise's three or a chain spoiled, 1 its time ran out, 2 beside garbage it broke none, 3 nothing beside it)
@@ -660,9 +661,15 @@ static void take(void) {
     int committedOn = F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1);
     // (passed over, it moves nothing: the line's next swap is keyed from the frame the judge pressed it from, never the answer's -- a
     // frame late is a panel its own three has locked)
-    if (committedOn && F.lineN > 0) {
+    // (save where the decision judged that line lost before its payoff: a commitment the board does not live to see paid pays nothing --
+    // the answer is taken)
+    if (committedOn && F.lineN > 0 && !a.commitVoid) {
       F.committed++;
       continue;
+    }
+    if (committedOn && a.commitVoid) {
+      F.commitVoided++; F.commitUntil = 0; committedOn = 0;
+      if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
     }
     if (F.commitUntil && (!committedOn || !F.lineN)) F.commitUntil = 0;
     // (THE MOVE IN HAND: a hold the clock left no time to judge for is no answer -- the line already in hand, or else the last answer's

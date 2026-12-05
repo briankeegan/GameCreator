@@ -421,6 +421,7 @@ typedef struct {
   int32_t wastes;   // 2: the line played makes threes it follows through itself, a later step breaking garbage or making a chain (judge.c
                     // threesThrough) -- the press guard lets them through, and the count waits for the line as for any three
   int32_t empty;                 // a hold the clock left no time to judge anything for (the frame loop plays the move in hand)
+  int32_t commitVoid;            // the line in progress judged lost before its payoff (decide.c unpaidCarry): the frame loop's commitment to it ends
   int32_t nalt, alt[MAXLINE];    // the move in hand: the best line that lives and is no hold, a ready one first
   int32_t aim;                   // a hold's: the first swap of the best line that is no hold -- the frame loop walks the cursor there (0: none)
   int32_t play, combo, chain, chainAll, broke, cleared, done, fire, nseq, seq[MAXLINE], rule, nlive, ncands;
@@ -611,6 +612,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     int paid = L && L->o.j.threes > 0 && (L->o.j.threesThrough >= L->o.j.threes ||
                (L->carried && carryOwed && (L->apBroke > 0 || L->apChain >= 2 || L->apCombo >= 4) && L->o.j.done >= 0 && L->o.j.done <= 300));
     A->wastes = !L || R.up ? 0 : paid ? 2 : 0; }
+  A->commitVoid = carryUnpaid;
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
@@ -734,6 +736,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   L_s(" ats="); if (P.line && P.line->apNats) { for (int i = 0; i < P.line->apNats; i++) { if (i) L_s("/"); L_i(P.line->apAts[i]); } } else L_s("-");
   if (P.line && P.line->o.j.nats) { L_s(" pt="); for (int i = 0; i < P.line->o.j.nats; i++) { if (i) L_s("/"); L_i(P.line->o.j.pressT[i]); } }   // (the frame the judge pressed each swap on)
   if (P.line && P.line->apPlayed && P.line->apNats) { L_s(" rz="); for (int i = 0; i < P.line->apNats && i < MAXLINE; i++) { if (i) L_s("/"); L_i(P.line->o.j.risen[i]); } L_s(" cstep="); L_i(P.line->o.j.clearStep); L_s(" tb="); L_i(P.line->o.j.tightBits); L_s(" allow0="); L_i(pressAllowance); }
+  if (carryUnpaid) L_s(" cvoid=1");
   L_s(" swaps="); L_i(P.line ? P.line->k.nseq : 0);
   if (P.line && P.line->k.nseq > 0) { L_s(" seq="); for (int q = 0; q < P.line->k.nseq; q++) { if (q) L_s(";"); L_mv(P.line->k.seq[q]); } }   // (the line played, every swap: whether the next decision carries it on)
   // (SEVERAL IDEAS AT ONCE: the blocks the line played throws, every attack its own; the ideas the board it leaves holds, where a key

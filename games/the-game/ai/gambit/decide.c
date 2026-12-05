@@ -27,6 +27,10 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
+// (THE LINE IN PROGRESS THAT DOES NOT PAY IN TIME: judged, its first break, chain or combo of four of its own not a break's time before its
+// board is lost (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer
+// is taken over it)
+static int32_t carryUnpaid;
 static int32_t carryJudgeDrop = -1;   // (and for 19, why the judging dropped it: rank.c DROP_*, -1 none said)
 static int32_t rescues; static int32_t rescueOn;   // (decisions whose lines were all judged again past the clock: ranked, nothing judged in time)   // (the mode a named opener gives way to at the top-out; -1: none)
 
@@ -951,11 +955,12 @@ static int ranked(const Read *R, const Found *S) {
   // has its time -- judged after them it was let go unread hundreds of times a run, the move's own frame reached before its judge pressed
   // a swap. Its judging runs to the host's hard stop (clockFrameOut) all the same)
   static Judge carryPre; Cand ckPre; int ccPre = 0, cwaitPre = 0, carryPreOk = 0;
-  carryNone = 21; carryJudgeDrop = -1; carryShort = 0;
+  carryNone = 21; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0;
   rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; } }
     clockDue = pd; clockShare = ps; }
+  carryUnpaid = ccPre && carryPreOk && !paysInTime(&carryPre);
   enOn = 0;
   if (ccPre && cwaitPre && ckPre.nseq > 0) { enR = CR(ckPre.seq[0]); enC = CC(ckPre.seq[0]); enOn = 1; }
   else if (decF.under) {
