@@ -203,7 +203,7 @@ ways: a tool not listed, or a path listed that doesn't exist.
   `node -e "require('.../train.js')"` STARTS A RUN. To answer "is anything
   training", look at Actions, not at `ps`.
 - **Every lost game is replayed from just before it died, before any fix and after it -- on `gambit-breakpoint.yml`, never in this
-  sandbox** (`.claude/hooks/guard-games-on-actions.sh` refuses `breakpoint.sh` here). `eval/breakpoints/from_run.sh RUN BUILD` makes a
+  sandbox** (`plans/gambit-goal.md`: everything runs on GitHub Actions; `.claude/hooks/guard-games-on-actions.sh` refuses `breakpoint.sh`). `eval/breakpoints/from_run.sh RUN BUILD` makes a
   case of each game the run lost (or `make_case.py` for a live game's page); the workflow's `find` gives the latest takeover the losing
   build dies from, and `builds` plays the losing build against the fix from there. Gambit thinks on work, not time (`fixed`, units a
   ms; a runner's is 1465): the same moves every run on a runner. A case's verdict is its survival across rates -- `fixed` takes a list,
