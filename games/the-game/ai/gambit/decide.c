@@ -1083,7 +1083,7 @@ static int ranked(const Read *R, const Found *S) {
   int svDone = __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE);
   if (!(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
     surviveAsked = 1;
-    Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, 30);
+    Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, OUT_WIDTH);
     offered[PLAY_SURVIVE] = sv.set && sv.nseq ? 1 : 0;
     Cand sk;
     // (judged to the host's hard stop, as the line in progress is: it comes after every line proposed, and dying is not an option)

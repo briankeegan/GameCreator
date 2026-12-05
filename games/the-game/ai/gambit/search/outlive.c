@@ -7,6 +7,7 @@
 #define OUT_SEQ 16
 #define OUT_DEPTH 16   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
                        // while the time it takes is left -- and a board with time to spare is searched further: OUT_SEQ holds the line)
+#define OUT_WIDTH 60   // (the survival beam's width at its first pass, doubled while no line lives and time is left: outliveSave)
 typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three; } OItem;   // acts: the cursor's actions for its swaps, from the root's cursor; three: the frame (plus one) of a three of the line no later step has paid off yet, 0 none
 #define OUT_ALTS 2
 #define OUT_POOL 8
