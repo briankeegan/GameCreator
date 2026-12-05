@@ -728,8 +728,14 @@ static int allowAtLanding(int walk) {
   { int32_t q = holdQueueAt(); if (q != NOT_ASKED && q >= 0 && q < t) t = q; }
   return allowLeftAt(t, walk);
 }
+// (under garbage, at the frame the board is at rest -- and never later than the last frame a break can begin before the hold's own board
+// is lost: a break's time before it. A window counted at rest on a board lost first is a window no break is pressed from)
 static int allowAtNeed(int walk) {
-  if (decF.under) return allowLeftAt(waitOf(), walk);
+  if (decF.under) {
+    int32_t t = waitOf();
+    if (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && rankHoldOwn < 1e299) t = imin(t, imax(0, (int32_t)rankHoldOwn - rankSave));
+    return allowLeftAt(t, walk);
+  }
   return allowAtLanding(walk);
 }
 // (GARBAGE ON ITS WAY: shown in the telegraph, or past it and queued on the board -- a one-row block waits there for the board's
