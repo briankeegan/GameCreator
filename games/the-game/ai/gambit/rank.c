@@ -1140,8 +1140,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
   // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
-  // garbage with the window holding two breaks' walks, or meets an earlier entry of the mode's list. Not a line in progress lost within a break's time, nor one that wastes a three,
-  // nor, beside the hold, one that walks the window below its reserve: there the hold collects the moves
+  // garbage with the window holding two breaks' walks, or meets an earlier entry of the mode's list. Not a line in progress lost within a break's time, nor one that wastes a three:
+  // its walk was held to the window's reserve when it was begun, and the hold does not take it over halfway for the moves it has left
   if (x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *n = c == x ? y : x;
     double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
@@ -1150,7 +1150,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
     int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
     if (!c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-        !(n->hold && spendsReserve(c)) && dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave)
+        dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave)
       return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
