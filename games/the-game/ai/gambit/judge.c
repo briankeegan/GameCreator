@@ -54,8 +54,8 @@ typedef struct {
                                 // NOT_ASKED where none waits behind the board's own motion, or it drops none before the line's loss
   int32_t dead, deadAt, done, fire, nats, ats[MAXLINE];
   int32_t pressT[MAXLINE];   // (the frame each swap of ats is pressed on, as the judge pressed it: the log's pt=)
-  int32_t riseMade;          // the first swap -- or the second (riseLater) --, its panels let settle, leaves a column over the rising row a three the rise makes, which the board left alone does not (front.c wastedSwap's own test)
-  int32_t riseLater;         // the second swap does (1; 0 none): tested where its row is within RISE_ROWS of the rising row
+  int32_t riseMade;          // the first swap -- or a later one (riseLater) --, its panels let settle, leaves a column over the rising row a three the rise makes, which the board left alone does not (front.c wastedSwap's own test)
+  int32_t riseLater;         // the first later swap that does (its place; 0 none): tested where its row is within RISE_ROWS of the rising row
   int32_t risen[MAXLINE];         // the rows the stack has risen, from the root, by the frame each swap is pressed: its row less this is its row on the root's board
   int32_t clearStep;              // the first step of the line after which something clears, -1 none (the log's cstep=)
   int64_t tightBits;             // the swaps pressed tight -- the input window short: their walks held (the log's tb=)
@@ -740,9 +740,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       n = from; KB(n);
       if (k == 0 && liveNode(x, from)) firstFrom = from;
       // (THE NEXT SWAP THAT LEAVES THE RISE A THREE: the press guard refuses it when it comes to be pressed (front.c wastedSwap), and the
-      // line breaks off there -- so the second swap is tested as the first is, where the rise can reach it: it is the next decision's
+      // line breaks off there -- so every later swap is tested as the first is, where the rise can reach it: each is a later decision's
       // first, and a line is figured out before it is begun)
-      if (k == 1 && mr <= RISE_ROWS && liveNode(x, from) && firstRise(x, from, mr, mc)) j->riseLater = k;
+      if (k >= 1 && !j->riseLater && mr <= RISE_ROWS && liveNode(x, from) && firstRise(x, from, mr, mc)) j->riseLater = k;
       { const Board *bf = ensureBoard(x, n);
         if (bf && mr >= 0 && mr < bf->nrows && mc >= 1 && mc + 1 <= W) {
           int32_t a = bf->p[mr][mc].f[ID], b = bf->p[mr][mc + 1].f[ID];
