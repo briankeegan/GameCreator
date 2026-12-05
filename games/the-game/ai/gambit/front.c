@@ -1414,10 +1414,15 @@ static void afterFrame(int32_t bits) {
   // (the board predicted lost by then: asked a reaction before the last frame it is still alive, or as soon as an answer can be had
   // when that is later -- never for the last frame itself, where no swap pressed comes down before the board is lost)
   // (each frame asked so once: the loss and the reaction before it stay where they are frame after frame, and a frame asked again is the
-  // line in hand replanned from it -- the line put down halfway, and the next answer's time spent on a frame already answered)
+  // line in hand replanned from it -- the line put down halfway, and the next answer's time spent on a frame already answered. Asked, its
+  // answer's keys still to press are pressed out, nothing asked meanwhile; with none, asked at once below)
   if (ok && F.pr->gameOverClock > 0) {
     int32_t alive = F.pr->gameOverClock - 1, want = imin(alive - 1, imax(now + soon(), alive - F.reaction));
-    if (want <= F.soonerLast) want = F.soonerLast + 1;
+    if (want <= F.soonerLast) {
+      int planned = 0; for (int32_t t = now + 1; t <= F.soonerLast + F.reaction && !planned; t++) { Planned *p = planOf(t); planned = p && p->bits; }
+      if (planned) return;
+      want = 0;
+    }
     ok = want > now + 1 && want < alive && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0;
     if (ok) { at = want; F.soonerLast = want; }
   }
@@ -1430,7 +1435,7 @@ static void afterFrame(int32_t bits) {
     int32_t lh, ls, act = 2 * F.reaction;
     if (look && predict(next, at + act, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, look, &lh, &ls) && look->gameOverClock > 0) {
       int32_t alive = look->gameOverClock - 1, want = imax(now + soon(), alive - act);
-      if (want <= F.soonerLast) want = F.soonerLast + 1;
+      if (want <= F.soonerLast) want = at;   // (asked so once: the frame the answer was asked for stands)
       if (want < at && want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0) { at = want; F.soonerLast = want; F.st.askedSooner++; }
       else predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
     }
