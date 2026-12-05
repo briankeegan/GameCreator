@@ -152,7 +152,7 @@ static struct {
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
-  int32_t commitLine, commitUntil, committed, commitVoided;   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
+  int32_t commitLine, commitUntil, committed, commitVoided, commitLet;   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
   int32_t noKeyClear;   // (frames of them its next swap's panels were in a clear: CLEAR_WAIT)
   int32_t refWhy[5];   // (swaps the guard refused, by why: 0 the rise's three or a chain spoiled, 1 its time ran out, 2 beside garbage it broke none, 3 nothing beside it)
@@ -435,6 +435,9 @@ static int predict(const Board *b, int32_t at, int32_t holdLeft, int32_t holdSta
 // ---------------------------------------------------------------- the keys
 // One decision from a board as keys: the search's own walk, swap and wait (search.h advance), every frame it plays.
 static Ctx *keyCtx;
+// (THE LINE IN HAND KEYED ON ITS JUDGED FRAME: follow() keys the line's next swap from the frame the judge pressed it from -- the judge's
+// step waited for its pair as long as it held, so the keys may too)
+static int keyWaitAny;
 static int keysOf(const Board *b, int32_t holdLeft, int32_t holdStarted, const Arrival *arr, int32_t narr, int kind, int mr, int mc, Keys *k) {
   keyCtx = ctxOf(keyCtx);
   Question q; memset(&q, 0, sizeof q);
@@ -450,7 +453,7 @@ static int keysOf(const Board *b, int32_t holdLeft, int32_t holdStarted, const A
   int32_t waited = from >= 0 ? NODE(keyCtx, from)->t - NODE(keyCtx, root)->t : 0;
   tape = 0;
   ns_reset(keyCtx);
-  if (r == STEP_NULL || r == STEP_ERR || from < 0 || waited > F.reaction) return 0;
+  if (r == STEP_NULL || r == STEP_ERR || from < 0 || (waited > F.reaction && !keyWaitAny)) return 0;
   k->n = tapeN; k->held = 0;
   for (int i = 0; i < tapeN; i++) { k->ins[i] = buf[3 * i]; k->hl[i] = buf[3 * i + 1]; k->hs[i] = buf[3 * i + 2]; }
   return 1;
@@ -663,7 +666,7 @@ static void take(void) {
     // frame late is a panel its own three has locked)
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
-    int owesMade = 0; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
+    int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
     if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
@@ -749,7 +752,7 @@ static void take(void) {
     // (a line making a set-up three its own swaps pay off is committed to from the answer taken -- answers are taken ahead of the frames
     // they press from, so the next is in hand before the three is made: COMMIT_AHEAD frames to its last swap, COMMIT_FOR once the guard
     // lets the three through (wastedSwap))
-    if (a.kind == 1 && a.wastes == 2 && a.nhand > 0 && !(F.commitUntil > F.now && sameLine(F.commitLine + 1, a.id + 1))) { F.commitLine = a.id; F.commitUntil = at + k.n + COMMIT_AHEAD; }
+    if (a.kind == 1 && a.wastes == 2 && a.nhand > 0 && !(F.commitUntil > F.now && sameLine(F.commitLine + 1, a.id + 1))) { F.commitLine = a.id; F.commitUntil = at + k.n + COMMIT_AHEAD; F.commitLet = 0; }
   }
 }
 // The frame the line's next swap is pressed from: where the plan ends, or later when it was judged pressed later.
@@ -825,7 +828,10 @@ static int follow(void) {
   if (!predict(F.expect, due, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs)) return lineDropped(due, "no board predicted", END_NOBOARD);
   // (A LINE OWING ITS THREE WAITS FOR ITS NEXT SWAP: panels a moment from pressable -- landing, swapping -- are pressed a frame or a few
   // later rather than the line, and the three it was made for, dropped)
-  if (!keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k)) {
+  keyWaitAny = F.lineAt[0] > 0 && due <= F.lineAt[0];
+  int keyed = keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k);
+  keyWaitAny = 0;
+  if (!keyed) {
     int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = F.haveLineOf && sameLine(F.w3[i].lid, F.lineOfId + 1);
     // (a pair in a clear -- the line's own three, flashing -- is pressable once it pops: waited for, CLEAR_WAIT at most)
     int clearing = owes && pairClearing(F.pr, CR(mv), CC(mv));
@@ -1287,7 +1293,7 @@ static int frontFrame(void) {
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
     // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
     // committed to, and the count waits for the line as for any three)
-    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
+    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     guardUntil = 0;
     // (EVERY SWAP PRESSED, one short line each (GAMBITP): the frame, the answer's line it is of and its place there, the question it came
     // of, and whether the guard found a three in it -- set against the decision that judged it and the frame the board was lost)
