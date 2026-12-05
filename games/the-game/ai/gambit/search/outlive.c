@@ -15,6 +15,7 @@ typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three
 typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts, nalt, altN[OUT_ALTS], alt[OUT_ALTS][OUT_SEQ], altLost[OUT_ALTS]; } Outlived;
 static LOCAL int outFree;   // (the save pass: steps not held to the list -- outliveSave)
 static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
+static LOCAL int32_t outListCut;   // (the steps and lines the list took out of this pass: none, and the save pass searches the same tree -- outliveSaveAt)
 // (A THREE THE LINE PAYS OFF -- the owner: a three that breaks garbage or sets up a chain is not wasted: a step's clear of three that breaks
 // nothing and is no link (judge.c threesOf) is carried as owed until a later step of the line breaks garbage standing still would not have
 // broken by its frame (search/break.c stillAt), makes a chain or a combo of four or more longer or bigger than the board's own clears under
@@ -153,6 +154,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   static LOCAL OAlt pool[OUT_POOL]; int npool = 0;
   double t0 = nowMs(), perStep = 0;
   Ctx *x = outCtx = ctxOf(outCtx);
+  outListCut = 0;
   int root = rootOf(x, q);
   if (root < 0) return best;
   BS still; memset(&still, 0, sizeof still); still.x = x; still.root = root;
@@ -193,7 +195,8 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       for (int b = bAt[i], j = 0; b < bAt[i + 1] && nk < PLAN_KIDS; b++, j++) {
         ms1[j] = bMv[b];
         int out = stepTake(x, b, level[i].n, MK_SWAP, bMv[b]);
-        if (!liveNode(x, out) || stepOut(x, out)) continue;
+        if (!liveNode(x, out)) continue;
+        if (stepOut(x, out)) { outListCut++; continue; }
         if (d == 1) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(ms1[j]), CC(ms1[j]), NODE(x, out)->brk > stillAt(&still, NODE(x, out)->t) ? 2 : st.cleared > 0)) continue; }
         // (a first swap that leaves a three for the rise to make is a three the judge counts the line's: judge.c firstRise, riseMade)
         if (d == 1 && firstRise(x, root, CR(ms1[j]), CC(ms1[j]))) continue;
@@ -226,7 +229,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       // (once a line within the reserve lives, only one that walks fewer actions is asked: of the lines that live, the one that walks least)
       if (best.set && best.lostAt == FOREVER && top[i].acts >= best.acts) continue;
       top[i].lost = lostAlone(x, top[i].n, imax(to, NODE(x, top[i].n)->t + rest));
-      if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; continue; }
+      if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; outListCut++; continue; }
       // (owing a three: carried in the beam for the step that pays it, never the answer -- the line's to its settle: the clears its last swaps
       // leave falling are its own, so a three among them unpaid is owed, and a chain or combo of its own there pays one, within
       // THREE_TIMELINE of the root -- as the judge counts a line, judge.c)
@@ -262,6 +265,8 @@ static Outlived outliveSaveAt(const Question *q, int32_t to, int32_t rest, doubl
   double t0 = nowMs();
   Outlived best = outlive(q, to, rest, ms, depth, width);
   if (best.set && best.lostAt == FOREVER) return best;
+  // (a pass the list took nothing out of has searched the tree the save pass would: asked again, it finds the same lines in less time)
+  if (!outListCut) return best;
   double left = ms - (nowMs() - t0);
   if (left < 1) return best;
   outFree = 1;
