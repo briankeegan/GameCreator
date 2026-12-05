@@ -1282,6 +1282,9 @@ static int frontFrame(void) {
     // committed to, and the count waits for the line as for any three)
     if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || planFollows(t, bits))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
     guardUntil = 0;
+    // (EVERY SWAP PRESSED, one short line each (GAMBITP): the frame, the answer's line it is of and its place there, the question it came
+    // of, and whether the guard found a three in it -- set against the decision that judged it and the frame the board was lost)
+    { char l[96]; snprintf(l, sizeof l, "GAMBITP %d %d %d %d %d", now, lid, idx, p ? p->asked : -1, wasted ? 1 : guard); flog(l); }
   }
   // (held, not refused, where the three is beside garbage still falling or landing: pressed once the garbage rests it breaks it -- the
   // judge's line, pressed a few frames later, its next swaps after it)
