@@ -1045,11 +1045,12 @@ static int outlives(const Judge *o, const Judge *c) {
   return dn >= 0 && dn < 1e299 && dn - dc >= rankSave;
 }
 // (THE LINE IN PROGRESS PLAYED OUT ON A CALM BOARD -- the owner: no changing minds, no wasted moves: no garbage on the board and none on
-// its way, nothing can land that the judge has not seen, so a line in progress lost past the horizon that still stands NEAR_LOSS breaks'
-// time is finished before the line that lives beside it is begun: the board has that line's time once this one is done, and every
-// swap pressed of a line put down is the window spent for nothing)
+// its way, nothing can land that the judge has not seen, so a line in progress whose board stands a break's time past its own last swap
+// (NEAR_LOSS breaks' time at most) is finished before the line that lives beside it is begun: the board has that line's time once this
+// one is done, and every swap pressed of a line put down is the window spent for nothing)
 static int calmKept(const Judge *c, const Judge *o) {
-  return !decF.under && !garbageComing() && c->carried && !c->hold && !c->o.dead && o->o.lives && diesAt(c) >= NEAR_LOSS * rankSave && diesAt(c) < 1e299;
+  double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave;
+  return !decF.under && !garbageComing() && c->carried && !c->hold && !c->o.dead && o->o.lives && diesAt(c) >= need && diesAt(c) < 1e299;
 }
 // THE SURVIVAL CREDIT of two lines, each beside the other: lives, or counted as living (the horizon, the finish's safe board), and
 // where it is taken back -- compareJudged's first step, and the log's cr=
@@ -1196,6 +1197,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int bought = decF.under && l->o.lives && !l->hold && !(l->apBroke > 0) && l->spends && !o->hold && !o->o.dead && o->apBroke > 0 &&
                  diesAt(o) >= NEAR_LOSS * rankSave && diesAt(o) < 1e299;
     if (bought) return (cmpKey = __LINE__, (lx ? 1 : -1));
+    // (NOR THE LINE IN PROGRESS ON A CALM BOARD (calmKept): played out before the line that lives is begun)
+    if (calmKept(o, l)) return (cmpKey = __LINE__, (lx ? 1 : -1));
     // (NOR THE BREAK IN PROGRESS PUT DOWN FOR A LINE THAT BREAKS NOTHING: under garbage, the line in progress that still breaks garbage and
     // keeps the board two breaks' time goes on before a new line that lives breaking none -- its swaps pressed are the way to the break, a
     // life that breaks nothing is the garbage left where it lies; r3821, 906: a 6 pressed to let the slab down, its last swap breaking 17
