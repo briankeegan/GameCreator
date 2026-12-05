@@ -19,8 +19,9 @@ static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
 static int32_t owedAfter(Ctx *x, BS *still, int out, int32_t owed, int32_t baseCombo, int32_t baseChain) {
   Stats st; if (!statsOf(x, out, &st)) return owed;
   int big = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) big = 1;
-  if ((st.broke > 0 && NODE(x, out)->brk > stillAt(still, NODE(x, out)->t)) || big || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) return 0;
-  if (threesOf(&st) > 0 && !owed) return NODE(x, out)->t + 1;
+  // (a step pays what was owed before it, never its own three: the judge credits a three's follow-through from a later step, judge.c)
+  if ((st.broke > 0 && NODE(x, out)->brk > stillAt(still, NODE(x, out)->t)) || big || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) owed = 0;
+  if (threesOf(&st) > 0 && !owed) owed = NODE(x, out)->t + 1;
   return owed;
 }
 static LOCAL Ctx *outCtx;   // (each thread its own: the survival search runs on a worker beside the decision -- answer.c)
@@ -161,7 +162,13 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       if (best.set && best.lostAt == FOREVER && top[i].acts >= best.acts) continue;
       top[i].lost = lostAlone(x, top[i].n, imax(to, NODE(x, top[i].n)->t + rest));
       if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; continue; }
-      if (top[i].three) continue;   // (owing a three: carried in the beam for the step that pays it, never the answer)
+      // (owing a three: carried in the beam for the step that pays it, never the answer -- the line's to its settle: the clears its last swaps
+      // leave falling are its own, so a three among them unpaid is owed, and a chain or combo of its own there pays one, within
+      // THREE_TIMELINE of the root -- as the judge counts a line, judge.c)
+      { int sn = settleOf(x, top[i].n);
+        int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, &still, sn, top[i].three, baseCombo, baseChain) : top[i].three;
+        if (!fin && top[i].three && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE) fin = 1;
+        if (fin) continue; }
       Outlived *o = top[i].acts <= keep ? &best : &over;
       if (!o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts)) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
