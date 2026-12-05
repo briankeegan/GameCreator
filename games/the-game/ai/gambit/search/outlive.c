@@ -13,7 +13,8 @@ static LOCAL int outFree;   // (the save pass: steps not held to the list -- out
 static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
 // (A THREE THE LINE PAYS OFF -- the owner: a three that breaks garbage or sets up a chain is not wasted: a step's clear of three that breaks
 // nothing and is no link (judge.c threesOf) is carried as owed until a later step of the line breaks garbage, makes a chain or a combo
-// of four or more; owed past THREE_FOLLOW frames the line is no line, and a line ending owed is no answer)
+// of four or more; owed or paid past THREE_TIMELINE frames of the root the line is no line -- the judge's payoff, judge.c -- and a line
+// ending owed is no answer)
 static int32_t owedAfter(Ctx *x, int out, int32_t owed) {
   Stats st; if (!statsOf(x, out, &st)) return owed;
   int big = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) big = 1;
@@ -127,7 +128,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         if (!liveNode(x, out) || stepOut(x, out)) continue;
         if (d == 1) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(ms1[j]), CC(ms1[j]), NODE(x, out)->brk > stillAt(&still, NODE(x, out)->t) ? 2 : st.cleared > 0)) continue; }
         int32_t owed = owedAfter(x, out, level[i].three);
-        if (owed && NODE(x, out)->t - (owed - 1) > THREE_FOLLOW) continue;
+        if ((owed || level[i].three) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) continue;
         Node *on = NODE(x, out);
         int dup = 0;
         for (int q2 = 0; q2 < nk && !dup; q2++) { Node *kn = NODE(x, kids[q2].n); dup = kn->hash == on->hash && kn->keyn == on->keyn && !memcmp(kn->key, on->key, sizeof(int32_t) * on->keyn); }
