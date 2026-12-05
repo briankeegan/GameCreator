@@ -283,7 +283,7 @@ static int32_t firstRise(Ctx *x, int root, int mr, int mc) {
     if (f >= RISE_LOOK && !hasActivePanels(g) && g->swappingCount == 0 && !hasActivePanels(h) && h->swappingCount == 0) break;
     run(g); if (h->gameOverClock <= 0) run(h);
   }
-  return g->gameOverClock <= 0 && riseThree(g) && !riseThree(h);
+  return riseThree(g) && !riseThree(h);   // (on a board that tops out in the look too: the press guard counts the column set up whatever comes)
 }
 // (a step's wasted threes, as the game's own count reads them (front.c countAttacks), a clear at a time: a clear of three that is no link
 // of a chain and has no garbage joined to it -- and no chain's link after it in the step, which its fall may have made)
@@ -722,7 +722,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // (THE NEXT SWAP THAT LEAVES THE RISE A THREE: the press guard refuses it when it comes to be pressed (front.c wastedSwap), and the
       // line breaks off there -- so the second swap is tested as the first is, where the rise can reach it: it is the next decision's
       // first, and a line is figured out before it is begun)
-      if (k == 1 && mr <= RISE_ROWS && liveNode(x, from) && !clockOut() && firstRise(x, from, mr, mc)) j->riseLater = k;
+      if (k == 1 && mr <= RISE_ROWS && liveNode(x, from) && firstRise(x, from, mr, mc)) j->riseLater = k;
       { const Board *bf = ensureBoard(x, n);
         if (bf && mr >= 0 && mr < bf->nrows && mc >= 1 && mc + 1 <= W) {
           int32_t a = bf->p[mr][mc].f[ID], b = bf->p[mr][mc + 1].f[ID];
@@ -837,7 +837,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     if (j->threes && (j->made.broke > 0 || j->made.chain >= 2 || j->made.combo >= 4) && payT >= 0 && payPressT - NODE(x, root)->t <= PLAN_LOOK &&
         payT - NODE(x, root)->t <= (o->inProgress ? THREE_FOLLOW : THREE_TIMELINE)) j->threesThrough = j->threes;
   }
-  j->riseMade = (nseq > 0 && !clockOut() ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0) || j->riseLater > 0;
+  j->riseMade = (nseq > 0 ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0) || j->riseLater > 0;   // (the clock out or not: the guard asks it of every press)
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
   Node *e = NODE(x, n);
   j->endNode = n;
