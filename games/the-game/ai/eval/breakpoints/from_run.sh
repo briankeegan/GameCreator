@@ -3,7 +3,7 @@
 #   ./from_run.sh RUN_NUMBER BUILD
 # For a gambit-24 run (its own games and any played again as "Gambit 28, a game for <run>"): each lost game's replay, uploaded beside
 # it (replay-N.json.gz, replay-N.env), fetched; a case made of it here (make_case.py --saved, named run<NUMBER>_<game>), its takeover
-# a second before the loss, and its rebuild checked against the replay. Its breakpoint -- the earliest takeover BUILD, the build the
+# a second before the loss. Nothing is played here: the rebuild and the breakpoint are a runner's. Its breakpoint -- the earliest takeover BUILD, the build the
 # run played, loses from -- is found on a runner: gambit-breakpoint.yml with `find` and `fixed`. Needs GITHUB_TOKEN with Actions read.
 set -uo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
@@ -35,7 +35,6 @@ for g in $lostGames; do
   if [ ! -f "$d/replay-1.json.gz" ]; then echo "$name: lost, no replay kept"; continue; fi
   python3 "$here/make_case.py" --saved "$d/replay-1.json.gz" "$name" -60 "$build" > /dev/null || continue
   lost=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$here/$name.json")
-  "$here/../../gambit/breakpoint.sh" check "$name" | grep -q matches || { echo "$name: the rebuild does not match its replay"; continue; }
   echo "$name: lost at $lost; taken over from $((lost - 60))"
   made=$((made + 1))
 done
