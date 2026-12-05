@@ -113,6 +113,10 @@ put('ans', '        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare =
     '        { void fixedSliceIn(void); fixedSliceIn(); }   // (breakpoint_tell.py)\n'
     '        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;', 'slice')
 put('nat', '  onGrant(0);', '  onGrant(fixedOn());', 'onGrant')
+# (on work the game waits for Gambit: the frames played back to back up to the takeover -- the rebuild, the watching -- are no burst a
+# decision allows for; counted, every decision for the input window after the takeover was cut THINK_FRAMES after it began, its searches
+# given nothing and its lines left unjudged)
+put('nat', '  __atomic_store_n(&gameBurst, worst, __ATOMIC_SEQ_CST);', '  __atomic_store_n(&gameBurst, fixedOn() ? 0 : worst, __ATOMIC_SEQ_CST);   // (breakpoint_tell.py)', 'gameBurst')
 # (the readiness handed out beside a decision searched to the decision's deadline: on the clock the next decision takes it back
 # (readyStop) about then; on work, waited for where it is handed out, with no deadline it would be searched whole)
 put('dec', '  readyJobWork = clockWork; readyJobEnd = 0;', '  readyJobWork = clockWork; readyJobEnd = 0;\n  { int fixedOnD(void); if (fixedOnD()) readyJobEnd = clockDue; }   // (breakpoint_tell.py)', 'readyJobEnd')
