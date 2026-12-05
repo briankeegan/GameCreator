@@ -3029,6 +3029,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   int32_t notBefore[MAXLINE]; for (int i = 0; i < nrest; i++) notBefore[i] = C->at[skip + i];
   jo.notBefore = notBefore; jo.nNotBefore = nrest;
   jo.winWait = C->broke > 0;   // (a break begun waits for the window: judge.c)
+  jo.inProgress = 1;   // (its threes' payoff timed from each three: judge.c inProgress)
   carryNBn = imin(nrest, 64); for (int i = 0; i < carryNBn; i++) carryNB[i] = notBefore[i];   // (and the line's ranking judged so: rank.c judgeCand)
   Judged j;
   judge(&decQ, rest, nrest, &jo, &j);
