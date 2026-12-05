@@ -1118,11 +1118,14 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
 static int carriedKept(const Judge *c, const Judge *n) {
   double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
-  int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met);
+  // (the mode's earlier entry, and the hold collecting moves, put it down only where they are not lost a break's time sooner than it:
+  // the mode gives way to survival, and moves collected on a board lost first are no next break's)
+  int sooner = dn >= 0 && dc < 1e299 && dc - dn >= rankSave;
+  int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner;
   // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c)) && dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
+         !(n->hold && spendsReserve(c) && !sooner) && dc >= rankSave && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
