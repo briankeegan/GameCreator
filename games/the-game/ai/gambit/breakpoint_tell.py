@@ -15,11 +15,11 @@
 import os, sys
 
 d = sys.argv[1]
-paths = {k: os.path.join(d, f) for k, f in (('dec', 'decide.c'), ('nat', 'native.c'), ('clk', 'core/clock.h'), ('hst', 'host.c'), ('ans', 'answer.c'),
+paths = {k: os.path.join(d, f) for k, f in (('dec', 'decide.c'), ('nat', 'native.c'), ('clk', 'core/clock.h'), ('hst', 'host.c'), ('ans', 'answer.c'), ('frt', 'front.c'),
                                             ('srch', '../eval/native/search.h'))}
 src = {k: open(p).read() for k, p in paths.items()}
 frontSrc = open(os.path.join(d, 'front.c')).read()   # (an older build's frame loop has fewer of the line's fields: only those it has are told)
-if 'toldInto' in src['dec'] and 'fixedEnd' in src['nat'] and 'fixedJobIn' in src['srch']:
+if 'toldInto' in src['dec'] and 'fixedEnd' in src['nat'] and 'fixedJobIn' in src['srch'] and 'breakpoint_tell.py' in src['frt']:
     sys.exit(0)
 
 
@@ -37,6 +37,8 @@ if 'static int carryInto(Carry *C' not in src['dec']:
     print('breakpoint_tell: the patch does not fit %s (carryInto)' % d, file=sys.stderr)
     sys.exit(1)
 put('dec', RANKED, 'static void toldInto(const Read *R);   // (breakpoint_tell.py)\n' + RANKED, 'ranked')
+# (a question asked with no line in progress names none as -2, so -1 is the told line's alone: toldInto)
+put('frt', 'q.lineFrom = F.haveLineOf ? F.lineOfId : -1;', 'q.lineFrom = F.haveLineOf ? F.lineOfId : -2;   // (breakpoint_tell.py)', 'lineFrom')
 put('dec', CARRIED, '    toldInto(R);\n' + CARRIED, 'carriedCand')
 READ = 'static int readBoard_(Read *R) {\n'
 put('dec', READ, 'static void toldState(void);   // (breakpoint_tell.py)\n' + READ + '  toldState();\n', 'readBoard_')
@@ -53,14 +55,32 @@ static void toldState(void) {
     if (thenRule >= 0 && ((ni >= 0 && theTables.r[ni].table == 2) || modeRule < 0)) modeRule = thenRule; }
   else if (toldOpener == 1) opLineOn = 1;
 }
+static int32_t toldAnchorId = -1, toldAnchorRow, toldAnchorCol;
 static void toldInto(const Read *R) {
-  int n = toldN; toldN = -1;
+  int n = __atomic_load_n(&toldN, __ATOMIC_SEQ_CST);
   if (n < 0) return;
+  // (no line told -- the game held: the line Gambit carried while it watched is none of the game's)
+  if (!n) { memset(&theCarry, 0, sizeof theCarry); __atomic_store_n(&toldN, -1, __ATOMIC_SEQ_CST); return; }
+  // (every question asked on the told line carries it -- the first may be dropped for the next swap keyed, and its answer is never
+  // pressed; one asked on another -- an answer's, taken since, or none in progress, -2 -- or before the telling is left as it is)
+  if (carryFrom != -1) return;
   memset(&theCarry, 0, sizeof theCarry);
-  if (!n || !R->guides.n) return;
+  if (!R->guides.n) return;
+  // (the swaps keyed of it by the question's frame are on its board already: what is left is judged, those kept at the carry's head for
+  // carriedCand to skip, as a line in progress's are)
+  int done = carryPressed < 0 ? 0 : carryPressed < n ? carryPressed : n;
+  if (done >= n) return;
+  // (named in the rows of the board at the takeover: the rows risen since put on, by a bottom-row panel no swap moves)
+  int dr = 0;
+  if (toldAnchorId >= 0) { dr = NOT_ASKED; for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) if (decQ.b->p[r][toldAnchorCol].f[ID] == toldAnchorId) dr = r - toldAnchorRow; if (dr == NOT_ASKED) return; }
+  int32_t seq[MAXLINE];
+  for (int i = 0; i < n; i++) seq[i] = (CR(toldSeq[i]) + dr) * 8 + CC(toldSeq[i]);
   Cand c; static Judge J;
-  if (!candOf(&c, PLAY_CARRY, toldSeq, n, -1, 0) || !judgeCand(R, &c, &J)) return;
-  carryInto(&theCarry, R, &J, -1, 0);
+  if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0) || !judgeCand(R, &c, &J)) return;
+  if (!carryInto(&theCarry, R, &J, -1, 0)) { memset(&theCarry, 0, sizeof theCarry); return; }
+  for (int i = theCarry.nrest - 1; i >= 0; i--) { theCarry.rest[i + done] = theCarry.rest[i]; theCarry.risen[i + done] = theCarry.risen[i]; theCarry.at[i + done] = theCarry.at[i]; }
+  for (int i = 0; i < done; i++) { theCarry.rest[i] = seq[i]; theCarry.risen[i] = 0; theCarry.at[i] = 0; }
+  theCarry.nrest += done;
   if (toldOpener == 1) for (int i = 0; i < theTables.n; i++) if (theTables.r[i].table == 2) { theCarry.rule = i; break; }
 }
 '''
@@ -71,14 +91,21 @@ void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int opene
   // (and no board expected next: the one predicted came from Gambit's own plan while it watched, and the game's last keys -- a walk
   // under way at the takeover -- are not in it; held to it, the first frame after the takeover differs and drops the line told)
   F.haveExpect = 0;
-  toldN = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
-  for (int i = 0; i < toldN; i++) toldSeq[i] = seq[i];
+  int tn = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
+  for (int i = 0; i < tn; i++) toldSeq[i] = seq[i];
+  // (the bottom-row panel the told line is found again by, as the board stands at the takeover: one no swap of it moves)
+  toldAnchorId = -1;
+  if (F.truth) for (int c = 1; c <= W && toldAnchorId < 0; c++) {
+    const int32_t *f = F.truth->p[1][c].f; int touched = 0;
+    for (int i = 0; i < tn; i++) if (CR(seq[i]) == 1 && (CC(seq[i]) == c || CC(seq[i]) + 1 == c)) touched = 1;
+    if (!touched && f[ID] != NUL && f[COLOR] > 0 && !f[ISGARBAGE]) { toldAnchorId = f[ID]; toldAnchorRow = 1; toldAnchorCol = c; } }
+  __atomic_store_n(&toldN, tn, __ATOMIC_SEQ_CST);
   toldOpener = opener; toldOpenerAt = openerAtClock;
   // (and the line handed to the frame loop as the game's had it, each swap keyed from the frame it was judged from, pressed on while the
   // next decision thinks; that decision carries what is left of it, the swaps pressed by its frame skipped -- the line in progress:
   // lineFrom -1, the told carry's id)
-  if (toldN > 0) {
-    F.lineN = toldN; for (int i = 0; i < toldN; i++) { F.line[i] = toldSeq[i]; F.lineAt[i] = at ? at[i] : 0; }
+  if (tn > 0) {
+    F.lineN = tn; for (int i = 0; i < tn; i++) { F.line[i] = toldSeq[i]; F.lineAt[i] = at ? at[i] : 0; }
     F.haveLineOf = 1; F.lineOfId = -1; F.lineOfPressed = 0; F.lineOfSwap = 0; F.lineOfMoved = 0;
     F.lineMode = modeAt(F.truth ? F.truth->clock + 1 : 0);%s F.lineAsked = F.now;
     F.lineWastes = 0; F.linePlay = PLAY_CARRY + 1;
