@@ -68,6 +68,9 @@ src['nat'] += '''
 // (breakpoint_tell.py: the game told at a replay's takeover -- the line in progress, the opener's state)
 void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock) {
   dropAll();   // (whatever was planned or asked before: the line carried is the game's)
+  // (and no board expected next: the one predicted came from Gambit's own plan while it watched, and the game's last keys -- a walk
+  // under way at the takeover -- are not in it; held to it, the first frame after the takeover differs and drops the line told)
+  F.haveExpect = 0;
   toldN = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
   for (int i = 0; i < toldN; i++) toldSeq[i] = seq[i];
   toldOpener = opener; toldOpenerAt = openerAtClock;
