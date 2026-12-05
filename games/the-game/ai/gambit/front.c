@@ -82,7 +82,7 @@ typedef struct {
   int32_t noneWhy[4096];   // (and dropped, by what ended the line: lineEnds)
   int32_t actsBy[NPLAYS + 1], actsLost[4096];   // (THE WINDOW SPENT: the actions pressed, by the kind of line -- 0 none -- and those of a line put down or dropped before its end, by what ended it)   // (and by what became of their line: dropped before its later swaps, those pressed, its last swap)
   int32_t together;   // (several ideas at once: a clear begun, no link of a chain, while another is still clearing)
-  int32_t wasted, wastedAlone, wasteRefused, saved, guardLet, refusedSpoil, through, threeBroke;   // (threeBroke: a clear of three that broke garbage, made by a swap -- the break a combo could have made; a wasted three: a clear of three that broke no garbage, was no link of a chain and whose line broke none after it -- a swap's, the stack's own; saved: one of a line the survival search found the board needed not to die; through: a three whose line broke garbage after it)
+  int32_t wasted, wastedAlone, wasteRefused, wasteRepaired, saved, guardLet, refusedSpoil, through, threeBroke;   // (threeBroke: a clear of three that broke garbage, made by a swap -- the break a combo could have made; a wasted three: a clear of three that broke no garbage, was no link of a chain and whose line broke none after it -- a swap's, the stack's own; saved: one of a line the survival search found the board needed not to die; through: a three whose line broke garbage after it)
 } FStats;
 enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 // (a swap pressed, followed: the ids of the panels it moved -- the two swapped, and those above them that fall in the frames after
@@ -1164,6 +1164,79 @@ static int planFollows(const Board *t, int32_t bits) {
   }
   return (gc >= 2 && gc > ac) || guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard) || big;
 }
+// THE THREE MOVED ASIDE, AT THE PRESS (the owner: a swap the guard refuses, put one row up or down or one column over, lines up no three):
+// the swaps the cursor reaches this frame -- where it is, or one cell on with a key the engine moves it on -- on a pair beside the refused
+// one, each played on a copy as the engine plays it, the garbage on its way landing, REPAIR_LOOK frames or till the board is lost, beside
+// the board with nothing pressed. Kept: one the board lives through as long, that breaks garbage the board alone does not, makes a chain
+// longer than the board's own or keeps the board alive longer -- a swap that does none of these is a move no decision chose, and a combo
+// that breaks nothing is the mode's waste but where the board dies without it (rank.c comboOutside). The best kept, by those in that order
+// (life first), that the guard's own tests pass (wastedSwap) inside the guard's time is pressed: its bits, its pair's cell in repairRow and
+// repairCol and the board with the cursor there in repairBoard. 0: none.
+#define REPAIR_LOOK 120
+#define DIRS (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT)
+static Board *repairBoard;
+static int32_t repairRow, repairCol;
+typedef struct { int32_t dies, chain, breaks, cells; } RepairLook;
+static int repairLook(const Board *t, int32_t in, RepairLook *o) {
+  Board *b = guardBoard;
+  copyBoard(b, t); b->input = in & ~IN_SWAP; b->pressSwap = !!(in & IN_SWAP);
+  memcpy(guardPendG, F.arr, sizeof(Arrival) * (unsigned long)F.narr); guardNpG = F.narr;
+  o->dies = REPAIR_LOOK + 1; o->chain = 0;
+  for (int f = 0; f < REPAIR_LOOK; f++) {
+    if ((f & 7) == 7 && fNow() >= guardUntil) return 0;
+    run(b); landOn(b, guardPendG, &guardNpG);
+    o->chain = imax(o->chain, b->chainCounter);
+    if (b->gameOverClock > 0) { o->dies = f; break; }
+  }
+  o->breaks = b->unseenBreaks; o->cells = garbageCells(b);
+  return 1;
+}
+static int32_t repairSwap(const Board *t, int32_t bits) {
+  if (!guardBoard) guardBoard = nb_new();
+  if (!aloneBoard) aloneBoard = nb_new();
+  if (!repairBoard) repairBoard = nb_new();
+  if (!guardBoard || !aloneBoard || !repairBoard || (F.prevBits & IN_SWAP)) return 0;
+  // (the pair refused: the cursor where the frame's keys leave it)
+  copyBoard(repairBoard, t); repairBoard->input = bits & ~IN_SWAP; repairBoard->pressSwap = 0; run(repairBoard);
+  int32_t r0 = repairBoard->curRow, c0 = repairBoard->curCol;
+  RepairLook a;
+  if (!repairLook(t, bits & ~IN_SWAP, &a)) return 0;
+  static const int32_t DK[5] = { 0, IN_UP, IN_DOWN, IN_LEFT, IN_RIGHT };
+  int32_t in[5], at[5][2], rank[5][3]; int n = 0;
+  int left = allowanceAt(F.now);
+  for (int d = 0; d < 5; d++) {
+    int32_t k = (bits & ~(IN_SWAP | DIRS)) | DK[d] | IN_SWAP, need = 0;
+    for (int b = 1; b <= 16; b <<= 1) need += !!(k & COUNTED & ~F.prevBits & b);
+    if (need > left) continue;   // (the game's allowance: a key over it is not pressed, and the board would not be the one predicted)
+    copyBoard(repairBoard, t); repairBoard->input = k & ~IN_SWAP; repairBoard->pressSwap = 1; run(repairBoard);
+    if (repairBoard->swapDenied || iabs(repairBoard->curRow - r0) + iabs(repairBoard->curCol - c0) != 1) continue;
+    RepairLook g;
+    if (!repairLook(t, k, &g)) break;
+    if (g.dies < a.dies) continue;   // (lost sooner than with nothing pressed)
+    int32_t lives = g.dies - a.dies, broke = g.breaks > a.breaks || (g.breaks == a.breaks && g.cells < a.cells), chain = g.chain >= 2 && g.chain > a.chain ? g.chain : 0;
+    if (g.breaks < a.breaks && lives <= 0) continue;   // (garbage the board alone breaks left whole, for nothing)
+    if (lives <= 0 && !broke && !chain) continue;
+    int i = n++;
+    in[i] = k; at[i][0] = repairBoard->curRow; at[i][1] = repairBoard->curCol; rank[i][0] = lives; rank[i][1] = broke ? a.cells - g.cells + 64 * (g.breaks - a.breaks) : 0; rank[i][2] = chain;
+  }
+  while (n > 0 && fNow() < guardUntil) {
+    int best = 0;
+    for (int i = 1; i < n; i++) {
+      int q = 0; while (q < 3 && rank[i][q] == rank[best][q]) q++;
+      if (q < 3 && rank[i][q] > rank[best][q]) best = i;
+    }
+    int32_t k = in[best]; int r = at[best][0], c = at[best][1];
+    int w = wastedSwap(t, k);
+    if (!w && fNow() < guardUntil) {   // (and inside the time: a test the deadline stops answers "no three", judge.c guardOut)
+      repairRow = r; repairCol = c;
+      copyBoard(repairBoard, t); repairBoard->curRow = r; repairBoard->curCol = c;
+      return k;
+    }
+    in[best] = in[n - 1]; at[best][0] = at[n - 1][0]; at[best][1] = at[n - 1][1]; for (int q = 0; q < 3; q++) rank[best][q] = rank[n - 1][q];
+    n--;
+  }
+  return 0;
+}
 // ---------------------------------------------------------------- the countdown
 // THE OPENING THOUGHT THROUGH THE COUNTDOWN: the board does not move while the countdown runs, so the board of the first frame in play
 // is the one shown now, its clock and stop-watch those it will have then. The opening's question is asked of it once, `left` frames before
@@ -1258,7 +1331,7 @@ static int frontFrame(void) {
   if (F.nextAt > now) { int32_t u = unforeseenFirst(F.knew, F.nknew, F.arr, F.narr); if (u <= F.nextAt - off) { dropFrom(u + off - 1); F.st.unforeseen++; } }
   if (F.pending && unforeseenBy(F.pKnew, F.pNknew, F.arr, F.narr, F.pAt - off)) { abortTo(F.pId); F.pending = 0; F.st.reasked++; }
   take();
-  int32_t bits, save = 0, asked = 0, play = 0, lid = 0, idx = 0;
+  int32_t bits, save = 0, asked = 0, play = 0, lid = 0, idx = 0, repaired = 0;
   Planned *p = planOf(now);
   if (p) { bits = p->bits; save = p->save; asked = p->asked; play = p->play; lid = p->lid; idx = p->idx; F.holdLeft = p->holdLeft; F.holdStarted = p->holdStarted; planDrop(now); }
   else {
@@ -1271,7 +1344,12 @@ static int frontFrame(void) {
   // (run out, or the cursor moved off it, the swap is refused after all: the line behind it dropped, as the guard drops it)
   if (F.deferUntil) {
     if (p && p->bits) F.deferUntil = 0;
-    else if (now >= F.deferUntil || t->curRow != F.deferRow || t->curCol != F.deferCol) { F.deferUntil = 0; dropAll(); F.lineOfSwap = 0; F.st.wasteRefused++; }
+    else if (now >= F.deferUntil || t->curRow != F.deferRow || t->curCol != F.deferCol) {
+      int still = t->curRow == F.deferRow && t->curCol == F.deferCol;
+      F.deferUntil = 0; dropAll(); F.lineOfSwap = 0; F.st.wasteRefused++;
+      // (run out with the cursor still on it: moved aside, as a swap the guard refuses is -- repairSwap)
+      if (still && !bits) { guardUntil = fNow() + GUARD_MS; int32_t k = repairSwap(t, bits | IN_SWAP); guardUntil = 0; if (k) { bits = k; repaired = 1; } }
+    }
     else if (!(F.prevBits & IN_SWAP) && !(bits & ~IN_RAISE)) { bits |= IN_SWAP; save = F.deferSave; play = F.deferPlay; lid = F.deferLid; idx = F.deferIdx; }
   }
   // (never raised while topped out: the raise is let go, and what was planned with it dropped)
@@ -1288,7 +1366,7 @@ static int frontFrame(void) {
   int wasted = 0;
   // (every swap, in every mode, the board shown or not -- the owner: zero wasted threes, and the judge's chain from a three whose next
   // link is the line's later swaps is no link the game counts)
-  if (bits & IN_SWAP & ~F.prevBits) {
+  if ((bits & IN_SWAP & ~F.prevBits) && !repaired) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
@@ -1316,6 +1394,7 @@ static int frontFrame(void) {
   // (refused whatever the board's life -- the owner: no wasted threes, no excuses)
   if (wasted) {
     F.deferUntil = 0;
+    int32_t refusedBits = bits;
     {
       // (the first few refused boards, the plan's keys after the swap and the garbage on its way, for replaying the guard and the judge
       // on them: GAMBITR board, GAMBITRK f:bits..., GAMBITRA at,w,h,chain,metal,capped...)
@@ -1335,18 +1414,27 @@ static int frontFrame(void) {
       if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) {
         F.refA = t->p[t->curRow][t->curCol].f[ID]; F.refB = t->p[t->curRow][t->curCol + 1].f[ID]; F.refUntil = now + REFUSE_BLOCK;
       }
+      // (and moved aside: a pair beside it pressed in its place, where one makes no three and does some good -- repairSwap -- on its own,
+      // the line it was of dropped as any refused swap's is, the next decision asked on the board it makes)
+      guardUntil = fNow() + GUARD_MS; int32_t k = repairSwap(t, refusedBits); guardUntil = 0;
+      if (k) { bits = k; repaired = 1; }
     }
+  }
+  if (repaired) {
+    save = play = lid = idx = 0; guard = 3; F.st.wasteRepaired++;
+    char l[96]; snprintf(l, sizeof l, "GAMBITP %d 0 0 -1 3", now); flog(l);
   }
   // (THE SWAP PRESSED NOW, every one the frame loop presses -- a line's later swaps and those timed after the decision too: the two panels
   // as they stand once it is pressed, for the next decision's no flip and back -- decide.c undoesLast)
-  if ((bits & IN_SWAP & ~F.prevBits) && t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) {
+  const Board *sb = repaired ? repairBoard : t;   // (the board with the cursor on the pair pressed: a repaired swap's is one cell on)
+  if ((bits & IN_SWAP & ~F.prevBits) && sb->curCol >= 1 && sb->curCol + 1 <= W && sb->curRow >= 0 && sb->curRow < sb->nrows) {
     __atomic_store_n(&undoFresh, 0, __ATOMIC_RELEASE);
-    __atomic_store_n(&undoIdL, t->p[t->curRow][t->curCol + 1].f[ID], __ATOMIC_RELAXED); __atomic_store_n(&undoIdR, t->p[t->curRow][t->curCol].f[ID], __ATOMIC_RELAXED);
+    __atomic_store_n(&undoIdL, sb->p[sb->curRow][sb->curCol + 1].f[ID], __ATOMIC_RELAXED); __atomic_store_n(&undoIdR, sb->p[sb->curRow][sb->curCol].f[ID], __ATOMIC_RELAXED);
     __atomic_store_n(&undoFresh, 1, __ATOMIC_RELEASE);
   }
   if (bits & IN_SWAP & ~F.prevBits) {
-    moveBegin(t, save == 1, guard, play, lid, idx);   // (save: the survival search's three, for the count -- it waits for its line as any)
-    if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) { F.swapA = t->p[t->curRow][t->curCol].f[ID]; F.swapB = t->p[t->curRow][t->curCol + 1].f[ID]; }
+    moveBegin(sb, save == 1, guard, play, lid, idx);   // (save: the survival search's three, for the count -- it waits for its line as any)
+    if (sb->curCol >= 1 && sb->curCol + 1 <= W && sb->curRow >= 0 && sb->curRow < sb->nrows) { F.swapA = sb->p[sb->curRow][sb->curCol].f[ID]; F.swapB = sb->p[sb->curRow][sb->curCol + 1].f[ID]; }
   }
   F.curWalked = !!(bits & (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT));
   countActions(bits, now, play, lid);
@@ -1476,8 +1564,8 @@ static void statsLine(char *out, int cap) {
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), "}");
   // (the swaps still followed when the match ends are counted by what they came to so far: nothing yet; a swap's three still waiting
   // for its line when the match ends, its FOLLOW_FOR not run out, is counted apart: wastedOpen)
-  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"clearWaits\":%d,\"askedSooner\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
-                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed, F.deferred, F.deferPressed, F.st.clearWaits, F.st.askedSooner, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
+  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"repaired\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"clearWaits\":%d,\"askedSooner\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
+                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.wasteRepaired, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.committed, F.deferred, F.deferPressed, F.st.clearWaits, F.st.askedSooner, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"noneBy\":{");
   first = 1;
   for (int z = 0; z < NPLAYS && k < cap; z++) if (F.st.noneBy[z]) { k += snprintf(out + k, (unsigned long)(cap - k), "%s\"%s\":%d", first ? "" : ",", PLAY_NAME[z], F.st.noneBy[z]); first = 0; }

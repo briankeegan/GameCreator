@@ -441,7 +441,7 @@ static int fairShare(Cand *c, int n, int cap) {
   for (int i = 0; i < k; i++) c[i] = kept[i];
   return k;
 }
-#define NSTRIP 12   // the lines judged again with one swap left out (THE THREE TAKEN OUT)
+#define NSTRIP 24   // the lines judged again with one swap left out or moved aside that waste no three (THE THREE TAKEN OUT)
 #define STRIP_LINES 3   // the best lines that waste a three, each judged again so
 static Judge theJudged[MAXCANDS + 4 + NINTENT + NROUTE], *order[MAXCANDS + 6 + NINTENT + NROUTE + NSTRIP], stripped[NSTRIP];
 static int32_t orderN;   // (the lines in the order the move was picked from: decide's n)
@@ -1229,9 +1229,9 @@ static int ranked(const Read *R, const Found *S) {
       int i = i0 < 0 ? ci : i0;
       if (i < 0 || (i0 >= 0 && i == ci)) continue;
       const Judge *J = order[i];
-      if (J->hold || !wastesThree(J) || J->k.nseq < 2) continue;
+      if (J->hold || !wastesThree(J) || J->k.nseq < 1) continue;
       tried++;
-      for (int s = 0; s < J->k.nseq && ns < NSTRIP && leftMs() > 0; s++) {
+      for (int s = 0; s < J->k.nseq && J->k.nseq >= 2 && ns < NSTRIP && leftMs() > 0; s++) {
         int32_t seq[MAXLINE]; int m = 0;
         for (int q = 0; q < J->k.nseq; q++) if (q != s) seq[m++] = J->k.seq[q];
         Cand k;
@@ -1242,6 +1242,23 @@ static int ranked(const Read *R, const Found *S) {
         if (none) readyNextFor(&stripped[ns]);
         order[n++] = &stripped[ns++];
       }
+      // (THE THREE MOVED ASIDE -- the owner: a swap that lines up three, put one row up or down or one column over, lines up none: each
+      // swap of the line in turn on each neighbouring pair, the rest as they were, judged again -- one that wastes no three is kept)
+      static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
+      for (int s = 0; s < J->k.nseq && ns < NSTRIP && leftMs() > 0; s++)
+        for (int d = 0; d < 4 && ns < NSTRIP && leftMs() > 0; d++) {
+          int r = CR(J->k.seq[s]) + DR[d], c = CC(J->k.seq[s]) + DC[d];
+          if (r < 1 || r >= decQ.b->nrows || c < 1 || c + 1 > W) continue;
+          int32_t seq[MAXLINE]; for (int q = 0; q < J->k.nseq; q++) seq[q] = J->k.seq[q];
+          seq[s] = r * 8 + c;
+          Cand k;
+          if (!candOf(&k, J->k.play, seq, J->k.nseq, J->k.aim, J->k.extend)) continue;
+          k.settled = J->k.settled; k.way = J->k.way;
+          if (!judgeCand(R, &k, &stripped[ns]) || wastesThree(&stripped[ns])) continue;
+          if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
+          if (none) readyNextFor(&stripped[ns]);
+          order[n++] = &stripped[ns++];
+        }
     }
     if (ns) sortJudged(order, n);
   }
