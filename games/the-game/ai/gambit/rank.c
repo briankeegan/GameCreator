@@ -1265,12 +1265,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (pr >= po - rankSave && !(o->carried && !o->hold) && !promised) return (cmpKey = __LINE__, (r == x ? -1 : 1));   // (never the line in progress put down for it: the plan kept, below, decides)
   }
   // 1. THE BOARD PLAYED ON (the owner: there is no death): of two that do not live, both played on by the one policy (decide.c
-  // playedLostOf) and neither a clear that breaks nothing (playedFair), the one whose board played on is lost later goes first, by any
-  // margin -- a move that leaves the board where the policy finds its next break before one that leaves it where none is found, whatever
-  // their boards left alone are lost on. Two alive at the horizon are ordered by the keys after this one, and so are two of which one
+  // playedLostOf) and neither a clear that breaks nothing (playedFair), the one whose board played on is lost a third of a break's time
+  // later or more goes first (PLAYED_MARGIN) -- a move that leaves the board where the policy finds its next break before one that leaves
+  // it where none is found, whatever their boards left alone are lost on. Closer than that, the policy's guess is no measure, and the
+  // floors after this key -- the shape, the hollow, the window -- decide. Two alive at the horizon are ordered by the keys after this one, and so are two of which one
   // leaves the input window half a break's walk at the next landing and the other does not: the window comes back over 600 frames, the
   // board is played on for HORIZON + REST, and a window spent is a break the board cannot press past it (the window's floor, below)
   #define WINDOW_KEPT(J) (pressAllowance < 0 || allowAtLanding((J)->hold ? 0 : lineWalk(J)) >= BREAK_WALK / 2)
+  #define PLAYED_MARGIN 3
   if (!lx && !ly && x->played != NOT_ASKED && y->played != NOT_ASKED && playedFair(x) && playedFair(y) && WINDOW_KEPT(x) == WINDOW_KEPT(y)) {
     double px = lostAtOf(x->played, 0), py = lostAtOf(y->played, 0);
     // (the line in progress put down only for a board played on a break's time longer, the hold's too -- the owner: changing plans is
@@ -1285,9 +1287,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *w = px > py ? x : y, *o = w == x ? y : x;
     double ow = lostAtOf(w->o.lostAt, w->hold), oo = lostAtOf(o->o.lostAt, o->hold);
     int lifeAhead = !w->o.dead && !o->o.dead && ow >= 0 && oo >= 0 && ow < 1e299 && oo < 1e299 && oo - ow >= rankSave;
-    if (px != py && !keeps && !lifeAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
+    if ((px > py ? px - py : py - px) >= rankSave / PLAYED_MARGIN && !keeps && !lifeAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
+  #undef PLAYED_MARGIN
   // (THE THREE OWED, CARRIED THROUGH -- the owner: no wasted threes, no excuses: the line in progress made a three its own break or chain
   // is to follow through (decide.c carryOwed), and that break or chain is still in it: it is played on over any line, the hold too, that
   // does not outlive it -- let go, the three is wasted. Threes of its own on the way to it are paid by the same chain or combo)
