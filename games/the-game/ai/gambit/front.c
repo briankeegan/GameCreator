@@ -1518,7 +1518,7 @@ static void afterFrame(int32_t bits) {
   // question asked up to DRY_LEAD frames ahead, a third of the frames the board stands at most, so the break search has the time a long
   // break takes to find: the breaks of 12-15 swaps a dry spell ends on are found in under a second, and a decision's share is a fifth of
   // one)
-  if (F.havePace && F.lastDry > 0 && F.nextAt <= now && !F.lineN) lead = imax(lead, imin(aheadOf(), imin(DRY_LEAD, F.lastDry / 3)));
+  if (F.havePace && F.lastDry > 0 && !F.lineN) lead = imax(lead, imin(aheadOf(), imin(DRY_LEAD, F.lastDry / 3)));
   int32_t at = imax(F.nextAt > now ? F.nextAt : 0, now + lead);
   // (A LONG WAIT IS ASKED ABOUT: keys planned no sooner than ASK_IDLE frames off -- a line in hand waiting for its chain, its walk
   // planned on the frame it was judged to begin -- leave the frames before them idle, and they are asked about as any are: the answer
