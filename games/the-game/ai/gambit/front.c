@@ -1135,10 +1135,12 @@ static int lineGoesOn(int32_t lid) {
   for (int32_t f = 1; f < PLANN; f++) { Planned *q = planOf(F.now + f); if (q && q->swap && q->lid == lid && (q->bits & IN_SWAP)) return 1; }
   return 0;
 }
-// (AND THE REST OF ITS LINE, AS THE FRAME LOOP WILL KEY IT: the line in progress keys one swap at a time (follow), so a three its line
-// pays off two swaps on is never in the plan when it is pressed -- past the keys planned, each swap the line has left keyed on the board
-// played so far, from the frame the judge began its walk, as follow keys it: the line the guard lets through is the line pressed)
-#define LINE_LOOK 240   // (the frames of the line's own swaps after the press the guard plays: three swaps a walk of 6 cells apart)
+// (AND THE LINE'S NEXT SWAP, AS THE FRAME LOOP WILL KEY IT: the line in progress keys one swap at a time (follow), so a three its next
+// swap pays off is not in the plan when it is pressed -- past the keys planned, the line's next swap keyed on the board played so far,
+// from the frame the judge began its walk, as follow keys it. One swap and no more: a three owed to a swap further on is a line the
+// board may yet put down before it pays)
+#define LINE_LOOK 120   // (the frames of the line's next swap after the press the guard plays)
+#define LINE_SWAPS 1
 static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
   guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
@@ -1156,7 +1158,7 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
     guardLand(guardBoard, aloneBoard);
     int32_t k = f < PLAN_LOOK ? planKeyAt(f) : 0;
     // (the plan's keys done and the line's next swap's walk due: keyed on the board as the guard has played it)
-    if (ownLine && f > lastPlan && (lkAt < 0 || f >= lkAt + lk.n) && li < F.lineN && f < LINE_LOOK) {
+    if (ownLine && f > lastPlan && (lkAt < 0 || f >= lkAt + lk.n) && li < F.lineN && li < LINE_SWAPS && f < LINE_LOOK) {
       int32_t mv = F.line[li], judged = F.lineAt[li] > 0 ? F.lineAt[li] - F.now - 1 : 0;
       if (f >= judged) {
         if (!keysOf(guardBoard, 0, 0, guardPendG, guardNpG, MK_SWAP, CR(mv), CC(mv), &lk)) { ownLine = 0; }
@@ -1176,7 +1178,7 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
     }
     memcpy(was, now, sizeof(int32_t) * (unsigned long)nn); nwas = nn;
     if (fresh >= 4 && guardBoard->chainCounter < 2) big = 1;
-    int keysLeft = f < keyEnd || (ownLine && li < F.lineN && f < LINE_LOOK);
+    int keysLeft = f < keyEnd || (ownLine && li < F.lineN && li < LINE_SWAPS && f < LINE_LOOK);
     if (f >= PLAN_LOOK && !keysLeft && guardBoard->chainCounter == 0 && !hasActivePanels(guardBoard) && aloneBoard->chainCounter == 0 && !hasActivePanels(aloneBoard)) break;
   }
   return (gc >= 2 && gc > ac) || guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard) || big;
