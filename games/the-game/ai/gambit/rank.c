@@ -857,12 +857,6 @@ static double nextBreakDelay(int walk) {
   return d1 > d0 ? d1 - d0 : 0;
 }
 static int waitWalks(const Judge *J) { return pressAllowance >= 0 && waitOf() > 0 && allowAtNeed(lineWalk(J)) >= BREAK_WALK; }
-// (the frames a line's walk is charged where the window is short: WALK_FRAMES for each action past what the window holds now over two
-// breaks' walks -- the hold and a line that waits on a walk the window pays for are charged nothing, as lostOf charges them)
-static double windowCharge(const Judge *J) {
-  if (J->hold || waitWalks(J)) return 0;
-  return (double)WALK_FRAMES * imax(0, lineWalk(J) - imax(0, allowLeftAt(0, 0) - 2 * BREAK_WALK));
-}
 // (and the walk that does not: a line that breaks nothing and leaves the window under a break's walk at rest)
 static int waitSpends(const Judge *J) { return pressAllowance >= 0 && waitOf() > 0 && !J->hold && !(J->apBroke > 0) && allowAtNeed(lineWalk(J)) < BREAK_WALK; }
 static int letsDown(const Judge *J) {
@@ -1294,15 +1288,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *w = px > py ? x : y, *o = w == x ? y : x;
     double ow = lostAtOf(w->o.lostAt, w->hold), oo = lostAtOf(o->o.lostAt, o->hold);
     int lifeAhead = !w->o.dead && !o->o.dead && ow >= 0 && oo >= 0 && ow < 1e299 && oo < 1e299 && oo - ow >= rankSave;
-    // (THE WINDOW PAID FOR -- the owner: efficiency is key: under garbage, two boards played on less than a break's time apart are read
-    // with each line's walk charged WALK_FRAMES an action past what the window holds over two breaks' walks -- the window refills one
-    // action in eight frames, and the board played on sees no garbage past what is told, so a few frames bought with the last of the
-    // window are the next block's break given up)
-    if (px != py && !keeps && !lifeAhead && decF.under && pressAllowance >= 0 && !ruleNoEnemy && px < 1e299 && py < 1e299 &&
-        (px > py ? px - py : py - px) < rankSave) {
-      double cx = px - windowCharge(x), cy = py - windowCharge(y);
-      if (cx != cy) return (cmpKey = __LINE__, (cx > cy ? -1 : 1));
-    } else if (px != py && !keeps && !lifeAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
+    if (px != py && !keeps && !lifeAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
   // (THE THREE OWED, CARRIED THROUGH -- the owner: no wasted threes, no excuses: the line in progress made a three its own break or chain
