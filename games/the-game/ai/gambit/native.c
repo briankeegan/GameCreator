@@ -22,7 +22,6 @@ int hostIdleThread(void *(*fn)(void *), const char *name);
 int hostOpenLog(const char *path);
 void hostLog(const char *s);
 void hostLogFlush(void);
-unsigned hostSwitchSeed(unsigned drawn);   // (host.c: GC_GAMBIT_SWITCH_SEED's, else the one drawn)
 int hostHeapMB(void); int hostRssMB(void); int hostIsolate(char *names, int cap);
 int snprintf(char *s, unsigned long n, const char *fmt, ...);
 int strncmp(const char *a, const char *b, unsigned long n);
@@ -177,7 +176,7 @@ static void answerOne(FQuestion *q, Board *b, FAnswer *out) {
   double t0 = clock_ms();
   doing(2);
   if (gnPlanHealth) { b->health = imin(b->health, gnPlanHealth); b->maxHealth = imin(b->maxHealth, gnPlanHealth); }
-  dueFrame = q->at - 1; clockFrameOut = frameOut; rescueOn = 0; threeOwed = q->threeOwed; chainOurs = q->threeOpen;
+  dueFrame = q->at - 1; clockFrameOut = frameOut; rescueOn = 0;
   { int32_t room = dueFrame - __atomic_load_n(&gameFrame, __ATOMIC_SEQ_CST) - THINK_FRAMES, burst = burstOf();
     __atomic_store_n(&decBurst, burst > room ? imax(MARGIN_FRAMES, room) : burst, __ATOMIC_SEQ_CST); }
   // (the searches' deadline is the frame loop's own: the start of the frame the decision is cut at -- the one before its move, sooner by
@@ -207,8 +206,7 @@ static void answerOne(FQuestion *q, Board *b, FAnswer *out) {
   out->wastes = A->wastes; out->play = A->play; out->ended = A->ended;
   out->lineKept = A->lineKept; out->holdLives = A->holdLives; out->brk = A->brk; out->urgent = A->urgent; out->idleMs = A->idleMs;
   out->aim = A->aim;
-  out->guardAll = finishAsked();
-  out->empty = A->empty; out->commitVoid = A->commitVoid; out->nalt = A->nalt; for (int i = 0; i < A->nalt; i++) out->alt[i] = A->alt[i];
+  out->empty = A->empty; out->nalt = A->nalt; for (int i = 0; i < A->nalt; i++) out->alt[i] = A->alt[i];
   out->ms = clock_ms() - t0; out->closeMs = clockWentOut ? clock_ms() - clockWentOut : 0;
   // the log line, its rule named and its wall time added
   static char line[sizeof logBuf + 128];
@@ -432,9 +430,7 @@ void gn_match(void) {
   isolate();
   lastClock = NUL;
   frontNew(gnReaction, gnAhead, gnGap, gnJitter);
-  // (switching's schedule drawn from the clock, or from GC_GAMBIT_SWITCH_SEED: the seed logged, so a game is replayed with its modes --
-  // gambit/breakpoint.sh)
-  { uint32_t seed = hostSwitchSeed((uint32_t)clock_ms()); gb_switch_game(seed); char l[48]; snprintf(l, sizeof l, "GAMBITSEED %u", seed); flog(l); }
+  gb_switch_game((uint32_t)clock_ms());
   // (the frame clock and the closing times are this game's: the last game's slowest closings would cut this one's decisions short)
   nclose = 0; frameCounter = 0; gapEnd = 0; gapLogged = 0;
   __atomic_store_n(&gameFrame, 0, __ATOMIC_SEQ_CST); __atomic_store_n(&gameBurst, 0, __ATOMIC_SEQ_CST); dueFrame = 0;

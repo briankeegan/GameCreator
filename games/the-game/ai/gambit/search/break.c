@@ -108,45 +108,9 @@ static int walkTo(int q, int from, int k, int32_t *seq, int n) {
 }
 // HOW MANY SWAPS AWAY THE NEAREST BREAK IS (breakNear): the fewest swaps that line up a match of three with a panel touching garbage --
 // each other panel of the match brought along its own row, over cells that hold it up and are not garbage (bitsBring). NEAR_MISS when
-// none. (And the line that makes it: seq, *nseq -- each panel walked in turn; 0 for none.) With `any`, the nearest match anywhere on the
-// board, beside garbage or not -- of four for clearNearLine.
-// (A LINE OF FOUR PRESSED ON THE COLOURS: each swap made on a copy of the board's cells, nothing let fall; whether nothing lines up three
-// before the last swap and the last lines up four or more -- a walk passes columns, and the panels it pushes aside move one along, either
-// of which can line up a three of its own on the way. A swap into garbage, into a cell with nothing under it, or out from under a panel
-// is no clean walk either: what falls is not on the copy)
-static int runAt(int32_t g[][W + 2], int top, int r, int c, int dr, int dc) {
-  int32_t v = g[r][c]; if (v <= 0 || !seenColour(v)) return 0;
-  int n = 1;
-  for (int k = 1; r + k * dr >= 1 && r + k * dr <= top && c + k * dc >= 1 && c + k * dc <= W && g[r + k * dr][c + k * dc] == v; k++) n++;
-  for (int k = 1; r - k * dr >= 1 && r - k * dr <= top && c - k * dc >= 1 && c - k * dc <= W && g[r - k * dr][c - k * dc] == v; k++) n++;
-  return n;
-}
-static int walkClean(const Bits *B, const int32_t *seq, int n) {
-  static LOCAL int32_t g[MAXROWS + 2][W + 2];   // (each thread its own: the judge asks it on the workers)
-  int top = B->top;
-  for (int r = 0; r <= top + 1 && r < MAXROWS + 2; r++) for (int c = 0; c <= W + 1; c++) g[r][c] = B->code[r][c];
-  for (int i = 0; i < n; i++) {
-    int r = CR(seq[i]), c = CC(seq[i]);
-    if (r < 1 || r > top || c < 1 || c >= W) return 0;
-    int32_t a = g[r][c], b = g[r][c + 1];
-    if (a < 0 || b < 0) return 0;
-    g[r][c] = b; g[r][c + 1] = a;
-    for (int x = c; x <= c + 1; x++) {
-      if (g[r][x] == 0 && r < top && g[r + 1][x] != 0) return 0;
-      if (g[r][x] != 0 && r > 1 && g[r - 1][x] == 0) return 0;
-    }
-    int most = 0, cells = 0;
-    for (int x = c; x <= c + 1; x++) {
-      int h = runAt(g, top, r, x, 0, 1), v = runAt(g, top, r, x, 1, 0);
-      if (h >= 3) { most = imax(most, h); cells += h; }
-      if (v >= 3) { most = imax(most, v); cells += v; }
-    }
-    if (i < n - 1) { if (most >= 3) return 0; }
-    else return most >= 4 || cells >= 5;
-  }
-  return 0;
-}
-static int nearLineLen(const Bits *B, int any, int len, int32_t *seq, int *nseq) {
+// none. (And the line that makes it: seq, *nseq -- each panel walked in turn; 0 for none.) With `any`, the nearest match of three
+// anywhere on the board, beside garbage or not (clearNearLine).
+static int nearLineIn(const Bits *B, int any, int32_t *seq, int *nseq) {
   int top = B->top, best = 1 << 30;
   if (nseq) *nseq = 0;
   for (int r = 1; r <= top; r++) {
@@ -154,40 +118,28 @@ static int nearLineLen(const Bits *B, int any, int len, int32_t *seq, int *nseq)
     for (int c = 1; c <= W; c++) {
       if (!(starts >> c & 1)) continue;
       int32_t k = B->code[r][c];
-      // a column of `len` through it
-      for (int r0 = r - len + 1; r0 <= r; r0++) {
-        if (r0 < 1 || r0 + len - 1 > top) continue;
-        int dv = 0, from, fr[4] = { 0 }, qs[4] = { 0 }, nq = 0;
-        for (int q = r0; q <= r0 + len - 1 && dv < best; q++) { if (q == r) continue; int d = bitsBring(B, q, c, k, 0, &from); if (d >= 0) { dv += d; qs[nq] = q; fr[nq++] = from; } else dv = 1 << 30; }
-        // (walked ends first, a middle row last: three in a row before the last panel is in would clear as a three of its own)
-        if (len >= 4) for (int i = 1; i < nq; i++) for (int j = i; j > 0; j--) {
-          int a = iabs(2 * qs[j - 1] - (2 * r0 + len - 1)), b2 = iabs(2 * qs[j] - (2 * r0 + len - 1));
-          if (b2 <= a) break;
-          int tq = qs[j]; qs[j] = qs[j - 1]; qs[j - 1] = tq; int tf = fr[j]; fr[j] = fr[j - 1]; fr[j - 1] = tf;
-        }
-        if (dv < best && len >= 4) {
-          int32_t ws[MAXPATH]; int wn = 0; for (int i = 0; i < nq; i++) wn = walkTo(qs[i], fr[i], c, ws, wn);
-          if (!walkClean(B, ws, wn)) continue;
-        }
+      // a column of three through it
+      for (int r0 = r - 2; r0 <= r; r0++) {
+        if (r0 < 1 || r0 + 2 > top) continue;
+        int dv = 0, from, fr[3] = { 0 }, qs[3] = { 0 }, nq = 0;
+        for (int q = r0; q <= r0 + 2 && dv < best; q++) { if (q == r) continue; int d = bitsBring(B, q, c, k, 0, &from); if (d >= 0) { dv += d; qs[nq] = q; fr[nq++] = from; } else dv = 1 << 30; }
         if (dv < best) { best = dv; if (seq) { int n = 0; for (int i = 0; i < nq; i++) n = walkTo(qs[i], fr[i], c, seq, n); *nseq = n; } }
       }
-      // a row of `len` through it (three at most: the last panel of a longer row walked in along it passes a run already three long)
-      for (int c0 = c - len + 1; c0 <= c && len <= 3; c0++) {
-        if (c0 < 1 || c0 + len - 1 > W) continue;
+      // a row of three through it
+      for (int c0 = c - 2; c0 <= c; c0++) {
+        if (c0 < 1 || c0 + 2 > W) continue;
         unsigned used = 1u << c;
-        int dh = 0, from, fr[4] = { 0 }, ts[4] = { 0 }, nt = 0;
-        for (int t = c0; t <= c0 + len - 1 && dh < best; t++) { if (t == c) continue; int d = bitsBring(B, r, t, k, used, &from); if (d >= 0) { used |= 1u << from; dh += d; ts[nt] = t; fr[nt++] = from; } else dh = 1 << 30; }
+        int dh = 0, from, fr[3] = { 0 }, ts[3] = { 0 }, nt = 0;
+        for (int t = c0; t <= c0 + 2 && dh < best; t++) { if (t == c) continue; int d = bitsBring(B, r, t, k, used, &from); if (d >= 0) { used |= 1u << from; dh += d; ts[nt] = t; fr[nt++] = from; } else dh = 1 << 30; }
         if (dh < best) { best = dh; if (seq) { int n = 0; for (int i = 0; i < nt; i++) n = walkTo(r, fr[i], ts[i], seq, n); *nseq = n; } }
       }
     }
   }
   return best;
 }
-static int nearLineIn(const Bits *B, int any, int32_t *seq, int *nseq) { return nearLineLen(B, any, 3, seq, nseq); }
 static int nearLineOf(const Bits *B, int32_t *seq, int *nseq) { return nearLineIn(B, 0, seq, nseq); }
 static int breakNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineOf(&scratchBits, seq, nseq); }
-// (the nearest clear that is no wasted three -- the owner: there is always a way without a three: a match of four anywhere, its own combo)
-static int clearNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineLen(&scratchBits, 1, 4, seq, nseq); }
+static int clearNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineIn(&scratchBits, 1, seq, nseq); }
 static int breakNear(const Board *b) { return breakNearLine(b, 0, 0); }
 // A PERCHED BLOCK (perchedDrops): a garbage block whose bottom row is held up by panels in some of the columns under it and by nothing in
 // the others -- a hollow under it. Its supports walked along their row past the block's nearer edge let it down, and the stack's height

@@ -345,7 +345,7 @@ static void breakJob(int32_t i) {
   else if (kind == JOB_WIDE) { touchFrom = 1; breakRunTo(brJobR, brJobBy, &theBrWide); touchFrom = 0; __atomic_store_n(&wideDone, 1, __ATOMIC_RELEASE); }
   else {
     double old = clockShareBegin(brJobBy);
-    svJob = outliveSave(&decQ, HORIZON + REST, REST, brJobBy - nowMs(), OUT_DEPTH, OUT_WIDTH);
+    svJob = outliveSave(&decQ, HORIZON + REST, REST, brJobBy - nowMs(), OUT_DEPTH, 30);
     clockShareEnd(old);
     __atomic_store_n(&svJobDone, 1, __ATOMIC_RELEASE);
   }
@@ -418,10 +418,9 @@ typedef struct {
   int32_t sooner;   // the line played is lost sooner than one offered, and not alike (rank.c lostAlike): survival was not first
   int32_t ended;   // what ended the line in progress (front.c lineEnds): 1 carried on, 2 held over it, 3 none carried, 4-6 the carry
                     // dropped it (carryDrop 1-3), or the line number of the order's key that put it down (rank.c cmpKey)
-  int32_t wastes;   // 2: the line played makes threes it follows through itself, a later step breaking garbage or making a chain (judge.c
-                    // threesThrough) -- the press guard lets them through, and the count waits for the line as for any three
+  int32_t wastes;   // 2: the line played makes threes it pays off itself (judge.c threesThrough) -- the press guard lets them through while
+                    // the line goes on (front.c lineGoesOn), and the line is pressed on to its payoff (front.c COMMIT_FOR)
   int32_t empty;                 // a hold the clock left no time to judge anything for (the frame loop plays the move in hand)
-  int32_t commitVoid;            // the line in progress judged lost before its payoff (decide.c unpaidCarry): the frame loop's commitment to it ends
   int32_t nalt, alt[MAXLINE];    // the move in hand: the best line that lives and is no hold, a ready one first
   int32_t aim;                   // a hold's: the first swap of the best line that is no hold -- the frame loop walks the cursor there (0: none)
   int32_t play, combo, chain, chainAll, broke, cleared, done, fire, nseq, seq[MAXLINE], rule, nlive, ncands;
@@ -525,8 +524,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (rd >= 0 && !(H && H->readyNext == 1)) { R.up = R.low = 0; Judge *t = order[0]; order[0] = order[rd]; order[rd] = t; opReadyNow = 1; }
   }
   Played P = playOf(&R, n);
-  // (the raise held for the rise's three and the three not broken up: the raise as asked -- decide.c riseRaiseHeld)
-  if (riseRaiseHeld == 1 && riseBroke < 1) { R.up = 1; P.line = 0; P.top = 0; P.wait = 0; P.deferred = 0; P.name = -2; riseRaiseHeld = 2; }
   if (opFlatPlayed) R.up = R.low = 0;   // (the opener's flattening before its raise: decide.c opTarget)
   if (opLineOn && P.line && P.line->carried) R.up = R.low = 0;   // (the opener's line in progress pressed through: no raise in its middle)
   // (NO MOVE WITHOUT ITS REASON -- the owner: a move made for nothing is a bug. The line chosen that makes nothing, shapes nothing and leaves
@@ -575,20 +572,13 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   A->empty = (starved || carryLate) && d.kind == 0;
   // (THE MOVE IN HAND: of the lines that live and are no hold -- a ready one first -- the best ranked, kept by the frame loop for a
   // decision the clock leaves no time)
-  // (and where nothing lives -- under garbage, every line lost -- the best ranked that breaks garbage, then the best ranked lost no sooner
-  // than the hold: a decision starved while the board dies presses the way out found last, never a hold for want of time)
   A->nalt = 0;
-  { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
-    double hl = H ? lostAtOf(H->o.lostAt, 1) : -1;
-    for (int pass = 0; pass < 4 && !A->nalt; pass++)
-      for (int i = 0; i < n && !A->nalt; i++) {
-        const Judge *J = order[i];
-        if (J->hold || J->wait || J->o.dead || J->k.nseq < 1 || wastesThree(J)) continue;   // (the frame loop presses it with no decision: never a three wasted)
-        if (pass < 2 && (!J->o.lives || (pass == 0 && J->o.ready != 1))) continue;
-        if (pass == 2 && !(J->apBroke > 0 && lostAtOf(J->o.lostAt, 0) >= hl)) continue;
-        if (pass == 3 && !(J->o.lostAt != NOT_ASKED && lostAtOf(J->o.lostAt, 0) >= hl && hl >= 0)) continue;
-        A->nalt = imin(J->k.nseq, MAXLINE); for (int q = 0; q < A->nalt; q++) A->alt[q] = J->k.seq[q];
-      } }
+  for (int pass = 0; pass < 2 && !A->nalt; pass++)
+    for (int i = 0; i < n && !A->nalt; i++) {
+      const Judge *J = order[i];
+      if (J->hold || J->wait || !J->o.lives || J->k.nseq < 1 || (pass == 0 && J->o.ready != 1)) continue;
+      A->nalt = imin(J->k.nseq, MAXLINE); for (int q = 0; q < A->nalt; q++) A->alt[q] = J->k.seq[q];
+    }
   // (THE CURSOR NOT LEFT IDLE -- the owner: a person moves toward the next move while waiting: a hold names where the best line that is no
   // hold begins, and the frame loop walks the cursor there; a cursor walked changes nothing on the board)
   A->aim = 0;
@@ -605,14 +595,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (a line in progress the judging dropped -- carryNone 19 -- ends as 200 and the judge's drop, rank.c DROP_*: the log's GAMBITE says why)
   A->ended = carryDrop >= 1 && carryDrop <= 3 ? 3 + carryDrop : !carriedJ ? (carryNone == 19 && carryJudgeDrop >= 0 ? 200 + carryJudgeDrop : carryNone ? carryNone : 3) : P.line && (P.line == carriedJ || P.line->carried) ? 1
            : top && top != carriedJ && compareJudged(top, carriedJ) < 0 && cmpKey >= 10 ? cmpKey : 2;
-  // (threes on the way to the line's own break or chain -- a set-up three: the line begun is owed what it was for, front.c threeOwed)
-  // (and the line in progress owing its three, kept for its own chain, combo or break done within the count's time (front.c FOLLOW_FOR):
-  // its threes are paid by it -- rank.c THE THREE OWED -- so the guard presses them)
-  { const Judge *L = P.line;
-    int paid = L && L->o.j.threes > 0 && (L->o.j.threesThrough >= L->o.j.threes ||
-               (L->carried && carryOwed && (L->apBroke > 0 || L->apChain >= 2 || L->apCombo >= 4) && L->o.j.done >= 0 && L->o.j.done <= 300));
-    A->wastes = !L || R.up ? 0 : paid ? 2 : 0; }
-  A->commitVoid = carryUnpaid;
+  A->wastes = !P.line || R.up ? 0 : P.line->o.j.threes > 0 && P.line->o.j.threesThrough >= P.line->o.j.threes ? 2 : 0;   // (threes the line pays off itself: the press guard lets them through while the line goes on)
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
@@ -734,16 +717,13 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     L_s(" makes="); L_i(imax(0, P.line->apCombo)); L_s("/"); L_i(imax(0, P.line->apChain)); L_s("/"); L_i(imax(0, P.line->apBroke));
   }
   L_s(" ats="); if (P.line && P.line->apNats) { for (int i = 0; i < P.line->apNats; i++) { if (i) L_s("/"); L_i(P.line->apAts[i]); } } else L_s("-");
-  if (P.line && P.line->o.j.nats) { L_s(" pt="); for (int i = 0; i < P.line->o.j.nats; i++) { if (i) L_s("/"); L_i(P.line->o.j.pressT[i]); } }   // (the frame the judge pressed each swap on)
   if (P.line && P.line->apPlayed && P.line->apNats) { L_s(" rz="); for (int i = 0; i < P.line->apNats && i < MAXLINE; i++) { if (i) L_s("/"); L_i(P.line->o.j.risen[i]); } L_s(" cstep="); L_i(P.line->o.j.clearStep); L_s(" tb="); L_i(P.line->o.j.tightBits); L_s(" allow0="); L_i(pressAllowance); }
-  if (carryUnpaid) L_s(" cvoid=1");
   L_s(" swaps="); L_i(P.line ? P.line->k.nseq : 0);
   if (P.line && P.line->k.nseq > 0) { L_s(" seq="); for (int q = 0; q < P.line->k.nseq; q++) { if (q) L_s(";"); L_mv(P.line->k.seq[q]); } }   // (the line played, every swap: whether the next decision carries it on)
   // (SEVERAL IDEAS AT ONCE: the blocks the line played throws, every attack its own; the ideas the board it leaves holds, where a key
   // asked them; the lines firing two ideas the planner offered, and whether one -- or a route pressed at once -- was played)
   L_s(" thrown="); L_i(P.line ? thrownOf(P.line) : 0);
-  if (threeOwed) { L_s(" owed="); L_i(carryOwed ? (P.line && P.line->carried ? 2 : 1) : 0); }   // (a three owed: 2 the line in progress carried on, 1 it was let go, 0 none offered)
-  L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && wastesThree(P.line)) L_s("/w");   // (the line played: its wasted threes as the judge saw them)
+  L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && P.line->o.j.threesThrough) { L_s("p"); L_i(P.line->o.j.threesThrough); } if (P.line && wastesThree(P.line)) L_s("/w");   // (the line played: its wasted threes as the judge saw them)
   if (P.line && P.line->ideasAsked && P.line->ideas >= 0) { L_s(" ideas="); L_i(P.line->ideas); }
   if (pairOffered || (P.line && P.line->k.pair)) { L_s(" pair="); L_i(pairOffered); if (P.line && P.line->k.pair) L_s("/played"); }
   if (twinLo > -2) { L_s(" twinLo="); L_i(twinLo); L_s("/"); L_i(twinRows); }
@@ -777,10 +757,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   { int32_t a = __atomic_load_n(&readyJobSeen[0], __ATOMIC_RELAXED), b = __atomic_load_n(&readyJobSeen[1], __ATOMIC_RELAXED), c = __atomic_load_n(&readyJobSeen[2], __ATOMIC_RELAXED);
     if (a + b + c) { L_s(" rjob="); L_i(a); L_s("/"); L_i(b); L_s("/"); L_i(c); } }   // (readiness searches on the decision's thread that found none with their share run out, of all)   // (the board's tower: its tallest column of panels over the median, judge.c towerOf)
   if (comboTimed) { L_s(" timed="); L_i(comboTimed); }
-  if (fourOffered) { L_s(" four="); L_i(fourLog[0]); L_s("/"); L_i(fourLog[1]); L_s("/"); L_i(fourLog[2]); L_s("/"); L_i(fourLog[3]); }   // (2 kept by the waste cut, 1 cut; its combo; threes owed; lost at)
-  if (idleFilled) { L_s(" noIdle="); L_i(idleFilled); }
-  if (riseBroke) { L_s(" rise="); L_i(riseBroke); }
-  if (riseRaiseHeld) { L_s(" riseRaise="); L_s(riseRaiseHeld == 1 ? "held" : "raised"); }
   if (freeSetup) { L_s(" free8="); L_i(freeSetup); if (twinKeptSet) { L_s("/"); L_i(twinKept.cost); } }
   if (windowCut) { L_s(" windowCut="); L_i(windowCut); }   // (lines taken out: the window not back before their board is lost)
   // (the queue held off by the board's own motion: the frame it drops left alone, the frames the line played puts that off -- taken out of
@@ -789,7 +765,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (samesTrimmed) L_s(" samesTrimmed=1");   // (the line played had its swaps of one colour taken out)
   if (reachCut) { L_s(" reach="); L_i(reachCut); }
   if (stallCut) { L_s(" stall="); L_i(stallCut); }
-  if (aheadCut) { L_s(" ahead="); L_i(aheadCut); }   // (lines taken out for spending the panels the block on its way needs broken: decide.c spendsAhead)
   if (turnFull) L_s(" turnFull=1");
   if (overCut) { L_s(" over="); L_i(overCut); }
   if (overBegun) { L_s(" overBegun="); L_i(overBegun); }   // (the line in progress let through the window's floor: it outlives the hold)
@@ -827,7 +802,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       const char *why = o->apChainAll > 2 ? "c"
                       : !(o->apCombo >= 8 || t->o.twinAfter < 0 || t->o.twinAfter > TWIN_NEAR || (o->o.twinAfter >= 0 && o->o.twinAfter <= t->o.twinAfter)) ? "t"
                       : !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l"
-                      : !reserveKeptOver(o, t) ? "r" : "-";
+                      : !finishReserveKept(o, t) ? "r" : "-";
       L_s(" k3c=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;
@@ -840,7 +815,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       const Judge *o = order[i], *t = P.line;
       if (o->hold || o->o.dead || o->apCombo >= 4 || !(o->apBroke > 0)) continue;
       int32_t keep = cmpKey; compareJudged(t, o);
-      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !reserveKeptOver(o, t) ? "r" : "-";
+      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !modeReserveKept(o, t) ? "r" : "-";
       L_s(" kfc=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;
@@ -853,7 +828,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       const Judge *o = order[i], *t = P.line;
       if (o->hold || o->o.dead || !fillChainLine(o) || !(o->apBroke > 0)) continue;
       int32_t keep = cmpKey; compareJudged(t, o);
-      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !reserveKeptOver(o, t) ? "r" : "-";
+      const char *why = !(o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) ? "l" : !modeReserveKept(o, t) ? "r" : "-";
       L_s(" kf3=k"); L_i(cmpKey); L_s(":"); L_s(why); L_s(":w"); L_i(lineWalk(t)); L_s("/"); L_i(lineWalk(o)); L_s(":a"); L_i(allowAtLanding(lineWalk(o)));
       if (t == carriedJ) L_s(":carry");
       cmpKey = keep; break;
@@ -972,7 +947,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   }
   if (!any) L_s("-");
   L_s(" live="); L_i(P.nlive); L_s("/"); L_i(P.ncands);
-  if (cutAdjusted[1] + cutAdjusted[2]) { L_s(" cutAdj="); L_i(cutAdjusted[1]); L_s("/"); L_i(cutAdjusted[2]); }
   if (cutWhy[1] + cutWhy[2] + cutWhy[3]) { L_s(" cutWhy="); for (int w = 1; w <= 3; w++) { if (w > 1) L_s("/"); L_i(cutWhy[w]); } L_s(":"); for (int w = 1; w <= 3; w++) { if (w > 1) L_s("/"); L_i(cutWhyBreak[w]); } }
   if (unbroken.set) { L_s(" unbroken="); L_play(unbroken.play); L_s(":"); for (int i = 0; i < unbroken.nseq; i++) { if (i) L_s(";"); L_mv(unbroken.seq[i]); } L_s(":"); L_i(unbroken.said); L_s("/"); L_i(unbroken.judged); L_s("/"); L_i(unbroken.alone); }
   // (the one order, its first eight: the play -- * the line in progress -- whether it lives or the frame its board is lost, the garbage it breaks)
@@ -1015,7 +989,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // the list asking nothing, is not said)
   if (!carriedJ && !carryDrop && carryNone && carryNone != 16 && carryNone != 21) {
     L_s(" carryNone="); L_i(carryNone);
-    if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } L_s(" cw3="); L_i(carryWaste[5]); L_s(":"); L_i(carryWaste[6]); L_s(":"); L_i(carryWaste[7]); L_s(":"); L_i(carryWaste[8]); }
+    if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } }
     if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); }
   }
   // (A LATER LOSS PASSED OVER: where nothing lives, the line offered that is lost latest, where that is a break's time (rankSave) or more
@@ -1034,20 +1008,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (WHY THIS LINE: the order's key that put the line played before the best line it passed over, and what that line was -- rank.c's
   // line number, named by eval/rank_keys.js; none where nothing else was offered)
   if (opReadyNow) L_s(" opReady=1");
-  if (holdLast) L_s(" holdLast=1");
-  if (svAltUsed) { L_s(" svAlt="); L_i(svAltUsed); }
-  if (svWaste[0]) { L_s(" svw="); L_i(svWaste[0]); L_s(":"); L_i(svWaste[1]); L_s(":"); L_i(svWaste[2]); }
-  if (forgone[0]) { L_s(" forgone="); L_play(forgone[1]); L_s(":"); L_i(forgone[2]); L_s(":"); L_i(forgone[3]); L_s(":f"); L_i(forgone[4]); }
-  { int any = 0; for (int i = 0; i < 8; i++) any |= holdWhyN[i]; if (any) { L_s(" holdWhy="); for (int i = 0; i < 8; i++) { if (i) L_s("/"); L_i(holdWhyN[i]); } } }
-  // (THE HOLD OVER A LONGER LIFE: the hold ranked first beside a line whose own board is lost a break's time later -- the key that put the
-  // hold first, the line's play and the frames it outlives the hold by: holdOver=k<key>:<play>:<frames>)
-  if (top && top->hold && !top->o.lives && P.ncands > 1) {
-    const Judge *lo = 0; double best = -1, h = lostAtOf(top->o.lostAt, 1);
-    for (int i = 0; i < P.ncands; i++) { const Judge *j = order[i]; if (j == top || j->hold || j->o.dead) continue;
-      double v = j->o.lives ? 1e9 : lostAtOf(j->o.lostAt, 0); if (v > best) { best = v; lo = j; } }
-    if (lo && h >= 0 && best - h >= rankSave) { int32_t keepKey = cmpKey; int c = compareJudged(top, lo);
-      L_s(" holdOver=k"); L_i(c < 0 ? cmpKey : 0); L_s(":"); L_play(lo->k.play); L_s(":"); L_i((int64_t)(best >= 1e9 ? 9999 : best - h)); cmpKey = keepKey; }
-  }
   if (top && P.ncands > 1) { const Judge *ru = order[0] == top ? order[1] : order[0]; int32_t keepKey = cmpKey;
     if (ru && ru != top && compareJudged(top, ru) < 0) { L_s(" won=k"); L_i(cmpKey); L_s(":"); L_play(ru->hold ? PLAY_HOLD : ru->k.play);
       // (both sides as the order read them: the frame each board is lost on, then that less the walk charged -- inf a board that lives)
