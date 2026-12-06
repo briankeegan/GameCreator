@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Finish 13 on base 511 (9f4e608d, run 13423 -- main's sources with the three removal, a three its own line pays off no waste in the judge, the guard and the count: 3 wasted threes, 203 followed through, 0 divergences; combo_storm 4 -- 8197, 9488, 15313, 20945 --, factory 1 -- 1202, 1205, 3077, 3967, 4822, 11256, 17974 --, large_garbage 4 -- 8585, 12439, 15065, 18905 --, endless 4/4). Combo_storm's losses each with 38-46 panels and the lines that clear cut as wasting a three. Run 13402's five losses replayed on 9f4e608d at 1000, 1200, 1400 and 1550: 0 of 20, as b6899d0a.
 6. **Fill, finish them and switching 28/28 at level 11, twice in a row** -- the 24 garbage games and the 4 endless; switching (5-30 s,
    every direction) with the switches happening. These are the modes measured (the owner: everything is fill now); build, big chain
    and pressure are not run.
