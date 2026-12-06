@@ -1272,14 +1272,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // 1. NEVER IDLE (the goal, the owner: if there is time, do something -- zip, flatten, set up -- between everything; every such move judged
   // on the engine: never a sooner loss, never the next break pushed out of reach): of the hold and a set-up -- a level, a zip, a lineup --
   // that wastes no three and cuts no chain of the board's own, the set-up goes first where its own board is lost no sooner than the
-  // hold's, no walk charged, and no more than a break's time sooner than the best line offered, and the window keeps a break's walk at
-  // the next landing -- before the board played on, whose policy credits the hold with the same set-up pressed later
+  // hold's, no walk charged, and no more than a break's time sooner than the best line offered, and it walks no more than WALK_EARN actions
+  // or leaves the window a break's walk at the next landing, as the floors hold a line -- before the board played on, whose policy credits the hold with the same set-up pressed later
   if (!lx && x->hold != y->hold) {
     const Judge *h = x->hold ? x : y, *m = h == x ? y : x;
     if (setupKind(m) && !m->o.dead && !wastesThree(m) && !cutsShort(m) && m->o.lostAt != NOT_ASKED && h->o.lostAt != NOT_ASKED &&
         lostAtOf(m->o.lostAt, 0) >= lostAtOf(h->o.lostAt, 1) && lostAtOf(m->o.lostAt, 0) >= idleBest - rankSave &&
         (!idleLate || idleLate == m || lostOf(m) >= lostOf(idleLate) || lostAlike(m, idleLate)) &&
-        (pressAllowance < 0 || allowAtLanding(lineWalk(m)) >= BREAK_WALK))
+        (pressAllowance < 0 || lineWalk(m) <= WALK_EARN || allowAtLanding(lineWalk(m)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (m == x ? -1 : 1));
   }
   // 1. THE BOARD PLAYED ON (the owner: there is no death): of two that do not live, both played on by the one policy (decide.c
