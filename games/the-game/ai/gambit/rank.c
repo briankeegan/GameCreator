@@ -1137,8 +1137,11 @@ static int carriedKept(const Judge *c, const Judge *n) {
   int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner;
   // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
+  // (the margin a break's time, or half the line's own life where that is less: a line in progress lost soon is put down for one lost
+  // that much later -- the owner, not dying first)
+  double keep = dc < 2.0 * rankSave ? dc / 2 : rankSave;
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && dc >= (c->apDone >= 0 ? imin(rankSave, c->apDone + 1) : rankSave) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
+         !(n->hold && spendsReserve(c) && !sooner) && dc >= (c->apDone >= 0 ? imin(rankSave, c->apDone + 1) : rankSave) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < keep;
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
