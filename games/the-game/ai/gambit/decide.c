@@ -1130,6 +1130,7 @@ static int ranked(const Read *R, const Found *S) {
       for (; p < np && iabs(CR(pl[p]) - r0) + iabs(CC(pl[p]) - c0) <= REACH_STEPS; p++) { r0 = CR(pl[p]); c0 = CC(pl[p]); }
       if (np > 0 && !p) { enR = CR(pl[0]); enC = CC(pl[0]); enOn = 1; }
       np = p;
+      policyN = imin(np, MAXPATH); for (int q = 0; q < policyN; q++) policySeq[q] = pl[q]; policyClock = decQ.b->clock;
       int have = 0;
       for (int i = 0; i < n && !have && np > 0; i++) { const Judge *J = order[i]; have = !J->hold && J->k.nseq >= np; for (int q = 0; q < np && have; q++) have = J->k.seq[q] == pl[q]; }
       Cand pk;

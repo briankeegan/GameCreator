@@ -619,6 +619,13 @@ static int wastesThree(const Judge *J) {
   wasteWhy = 4;
   return (J->apCombo > 0 || J->apChain > 0) && !(J->apBroke > 0) && J->apCombo <= 3 && J->apChain <= 1 && thrownOf(J) == 0;
 }
+// THE POLICY'S OWN MOVE THIS DECISION (decide.c, where nothing lives): its swaps up to the reach, and the board's clock it was read on
+static int32_t policySeq[MAXPATH], policyN, policyClock = -1;
+static int policyMove(const Judge *J) {
+  if (J->hold || policyClock != decQ.b->clock || policyN <= 0 || J->k.nseq < policyN) return 0;
+  for (int q = 0; q < policyN; q++) if (J->k.seq[q] != policySeq[q]) return 0;
+  return 1;
+}
 static int beatsHold(const Judge *L, const Judge *H) {
   int32_t l = L->o.lostAt, h = H->o.lostAt;
   // (a known death beats holding only when the hold's is one too, and later: two deaths are two frames)
@@ -1276,6 +1283,19 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double ro = lostAtOf(r->o.lostAt, r->hold), oo = lostAtOf(o->o.lostAt, o->hold);
     int promised = !r->o.lives && ro >= 0 && oo >= 0 && (o->o.lives || oo >= 1e299 || oo - ro >= rankSave);
     if (pr >= po - rankSave && !(o->carried && !o->hold) && !promised) return (cmpKey = __LINE__, (r == x ? -1 : 1));   // (never the line in progress put down for it: the plan kept, below, decides)
+  }
+  // 1. THE POLICY'S MOVE NOT PUT OFF (the owner: never idle; when something fails, make the two measures of one fact one): where nothing
+  // lives, with garbage on the board or on its way, of the hold and the line that presses the policy's own move now (decide.c
+  // policyLine: the break near, else the four, else the garbage let down, else the level), the move goes first where the hold's board
+  // played on is not lost a third of a break's time later than the move's and the move's own board is not lost that much sooner than
+  // the hold's -- the hold's board played on is that same move pressed a moment later, and a decision that holds on it holds again at
+  // the next one. Never a line that wastes a three, nor one that walks the window under half a break's walk at the next landing
+  if (!lx && !ly && (decF.under || garbageComing()) && x->hold != y->hold) {
+    const Judge *h = x->hold ? x : y, *m = h == x ? y : x;
+    if (policyMove(m) && !m->o.dead && !wastesThree(m) && h->played != NOT_ASKED && m->played != NOT_ASKED &&
+        lostAtOf(h->played, 0) - lostAtOf(m->played, 0) < rankSave / 3 && lostAtOf(h->o.lostAt, 1) - lostAtOf(m->o.lostAt, 0) < rankSave / 3 &&
+        (pressAllowance < 0 || allowAtLanding(lineWalk(m)) >= BREAK_WALK / 2))
+      return (cmpKey = __LINE__, (m == x ? -1 : 1));
   }
   // 1. THE BOARD PLAYED ON (the owner: there is no death): of two that do not live, both played on by the one policy (decide.c
   // playedLostOf) and neither a clear that breaks nothing (playedFair), the one whose board played on is lost a third of a break's time
