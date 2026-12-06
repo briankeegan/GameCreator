@@ -5,11 +5,17 @@
 // answer; else the line whose board is lost latest. And THE FRAMES UNTIL THE BOARD IS LOST IF NOTHING IS DONE (diesIn).
 
 #define OUT_SEQ 16
-#define OUT_DEPTH 10   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
-                       // while the time it takes is left -- and a board with time to spare is searched further, not left at six)
+#define OUT_DEPTH 16   // (the swaps deep the survival beam may grow: its clock stops it first on a busy decision -- a level is begun only
+                       // while the time it takes is left -- and a board with time to spare is searched further: OUT_SEQ holds the line)
+#define OUT_WIDTH 60   // (the survival beam's width at its first pass, doubled while no line lives and time is left: outliveSave)
 typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three; } OItem;   // acts: the cursor's actions for its swaps, from the root's cursor; three: the frame (plus one) of a three of the line no later step has paid off yet, 0 none
-typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts; } Outlived;
+#define OUT_ALTS 2
+#define OUT_POOL 8
+// (alt: the next answers, each begun by a swap of its own -- the decision judges them in turn where the judge takes the first out, decide.c)
+typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts, nalt, altN[OUT_ALTS], alt[OUT_ALTS][OUT_SEQ], altLost[OUT_ALTS]; } Outlived;
 static LOCAL int outFree;   // (the save pass: steps not held to the list -- outliveSave)
+static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
+static LOCAL int32_t outListCut;   // (the steps and lines the list took out of this pass: none, and the save pass searches the same tree -- outliveSaveAt)
 // (A THREE THE LINE PAYS OFF -- the owner: a three that breaks garbage or sets up a chain is not wasted: a step's clear of three that breaks
 // nothing and is no link (judge.c threesOf) is carried as owed until a later step of the line breaks garbage standing still would not have
 // broken by its frame (search/break.c stillAt), makes a chain or a combo of four or more longer or bigger than the board's own clears under
@@ -22,20 +28,6 @@ static int32_t owedAfter(Ctx *x, BS *still, int out, int32_t owed, int32_t baseC
   if ((st.broke > 0 && NODE(x, out)->brk > stillAt(still, NODE(x, out)->t)) || big || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain)) owed = 0;
   if (threesOf(&st) > 0 && !owed) owed = NODE(x, out)->t + 1;
   return owed;
-}
-// (A SAVE THE DECISION WOULD DROP AS A THREE WASTED IS NO SAVE: the line judged as the decision judges the survival line -- pressed
-// straight through, its walks waiting for the window under garbage, settled where a swap is not there while the board moves -- and its
-// threes held to the decision's test (rank.c wastesThree). Dropped here, the beam searches on for a line that wastes none. A line the
-// judge cannot play out, or not in the time, is left to the decision)
-static int outWastes(const Question *q, const int32_t *seq, int nseq) {
-  JudgeOpts jo; memset(&jo, 0, sizeof jo);
-  jo.tight = q->tight; jo.readyAt = NOT_ASKED; jo.lifeTo = -1; jo.lifeRest = -1; jo.waitAt = -1;
-  jo.winWait = decF.under;
-  Judged j;
-  judge(q, seq, nseq, &jo, &j);
-  if (!j.dead && !j.late && j.cut >= 0 && j.cutWhy == 2) { jo.settled = 1; judge(q, seq, nseq, &jo, &j); }
-  if (j.dead || j.late || j.cut >= 0) return 0;
-  return j.threes > j.threesThrough;
 }
 static LOCAL Ctx *outCtx;   // (each thread its own: the survival search runs on a worker beside the decision -- answer.c)
 static int32_t heldOf(Ctx *x, int n) { Node *e = NODE(x, n); return e->t + imax(e->stopTime + e->preStopTime, e->shakeTime); }
@@ -53,6 +45,56 @@ static int outBetter(int32_t l, int32_t a, int32_t ol, int32_t oa) {
   double v = l - (double)OUT_ACT * a, ov = ol - (double)OUT_ACT * oa;
   return v > ov || (v == ov && a < oa);
 }
+// (THE ANSWERS BESIDE IT: every line the beam would answer with, the best OUT_POOL of them kept, one to a first swap)
+typedef struct { int32_t nseq, seq[OUT_SEQ], lost, acts; } OAlt;
+static void altKeep(OAlt *pool, int *np, const OItem *it) {
+  int same = -1, worst = -1;
+  for (int a = 0; a < *np; a++) { if (pool[a].seq[0] == it->seq[0]) same = a; if (worst < 0 || outBetter(pool[worst].lost, pool[worst].acts, pool[a].lost, pool[a].acts)) worst = a; }
+  int at = same >= 0 ? (outBetter(it->lost, it->acts, pool[same].lost, pool[same].acts) ? same : -1) : *np < OUT_POOL ? (*np)++ : (outBetter(it->lost, it->acts, pool[worst].lost, pool[worst].acts) ? worst : -1);
+  if (at < 0) return;
+  pool[at].nseq = it->nseq; pool[at].lost = it->lost; pool[at].acts = it->acts;
+  for (int q = 0; q < it->nseq; q++) pool[at].seq[q] = it->seq[q];
+}
+static void altsOn(Outlived *o, OAlt *pool, int np) {
+  o->nalt = 0;
+  if (!o->set || !o->nseq) return;
+  int used[OUT_POOL] = { 0 };
+  while (o->nalt < OUT_ALTS) {
+    int b = -1;
+    for (int a = 0; a < np; a++) if (!used[a] && pool[a].seq[0] != o->seq[0] && (b < 0 || outBetter(pool[a].lost, pool[a].acts, pool[b].lost, pool[b].acts))) b = a;
+    if (b < 0) break;
+    used[b] = 1;
+    o->altN[o->nalt] = pool[b].nseq; o->altLost[o->nalt] = pool[b].lost;
+    for (int q = 0; q < pool[b].nseq; q++) o->alt[o->nalt][q] = pool[b].seq[q];
+    o->nalt++;
+  }
+}
+// (A LATER SWAP THAT LEAVES THE RISE A THREE: the judge tests each swap of a line after its first, in the rows the rise reaches, as the
+// press guard tests every press (judge.c riseLater) -- a line with one is dropped there, so it is never the answer here)
+static int riseLaterOf(Ctx *x, int root, const int32_t *seq, int nseq) {
+  int n = root;
+  for (int i = 0; i < nseq; i++) {
+    if (i >= 1 && CR(seq[i]) <= RISE_ROWS && firstRise(x, n, CR(seq[i]), CC(seq[i]))) return 1;
+    int out = step(x, n, MK_SWAP, CR(seq[i]), CC(seq[i]), 0);
+    if (!liveNode(x, out)) return 0;
+    n = out;
+  }
+  return 0;
+}
+// (A SAVE THE DECISION WOULD DROP AS A THREE WASTED IS NO SAVE: the line judged as the decision judges the survival line -- pressed
+// straight through, its walks waiting for the window under garbage, re-judged settled where a swap is not there while the board moves
+// (rank.c judgeCand) -- and its threes held to the decision's test (rank.c wastesThree: a three not followed through, a three left for
+// the rise). Dropped here, the beam searches on for a line that wastes none. A line the judge cannot play out, or not in the time, is
+// left to the decision)
+static int outWastes(const Question *q, const int32_t *seq, int nseq) {
+  JudgeOpts jo = { 0, q->tight, NOT_ASKED, 0, 0, -1, 0, 0 };
+  jo.winWait = decF.under;
+  Judged j;
+  judge(q, seq, nseq, &jo, &j);
+  if (!j.dead && !j.late && j.cut >= 0 && j.cutWhy == 2) { jo.settled = 1; judge(q, seq, nseq, &jo, &j); }
+  if (j.dead || j.late || j.cut >= 0) return 0;
+  return j.threes > j.threesThrough || j.riseMade;
+}
 // THE LINE PLAYED FROM THE ROOT as the beam steps it -- each swap one the board has there, its walk one the window pays for, its step
 // held to the list, the first never the swap back: the node it ends on and the actions it walks (*acts), or -1.
 static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, int32_t *acts, int32_t baseCombo, int32_t baseChain) {
@@ -67,8 +109,10 @@ static int outPlayed(Ctx *x, int root, BS *still, const int32_t *seq, int nseq, 
     int a = actionsFor(pb->curRow, pb->curCol, CR(seq[i]), CC(seq[i]), left);
     if (pressAllowance >= 0 && a > left) return -1;
     int out = step(x, n, MK_SWAP, CR(seq[i]), CC(seq[i]), 0);
-    if (!liveNode(x, out) || (!outFree && !stepFitsAt(x, out))) return -1;
+    if (!liveNode(x, out) || stepOut(x, out)) return -1;
     if (i == 0) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(seq[0]), CC(seq[0]), NODE(x, out)->brk > stillAt(still, NODE(x, out)->t) ? 2 : st.cleared > 0)) return -1; }
+    if (i == 0 && firstRise(x, root, CR(seq[0]), CC(seq[0]))) return -1;
+    if (i >= 1 && CR(seq[i]) <= RISE_ROWS && firstRise(x, n, CR(seq[i]), CC(seq[i]))) return -1;
     { int32_t was = owed; owed = owedAfter(x, still, out, owed, baseCombo, baseChain); if ((owed || was) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) return -1; }
     *acts += a; n = out;
   }
@@ -107,8 +151,10 @@ static void outLean(const Question *q, Ctx *x, int root, BS *still, Outlived *o,
 }
 static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   Outlived best, over; memset(&best, 0, sizeof best); memset(&over, 0, sizeof over);
+  static LOCAL OAlt pool[OUT_POOL]; int npool = 0;
   double t0 = nowMs(), perStep = 0;
   Ctx *x = outCtx = ctxOf(outCtx);
+  outListCut = 0;
   int root = rootOf(x, q);
   if (root < 0) return best;
   BS still; memset(&still, 0, sizeof still); still.x = x; still.root = root;
@@ -149,8 +195,11 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       for (int b = bAt[i], j = 0; b < bAt[i + 1] && nk < PLAN_KIDS; b++, j++) {
         ms1[j] = bMv[b];
         int out = stepTake(x, b, level[i].n, MK_SWAP, bMv[b]);
-        if (!liveNode(x, out) || (!outFree && !stepFitsAt(x, out))) continue;
+        if (!liveNode(x, out)) continue;
+        if (stepOut(x, out)) { outListCut++; continue; }
         if (d == 1) { Stats st; statsOf(x, out, &st); if (!firstOk(CR(ms1[j]), CC(ms1[j]), NODE(x, out)->brk > stillAt(&still, NODE(x, out)->t) ? 2 : st.cleared > 0)) continue; }
+        // (a first swap that leaves a three for the rise to make is a three the judge counts the line's: judge.c firstRise, riseMade)
+        if (d == 1 && firstRise(x, root, CR(ms1[j]), CC(ms1[j]))) continue;
         int32_t owed = owedAfter(x, &still, out, level[i].three, baseCombo, baseChain);
         if ((owed || level[i].three) && NODE(x, out)->t - NODE(x, root)->t > THREE_TIMELINE) continue;
         Node *on = NODE(x, out);
@@ -180,7 +229,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
       // (once a line within the reserve lives, only one that walks fewer actions is asked: of the lines that live, the one that walks least)
       if (best.set && best.lostAt == FOREVER && top[i].acts >= best.acts) continue;
       top[i].lost = lostAlone(x, top[i].n, imax(to, NODE(x, top[i].n)->t + rest));
-      if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; continue; }
+      if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; outListCut++; continue; }
       // (owing a three: carried in the beam for the step that pays it, never the answer -- the line's to its settle: the clears its last swaps
       // leave falling are its own, so a three among them unpaid is owed, and a chain or combo of its own there pays one, within
       // THREE_TIMELINE of the root -- as the judge counts a line, judge.c)
@@ -188,10 +237,14 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         int32_t fin = sn >= 0 && liveNode(x, sn) ? owedAfter(x, &still, sn, top[i].three, baseCombo, baseChain) : top[i].three;
         if (!fin && top[i].three && sn >= 0 && NODE(x, sn)->t - NODE(x, root)->t > THREE_TIMELINE) fin = 1;
         if (fin) continue; }
+      if (riseLaterOf(x, root, top[i].seq, top[i].nseq)) continue;
       Outlived *o = top[i].acts <= keep ? &best : &over;
-      if ((!o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts)) && !outWastes(q, top[i].seq, top[i].nseq)) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
+      int better = !o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts);
+      if (better && outWastes(q, top[i].seq, top[i].nseq)) continue;
+      altKeep(pool, &npool, &top[i]);
+      if (better) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
-    if (best.set && best.lostAt == FOREVER) { outLean(q, x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain); return best; }
+    if (best.set && best.lostAt == FOREVER) { outLean(q, x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain); altsOn(&best, pool, npool); return best; }
     for (int i = 0; i < nkeep; i++) { idx[i] = i; kl[i] = top[i].lost; }
     sortByKeyDesc(idx, nkeep, kl, tmpI);
     nlev = imin(nkeep, width);
@@ -200,23 +253,40 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   }
   if (over.set && (!best.set || (over.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && over.lostAt > best.lostAt + OUT_LATER))) best = over;
   outLean(q, x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain);
+  altsOn(&best, pool, npool);
   return best;
 }
 // (its boards let go once it has answered: every thread that searches has a context of its own, and a tree held is thousands of boards)
 static Outlived outlive(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) { Outlived r = outliveIn(q, to, rest, ms, depth, width); outCtx = ctxLetGo(outCtx); return r; }
 // THE SAVE (the owner: death is never an option): where no line held to the list lives, the search again in the time left with its steps
-// free of the list -- a plain three is the only move a board topped by its own panels has. Its line is offered only; the decision's no
-// wasted three (decide.c) plays it only where every line within the rule is lost and the save, asked, outlasts them
-static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
+// free of the list -- a combo the mode does not ask, a three its line pays off. Its line is offered only; the decision plays a combo
+// outside the mode only where every line within it is lost and the combo outlasts them (decide.c)
+static Outlived outliveSaveAt(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   double t0 = nowMs();
   Outlived best = outlive(q, to, rest, ms, depth, width);
   if (best.set && best.lostAt == FOREVER) return best;
+  // (a pass the list took nothing out of has searched the tree the save pass would: asked again, it finds the same lines in less time)
+  if (!outListCut) return best;
   double left = ms - (nowMs() - t0);
   if (left < 1) return best;
   outFree = 1;
   Outlived f = outlive(q, to, rest, left, depth, width);
   outFree = 0;
   if (f.set && f.nseq && (!best.set || (f.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && f.lostAt > best.lostAt))) return f;
+  return best;
+}
+// (WIDER WHILE TIME IS LEFT: where no line lives, the search again at twice the width, then four times, in the time the narrower left --
+// a narrow beam reaches deep fast and saturates, and the escapes it misses are found wider: a line lost at least as late is kept)
+#define OUT_WIDEN 4
+static Outlived outliveSave(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
+  double t0 = nowMs();
+  Outlived best = outliveSaveAt(q, to, rest, ms, depth, width);
+  for (int w = width * 2; w <= width * OUT_WIDEN && !(best.set && best.lostAt == FOREVER); w *= 2) {
+    double left = ms - (nowMs() - t0);
+    if (left < 5) break;
+    Outlived b = outliveSaveAt(q, to, rest, left, depth, w);
+    if (b.set && b.nseq && (!best.set || (b.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && b.lostAt > best.lostAt))) best = b;
+  }
   return best;
 }
 static int32_t diesInOn(const Question *q, double horizon) {
