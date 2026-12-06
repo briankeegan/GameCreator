@@ -1184,11 +1184,10 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
 // THE THREE MOVED ASIDE, AT THE PRESS (the owner: a swap the guard refuses, put one row up or down or one column over, lines up no three):
 // the swaps the cursor reaches this frame -- where it is, or one cell on with a key the engine moves it on -- on a pair beside the refused
 // one, each played on a copy as the engine plays it, the garbage on its way landing, REPAIR_LOOK frames or till the board is lost, beside
-// the board with nothing pressed. Kept: one the board lives through as long, that breaks garbage the board alone does not, makes a chain
-// longer than the board's own or keeps the board alive longer -- a swap that does none of these is a move no decision chose, and a combo
-// that breaks nothing is the mode's waste but where the board dies without it (rank.c comboOutside). The best kept, by those in that order
-// (life first), that the guard's own tests pass (wastedSwap) inside the guard's time is pressed: its bits, its pair's cell in repairRow and
-// repairCol and the board with the cursor there in repairBoard. 0: none.
+// the board with nothing pressed. Kept: one the board lives through as long, that leaves no garbage whole the board alone breaks. Of
+// those, the one that keeps the board alive longest, then breaks the most, then makes the longest chain, then a row up or down -- the
+// refused swap's own two columns -- over a column over, that the guard's own tests pass (wastedSwap) inside the guard's time is pressed:
+// its bits, its pair's cell in repairRow and repairCol and the board with the cursor there in repairBoard. 0: none.
 #define REPAIR_LOOK 120
 #define DIRS (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT)
 static Board *repairBoard;
@@ -1219,7 +1218,7 @@ static int32_t repairSwap(const Board *t, int32_t bits) {
   RepairLook a;
   if (!repairLook(t, bits & ~IN_SWAP, &a)) return 0;
   static const int32_t DK[5] = { 0, IN_UP, IN_DOWN, IN_LEFT, IN_RIGHT };
-  int32_t in[5], at[5][2], rank[5][3]; int n = 0;
+  int32_t in[5], at[5][2], rank[5][4]; int n = 0;
   int left = allowanceAt(F.now);
   for (int d = 0; d < 5; d++) {
     int32_t k = (bits & ~(IN_SWAP | DIRS)) | DK[d] | IN_SWAP, need = 0;
@@ -1232,15 +1231,14 @@ static int32_t repairSwap(const Board *t, int32_t bits) {
     if (g.dies < a.dies) continue;   // (lost sooner than with nothing pressed)
     int32_t lives = g.dies - a.dies, broke = g.breaks > a.breaks || (g.breaks == a.breaks && g.cells < a.cells), chain = g.chain >= 2 && g.chain > a.chain ? g.chain : 0;
     if (g.breaks < a.breaks && lives <= 0) continue;   // (garbage the board alone breaks left whole, for nothing)
-    if (lives <= 0 && !broke && !chain) continue;
     int i = n++;
-    in[i] = k; at[i][0] = repairBoard->curRow; at[i][1] = repairBoard->curCol; rank[i][0] = lives; rank[i][1] = broke ? a.cells - g.cells + 64 * (g.breaks - a.breaks) : 0; rank[i][2] = chain;
+    in[i] = k; at[i][0] = repairBoard->curRow; at[i][1] = repairBoard->curCol; rank[i][0] = lives; rank[i][1] = broke ? a.cells - g.cells + 64 * (g.breaks - a.breaks) : 0; rank[i][2] = chain; rank[i][3] = repairBoard->curCol == c0;
   }
   while (n > 0 && fNow() < guardUntil) {
     int best = 0;
     for (int i = 1; i < n; i++) {
-      int q = 0; while (q < 3 && rank[i][q] == rank[best][q]) q++;
-      if (q < 3 && rank[i][q] > rank[best][q]) best = i;
+      int q = 0; while (q < 4 && rank[i][q] == rank[best][q]) q++;
+      if (q < 4 && rank[i][q] > rank[best][q]) best = i;
     }
     int32_t k = in[best]; int r = at[best][0], c = at[best][1];
     int w = wastedSwap(t, k);
@@ -1249,7 +1247,7 @@ static int32_t repairSwap(const Board *t, int32_t bits) {
       copyBoard(repairBoard, t); repairBoard->curRow = r; repairBoard->curCol = c;
       return k;
     }
-    in[best] = in[n - 1]; at[best][0] = at[n - 1][0]; at[best][1] = at[n - 1][1]; for (int q = 0; q < 3; q++) rank[best][q] = rank[n - 1][q];
+    in[best] = in[n - 1]; at[best][0] = at[n - 1][0]; at[best][1] = at[n - 1][1]; for (int q = 0; q < 4; q++) rank[best][q] = rank[n - 1][q];
     n--;
   }
   return 0;
