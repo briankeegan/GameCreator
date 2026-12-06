@@ -205,7 +205,7 @@ static void answerOne(FQuestion *q, Board *b, FAnswer *out) {
   out->tap = A->tap; out->raiseNow = A->raiseNow; out->raiseAfter = A->raiseAfter; out->raiseWait = A->raiseWait; out->nhand = A->nhand;
   for (int i = 0; i < A->nhand; i++) { out->hand[i] = A->hand[i]; out->handAt[i] = A->handAt[i]; }
   out->wastes = A->wastes; out->play = A->play; out->ended = A->ended;
-  out->lineKept = A->lineKept; out->holdLives = A->holdLives; out->brk = A->brk; out->urgent = A->urgent; out->idleMs = A->idleMs;
+  out->lineKept = A->lineKept; out->holdLives = A->holdLives; out->brk = A->brk; out->urgent = A->urgent; out->dryFor = A->dryFor; out->idleMs = A->idleMs;
   out->aim = A->aim;
   out->guardAll = finishAsked();
   out->empty = A->empty; out->commitVoid = A->commitVoid; out->nalt = A->nalt; for (int i = 0; i < A->nalt; i++) out->alt[i] = A->alt[i];

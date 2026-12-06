@@ -414,6 +414,7 @@ typedef struct {
   Move d; int32_t raiseNow, raiseAfter, raiseWait, nhand, hand[MAXLINE], handAt[MAXLINE], handSettled, tap;
   int32_t verdict;    // 0 none, 1 lives, 2 dies, 3 raise
   int32_t holdLives, brk, urgent, offered, lineup, touch, took, clears, dumpBoard;
+  int32_t dryFor;     // a hold under garbage with no break found: the frames its board stands (front.c asks the next question further ahead, the search's time)
   int32_t lineKept;   // the line handed on breaks garbage, lives, or outlives the hold by a break's time (front.c follow: carried across a switch of the mode)
   int32_t sooner;   // the line played is lost sooner than one offered, and not alike (rank.c lostAlike): survival was not first
   int32_t ended;   // what ended the line in progress (front.c lineEnds): 1 carried on, 2 held over it, 3 none carried, 4-6 the carry
@@ -668,6 +669,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // the calm board's)
   A->urgent = (P.line && P.line->k.extend) || popLeft(decQ.b) > 0 || cascadeLive(decQ.b) ||
               (d.kind == 0 && top && top->hold && top->o.lives && top->o.lostAt != FOREVER);
+  A->dryFor = d.kind == 0 && decF.under && !(ran && theBr.depth) && top && top->hold && !top->o.dead && !top->o.lives && top->o.lostAt != NOT_ASKED && top->o.lostAt != FOREVER && top->o.lostAt > 0 ? top->o.lostAt : 0;
   // THE LOG LINE
   const Rule *rule = &theTables.r[R.rule];
   L_s("GAMBITD "); L_i(at); L_s(" @"); L_i(rule->name); L_s(" play="); L_play(P.name);

@@ -10,6 +10,7 @@
 #define STAGING (45 + 45 + 1)   // a sender stages garbage this long, then it lands LAND frames later
 #define LAND 60
 #define PLANN 4096         // frames of plan kept, by clock
+#define DRY_LEAD 45        // frames ahead a question is asked at most in a dry spell, the break search's time (afterFrame)
 #define ASK_IDLE 30        // frames with no keys planned past which the next question is asked anyway
 #define MAXKEYS 2048
 #define MAXARRIVALS 1024
@@ -37,6 +38,7 @@ typedef struct {
 typedef struct {
   int32_t id, epoch, at, kind, move, raiseNow, raiseAfter, nhand, hand[MAXLINE], holdLives, brk, urgent, error;
   int32_t lineKept;            // the line handed on breaks garbage, lives, or outlives the hold by a break's time (answer.c): carried across a switch of the mode
+  int32_t dryFor;              // a hold under garbage with no break found: the frames its board stands (answer.c)
   int32_t tap;                 // the board near its end: the line's walks tapped while the allowance has some to spare (core/nodes.h pressTap)
   int32_t raiseWait;           // a raise held from this many frames after `at`, the first the stack takes one (0: from `at`)
   int32_t handAt[MAXLINE];     // the frame each swap handed on was judged pressed from (0: as soon as the one before is done)
@@ -132,7 +134,7 @@ static struct {
   int32_t actsAtSwap;   // (the action count at the last swap pressed: moveBegin)
   int32_t lineGuardAll, altGuardAll;   // (the answer's guardAll for the line in hand and the move in hand)
   int32_t lineMode, altMode, lineTap, lineKept;   // the mode each was handed under (answer.c modeAt): a line is never pressed into another mode's game
-  int32_t lastHold, lastBrk, lastUrgent, havePace;
+  int32_t lastHold, lastBrk, lastUrgent, havePace, lastDry;
   int32_t lineWastes;   // the line in hand was played for a three, as the board's save
   int32_t linePlay;     // and the kind of line it is, plus one
   double thinking[FTHINK]; int32_t nthinking;
@@ -701,7 +703,7 @@ static void take(void) {
       at += a.raiseWait;
       F.st.played++;
       for (int i = 0; i < k.n; i++) planSet(at + i, (Planned){ k.ins[i], k.hl[i], k.hs[i], 0, 0, F.pPosted });
-      F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.havePace = 1;
+      F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.lastDry = a.dryFor; F.havePace = 1;
       memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
       lineEnds(END_RAISE); F.lineN = 0; F.haveLineOf = 0;
       continue;
@@ -747,7 +749,7 @@ static void take(void) {
         if (o && o->why == END_ON && o != r) { o->next = r->id; r->acts = r->inh = o->acts; } else r->acts = r->inh = 0; } }
     F.nextAt = at + k.n;
     if (a.kind == 1) { F.lastSwapEnd = F.nextAt; F.haveSwapEnd = 1; }
-    F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.havePace = 1;
+    F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.lastDry = a.dryFor; F.havePace = 1;
     memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
     F.lineWastes = a.wastes; F.linePlay = a.play >= 0 ? a.play + 1 : 0;
     unseenOf(F.pBoard);
@@ -1512,6 +1514,11 @@ static void afterFrame(int32_t bits) {
   // of 5 breaks missed were not found again in the live search's own 3 to 27 ms); a board lost before then is asked for its last frame
   // alive, below)
   if (F.havePace && !F.lastHold && !F.lastBrk && F.nextAt <= now) lead = imax(lead, imin(aheadOf(), F.reaction + 1));
+  // (A DRY SPELL GIVEN THE SEARCH'S TIME: the last answer held under garbage with no break found, its board standing a while -- the next
+  // question asked up to DRY_LEAD frames ahead, a third of the frames the board stands at most, so the break search has the time a long
+  // break takes to find: the breaks of 12-15 swaps a dry spell ends on are found in under a second, and a decision's share is a fifth of
+  // one)
+  if (F.havePace && F.lastDry > 0 && F.nextAt <= now && !F.lineN) lead = imax(lead, imin(aheadOf(), imin(DRY_LEAD, F.lastDry / 3)));
   int32_t at = imax(F.nextAt > now ? F.nextAt : 0, now + lead);
   // (A LONG WAIT IS ASKED ABOUT: keys planned no sooner than ASK_IDLE frames off -- a line in hand waiting for its chain, its walk
   // planned on the frame it was judged to begin -- leave the frames before them idle, and they are asked about as any are: the answer
