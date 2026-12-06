@@ -1686,6 +1686,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double db = diesAt(b), dn = diesAt(o);
     if (db >= 0 && dn >= 0 && db < 1e299 && db - dn >= rankSave / 2) return (cmpKey = __LINE__, (b == x ? -1 : 1));
   }
+  // (WITHIN A BREAK'S TIME OF THE END, THE BOARD'S OWN LOSS: of two that do not live, the sooner lost within a break's time on the frame its
+  // own board is lost, the later own loss first -- the walk's charge is the next break's, and no break comes on a board lost first)
+  if (!lx && !x->o.dead && !y->o.dead && !x->o.lives && !y->o.lives) {
+    double ox = lostAtOf(x->o.lostAt, x->hold), oy = lostAtOf(y->o.lostAt, y->hold);
+    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && (ox < oy ? ox : oy) < rankSave && ox != oy) return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
+  }
   if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
   // or are lost alike, the one whose swaps make fewer threes that are no link and break nothing (judge.c wastedThree, Outcome.j.threes)
