@@ -1129,6 +1129,15 @@ static int wastedSwap(const Board *t, int32_t bits) {
 // a clear of four or more -- the line's own later swaps are what make the chain the three begins, which the swap alone cannot show
 // (A LINE STILL TO PAY ITS THREE: the swap's line is the line in progress with a swap still to press, or a swap of it is still planned
 // after this frame -- a line an answer has ended since its keys were made pays off nothing, whatever it was judged to)
+// (THE JUDGE'S WORD, NEAR ITS END: a three the judge saw paid further on is let through on its word where its line has TRUST_LEFT swaps
+// or fewer to press after it -- every three wasted on that word in runs 12207-12382 was on a line with four or more left, the board moving
+// under it and a later step gone; on none at all, the set-ups the breaks are made of went with them, run 12399: 4 of 28)
+#define TRUST_LEFT 3
+static int lineLeft(void) {
+  int n = F.lineN;
+  for (int32_t f = 1; f < PLANN; f++) { Planned *q = planOf(F.now + f); if (q && q->swap && (q->bits & IN_SWAP) && F.haveLineOf && q->lid == F.lineOfId + 1) n++; }
+  return n;
+}
 static int lineGoesOn(int32_t lid) {
   if (lid <= 0) return 0;
   if (F.haveLineOf && sameLine(lid, F.lineOfId + 1) && F.lineN > 0) return 1;
@@ -1393,10 +1402,10 @@ static int frontFrame(void) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
-    // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
-    // committed to, and the count waits for the line as for any three)
+    // threesThrough), the line TRUST_LEFT swaps or fewer from its end -- or that the plan's own keys after it follow through as they are
+    // pressed (planFollows), is pressed, the line committed to, and the count waits for the line as for any three)
     int follows = 0;
-    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid) && lineLeft() <= TRUST_LEFT) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
