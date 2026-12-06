@@ -1,6 +1,6 @@
 #!/bin/bash
 # THE GOAL BEFORE A QUESTION (the owner: when you ask me a question, first check the goal): a turn that ends on a question to the owner,
-# or a call to AskUserQuestion, is sent back once with the goal file to read -- where the goal or CLAUDE.md already answers it, the answer
+# a turn that ends waiting for a go-ahead, or a call to AskUserQuestion, is sent back once with the goal file to read -- where the goal or CLAUDE.md already answers it, the answer
 # is acted on instead of asked; a question it does not answer is asked, and the work goes on meanwhile.
 #   Stop: the last reply's closing lines hold a question -> block once (stop_hook_active lets the second stop through).
 #   PreToolUse AskUserQuestion: the same question is refused the first time and let through the second.
@@ -38,6 +38,11 @@ if not text:
     except Exception: sys.exit(0)
 lines = [l.strip() for l in text.strip().splitlines() if l.strip() and not l.strip().startswith("[v0.")]
 tail = " ".join(lines[-3:])
-if "?" in tail:
-    print(json.dumps({"decision": "block", "reason": why}))
+# (and a turn that ends waiting for a go-ahead without a question mark -- "say go", "holding", "waiting for your", "let me know":
+# the owner: when you stop to ask, a hook stops you and says read the goal)
+import re
+waits = re.search(r"\b(say go|say the word|give (me )?the go|go-ahead|go ahead and i|waiting (for|on) (you|your|the owner)|holding|on hold|"
+                  r"let me know|if you want|want me to|shall i|should i|awaiting|until you say|once you (say|confirm)|your call)\b", tail, re.I)
+if "?" in tail or waits:
+    print(json.dumps({"decision": "block", "reason": "READ THE GOAL: " + goal + ". " + why + " Stopping to wait for a go-ahead is a question too."}))
 ' "$GOAL" "$STATE"
