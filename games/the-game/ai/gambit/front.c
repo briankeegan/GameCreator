@@ -839,6 +839,9 @@ static int follow(void) {
   keyWaitAny = 0;
   if (!keyed) {
     int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = F.haveLineOf && sameLine(F.w3[i].lid, F.lineOfId + 1);
+    // (and a three the guard let through on this line, still to match: the swap that makes it may still be swapping, its panels not yet
+    // pressable -- the line owes it as much as one already on the board)
+    if (!owes && F.commitLet && F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1)) owes = 1;
     // (a pair in a clear -- the line's own three, flashing -- is pressable once it pops: waited for, CLEAR_WAIT at most)
     int clearing = owes && pairClearing(F.pr, CR(mv), CC(mv));
     if (clearing && F.noKeyClear < CLEAR_WAIT) { F.noKeyClear++; F.st.clearWaits++; F.nextAt = due + 1; return 0; }
