@@ -173,7 +173,7 @@ static Outcome outcomeOf(const int32_t *seq, int n, int settled, int waitAt, int
   int coming = decF.land != NOT_ASKED;
   int timeLeft = decF.timeLeft >= 0 ? decF.timeLeft : leftMsOf() > 0;
   JudgeOpts jo = { settled, decQ.tight, timeLeft ? (coming ? decF.land : 0) : NOT_ASKED, !coming, 1, HORIZON + REST, REST, !waitTo, waitAt, waitTo, 1 };
-  if (outNBOn) { jo.notBefore = carryNB; jo.nNotBefore = imin(carryNBn, n); jo.inProgress = 1; }   // (and its threes paid as the line in progress's: decide.c carriedCand)
+  if (outNBOn) { jo.notBefore = carryNB; jo.nNotBefore = imin(carryNBn, n); }
   jo.rooted = outRooted; jo.winWait = outWinWait;
   Outcome o;
   memset(&o, 0, sizeof o);

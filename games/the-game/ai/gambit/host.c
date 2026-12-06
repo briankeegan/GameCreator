@@ -288,12 +288,6 @@ void hostQuit(void) {
   free(logBuf[0]); free(logBuf[1]); logBuf[0] = logBuf[1] = 0; logLen[0] = logLen[1] = 0; logCap[0] = logCap[1] = 0;
   pthread_mutex_unlock(&logMu);
 }
-// (SWITCHING'S SEED: GC_GAMBIT_SWITCH_SEED's where it is set -- a game replayed with the seed it logged (GAMBITSEED) plays its modes
-// again -- else the one drawn)
-unsigned hostSwitchSeed(unsigned drawn) {
-  const char *e = getenv("GC_GAMBIT_SWITCH_SEED");
-  return e && *e ? (unsigned)strtoul(e, 0, 10) : drawn;
-}
 void hostLog(const char *s) {
   if (!logFile) return;
   size_t n = strlen(s);
