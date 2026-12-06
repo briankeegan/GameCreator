@@ -1415,7 +1415,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // 1. NO DEEP WELL UNDER THE GARBAGE (the owner: flatten, leave the board where moves are easy): under garbage, of two that do not live,
   // where either leaves DEEP_WELL or more empty cells under the garbage on the board it ends on (judge.c hollowOf), the one that leaves
   // WELL_STEP fewer goes first -- a well not dug that deep, or once that deep not dug deeper -- where its board stands a break's time
-  // and the two are lost alike (or it is lost no sooner), and never a line that breaks none put before one that breaks. The
+  // and it is lost no sooner (the owner: not dying first, then flatness), and never a line that breaks none put before one that breaks. The
   // well is dug under garbage already resting, and once that deep the board is lost within 600 frames four times as often (runs
   // 4673-4684, factory and large_garbage: 1.4% of boards, 0.35% under it)
   #define DEEP_WELL 12
@@ -1424,7 +1424,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int32_t hx = x->o.j.hollow, hy = y->o.j.hollow;
     if (hx >= 0 && hy >= 0) { int dx = hx > hy, dy = hy > hx;
       if ((hx >= DEEP_WELL || hy >= DEEP_WELL) && iabs(hx - hy) >= WELL_STEP) { const Judge *s = dx ? y : x, *d = dx ? x : y;
-        if (!(d->apBroke > 0 && !(s->apBroke > 0)) && diesAt(s) >= rankSave && diesAt(s) < 1e299 && (lostAlike(s, d) || lostOf(s) >= lostOf(d)))
+        if (!(d->apBroke > 0 && !(s->apBroke > 0)) && diesAt(s) >= rankSave && diesAt(s) < 1e299 && lostOf(s) >= lostOf(d))
           return (cmpKey = __LINE__, (dx ? 1 : -1)); } }
   }
   // 1. READY WHEN IT LANDS (the owner: just be ready -- the stack raised, the garbage on its way): with garbage on its way or on the
@@ -1458,14 +1458,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // 1. THE GARBAGE LANDS ON THE STACK (the owner: just be ready): with garbage on its way or on the board, of two that do not live, ready
   // alike once the next block lands, where either leaves DEEP_WELL or more empty cells under the garbage on that landed board (judge.c
   // underLowestOf: each column's lowest garbage), the one that leaves WELL_STEP fewer goes first -- the garbage resting on the whole
-  // stack, not perched on a column or two over a well no break reaches -- where its board stands a break's time and the two are lost
-  // alike (or it is lost no sooner), and never a line that breaks none put before one that breaks
+  // stack, not perched on a column or two over a well no break reaches -- where its board stands a break's time and it is lost no
+  // sooner (the owner: not dying first, then flatness), and never a line that breaks none put before one that breaks
   if (!lx && !ly && (decF.under || garbageComing()) && !x->o.dead && !y->o.dead && x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED &&
       (x->readyNext == 1) == (y->readyNext == 1)) {
     int32_t hx = x->landHollow, hy = y->landHollow;
     if (hx >= 0 && hy >= 0 && (hx >= DEEP_WELL || hy >= DEEP_WELL) && iabs(hx - hy) >= WELL_STEP) {
       const Judge *s = hx < hy ? x : y, *d = hx < hy ? y : x;
-      if (!(d->apBroke > 0 && !(s->apBroke > 0)) && diesAt(s) >= rankSave && diesAt(s) < 1e299 && (lostAlike(s, d) || lostOf(s) >= lostOf(d)))
+      if (!(d->apBroke > 0 && !(s->apBroke > 0)) && diesAt(s) >= rankSave && diesAt(s) < 1e299 && lostOf(s) >= lostOf(d))
         return (cmpKey = __LINE__, (s == x ? -1 : 1));
     }
   }
