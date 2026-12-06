@@ -668,11 +668,13 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade)) {
+    // (and where its line has a step no longer on the board (commitVoid 2), three made or not: its keys would press swaps on a board it
+    // was never judged on, paying nothing, with the window the next line needs)
+    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade) && a.commitVoid != 2) {
       F.committed++;
       continue;
     }
-    if (committedOn && a.commitVoid && !owesMade) {
+    if (committedOn && ((a.commitVoid && !owesMade) || a.commitVoid == 2)) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
     }

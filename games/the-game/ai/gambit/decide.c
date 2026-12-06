@@ -30,6 +30,7 @@ static int32_t carryNone;   // (why no line in progress was offered: carriedCand
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
 // (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
 static int32_t carryUnpaid;
+static int carryDrop;   // (carriedCand: why the line in progress was not offered -- 2 a step no longer on the board)
 static int32_t carryJudgeDrop = -1;   // (and for 19, why the judging dropped it: rank.c DROP_*, -1 none said)
 static int32_t rescues; static int32_t rescueOn;   // (decisions whose lines were all judged again past the clock: ranked, nothing judged in time)   // (the mode a named opener gives way to at the top-out; -1: none)
 
@@ -960,6 +961,9 @@ static int ranked(const Read *R, const Found *S) {
     if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; } }
     clockDue = pd; clockShare = ps; }
   carryUnpaid = ccPre && carryPreOk && !paysInTime(&carryPre);
+  // (and 2 where the line owing its three has a step no longer on the board (carriedCand carryDrop 2): pressed on, its keys press
+  // swaps on a board it was never judged on, and its three is not paid by them -- the commitment let go, the window kept)
+  if (!ccPre && carryDrop == 2 && threeOwed) carryUnpaid = 2;
   enOn = 0;
   if (ccPre && cwaitPre && ckPre.nseq > 0) { enR = CR(ckPre.seq[0]); enC = CC(ckPre.seq[0]); enOn = 1; }
   else if (decF.under) {
@@ -2952,8 +2956,7 @@ static int routeJudged(const Read *R, int n) {
 // played on as it is pressed, while every step is legal and it still makes what it was begun for. wait: its next step must wait for
 // the board to settle.
 // (why the line in progress was not carried on, for the log: 0 carried or none, 1 its anchor panel gone, 2 a step no longer there to
-// press, 3 it no longer breaks and its swaps pressed did not, 4 it no longer makes what it was begun for)
-static int carryDrop;
+// press, 3 it no longer breaks and its swaps pressed did not, 4 it no longer makes what it was begun for) -- carryDrop, declared at the top
 static int carryLate;   // (the line in progress dropped only because the clock stopped its judging: answer.c gives no answer then)
 // (and for the log, the line dropped: the steps it had left, and for 2 how the judge ended it -- cut at, the steps it pressed)
 static int32_t carryDropN, carryDropRest[MAXLINE], carryDropDead, carryDropCut, carryDropWhy, carryDropNats;
