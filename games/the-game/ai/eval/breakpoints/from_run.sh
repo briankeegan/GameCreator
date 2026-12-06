@@ -12,10 +12,18 @@ num=${1:?RUN_NUMBER} build=${2:?BUILD}
 API=https://api.github.com/repos/briankeegan/GameCreator/actions
 H=(-H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json")
 get() { for i in 1 2 3 4; do curl -sSf "${H[@]}" "$1" && return 0; sleep $((i * 5)); done; return 1; }
-runs=$(get "$API/workflows/gambit-24.yml/runs?per_page=100") || { echo "from_run: the runs did not list" >&2; exit 1; }
-pid=$(echo "$runs" | python3 -c "import json,sys; r=[x['id'] for x in json.load(sys.stdin)['workflow_runs'] if x['run_number']==$num]; print(r[0] if r else '')")
-[ -n "$pid" ] || { echo "from_run: no gambit-24 run #$num among the last 100" >&2; exit 1; }
-ids="$pid $(echo "$runs" | python3 -c "import json,sys; [print(x['id']) for x in json.load(sys.stdin)['workflow_runs'] if x['display_title']=='Gambit 28, a game for $pid']")"
+# (the run and its games played again, paged back up to 60 pages of 100: an older run's games sit on the pages around it)
+pages=$(mktemp -d "$here/out/.pages.XXXX"); pid=
+for page in $(seq 1 60); do
+  get "$API/workflows/gambit-24.yml/runs?per_page=100&page=$page" | python3 -c "import json,sys; print('\n'.join('%d %d %s' % (x['run_number'], x['id'], x['display_title']) for x in json.load(sys.stdin).get('workflow_runs', [])))" > "$pages/$page" || { echo "from_run: the runs did not list" >&2; exit 1; }
+  [ -z "$pid" ] && pid=$(awk -v n="$num" '$1 == n && $3 == "Gambit" && $4 == "28" && NF == 4 { print $2; exit }' "$pages/$page")
+  last=$(tail -1 "$pages/$page" | awk '{ print $1 + 0 }')
+  [ -n "$pid" ] && [ "$last" -lt "$((num - 200))" ] && break
+  [ "${last:-0}" = 0 ] && break
+done
+[ -n "$pid" ] || { rm -rf "$pages"; echo "from_run: no gambit-24 run #$num found" >&2; exit 1; }
+ids="$pid $(cat "$pages"/* | awk -v t="Gambit 28, a game for $pid" '{ n = $1; id = $2; $1 = ""; $2 = ""; sub(/^  /, ""); if ($0 == t) print id }')"
+rm -rf "$pages"
 dl=$here/out/run$num
 mkdir -p "$dl"
 # (the run's report names its lost games -- losses.txt, "== gambit-<pattern>-<game>..." -- and only theirs are fetched)
