@@ -10,12 +10,11 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 15/28, 0 wasted threes (19ffd395, run 13490) | f24742ef: an eight goes first only with the window's reserve kept |
-| fill | 477 | 24/28, 0 wasted (09c42c1f, run 13340) | |
-| switching | 503 | 25/28, 0 wasted (786ce4bc, run 12581) | |
+| switching | 503 | 24/28, 1 wasted three (7183b970, run 13063) | the worst: its four losses walked back |
+| finish them | 511 | 26/28, 0 wasted (7183b970, run 13039) | |
+| fill | 477 | 25/28, 0 wasted (7183b970, run 13084) | |
 
-Gambit is main's sources (c4559764) with the three removal on them (9f4e608d): the press guard, the refused swap moved aside, and a
-three its own line pays off counted as no waste by the judge, the guard and the count alike. Every run is recorded in `gambit-runs.md`.
+Gambit is 7183b970's sources. Every run is recorded in `gambit-runs.md`.
 
 ## The order of work (the owner)
 
