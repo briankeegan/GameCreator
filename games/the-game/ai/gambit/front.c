@@ -668,13 +668,11 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    // (and where its line has a step no longer on the board (commitVoid 2), three made or not: its keys would press swaps on a board it
-    // was never judged on, paying nothing, with the window the next line needs)
-    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade) && a.commitVoid != 2) {
+    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
-    if (committedOn && ((a.commitVoid && !owesMade) || a.commitVoid == 2)) {
+    if (committedOn && a.commitVoid && !owesMade) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
     }
@@ -742,7 +740,10 @@ static void take(void) {
     { LineRec *o = F.haveLineOf ? lineRec(F.lineOfId + 1) : 0;
       // (an answer whose swap is the one the line in progress would press next carries that line on, whatever it is called)
       lineEnds(a.kind == 1 && o && F.lineN > 0 && a.move == F.line[0] ? END_ON : a.ended);
-      if (a.kind == 1) { LineRec *r = &lineRecs[a.id % LINE_RECS]; r->id = a.id + 1; r->q = a.at; r->total = a.nhand + 1; r->pressed = 0; r->why = 0; r->next = 0; r->dropped = 0;
+      // (and an answer that holds now and hands its line on -- a line waiting for its board, carry_wait -- is that line's record too: its
+      // swaps are keyed as the line's, from its second place (follow), and the line it carries on is linked to it -- without it the
+      // guard finds no line going on and refuses the three the judge saw it pay)
+      if (a.kind == 1 || a.nhand > 0) { LineRec *r = &lineRecs[a.id % LINE_RECS]; r->id = a.id + 1; r->q = a.at; r->total = a.nhand + 1; r->pressed = a.kind == 1 ? 0 : 1; r->why = 0; r->next = 0; r->dropped = 0;
         if (o && o->why == END_ON && o != r) { o->next = r->id; r->acts = r->inh = o->acts; } else r->acts = r->inh = 0; } }
     F.nextAt = at + k.n;
     if (a.kind == 1) { F.lastSwapEnd = F.nextAt; F.haveSwapEnd = 1; }
