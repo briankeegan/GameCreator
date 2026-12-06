@@ -1221,9 +1221,10 @@ static int frontFrame(void) {
     wasted = wastedSwap(t, bits);
     guardUntil = 0;
   }
-  // (a three its own line pays off -- the judge saw the line's later step break garbage, chain or combo four or more after it (judge.c
-  // threesThrough, Planned.save 2) -- is let through while that line goes on, and the line is pressed on to its payoff: COMMIT_FOR)
-  if (wasted && !F.guardSpoil && save == 2 && lineGoesOn(lid)) { saves = 1; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
+  // (a three its own line pays off -- the judge saw the line break garbage, chain or combo four or more after it (judge.c threesThrough,
+  // Planned.save 2) -- is let through while that line is the one in progress: its swaps still to press, or this its last, whose own fall
+  // is the payoff the judge saw. The line is pressed on to its payoff: COMMIT_FOR)
+  if (wasted && !F.guardSpoil && save == 2 && (lineGoesOn(lid) || (lid > 0 && F.haveLineOf && sameLine(lid, F.lineOfId + 1)))) { saves = 1; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; } }
   if (wasted) {
     if (!saves) {
       // (the first few refused boards, the plan's keys after the swap and the garbage on its way, for replaying the guard and the judge
