@@ -10,7 +10,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 17/28, 5 wasted threes (ef326868, run 13466) | a68de081: the survival beam deeper and wider |
+| finish them | 511 | 17/28, 5 wasted threes (ef326868, run 13466) | 1ccd7633: one payoff window for a three (360 frames) |
 | fill | 477 | 24/28, 0 wasted (09c42c1f, run 13340) | |
 | switching | 503 | 25/28, 0 wasted (786ce4bc, run 12581) | |
 
