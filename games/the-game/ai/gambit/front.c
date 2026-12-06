@@ -1338,9 +1338,15 @@ static int frontFrame(void) {
   // again on every colour shown, a slab popping would leave no question answered until it is done.)
   if (!diverged && F.haveExpect && revealed(F.expect, t)) { F.st.revealed++; F.lastReveal = now; }
   // (and a colour shown coming to a clear: the plan was made on a board without it -- dropped, the next question asked on this one)
+  // (but not a line committed to the three it has made (COMMIT_FOR): dropped, its swaps in hand go, the commitment with them, and the next
+  // answer puts the three down unpaid -- the owner, zero wasted threes. It is pressed on, each swap still the guard's to pass, on the
+  // colours as shown)
   if (!diverged && F.nunseen && revealClears(t)) {
     if (F.loggedDiffer < 40) { char l[120]; snprintf(l, sizeof l, "REVEALCLEAR clock %d: a panel the plan was made without came to a clear", now); flog(l); F.loggedDiffer++; }
-    dropAll(); F.st.revealCleared++;
+    int owedOn = F.commitUntil > now && F.haveLineOf && F.lineN > 0 && sameLine(F.commitLine + 1, F.lineOfId + 1), made = F.commitLet;
+    for (int i = 0; owedOn && i < F.nw3 && !made; i++) made = sameLine(F.w3[i].lid, F.commitLine + 1);
+    if (owedOn && made) unseenOf(t);
+    else { dropAll(); F.st.revealCleared++; }
   }
   int32_t off = t->clock - t->stopWatch;
   // (GARBAGE UNFORESEEN: the keys planned before it lands are pressed as planned -- the board is the one they were judged on until then --
