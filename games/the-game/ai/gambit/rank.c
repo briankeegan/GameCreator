@@ -652,6 +652,9 @@ static int loadsFree(const Judge *L, const Judge *H) {
   if (L->o.lives) return 1;
   return !H->o.lives && L->o.lostAt != NOT_ASKED && H->o.lostAt != NOT_ASKED && lostOf(L) >= lostOf(H);
 }
+static double idleBest = -1;   // (the latest own loss of the decision's lines, a life 1e300: never idle holds a set-up to it)
+static const Judge *idleLate;   // (and the line lost latest, its walk charged: never idle takes no set-up a break's time short of it)
+static int lostAlike(const Judge *x, const Judge *y);
 static void markIdle(Judge **a, int n) {
   const Judge *H = 0;
   for (int i = 0; i < n && !H; i++) if (a[i]->hold) H = a[i];
@@ -659,6 +662,8 @@ static void markIdle(Judge **a, int n) {
   rankHoldClock = decQ.b->clock; rankHoldOwn = H && !H->o.dead && H->o.lostAt != NOT_ASKED ? lostAtOf(H->o.lostAt, 1) : -1;
   for (int i = 0; i < n; i++) breakSeen(a[i]);
   double holdLost = H ? lostOf(H) : 0;
+  idleBest = -1; for (int i = 0; i < n; i++) if (!a[i]->o.dead) { double l = a[i]->o.lives ? 1e300 : lostAtOf(a[i]->o.lostAt, a[i]->hold); if (l > idleBest) idleBest = l; }
+  idleLate = 0; for (int i = 0; i < n; i++) if (!a[i]->o.dead && (!idleLate || lostOf(a[i]) > lostOf(idleLate))) idleLate = a[i];
   for (int i = 0; i < n; i++) if (H && clearsNothing(a[i]) && !beatsHold(a[i], H) && !levelsFree(a[i], H) && !loadsFree(a[i], H) && !outplaysHold(a[i]) && !(a[i]->k.readyGain > 0 && !a[i]->o.dead && diesAt(a[i]) >= diesAt(H))) { a[i]->idle = 1; a[i]->idleLost = holdLost - 0.5; }
 }
 // THE ONE ORDER, key by key: each key decides only between two lines every key before it leaves equal. Survival first, then the list,
@@ -1263,6 +1268,19 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double ro = lostAtOf(r->o.lostAt, r->hold), oo = lostAtOf(o->o.lostAt, o->hold);
     int promised = !r->o.lives && ro >= 0 && oo >= 0 && (o->o.lives || oo >= 1e299 || oo - ro >= rankSave);
     if (pr >= po - rankSave && !(o->carried && !o->hold) && !promised) return (cmpKey = __LINE__, (r == x ? -1 : 1));   // (never the line in progress put down for it: the plan kept, below, decides)
+  }
+  // 1. NEVER IDLE (the goal, the owner: if there is time, do something -- zip, flatten, set up -- between everything; every such move judged
+  // on the engine: never a sooner loss, never the next break pushed out of reach): of the hold and a set-up -- a level, a zip, a lineup --
+  // that wastes no three and cuts no chain of the board's own, the set-up goes first where its own board is lost no sooner than the
+  // hold's, no walk charged, and no more than a break's time sooner than the best line offered, and the window keeps a break's walk at
+  // the next landing -- before the board played on, whose policy credits the hold with the same set-up pressed later
+  if (!lx && x->hold != y->hold) {
+    const Judge *h = x->hold ? x : y, *m = h == x ? y : x;
+    if (setupKind(m) && !m->o.dead && !wastesThree(m) && !cutsShort(m) && m->o.lostAt != NOT_ASKED && h->o.lostAt != NOT_ASKED &&
+        lostAtOf(m->o.lostAt, 0) >= lostAtOf(h->o.lostAt, 1) && lostAtOf(m->o.lostAt, 0) >= idleBest - rankSave &&
+        (!idleLate || idleLate == m || lostOf(m) >= lostOf(idleLate) || lostAlike(m, idleLate)) &&
+        (pressAllowance < 0 || allowAtLanding(lineWalk(m)) >= BREAK_WALK))
+      return (cmpKey = __LINE__, (m == x ? -1 : 1));
   }
   // 1. THE BOARD PLAYED ON (the owner: there is no death): of two that do not live, both played on by the one policy (decide.c
   // playedLostOf) and neither a clear that breaks nothing (playedFair), the one whose board played on is lost later goes first, by any
