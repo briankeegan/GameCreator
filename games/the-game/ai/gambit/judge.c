@@ -27,6 +27,8 @@ typedef struct {
   const int32_t *notBefore;          // (nNotBefore swaps) the clock each swap's walk was judged to begin on, 0 none: it begins no sooner --
   int32_t nNotBefore;                // the line in progress pressed in the frames it was judged in (decide.c carriedCand)
   int32_t winWait;                   // the line may break garbage: a walk over the window waits for it (judge)
+  int32_t inProgress;                // the line in progress: its threes' payoff held to THREE_FOLLOW of each three alone -- the decision that
+                                     // began it held it to THREE_TIMELINE (decide.c carriedCand)
 } JudgeOpts;
 typedef struct {
   Made made;                    // beyond the board left alone: { combo, chain, broke }
@@ -42,6 +44,8 @@ typedef struct {
   int32_t brokeLink;            // the garbage broken by a link of a chain, beyond the board left alone: its panels chain, and the chain lives while it pops
   int32_t singles[MAXCOMBOS], nsingles;   // sizes of 4 or more the line clears as a clear of its own, no link of a chain
   int32_t threes;               // WASTED THREES: the line's clears of three that break nothing and begin no chain, beyond the board left alone's
+  int32_t threesSettled;        // of them, those the board settles from before the line's next swap is pressed: no chain of the line's is begun off them
+  int32_t threesThrough;        // of them, those the line follows through: a later step of its own breaks garbage, makes a chain or a combo of four or more within THREE_FOLLOW
   int32_t blocks;               // THE BLOCKS THE LINE THROWS, every attack its own (rules.c blocksOf): each clear of four or more a combo's
                                 // pieces, each chain a slab a link past the first -- a line that fires two ideas throws both -- beyond what
                                 // the board left alone throws
@@ -49,6 +53,9 @@ typedef struct {
   int32_t queueAt;              // the frame the engine drops the next queued block with the line played (queueWaits, queueDrops):
                                 // NOT_ASKED where none waits behind the board's own motion, or it drops none before the line's loss
   int32_t dead, deadAt, done, fire, nats, ats[MAXLINE];
+  int32_t pressT[MAXLINE];   // (the frame each swap of ats is pressed on, as the judge pressed it: the log's pt=)
+  int32_t riseMade;          // the first swap -- or a later one (riseLater) --, its panels let settle, leaves a column over the rising row a three the rise makes, which the board left alone does not (front.c wastedSwap's own test)
+  int32_t riseLater;         // the first later swap that does (its place; 0 none): tested where its row is within RISE_ROWS of the rising row
   int32_t risen[MAXLINE];         // the rows the stack has risen, from the root, by the frame each swap is pressed: its row less this is its row on the root's board
   int32_t clearStep;              // the first step of the line after which something clears, -1 none (the log's cstep=)
   int64_t tightBits;             // the swaps pressed tight -- the input window short: their walks held (the log's tb=)
@@ -79,6 +86,12 @@ typedef struct {
   int32_t near;                 // and how near a break it is (search/break.c nearOf: swaps, past NEAR_MISS how short; -1 no garbage on it)
   int32_t spread;               // and how its colours are spread (spreadOf): the pairs a swap from a match less the pairs touching
   int32_t seams;                // and its crossed seams (seamsOf): the swaps on it that finish two colours at once
+  int32_t fourNear;             // and the swaps to its nearest four with no three on the way (search/break.c clearNearLine; 99 none, -1 not known)
+  int32_t payFirst;             // the frame from the root of the line's first break, chain or combo of four of its own (-1 none): the frame loop's
+                                // commitment to the line in progress ends where its board is lost before it (rank.c paysInTime)
+  int32_t w3At, payAt, payWhy, w3Path;  // (the log's cw3=: its first three's frame from the root, the first break, chain or combo of four after a three,
+                                // why that paid nothing: 0 it paid, 1 the board's own, 2 past the follow's frames; -1 none -- and what counted the three: 1 a step's
+                                // clear, 2 a swap spoiling the board's own chain, 3 the first swap settled alone; 0 none)
   int32_t tower;                // and its tower (towerOf): its tallest column of panels less its lowest, in rows (-1 not known)
   int32_t edgeMid;              // and its taller edge over the middle columns' mean, in quarter rows (edgeMidOf; -1 not known)
   int32_t perch;                // and its lowest garbage's perch (restsFewOf): rows its one or two supports stand over the lowest column under it (-1 not known)
@@ -138,23 +151,48 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // A WASTED THREE -- the one test, the judge's (firstThree) and the press guard's (front.c wastedSwap): g the board on the frame its swap
 // is pressed, a the same board with it not pressed, both played on FIRST_LOOK frames side by side -- the first clear g makes that a does
 // not (the panels matched on the first frame any are, as the game counts a clear), exactly three -- and then on till both are still
-// (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole. g and a are played on (the
-// caller's copies).
-#define FIRST_LOOK 30
+// (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
+// on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
+#define FIRST_LOOK 60
+#define THREE_TIMELINE 151   // (and its payoff within the frames the decision foresees whole: an attack sent now lands no sooner -- rank.c EARLIEST_LANDING)
+#define THREE_FOLLOW 240   // (the frames a three's line has to break garbage, chain or combo four or more after it for the three to be played: two thirds of
+#define PLAN_LOOK 120    // (the frames of the plan's keys after a three the press guard plays out for its payoff, front.c planFollows: a line's first three is
+                         // paid where the swap that pays it is pressed within them)
+                           // the count's own (front.c FOLLOW_FOR), the rest the payoff's own clear; the line is pressed on to it
+                           // (front.c COMMIT_FOR) and kept while it owes the three (rank.c THE THREE OWED))
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
 #define THREE_SETTLE 400
+// A THREE THE RISE WILL MAKE: a column whose two lowest panels, not matched, share the colour of the rising row's panel under them, and the
+// panel over them does not -- the row comes up into play under them and the three is made, breaking nothing. The column (1..W), 0 none
+#define RISE_LOOK 40   // (the frames a swap's panels are let settle before the rise's three is looked for: front.c wastedSwap, decide.c)
+#define RISE_LOOK_MAX 160   // (and on, while a clear the swap began still flashes or its panels still fall: a clear and its fall outlast RISE_LOOK)
+static int riseThrees(const Board *b) {   // (every such column, a bit each: 1 << c)
+  int m = 0;
+  if (b->nrows < 3) return 0;
+  for (int c = 1; c <= W; c++) {
+    const int32_t *f0 = b->p[0][c].f, *f1 = b->p[1][c].f, *f2 = b->p[2][c].f, *f3 = b->nrows > 3 ? b->p[3][c].f : 0;
+    if (f0[COLOR] > 0 && !f0[ISGARBAGE] && !f1[ISGARBAGE] && !f2[ISGARBAGE] && f1[COLOR] == f0[COLOR] && f2[COLOR] == f0[COLOR] &&
+        f1[STATE] != MATCHED && f2[STATE] != MATCHED && f1[STATE] != POPPING && f2[STATE] != POPPING &&
+        !(f3 && !f3[ISGARBAGE] && f3[COLOR] == f0[COLOR])) m |= 1 << c;
+  }
+  return m;
+}
+static int riseThree(const Board *b) { int m = riseThrees(b); for (int c = 1; c <= W; c++) if (m & (1 << c)) return c; return 0; }
 // (THE PRESS GUARD'S TIME, front.c: the frame loop's own deadline for the guard's tests, in the host's ms, 0 none -- a test the deadline
 // stops answers "no": the judge played the line on the board it predicted, and the guard is the second look within the frame's budget.
 // The searches never set it, so every judging is the same work every time)
 static LOCAL double guardUntil;
 static int guardOut(int f) { return guardUntil > 0 && (f & 7) == 7 && clock_ms() >= guardUntil; }
-static int wastedThree(Board *g, Board *a) {
+static LOCAL int32_t wastedWhy;   // (each thread its own: why the last wastedThree said wasted: 1 its time ran out settling, 2 it broke no garbage beside it, 3 no garbage beside it: front.c's refusal log)
+static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
+  wastedWhy = 0;
   static LOCAL int32_t was[MAXROWS * W * 2], got[MAXROWS * W * 2];
   int nw = 0, ng = 0, touch = 0, first = -1;
   static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
   for (int f = 0; f < FIRST_LOOK && g->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
     run(g); run(a); g->input = a->input = 0; g->pressSwap = a->pressSwap = 0;
+    if (land) land(g, a);
     for (int r = 1; r < a->nrows; r++) for (int c = 1; c <= W; c++) {
       const int32_t *p = a->p[r][c].f;
       if (p[STATE] != MATCHED || p[ISGARBAGE]) continue;
@@ -176,22 +214,31 @@ static int wastedThree(Board *g, Board *a) {
   if (n != 3) return 0;
   int32_t gc = g->chainCounter, ac = a->chainCounter;
   for (int k = 0; k < THREE_SETTLE && g->gameOverClock <= 0; k++) {
-    if (guardOut(k)) return 0;
+    if (guardOut(k)) { wastedWhy = 1; return 1; }   // (the three is made and no chain of it seen in the time: wasted -- the owner: zero wasted threes)
     run(g); if (a->gameOverClock <= 0) run(a);
+    if (land) land(g, a);
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
   }
   // (beside garbage, a three that breaks it is no waste -- but only one the engine lets break it: a block still falling, landing or
   // off the screen is not broken by a clear beside it (pa.c getConnectedGarbagePanels: its panels at rest and on screen), so the three
   // pressed against it too soon breaks nothing and is wasted like any other)
-  if (touch && garbageCells(g) < garbageCells(a)) return 0;
-  return !(gc >= 2 && gc > ac);   // (its fall made a link the board's own did not)
+  // (broken: a row of garbage turned to panels beside the board left alone -- a count of cells is not one, where the clear lets the next
+  // block drop that the stack topped out holds back)
+  if (touch && (g->unseenBreaks > a->unseenBreaks || garbageCells(g) < garbageCells(a))) return 0;
+  if (gc >= 2 && gc > ac) return 0;   // (its fall made a link the board's own did not)
+  wastedWhy = touch ? 2 : 3;
+  return 1;
 }
 // THE BOARD'S OWN CHAIN SPOILED (rank.c cutsShort, a line at a time): g the board with the swap pressed and every key after it the line
 // presses (keyAt: the bits on the f-th frame after the press), a the same board left alone, both played to rest, the garbage on its way
 // landing on each as the game lands it (land) -- a's chain two or more
-// and g's shorter, no more garbage broken: the three that began the board's chain made for nothing. g and a are played on.
-static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*land)(Board *g, Board *a)) {
+// and g's shorter, no more garbage broken: the three that began the board's chain made for nothing -- a chain the mode asks, or any
+// (anyChain) where one of our threes began it. g and a are played on.
+// (THE CHAIN OUR THREE BEGAN: a three a swap of ours made is still on the board, unsettled -- the chain it begins is the line's, and a
+// swap that cuts it short wastes it whatever garbage it breaks (front.c, the question's threeOpen; rank.c cutsShort))
+static int32_t chainOurs;
+static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*land)(Board *g, Board *a), int anyChain) {
   int32_t gc = g->chainCounter, ac = a->chainCounter;
   for (int f = 0; f < FIRST_LOOK + THREE_SETTLE && g->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
@@ -202,21 +249,61 @@ static int spoilsChain(Board *g, Board *a, int32_t (*keyAt)(int32_t f), void (*l
     gc = imax(gc, g->chainCounter); ac = imax(ac, a->chainCounter);
     if (f >= FIRST_LOOK && g->chainCounter == 0 && !hasActivePanels(g) && a->chainCounter == 0 && !hasActivePanels(a)) break;
   }
-  return ac >= 2 && gc < ac && garbageCells(g) >= garbageCells(a) && ownChainAsked(ac);
+  return ac >= 2 && gc < ac && (anyChain || (!(g->unseenBreaks > a->unseenBreaks) && garbageCells(g) >= garbageCells(a) && ownChainAsked(ac)));
 }
+// (the garbage on its way landed on both boards as the look runs, a frame at a time, as the search's frames land it (search.h runFrame)
+// and the press guard's look does (front.c guardLand))
+static LOCAL Arr jlArrG[MAXARR], jlArrA[MAXARR];
+static LOCAL int32_t jlNG, jlNA, jlF;
+static void jlLandOne(Board *b, Arr *arr, int32_t *narr) {
+  int k = 0, first = 0x7fffffff;
+  for (int i = 0; i < *narr; i++) if ((arr[i].isMetal & 2) && arr[i].at <= jlF && arr[i].at < first) first = arr[i].at;
+  int open = first != 0x7fffffff && b->ninc < CAPPED_AT;
+  for (int i = 0; i < *narr; i++) {
+    if (arr[i].at <= jlF && (!(arr[i].isMetal & 2) || (open && arr[i].at == first))) pushArrival(b, &arr[i]);
+    else arr[k++] = arr[i];
+  }
+  *narr = k;
+}
+static void judgeLand(Board *g, Board *a) { jlF++; jlLandOne(g, jlArrG, &jlNG); jlLandOne(a, jlArrA, &jlNA); }
 // THE FIRST SWAP'S OWN CLEAR (the line's wasted three, as the game makes it): the board the swap is pressed on beside the board left
-// alone as long, by the one test
+// alone as long, by the one test, the garbage on its way landing on each
 static int32_t firstThree(Ctx *x, int root, int mr, int mc) {
   int a = step(x, root, MK_SWAP, mr, mc, 0);
   if (!liveNode(x, a)) return 0;
   int al = NODE(x, a)->t > NODE(x, root)->t ? step(x, root, MK_LONG, 0, 0, NODE(x, a)->t - NODE(x, root)->t) : root;
   const Board *ba = ensureBoard(x, a), *bl = liveNode(x, al) ? ensureBoard(x, al) : 0;
   if (!ba || !bl) return 0;
+  jlNG = NODE(x, a)->narr; for (int i = 0; i < jlNG; i++) jlArrG[i] = NODE(x, a)->arr[i];
+  jlNA = NODE(x, al)->narr; for (int i = 0; i < jlNA; i++) jlArrA[i] = NODE(x, al)->arr[i];
+  jlF = 0;
   Board *g = nb_new(), *h = nb_new();
-  int w = g && h ? (cloneBoard(g, ba), cloneBoard(h, bl), wastedThree(g, h)) : 0;
+  int w = g && h ? (cloneBoard(g, ba), cloneBoard(h, bl), wastedThree(g, h, judgeLand)) : 0;
   if (g) nb_free(g);
   if (h) nb_free(h);
   return w;
+}
+// THE FIRST SWAP'S RISE THREE (the press guard's second test, front.c wastedSwap): the swap pressed and its panels let settle RISE_LOOK
+// frames, beside the board left alone as long -- a three the rising row makes that the swap set up is refused when it is pressed, so a line
+// that begins with one is judged as wasting it
+#define RISE_ROWS 3   // (the rows over the rising one a swap can leave the rise a three in: riseThrees reads rows 0 to 2, and a panel let fall lands no lower)
+static int32_t firstRise(Ctx *x, int root, int mr, int mc) {
+  int a = step(x, root, MK_SWAP, mr, mc, 0);
+  if (!liveNode(x, a)) return 0;
+  int al = NODE(x, a)->t > NODE(x, root)->t ? step(x, root, MK_LONG, 0, 0, NODE(x, a)->t - NODE(x, root)->t) : root;
+  const Board *ba = ensureBoard(x, a), *bl = liveNode(x, al) ? ensureBoard(x, al) : 0;
+  if (!ba || !bl) return 0;
+  static LOCAL Board *g, *h;
+  if (!g) g = nb_new();
+  if (!h) h = nb_new();
+  if (!g || !h) return 0;
+  cloneBoard(g, ba); cloneBoard(h, bl);
+  g->input = h->input = 0; g->pressSwap = h->pressSwap = 0;
+  for (int f = 0; f < RISE_LOOK_MAX && g->gameOverClock <= 0; f++) {
+    if (f >= RISE_LOOK && !hasActivePanels(g) && g->swappingCount == 0 && !hasActivePanels(h) && h->swappingCount == 0) break;
+    run(g); if (h->gameOverClock <= 0) run(h);
+  }
+  return riseThree(g) && !riseThree(h);   // (on a board that tops out in the look too: the press guard counts the column set up whatever comes)
 }
 // (a step's wasted threes, as the game's own count reads them (front.c countAttacks), a clear at a time: a clear of three that is no link
 // of a chain and has no garbage joined to it -- and no chain's link after it in the step, which its fall may have made)
@@ -284,7 +371,7 @@ static int32_t underLowestOf(const Board *b) {
   return h;
 }
 static int32_t materialOn(const Board *b);   // (facts.c)
-static int nearOf(const Board *b); static int garbageOn(const Board *b);   // (search/break.c)
+static int nearOf(const Board *b); static int garbageOn(const Board *b); static int clearNearLine(const Board *b, int32_t *seq, int *nseq);   // (search/break.c)
 static LOCAL int32_t readyRow1Buf[W + 1];
 // A LINE'S ANCHOR: a bottom-row cell's id, where the cell is a coloured panel at rest -- an empty cell keeps its id too, and goes up
 // the stack as each panel above it falls into its place (pa.c switchPanels), so a line anchored to one is found rows above where it was
@@ -522,7 +609,9 @@ static LOCAL int32_t winWaitOff, winWaitAgain;
 static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const JudgeOpts *o, Judged *j) {
   memset(j, 0, sizeof *j);
   winWaitAgain = 0;
-  j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
+  j->w3At = -1; j->payAt = -1; j->payWhy = -1; j->w3Path = 0; j->payFirst = -1;
+  j->riseLater = 0;
+  j->fourNear = -1; j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
   Ctx *x = judgeCtx = ctxOf(judgeCtx);
   int root = rootOf(x, q), n = root;
   if (root < 0) { j->dead = 1; return; }
@@ -541,7 +630,16 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   int winWaited = -1;   // (the first swap whose walk waited for the window)
   int kb = root;   // (the line's last node by ownChainBy)
   int32_t prevA = NUL, prevB = NUL;   // (the pair the swap before swapped, its ids as it was pressed: a swap back of it is a no-op)
+  // (a three for nothing and the frame the board settles from it left alone: the line's next swap pressed no sooner, the three has settled
+  // with no chain begun off it -- front.c counts it wasted unless the line breaks garbage)
+  int32_t pendThree = 0, pendSettle = -1;
+  // (A THREE FOLLOWED THROUGH: the frame each step's threes are made, waiting for a later step of the line to break garbage, make a
+  // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
+  // (each three's frame read no later than it is made: a settled step's from the frame its walk begins, a step pressed straight on from
+  // the frame the swap before it was pressed -- its clear is counted in the next step's)
+  int32_t followT[32], followCa[32]; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t; int32_t payT = -1, payPressT = -1;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
+  int firstFrom = root;   // (the node the first swap's walk begins on: its own three and rise three are tested pressed from there, as the frame loop presses it)
   for (int k = 0; k <= nseq; k++) {
     int last = k == nseq, mr = last ? 0 : CR(seq[k]), mc = last ? 0 : CC(seq[k]);
     if (k == nseq - 1) j->preLast = n;
@@ -636,8 +734,15 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // not there; a later one is pressed from the frame its walk begins (ats), handed on with that frame, its keys made on the board
       // where the walk begins)
       if (k == 0 && NODE(x, from)->t - NODE(x, n)->t > cfgReaction) { j->cut = k; j->cutWhy = 3; break; }
+      if (pendThree && NODE(x, from)->t >= pendSettle) j->threesSettled += pendThree;
+      pendThree = 0;
       if (pressTight && liveNode(x, out)) out = step(x, from, kind, mr, mc, 0);
       n = from; KB(n);
+      if (k == 0 && liveNode(x, from)) firstFrom = from;
+      // (THE NEXT SWAP THAT LEAVES THE RISE A THREE: the press guard refuses it when it comes to be pressed (front.c wastedSwap), and the
+      // line breaks off there -- so every later swap is tested as the first is, where the rise can reach it: each is a later decision's
+      // first, and a line is figured out before it is begun)
+      if (k >= 1 && !j->riseLater && mr <= RISE_ROWS && liveNode(x, from) && firstRise(x, from, mr, mc)) j->riseLater = k;
       { const Board *bf = ensureBoard(x, n);
         if (bf && mr >= 0 && mr < bf->nrows && mc >= 1 && mc + 1 <= W) {
           int32_t a = bf->p[mr][mc].f[ID], b = bf->p[mr][mc + 1].f[ID];
@@ -647,7 +752,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
           prevA = a; prevB = b;
         } else prevA = prevB = NUL; }
       if (pressTight && j->nats < 64) j->tightBits |= (int64_t)1 << j->nats;
-      if (j->nats < MAXLINE) { j->risen[j->nats] = risenTo(x, n, rid); j->pressedAt[j->nats] = mr * 8 + mc; j->ats[j->nats++] = NODE(x, n)->t; }
+      if (j->nats < MAXLINE) { j->risen[j->nats] = risenTo(x, n, rid); j->pressedAt[j->nats] = mr * 8 + mc; j->pressT[j->nats] = liveNode(x, out) ? NODE(x, out)->t : -1; j->ats[j->nats++] = NODE(x, n)->t; }
     }
     // (a step the clock stopped is no answer: the judging is late, the line not lost)
     if (out == STEP_NULL && clockOut()) { j->late = 1; break; }
@@ -679,6 +784,36 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     if (o->settled || last) links += imax(0, chainOfStats(&st) - 1);
     if (chainOfStats(&st) > chain) chain = chainOfStats(&st);
     broke += st.broke; brokeLink += linkBrokeOf(&st); clearedAll += st.cleared; threes += threesOf(&st);
+    { int32_t tz = NODE(x, out)->t;
+      // (the line's own: garbage broken past what the board breaks left alone, a combo of four or more or a chain longer than its own --
+      // front.c pays every three of a line its own break, chain or combo follows)
+      int bigger = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4 && st.size[q] > baseCombo) bigger = 1;
+      { int big4 = 0; for (int q = 0; q < st.n; q++) if (st.size[q] >= 4) big4 = 1;
+        if (nfollow > 0 && j->payAt < 0 && (st.broke > 0 || big4 || (st.cleared > 0 && chainOfStats(&st) >= 2))) {
+          int own = (st.broke > 0 && broke > baseBroke) || bigger || (st.cleared > 0 && chainOfStats(&st) >= 2 && chainOfStats(&st) > baseChain);
+          int inTime = tz - followT[0] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE);
+          j->payAt = tz - NODE(x, root)->t; j->payWhy = !own ? 1 : !inTime ? 2 : 0; } }
+      // (a chain pays a three only where it is longer than the one the board makes on its own from the swap that made the three -- the
+      // press guard's test (front.c wastedSwap, planFollows): a chain the line's earlier swap set falling pays no three a later swap adds)
+      int payBreak = st.broke > 0 && broke > baseBroke, chainNow = st.cleared > 0 ? chainOfStats(&st) : 0;
+      if (payBreak || bigger || (chainNow >= 2 && chainNow > baseChain)) {
+        if (payT < 0) { payT = tz; payPressT = prevPressT; }
+        int k2 = 0;
+        for (int q = 0; q < nfollow; q++) {
+          int pays = payBreak || bigger || (chainNow >= 2 && chainNow > imax(baseChain, followCa[q]));
+          if (pays && tz - followT[q] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE)) followed++;
+          else { followT[k2] = followT[q]; followCa[k2] = followCa[q]; k2++; }
+        }
+        nfollow = k2; }
+      int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
+      if (threesOf(&st) > 0 && j->w3At < 0) { j->w3At = t3 - NODE(x, root)->t; j->w3Path = 1; }
+      // (and the chain the board makes on its own from just before the swap that made them: the bar a later chain must clear to pay them)
+      int32_t caHere = 0;
+      if (threesOf(&st) > 0) { int al = settleOf(x, n); Stats sa; if (liveNode(x, al) && statsOf(x, al, &sa) && sa.cleared > 0) caHere = chainOfStats(&sa); }
+      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) { followT[nfollow] = t3; followCa[nfollow] = caHere; nfollow++; }
+      if (!last && liveNode(x, out)) prevPressT = tz; }
+    if (last) j->threesSettled += pendThree + threesOf(&st);
+    else if (threesOf(&st) > 0) { int al = settleOf(x, out); pendThree += threesOf(&st); pendSettle = liveNode(x, al) ? NODE(x, al)->t : NODE(x, out)->t; }
     // (A SWAP THAT SPOILS THE BOARD'S OWN CHAIN, a swap at a time: the board it is pressed on left alone to rest makes a chain of two or
     // more, and with the swap pressed and let rest a shorter one, no more garbage broken -- the three that began that chain made for
     // nothing, whatever the line's later swaps make; the press guard's test, front.c wastedSwap)
@@ -687,7 +822,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       Stats sa, ss;
       if (liveNode(x, al) && liveNode(x, sw) && statsOf(x, al, &sa) && statsOf(x, sw, &ss)) {
         int32_t ca = sa.cleared > 0 ? chainOfStats(&sa) : 0, cs = ss.cleared > 0 ? chainOfStats(&ss) : 0;
-        if (ca >= 2 && cs < ca && ss.broke <= sa.broke) threes++;
+        if (ca >= 2 && cs < ca && (ss.broke <= sa.broke || chainOurs)) { threes++; if (!j->w3Path) j->w3Path = 2; }
       }
     }
     j->done = NODE(x, out)->t;
@@ -722,13 +857,24 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   if (!o->settled) links = imax(links, imax(0, chain - 1));
   j->blocks = imax(0, pieces + links - blocksOf(baseCombo, baseChain));
   j->threes = imax(0, threes - baseThrees);
+  j->threesSettled = imin(j->threesSettled, j->threes);
+  j->threesThrough = imin(followed, j->threes);
+  j->payFirst = payT >= 0 ? payT - NODE(x, root)->t : -1;
   // (and the first swap settled alone: a three it makes for nothing is wasted whatever the line does after -- a line pressed straight
   // through takes its first clear into a step its later chain is counted in, where the step's count does not see it)
-  if (nseq > 0 && !j->threes) j->threes = firstThree(x, root, CR(seq[0]), CC(seq[0]));
+  if (nseq > 0 && !j->threes) {
+    j->threes = firstThree(x, firstFrom, CR(seq[0]), CC(seq[0]));
+    if (j->threes) j->w3Path = 3;
+    // (followed through where the swap of the line that breaks, chains or combos four is pressed within the press guard's PLAN_LOOK and
+    // its clear comes within THREE_FOLLOW of the root -- the line begun, THREE_TIMELINE)
+    if (j->threes && (j->made.broke > 0 || j->made.chain >= 2 || j->made.combo >= 4) && payT >= 0 && payPressT - NODE(x, root)->t <= PLAN_LOOK &&
+        payT - NODE(x, root)->t <= (o->inProgress ? THREE_FOLLOW : THREE_TIMELINE)) j->threesThrough = j->threes;
+  }
+  j->riseMade = (nseq > 0 ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0) || j->riseLater > 0;   // (the clock out or not: the guard asks it of every press)
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
   Node *e = NODE(x, n);
   j->endNode = n;
-  { const Board *eb = ensureBoard(x, n); j->even = eb ? evenOf(eb) : -1; j->hollow = eb ? hollowOf(eb) : -1; j->near = eb && garbageOn(eb) ? nearOf(eb) : -1; j->spread = eb ? spreadOf(eb) : 0; j->seams = eb ? seamsOf(eb) : 0; j->tower = eb ? towerOf(eb) : -1; j->perch = eb ? restsFewOf(eb) : -1; j->edgeMid = eb ? edgeMidOf(eb) : -1; }
+  { const Board *eb = ensureBoard(x, n); j->even = eb ? evenOf(eb) : -1; j->hollow = eb ? hollowOf(eb) : -1; j->near = eb && garbageOn(eb) ? nearOf(eb) : -1; j->spread = eb ? spreadOf(eb) : 0; j->seams = eb ? seamsOf(eb) : 0; j->fourNear = eb ? imin(clearNearLine(eb, 0, 0), 99) : -1; j->tower = eb ? towerOf(eb) : -1; j->perch = eb ? restsFewOf(eb) : -1; j->edgeMid = eb ? edgeMidOf(eb) : -1; }
   j->dropAt = j->dead ? 0 : e->t + imax(e->stopTime + e->preStopTime, e->shakeTime);
   j->fire = j->nats ? j->ats[j->nats - 1] : -1;
   if (o->lifeTo >= 0) j->lostAt = j->dead ? j->deadAt : lostAlone(x, n, imax(o->lifeTo, imax(lastAt, o->lifeStop ? j->dropAt : 0) + o->lifeRest));
