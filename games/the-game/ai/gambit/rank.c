@@ -1277,6 +1277,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int promised = !r->o.lives && ro >= 0 && oo >= 0 && (o->o.lives || oo >= 1e299 || oo - ro >= rankSave);
     if (pr >= po - rankSave && !(o->carried && !o->hold) && !promised) return (cmpKey = __LINE__, (r == x ? -1 : 1));   // (never the line in progress put down for it: the plan kept, below, decides)
   }
+  // (THE THREE OWED, CARRIED THROUGH -- the owner: no wasted threes, no excuses: the line in progress made a three its own break or chain
+  // is to follow through (decide.c carryOwed), and that break or chain is still in it: it is played on over any line, the hold too, that
+  // does not outlive it -- let go, the three is wasted. Threes of its own on the way to it are paid by the same chain or combo)
+  if (lx == ly && carryOwed && x->carried != y->carried) {
+    const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
+    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c))
+      return (cmpKey = __LINE__, (c == x ? -1 : 1));
+  }
   // (THE FLOORS BEFORE THE POLICY'S GUESS: the tower, the perch, the edge and the hollow -- each held to not dying first, its board standing
   // a break's time and lost alike or no sooner -- decide before the board played on: that board is played by a policy that levels later,
   // and the decisions after it, holding on the same guess, never do)
@@ -1368,14 +1376,6 @@ static int compareJudged(const Judge *x, const Judge *y) {
   }
   #undef WINDOW_KEPT
   #undef PLAYED_MARGIN
-  // (THE THREE OWED, CARRIED THROUGH -- the owner: no wasted threes, no excuses: the line in progress made a three its own break or chain
-  // is to follow through (decide.c carryOwed), and that break or chain is still in it: it is played on over any line, the hold too, that
-  // does not outlive it -- let go, the three is wasted. Threes of its own on the way to it are paid by the same chain or combo)
-  if (lx == ly && carryOwed && x->carried != y->carried) {
-    const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
-    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c))
-      return (cmpKey = __LINE__, (c == x ? -1 : 1));
-  }
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no
   // sooner (carriedSame) -- its board standing a break's time, is not put down for another line found this time: every action spent on it
   // is thrown away. Only for a line that breaks more garbage -- as seen, or as the line makes it -- or outlives it by a break's time
