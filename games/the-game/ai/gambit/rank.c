@@ -637,10 +637,24 @@ static int beatsHold(const Judge *L, const Judge *H) {
 static double lostOf(const Judge *x);
 // (FLATTENING WHEN THERE IS NOTHING TO DO: a level line -- the stack walked flatter, nothing cleared -- known to do no worse than
 // holding beats holding; it is still the last of the lines that do something, tier 4's last)
+// (and THE GARBAGE LET DOWN WHILE THERE IS NOTHING TO DO -- the owner: never idle, flatten between everything: under garbage, a level line
+// whose own board is lost no sooner than the hold's -- no walk charged: the stop decides both -- and that leaves the garbage resting lower
+// or on more of the stack than the hold leaves it (shapeBetter), the window a break's walk at the next landing. Held to, the hold's board
+// played on credits the policy with the same level pressed later, and every decision after it holds again: the garbage stays perched on
+// the edges and no panel comes to touch it)
+#define BREAK_WALK 20   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)
+#define LET_STEP 3   // (the hollow cells fewer a let-down leaves: HOLLOW_STEP)
+static int shapeBetter(const Judge *L, const Judge *H) {
+  return (L->o.j.perch >= 0 && H->o.j.perch > 0 && L->o.j.perch < H->o.j.perch) ||
+         (L->o.j.edgeMid >= 0 && H->o.j.edgeMid >= 4 && L->o.j.edgeMid <= H->o.j.edgeMid - 4) ||
+         (L->o.j.hollow >= 0 && H->o.j.hollow >= 0 && L->o.j.hollow <= H->o.j.hollow - LET_STEP);
+}
 static int levelsFree(const Judge *L, const Judge *H) {
   if (L->k.play != PLAY_LEVEL || L->o.dead) return 0;
   if (L->o.lives) return 1;
-  return !H->o.lives && L->o.lostAt != NOT_ASKED && H->o.lostAt != NOT_ASKED && lostOf(L) >= lostOf(H);
+  if (!H->o.lives && L->o.lostAt != NOT_ASKED && H->o.lostAt != NOT_ASKED && lostOf(L) >= lostOf(H)) return 1;
+  return decF.under && !H->o.lives && L->o.lostAt != NOT_ASKED && H->o.lostAt != NOT_ASKED && lostAtOf(L->o.lostAt, 0) >= lostAtOf(H->o.lostAt, 1) &&
+         shapeBetter(L, H) && (pressAllowance < 0 || allowAtLanding(lineWalk(L)) >= BREAK_WALK);
 }
 // (TWO COLUMNS LOADED AHEAD: a set-up for an eight is not doing nothing where it lives, or is lost no sooner than the
 // hold -- the mode that fires it has no time to build it; propose.c twinLines)
@@ -674,7 +688,6 @@ static int cutsShort(const Judge *J) {
 #define FLAT_ROWS 2
 #define FOUR_READY 2   // (the swaps a four may be from for the board to hold one in reserve -- the owner: zip so a four is always there)
 #define FOUR_READY_BY(J) ((J)->o.j.fourNear >= 0 && (J)->o.j.fourNear <= FOUR_READY)
-#define BREAK_WALK 20   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)
 static int downtime(void) {
   return !decF.under && (decF.next == NOT_ASKED || decF.next > 2 * rankSave) && decQ.b->chainCounter < 2 &&
          (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
