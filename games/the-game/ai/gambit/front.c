@@ -86,9 +86,9 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define MOVE_IDS 32
 #define MOVE_FOR 600
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
-#define FOLLOW_FOR THREE_FOLLOW   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted -- judge.c)
-#define COMMIT_FOR (FOLLOW_FOR + 30)   // (the frames a line whose paid three the guard let through is pressed on to its payoff, the answers that would
-                                       // drop it passed over: the payoff's window and its own clear)
+#define COMMIT_FOR 270   // (the frames a line whose paid three the guard let through is pressed on to its payoff, the answers that would drop it
+                         // passed over: judge.c THREE_FOLLOW and the payoff's own clear)
+#define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
 #define MOVE_FALL 60
 typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
 // (the lines whose swaps are followed: each answer's swaps in all and how many of them were pressed, by the answer's id)

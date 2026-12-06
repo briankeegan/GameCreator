@@ -148,9 +148,9 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 #define FIRST_LOOK 30
 static int garbageCells(const Board *b) { int n = 0; for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) n += !!b->p[r][c].f[ISGARBAGE]; return n; }
 #define THREE_SETTLE 400
-#define THREE_FOLLOW 360     // (the frames after a three its line has to break garbage, chain or combo four or more for the three to be paid:
-                             // the count's own, front.c FOLLOW_FOR -- one window for the judge, the survival search, the guard and the count)
-#define THREE_TIMELINE THREE_FOLLOW   // (and a new line's payoff within them of the decision)
+#define THREE_TIMELINE 151   // (a new line's payoff within the frames the decision foresees whole: an attack sent now lands no sooner -- rank.c EARLIEST_LANDING)
+#define THREE_FOLLOW 240     // (the frames after a three its line has to break garbage, chain or combo four or more for the three to be paid:
+                             // two thirds of the count's own, front.c FOLLOW_FOR, the rest the payoff's own clear)
 #define PLAN_LOOK 120        // (the frames of the plan's keys after a three the press guard plays out for its payoff, front.c planFollows: a
                              // first swap's three is paid where the swap that pays it is pressed within them)
 // (THE PRESS GUARD'S TIME, front.c: the frame loop's own deadline for the guard's tests, in the host's ms, 0 none -- a test the deadline
