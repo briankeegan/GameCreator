@@ -10,7 +10,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 17/28, 5 wasted threes (ef326868, run 13466) | 19ffd395: the guard lets a paid three's last swap through |
+| finish them | 511 | 15/28, 0 wasted threes (19ffd395, run 13490) | a8410856: a line the judge cannot play out adjusted, not dropped |
 | fill | 477 | 24/28, 0 wasted (09c42c1f, run 13340) | |
 | switching | 503 | 25/28, 0 wasted (786ce4bc, run 12581) | |
 
