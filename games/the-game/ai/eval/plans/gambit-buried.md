@@ -1,7 +1,7 @@
 # The buried board: where a flood game is lost
 
 The goal (`gambit-goal.md`) is 28/28 in every mode. What is left is floods: combo storm, factory, large garbage. On every count
-kept, their wins and losses play alike (`gambit-goal.md`, "WHAT THE LOSSES ARE"): time under garbage, holds, breaks, material,
+kept, their wins and losses play alike (`gambit-runs.md`, "WHAT THE LOSSES ARE"): time under garbage, holds, breaks, material,
 inputs by kind, garbage cleared a minute (about 330 at about 350 inputs, both). The dig keeps pace with the flood; a loss is a
 stretch the flood gets ahead in. The same game won and lost parts at its second decision: the searches are timed.
 
@@ -32,5 +32,5 @@ hold in 14 of 34 turns (3, 1, 5 and 5). The flood is lost on boards that hold no
 4. **One change, from what step 3 shows**, measured on finish them and fill, then switching; merged only above main over
    three or more runs alternated (`gambit-goal.md`, "The rules set for it").
 
-What is not tried again (measured, `gambit-goal.md`): the later loss always first; lost alike from five breaks' time; the
+What is not tried again (measured, `gambit-runs.md`): the later loss always first; lost alike from five breaks' time; the
 most garbage for the inputs before FOCUS; the break search's share past fill's 90%.
