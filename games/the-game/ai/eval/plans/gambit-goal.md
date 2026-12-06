@@ -10,7 +10,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 13/28, 3 wasted threes (9f4e608d, run 13423); 22/28 on the branch's b6899d0a (run 13402) | ef326868: the survival search pays its threes |
+| finish them | 511 | 17/28, 5 wasted threes (ef326868, run 13466) | a68de081: the survival beam deeper and wider |
 | fill | 477 | 24/28, 0 wasted (09c42c1f, run 13340) | |
 | switching | 503 | 25/28, 0 wasted (786ce4bc, run 12581) | |
 
