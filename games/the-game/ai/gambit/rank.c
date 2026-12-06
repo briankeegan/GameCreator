@@ -116,6 +116,18 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   outNBOn = play == PLAY_CARRY || play == PLAY_CARRYWAIT;
   outWinWait = k->x.broke > 0 || decF.under;   // (under garbage any line may be the break: judged again cut where it breaks none)
   Outcome oc = play == PLAY_CARRYWAIT ? outcomeOf(k->seq, k->nseq, st, 0, 1) : outcome(k->seq, k->nseq, st);
+  // (A LINE THE JUDGE COULD NOT PLAY OUT, ADJUSTED -- the owner: unplayable lines are adjusted so a three is never the move: a swap not
+  // there to press while the board moves is pressed once the board is at rest, each swap of the line after the board settles; and where
+  // it is still not there, or the window cannot walk to it, the swaps before it are the line, judged on the engine alone -- what the
+  // search said the whole line makes is not theirs. The line in progress is carried as it was played: carriedCand)
+  if (!oc.dead && oc.j.cut >= 0 && play != PLAY_CARRY && play != PLAY_CARRYWAIT) {
+    int adj = 0;
+    if (oc.j.cutWhy == 2 && !st) { Outcome o2 = outcome(k->seq, k->nseq, 1); if (!(!o2.dead && o2.j.cut >= 0)) { oc = o2; st = 1; k->settled = 1; adj = 1; } }
+    if (!adj && oc.j.cut >= 1 && oc.j.cut < k->nseq) {
+      int nk = oc.j.cut; Outcome o3 = outcome(k->seq, nk, st);
+      if (!(!o3.dead && o3.j.cut >= 0)) { oc = o3; k->nseq = nk; memset(&k->x, 0, sizeof k->x); k->aim = -1; aim = -1; adj = 2; }
+    }
+  }
   outNBOn = 0; outWinWait = 0;
   // (A LINE THE JUDGE COULD NOT PLAY OUT IS NO LINE: a swap not there to press, however long the board is let settle, and the line
   // stops -- its board is not the one the line makes, so it is not ranked as if it were)
