@@ -1392,11 +1392,11 @@ static int frontFrame(void) {
   if ((bits & IN_SWAP & ~F.prevBits) && !repaired) {
     guardUntil = fNow() + GUARD_MS;
     wasted = wastedSwap(t, bits);
-    // (a three the plan's own keys after it follow through as they are pressed, and the line's next swap past them (planFollows), is
-    // pressed, the line committed to, and the count waits for the line as for any three -- one the judge saw paid further on is not:
-    // the board moves under a long line, its later steps go, and the three goes unpaid -- the owner, zero wasted threes)
+    // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
+    // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
+    // committed to, and the count waits for the line as for any three)
     int follows = 0;
-    if (wasted && !F.guardSpoil && (follows = planFollows(t, bits, lid))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
