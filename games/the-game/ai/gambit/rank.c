@@ -1237,6 +1237,18 @@ static int compareJudged(const Judge *x, const Judge *y) {
       lx = ly = 1;
     }
   }
+  // 1. READY TO BREAK IT WHEN IT LANDS, BEFORE THE MODE (the owner: don't touch the opener's height, just be ready to break the garbage):
+  // garbage on its way and none on the board yet, of two that live or both do not, the one that leaves a break ready once it lands
+  // (readyNext, as the key below reads it) goes before the mode's lines -- where they live alike, or where the ready one's own board
+  // stands a break's time and keeps the panels no fewer settled: the first wave lands on whatever the opener is building, and a chain
+  // half built with no break under it is the board lost the moment it lands
+  if (lx == ly && !decF.under && garbageComing() && x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED &&
+      (x->readyNext == 1) != (y->readyNext == 1)) {
+    const Judge *r = x->readyNext == 1 ? x : y, *o = r == x ? y : x;
+    int keeps = r->o.matSettled < 0 || o->o.matSettled < 0 || r->o.matSettled >= o->o.matSettled;
+    if (!wastesThree(r) && (lx || lostAlike(x, y) || (keeps && !r->o.dead && diesAt(r) >= rankSave && diesAt(r) < 1e299)))
+      return (cmpKey = __LINE__, (r == x ? -1 : 1));
+  }
   // 1. THE MODE BEFORE THE GUESS (the owner: modes are respected -- no three in finish them unless it is absolutely necessary, and fill
   // always extends and lines up its chains): of two that both live or both do not, the line the mode asks goes first wherever it lives
   // or is lost no more than a break's time sooner and leaves the window's reserve no shorter -- before the board played on, the plan
