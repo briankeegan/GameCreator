@@ -220,6 +220,15 @@ static void unseenOf(const Board *b) {
     if (!f[ISGARBAGE] && unseenColour(f[COLOR]) && F.nunseen < MAXROWS * W) F.unseenIds[F.nunseen++] = f[ID];
   }
 }
+// (and whether any of them is shown by now: the board is one the plan was not judged on, whether or not the colour has come to a clear)
+static int unseenShown(const Board *t) {
+  for (int r = 0; r < t->nrows; r++) for (int c = 1; c <= W; c++) {
+    const int32_t *f = t->p[r][c].f;
+    if (f[ISGARBAGE] || unseenColour(f[COLOR])) continue;
+    for (int i = 0; i < F.nunseen; i++) if (F.unseenIds[i] == f[ID]) return 1;
+  }
+  return 0;
+}
 static int revealClears(const Board *t) {
   for (int r = 1; r < t->nrows; r++) for (int c = 1; c <= W; c++) {
     const int32_t *f = t->p[r][c].f;
@@ -681,11 +690,7 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    // (and never while the line's next swap has no keys: its pair locked longer than the judge waits for one -- core/nodes.h PRESS_WAIT
-    // -- by a clear the judge did not see, colours shown since; the line is not the one judged, and the answer, made on the board as it
-    // is, is taken)
-    int stalled = F.noKeyClear > 0 || F.noKeyTries > 0;
-    if (committedOn && F.lineN > 0 && !stalled && !(a.commitVoid && !owesMade)) {
+    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
@@ -830,6 +835,20 @@ static int pairClearing(const Board *b, int r, int c) {
   for (int k = 0; k < 2; k++) { int32_t st = b->p[r][c + k].f[STATE]; if (st == MATCHED || st == POPPING || st == POPPED) return 1; }
   return 0;
 }
+// Whether keys press the swap mv from some frame of the `span` after `due`, each look waiting PRESS_WAIT frames for its pair as the judge
+// does (core/nodes.h pressWalk) -- on the board the plan leaves then, and that board still alive a look past the one that presses it.
+static int keysWithin(int32_t mv, int32_t due, int32_t span) {
+  static Keys k2;
+  for (int32_t d = PRESS_WAIT; d <= span + PRESS_WAIT; d += PRESS_WAIT) {
+    int32_t hl, hs;
+    if (!predict(F.expect, due + d, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) || F.pr->gameOverClock > 0) return 0;
+    keyWaitAny = 1;
+    int ok = keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k2);
+    keyWaitAny = 0;
+    if (ok) return predict(F.expect, due + d + 2 * PRESS_WAIT, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0;
+  }
+  return 0;
+}
 static int follow(void) {
   static Keys k;
   if (!F.lineN) return 0;
@@ -862,6 +881,10 @@ static int follow(void) {
   int keyed = keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k);
   keyWaitAny = 0;
   if (!keyed) {
+    // (A SWAP NO WAIT PRESSES IN TIME: a pair in a clear the judge never saw -- the colours under the garbage it broke shown since -- that
+    // no keys press at any frame of the wait below with the board alive a while after, is no line to wait on with every answer passed
+    // over: dropped at once, and the answers taken. One that frees in time is waited for: its threes made are paid)
+    if (clearing && !F.noKeyClear && !keysWithin(mv, due, CLEAR_WAIT)) { F.noKeyTries = 0; return lineDropped(due, "no keys press it while its pair clears", END_NOKEYS); }
     // (a pair in a clear -- the line's own three, flashing -- is pressable once it pops: waited for, CLEAR_WAIT at most)
     if (clearing && F.noKeyClear < CLEAR_WAIT) { F.noKeyClear++; F.st.clearWaits++; F.nextAt = due + 1; return 0; }
     if (owes && F.noKeyTries < NOKEY_TRIES) { F.noKeyTries++; F.nextAt = due + 1; return 0; }
@@ -1422,8 +1445,9 @@ static int frontFrame(void) {
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
     // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
     // committed to, and the count waits for the line as for any three)
-    int follows = 0;
-    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    // (the judge's word taken only on the board it judged: with a colour its question did not show shown since, the guard's own test decides)
+    int follows = 0, shown = wasted && save == 2 && F.nunseen && unseenShown(t);
+    if (wasted && !F.guardSpoil && ((save == 2 && !shown && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
