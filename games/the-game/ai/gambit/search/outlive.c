@@ -12,7 +12,7 @@ typedef struct { int32_t n, nseq, seq[OUT_SEQ], room, h, g, p, lost, acts, three
 #define OUT_ALTS 2
 #define OUT_POOL 8
 // (alt: the next answers, each begun by a swap of its own -- the decision judges them in turn where the judge takes the first out, decide.c)
-typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts, nalt, altN[OUT_ALTS], alt[OUT_ALTS][OUT_SEQ], altLost[OUT_ALTS]; } Outlived;
+typedef struct { int32_t set, nseq, seq[OUT_SEQ], lostAt, acts, panels, nalt, altN[OUT_ALTS], alt[OUT_ALTS][OUT_SEQ], altLost[OUT_ALTS]; } Outlived;
 static LOCAL int outFree;   // (the save pass: steps not held to the list -- outliveSave)
 static int stepOut(Ctx *x, int n) { return !outFree && !stepFitsAt(x, n); }
 static LOCAL int32_t outListCut;   // (the steps and lines the list took out of this pass: none, and the save pass searches the same tree -- outliveSaveAt)
@@ -40,19 +40,23 @@ static int32_t heldOf(Ctx *x, int n) { Node *e = NODE(x, n); return e->t + imax(
 // window later, OUT_ACT frames each (76 in 600) -- so a save across the board must buy that much more time than one at hand; one that
 // lasts beats one that does not)
 #define OUT_ACT 8
-static int outBetter(int32_t l, int32_t a, int32_t ol, int32_t oa) {
-  if (l == FOREVER || ol == FOREVER) return l == FOREVER && (ol != FOREVER || a < oa);
-  double v = l - (double)OUT_ACT * a, ov = ol - (double)OUT_ACT * oa;
+// (and THE PANELS KEPT: each panel a line leaves on the board is worth the frames the rise takes to bring one back at the board's speed
+// (SPEED_TO_RISE_TIME a row of W) -- the next break is made of panels, so a line that buys room by clearing them buys nothing the rise
+// would not give back, and one that converts garbage into panels gains them; of two that last, the one keeping more)
+static LOCAL double outPerPanel;
+static int outBetter(int32_t l, int32_t a, int32_t p, int32_t ol, int32_t oa, int32_t op) {
+  if ((l == FOREVER) != (ol == FOREVER)) return l == FOREVER;
+  double v = (l == FOREVER ? 0 : l) - (double)OUT_ACT * a + outPerPanel * p, ov = (ol == FOREVER ? 0 : ol) - (double)OUT_ACT * oa + outPerPanel * op;
   return v > ov || (v == ov && a < oa);
 }
 // (THE ANSWERS BESIDE IT: every line the beam would answer with, the best OUT_POOL of them kept, one to a first swap)
-typedef struct { int32_t nseq, seq[OUT_SEQ], lost, acts; } OAlt;
+typedef struct { int32_t nseq, seq[OUT_SEQ], lost, acts, p; } OAlt;
 static void altKeep(OAlt *pool, int *np, const OItem *it) {
   int same = -1, worst = -1;
-  for (int a = 0; a < *np; a++) { if (pool[a].seq[0] == it->seq[0]) same = a; if (worst < 0 || outBetter(pool[worst].lost, pool[worst].acts, pool[a].lost, pool[a].acts)) worst = a; }
-  int at = same >= 0 ? (outBetter(it->lost, it->acts, pool[same].lost, pool[same].acts) ? same : -1) : *np < OUT_POOL ? (*np)++ : (outBetter(it->lost, it->acts, pool[worst].lost, pool[worst].acts) ? worst : -1);
+  for (int a = 0; a < *np; a++) { if (pool[a].seq[0] == it->seq[0]) same = a; if (worst < 0 || outBetter(pool[worst].lost, pool[worst].acts, pool[worst].p, pool[a].lost, pool[a].acts, pool[a].p)) worst = a; }
+  int at = same >= 0 ? (outBetter(it->lost, it->acts, it->p, pool[same].lost, pool[same].acts, pool[same].p) ? same : -1) : *np < OUT_POOL ? (*np)++ : (outBetter(it->lost, it->acts, it->p, pool[worst].lost, pool[worst].acts, pool[worst].p) ? worst : -1);
   if (at < 0) return;
-  pool[at].nseq = it->nseq; pool[at].lost = it->lost; pool[at].acts = it->acts;
+  pool[at].nseq = it->nseq; pool[at].lost = it->lost; pool[at].acts = it->acts; pool[at].p = it->p;
   for (int q = 0; q < it->nseq; q++) pool[at].seq[q] = it->seq[q];
 }
 static void altsOn(Outlived *o, OAlt *pool, int np) {
@@ -61,7 +65,7 @@ static void altsOn(Outlived *o, OAlt *pool, int np) {
   int used[OUT_POOL] = { 0 };
   while (o->nalt < OUT_ALTS) {
     int b = -1;
-    for (int a = 0; a < np; a++) if (!used[a] && pool[a].seq[0] != o->seq[0] && (b < 0 || outBetter(pool[a].lost, pool[a].acts, pool[b].lost, pool[b].acts))) b = a;
+    for (int a = 0; a < np; a++) if (!used[a] && pool[a].seq[0] != o->seq[0] && (b < 0 || outBetter(pool[a].lost, pool[a].acts, pool[a].p, pool[b].lost, pool[b].acts, pool[b].p))) b = a;
     if (b < 0) break;
     used[b] = 1;
     o->altN[o->nalt] = pool[b].nseq; o->altLost[o->nalt] = pool[b].lost;
@@ -146,7 +150,7 @@ static void outLean(const Question *q, Ctx *x, int root, BS *still, Outlived *o,
     if (lost == FOREVER && !outFree && !lineFits(cut, n, 0)) continue;
     if (outWastes(q, cut, n)) continue;
     for (int k = best; k < n; k++) { o->seq[k] = cut[k]; asked[k] = asked[k + 1]; }
-    o->nseq = n; o->acts = acts; o->lostAt = lost;
+    o->nseq = n; o->acts = acts; o->lostAt = lost; { const Board *eb = ensureBoard(x, end); if (eb) o->panels = panelsOn(eb); }
   }
 }
 static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
@@ -155,6 +159,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   double t0 = nowMs(), perStep = 0;
   Ctx *x = outCtx = ctxOf(outCtx);
   outListCut = 0;
+  outPerPanel = q->b && q->b->speed >= 1 && q->b->speed <= 99 ? SPEED_TO_RISE_TIME[q->b->speed - 1] / (double)W : 0;
   int root = rootOf(x, q);
   if (root < 0) return best;
   BS still; memset(&still, 0, sizeof still); still.x = x; still.root = root;
@@ -227,7 +232,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
     for (int i = 0; i < nkeep; i++) top[i] = kids[idx[i]];
     for (int i = 0; i < nkeep; i++) {
       // (once a line within the reserve lives, only one that walks fewer actions is asked: of the lines that live, the one that walks least)
-      if (best.set && best.lostAt == FOREVER && top[i].acts >= best.acts) continue;
+      if (best.set && best.lostAt == FOREVER && top[i].acts >= best.acts && top[i].p <= best.panels) continue;
       top[i].lost = lostAlone(x, top[i].n, imax(to, NODE(x, top[i].n)->t + rest));
       if (top[i].lost == FOREVER && !outFree && !lineFits(top[i].seq, top[i].nseq, 0)) { top[i].lost = -1; outListCut++; continue; }
       // (owing a three: carried in the beam for the step that pays it, never the answer -- the line's to its settle: the clears its last swaps
@@ -239,10 +244,10 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
         if (fin) continue; }
       if (riseLaterOf(x, root, top[i].seq, top[i].nseq)) continue;
       Outlived *o = top[i].acts <= keep ? &best : &over;
-      int better = !o->set || outBetter(top[i].lost, top[i].acts, o->lostAt, o->acts);
+      int better = !o->set || outBetter(top[i].lost, top[i].acts, top[i].p, o->lostAt, o->acts, o->panels);
       if (better && outWastes(q, top[i].seq, top[i].nseq)) continue;
       altKeep(pool, &npool, &top[i]);
-      if (better) { o->set = 1; o->acts = top[i].acts; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
+      if (better) { o->set = 1; o->acts = top[i].acts; o->panels = top[i].p; o->nseq = top[i].nseq; for (int s2 = 0; s2 < top[i].nseq; s2++) o->seq[s2] = top[i].seq[s2]; o->lostAt = top[i].lost; }
     }
     if (best.set && best.lostAt == FOREVER) { outLean(q, x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain); altsOn(&best, pool, npool); return best; }
     for (int i = 0; i < nkeep; i++) { idx[i] = i; kl[i] = top[i].lost; }
