@@ -727,8 +727,8 @@ static int cutAlways(Judge **ord, int n, int (*named)(const Judge *), int32_t *c
     ord[m++] = J; }
   return m;
 }
-// THE NEXT BLOCK'S RESERVE (the owner: don't overspend if it's killing you; it's all about efficiency): in any game with an enemy, garbage on
-// the board, on its way or not yet sent, while the hold's own board stands a break's time, a line that breaks none of it is taken out where it leaves less than the next
+// THE NEXT BLOCK'S RESERVE (the owner: don't overspend if it's killing you; it's all about efficiency): with garbage on the board or on its
+// way, while the hold's own board stands a break's time, a line that breaks none of it is taken out where it leaves less than the next
 // break needs -- the panels it settles to under the rule's material floor and fewer than the hold keeps, or, where it does not live, the window
 // under a break's walk (BREAK_WALK) by the sooner of the next block's landing and the hold's own loss. Taken out of the order and held to
 // at the end of the move, whatever put the line there: the opener's chain, a set-up between moves, a dig
@@ -1336,9 +1336,7 @@ static int ranked(const Read *R, const Found *S) {
     if (!decF.under && garbageComing() && H && !H->o.dead && H->readyNext == 1) n = cutAlways(order, n, spendsAhead, &aheadCut, 39); }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     overHold = 0;
-    // (and between blocks as well, nothing on the board or told: the next block the enemy sends is in the telegraph at once and lands
-    // EARLIEST_LANDING after it -- overNeedAt -- and a window spent on the mode's own lines while nothing is told is spent before it lands)
-    if (!ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
+    if ((decF.under || garbageComing()) && !ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
       overHold = H; overMat = R->keepOn && R->keep.t[KEEP_MATERIAL].op; overFloor = R->keep.t[KEEP_MATERIAL];
       n = cutAlways(order, n, overspends, &overCut, 31);
     } else if (decF.under && !ruleNoEnemy && H && !H->o.dead) {
