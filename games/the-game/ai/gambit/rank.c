@@ -1246,8 +1246,15 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // the walk's charge is the next break's, a preference, never a loss: it does not make two boards a break's time apart alike)
   if (!lx && !x->o.lives && !y->o.lives) {
     double ox = lostAtOf(x->o.lostAt, x->hold), oy = lostAtOf(y->o.lostAt, y->hold);
-    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && ox != oy && x->spends == y->spends && !boughtWithPanels(x, y) && ((ox < oy ? ox : oy) < rankSave || (ox > oy ? ox - oy : oy - ox) >= rankSave))
-      return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
+    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && ox != oy && x->spends == y->spends && !boughtWithPanels(x, y) && ((ox < oy ? ox : oy) < rankSave || (ox > oy ? ox - oy : oy - ox) >= rankSave)) {
+      // (THE LINE IN PROGRESS NOT PUT DOWN FOR LESS THAN THE WALK TO THE OTHER: within a break's time, the line begun is put down for a
+      // fresh one only where its own board is lost later by more than the walk to it costs (WALK_FRAMES an action) -- the walk is spent
+      // whether it buys anything or not, and the line begun is dropped with what it already spent)
+      const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
+      double d = ox > oy ? ox - oy : oy - ox;
+      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && d <= (double)WALK_FRAMES * lineWalk(later)))
+        return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
+    }
   }
   // 1. THE MODE BEFORE THE GUESS (the owner: modes are respected -- no three in finish them unless it is absolutely necessary, and fill
   // always extends and lines up its chains): of two that both live or both do not, the line the mode asks goes first wherever it lives
