@@ -834,13 +834,15 @@ static int follow(void) {
   if (!predict(F.expect, due, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs)) return lineDropped(due, "no board predicted", END_NOBOARD);
   // (A LINE OWING ITS THREE WAITS FOR ITS NEXT SWAP: panels a moment from pressable -- landing, swapping -- are pressed a frame or a few
   // later rather than the line, and the three it was made for, dropped)
-  keyWaitAny = F.lineAt[0] > 0 && due <= F.lineAt[0];
+  // (and A LINE WAITING FOR ITS OWN THREE'S CLEAR, keyed as the judge presses it: walked to now and pressed the first frame its pair is
+  // free -- core/nodes.h pressWalk -- never walked to only once the clear is done, a walk's frames after the panels above have fallen)
+  int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = F.haveLineOf && sameLine(F.w3[i].lid, F.lineOfId + 1);
+  int clearing = owes && pairClearing(F.pr, CR(mv), CC(mv));
+  keyWaitAny = (F.lineAt[0] > 0 && due <= F.lineAt[0]) || clearing;
   int keyed = keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k);
   keyWaitAny = 0;
   if (!keyed) {
-    int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = F.haveLineOf && sameLine(F.w3[i].lid, F.lineOfId + 1);
     // (a pair in a clear -- the line's own three, flashing -- is pressable once it pops: waited for, CLEAR_WAIT at most)
-    int clearing = owes && pairClearing(F.pr, CR(mv), CC(mv));
     if (clearing && F.noKeyClear < CLEAR_WAIT) { F.noKeyClear++; F.st.clearWaits++; F.nextAt = due + 1; return 0; }
     if (owes && F.noKeyTries < NOKEY_TRIES) { F.noKeyTries++; F.nextAt = due + 1; return 0; }
     F.noKeyTries = 0; F.noKeyClear = 0;
