@@ -751,6 +751,9 @@ static int overspends(const Judge *J) {
   // its board stands a break's time longer than the hold's -- the swaps it pressed are spent either way, the rest buys the life, and the
   // life is the window's refill. Beside a hold that lives, it is held to them as any line is)
   if (J->carried && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave)) { overBegun++; return 0; }
+  // (and A LINE BEGUN WITH LITTLE LEFT TO WALK: the rest of the line in progress walking no more than a far line may walk over a near one
+  // (rank.c WALK_EARN), inside what the window holds now, is finished -- what it pressed is spent either way, and put down it bought nothing)
+  if (J->carried && J->k.nseq > 0 && pressAllowance >= 0 && lineWalk(J) <= WALK_EARN && lineWalk(J) <= pressAllowance) { overBegun++; return 0; }
   // (A BREAK THAT DOES NOT PAY -- the owner: keep enough panels to break the garbage: a break that clears more panels along its length than
   // the cells it converts is held to the material floor as any line is; one that pays its panels back is never held to it)
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
