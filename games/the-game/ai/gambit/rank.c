@@ -549,11 +549,12 @@ static int chainPastTwo(const Judge *J) { return J->apChainAll > 2; }   // (the 
 static int comboEntry(const Judge *J) { return J->met >= 0 && J->met < theList.n && theList.aim[J->met].combo.op ? J->met : MAXAIMS; }
 // (the lowest garbage row of the decision's board, read once a board: search/break.c lowestG)
 #define GARBAGE_AWAY 4
+static int readyGained(const Judge *J);
 // (READIER, rank 1'r: -1 x, 1 y, 0 neither -- a break in reach once the next block lands, else a swap that brings the nearest nearer)
 static int readier(const Judge *x, const Judge *y) {
   if (x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED && (x->readyNext == 1) != (y->readyNext == 1)) return x->readyNext == 1 ? -1 : 1;
   if (!decF.under) return 0;
-  int gx = x->k.readyGain > 0 && !x->o.dead, gy = y->k.readyGain > 0 && !y->o.dead;
+  int gx = readyGained(x), gy = readyGained(y);
   return gx == gy ? 0 : gx ? -1 : 1;
 }
 static int awayFromGarbage(const Judge *J) {
@@ -680,7 +681,7 @@ static void markIdle(Judge **a, int n) {
   rankHoldClock = decQ.b->clock; rankHoldOwn = H && !H->o.dead && H->o.lostAt != NOT_ASKED ? lostAtOf(H->o.lostAt, 1) : -1;
   for (int i = 0; i < n; i++) breakSeen(a[i]);
   double holdLost = H ? lostOf(H) : 0;
-  for (int i = 0; i < n; i++) if (H && clearsNothing(a[i]) && !beatsHold(a[i], H) && !levelsFree(a[i], H) && !loadsFree(a[i], H) && !outplaysHold(a[i]) && !(a[i]->k.readyGain > 0 && !a[i]->o.dead && diesAt(a[i]) >= diesAt(H))) { a[i]->idle = 1; a[i]->idleLost = holdLost - 0.5; }
+  for (int i = 0; i < n; i++) if (H && clearsNothing(a[i]) && !beatsHold(a[i], H) && !levelsFree(a[i], H) && !loadsFree(a[i], H) && !outplaysHold(a[i]) && !(readyGained(a[i]) && diesAt(a[i]) >= diesAt(H))) { a[i]->idle = 1; a[i]->idleLost = holdLost - 0.5; }
 }
 // THE ONE ORDER, key by key: each key decides only between two lines every key before it leaves equal. Survival first, then the list,
 // then the kind of line (plans/gambit-next.md 0).
@@ -752,6 +753,9 @@ static int allowAtNeed(int walk) {
   if (decF.under) return allowLeftAt(waitOf(), walk);
   return allowAtLanding(walk);
 }
+// (A SWAP THAT BRINGS THE BREAK NEARER, the window left to press it: its own walk leaves the window a break's walk (BREAK_WALK) when the
+// break is needed -- otherwise the break it brings nearer is pressed out of what is left, and it saves nothing)
+static int readyGained(const Judge *J) { return J->k.readyGain > 0 && !J->o.dead && (pressAllowance < 0 || allowAtNeed(lineWalk(J)) >= BREAK_WALK); }
 // (GARBAGE ON ITS WAY: shown in the telegraph, or past it and queued on the board -- a one-row block waits there for the board's
 // panels to come to rest, pa.c shouldDropGarbage, and a storm's queue is never empty)
 static int garbageComing(void) { return decQ.narr > 0 || (decQ.b && decQ.b->ninc > 0); }
