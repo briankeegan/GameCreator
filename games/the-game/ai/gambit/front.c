@@ -505,6 +505,7 @@ static void fSlowWalks(Keys *k, int row, int col) {
 static int allowanceAt(int32_t at) {
   int32_t lo = at - F.window, used = 0, prev = F.prevBits;
   for (int i = 0; i < F.npress; i++) if (F.pressFrames[i] > lo) used++;
+  used += F.deferUntil != 0;   // (a swap held for its garbage to rest is pressed again outside the plan: it is spent)
   for (int32_t t = F.now; t < at; t++) {
     Planned *p = planOf(t);
     int32_t bits = p ? p->bits : 0, down = bits & COUNTED & ~prev;
@@ -525,7 +526,7 @@ static int keysFit(int32_t at, const Keys *k) {
     prev = bits;
     for (int b = 1; b <= 16; b <<= 1) if (down & b) {
       while (head < ns && t - spent[head] >= F.window) head++;
-      if (ns - head >= F.limit) return 0;
+      if (ns - head + (F.deferUntil != 0) >= F.limit) return 0;
       if (ns < 1024) spent[ns++] = t;
     }
   }
@@ -1454,6 +1455,12 @@ static int frontFrame(void) {
     save = play = lid = idx = 0; guard = 3; F.st.wasteRepaired++;
     char l[96]; snprintf(l, sizeof l, "GAMBITP %d 0 0 -1 3", now); flog(l);
   }
+  // (NO KEY THE GAME REFUSES: a key whose actions the window cannot pay for is pressed by the game as no key at all -- the client's
+  // press, InputBudget -- so none is pressed: the board is predicted as the game makes it, and the next decision is asked on it)
+  { int32_t down = bits & COUNTED & ~F.prevBits, n = 0, used = 0;
+    for (int b = 1; b <= 16; b <<= 1) n += !!(down & b);
+    for (int i = 0; i < F.npress; i++) used += now - F.pressFrames[i] < F.window;
+    if (n && used + n > F.limit) { bits = 0; repaired = 0; F.deferUntil = 0; dropAll(); } }
   // (THE SWAP PRESSED NOW, every one the frame loop presses -- a line's later swaps and those timed after the decision too: the two panels
   // as they stand once it is pressed, for the next decision's no flip and back -- decide.c undoesLast)
   const Board *sb = repaired ? repairBoard : t;   // (the board with the cursor on the pair pressed: a repaired swap's is one cell on)
