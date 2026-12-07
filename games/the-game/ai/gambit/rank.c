@@ -1247,12 +1247,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (!lx && !x->o.lives && !y->o.lives) {
     double ox = lostAtOf(x->o.lostAt, x->hold), oy = lostAtOf(y->o.lostAt, y->hold);
     if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && ox != oy && x->spends == y->spends && !boughtWithPanels(x, y) && ((ox < oy ? ox : oy) < rankSave || (ox > oy ? ox - oy : oy - ox) >= rankSave)) {
-      // (THE LINE IN PROGRESS NOT PUT DOWN FOR LESS THAN THE WALK TO THE OTHER: within a break's time, the line begun is put down for a
-      // fresh one only where its own board is lost later by more than the walk to it costs (WALK_FRAMES an action) -- the walk is spent
-      // whether it buys anything or not, and the line begun is dropped with what it already spent)
+      // (THE LINE IN PROGRESS NOT PUT DOWN FOR A FEW FRAMES: within a break's time, the line begun is put down for a fresh one only where
+      // its own board is lost later by more than the walk to it costs (WALK_FRAMES an action) and by a third of a break's time -- the
+      // board played on's margin (THE BOARD PLAYED ON, PLAYED_MARGIN): closer than that, two boards' losses are one guess, and a plan
+      // changed on it is the window spent twice)
       const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
       double d = ox > oy ? ox - oy : oy - ox;
-      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && d <= (double)WALK_FRAMES * lineWalk(later)))
+      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3)))
         return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
     }
   }
