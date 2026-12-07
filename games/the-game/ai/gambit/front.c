@@ -376,13 +376,24 @@ static void planDrop(int32_t t) { int i = t & (PLANN - 1); if (F.planAt[i] == t)
 #define FTRACE 512
 typedef struct { int32_t clock, bits, planned, pend, nextAt, lineN, lineAt, drops; } FTrace;
 static FTrace ftrace[FTRACE]; static int32_t ftraceN, ftraceDrops;
-static void planClearFrom(int32_t t) { ftraceDrops |= 4; for (int i = 0; i < PLANN; i++) if (F.planAt[i] != NUL && F.planAt[i] >= t) F.planAt[i] = NUL; }
+// (A SWAP OF THE LINE IN HAND CLEARED BEFORE IT IS PRESSED, the first few logged -- SWAPCUT: the frame, the line and the swap's place in
+// it, the frame it was planned on, the frame cleared from and by what: an answer taken, the line dropped, the plan from a frame on)
+static const char *clearBy = "?"; static int loggedSwapCut;
+static void planClearFrom(int32_t t) {
+  ftraceDrops |= 4;
+  for (int i = 0; i < PLANN; i++) if (F.planAt[i] != NUL && F.planAt[i] >= t) {
+    if ((F.plan[i].bits & IN_SWAP) && F.plan[i].swap && F.haveLineOf && F.plan[i].lid == F.lineOfId + 1 && F.planAt[i] > F.now && loggedSwapCut < 40) {
+      char l[128]; snprintf(l, sizeof l, "SWAPCUT %d line=%d idx=%d planned=%d from=%d by=%s", F.now, F.plan[i].lid, F.plan[i].idx, F.planAt[i], t, clearBy); flog(l); loggedSwapCut++;
+    }
+    F.planAt[i] = NUL;
+  }
+}
 // Everything planned and asked is dropped: the board is not the one it was made for.
 static void boardTookLine(void);
 static void dropAll(void) {
   ftraceDrops |= 1; F.nunseen = 0; boardTookLine();
   if (F.pending) abortTo(F.pId);
-  F.epoch++; planClearFrom(NUL + 1); F.nextAt = 0; F.lineN = 0; F.pending = 0;
+  F.epoch++; clearBy = "drop"; planClearFrom(NUL + 1); F.nextAt = 0; F.lineN = 0; F.pending = 0;
 }
 // Everything planned from frame `t` and asked is dropped: the board is the one it was made for until then. (from the next frame or
 // sooner: all of it)
@@ -390,7 +401,7 @@ static void dropFrom(int32_t t) {
   if (t <= F.now + 1) { dropAll(); return; }
   ftraceDrops |= 2;
   if (F.pending) abortTo(F.pId);
-  F.epoch++; planClearFrom(t); boardTookLine(); if (F.nextAt > t) F.nextAt = t; F.lineN = 0; F.pending = 0;
+  F.epoch++; clearBy = "from"; planClearFrom(t); boardTookLine(); if (F.nextAt > t) F.nextAt = t; F.lineN = 0; F.pending = 0;
   // (the garbage now on its way is what the keys kept are pressed knowing: told once, not again every frame till they end)
   memcpy(F.knew, F.arr, sizeof(Arrival) * (unsigned long)F.narr); F.nknew = F.narr;
 }
@@ -677,6 +688,10 @@ static void take(void) {
     if (committedOn && a.commitVoid && !owesMade) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
+      // (and its threes no longer told paid: the decision found the line's payoff does not come before its board is lost -- each three
+      // of it still to press is the guard's to test itself, planFollows, never passed on the word of the answer that began it)
+      F.lineWastes = 0;
+      for (int i = 0; i < PLANN; i++) if (F.planAt[i] != NUL && F.plan[i].lid == F.commitLine + 1) F.plan[i].save = 0;
     }
     if (F.commitUntil && (!committedOn || !F.lineN)) F.commitUntil = 0;
     // (THE MOVE IN HAND: a hold the clock left no time to judge for is no answer -- the line already in hand, or else the last answer's
@@ -698,7 +713,7 @@ static void take(void) {
     // board's, and what lands in it is the next decision's to see -- an answer before the raise is due takes its keys' place)
     if (a.kind == 2 && a.raiseWait > 0) {
       raiseKeys(&a, &k);
-      planClearFrom(at);
+      clearBy = "raise"; planClearFrom(at);
       F.nextAt = at + 1;
       at += a.raiseWait;
       F.st.played++;
@@ -736,7 +751,7 @@ static void take(void) {
     }
     F.st.heldWalks += k.held;
     if (a.kind == 1) F.st.swaps++;
-    planClearFrom(at);
+    clearBy = "answer"; planClearFrom(at);
     if (a.kind == 1 && F.loggedKeys < LOGGED_KEYS) { char l[160]; snprintf(l, sizeof l, "GAMBITK %d judged=%d cur=%d,%d sw=%d,%d keys=%d press=%d q=%d taken=%d", at, at, F.pBoard->curRow, F.pBoard->curCol, CR(a.move), CC(a.move), k.n, at + k.n - 1, F.pPosted, F.now); flog(l); F.loggedKeys++; }
     for (int i = 0; i < k.n; i++) planSet(at + i, (Planned){ k.ins[i], k.hl[i], k.hs[i], a.kind == 1, a.wastes, F.pPosted, a.play >= 0 ? a.play + 1 : 0, a.kind == 1 ? a.id + 1 : 0, 0 });
     { LineRec *o = F.haveLineOf ? lineRec(F.lineOfId + 1) : 0;
