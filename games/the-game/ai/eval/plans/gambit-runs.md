@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Finish 27 on base 511 (bf1d3ec1, run 13981: 0 wasted threes, 0 divergences; combo_storm 8/8, factory 7 -- 9145 --, large_garbage 8/8, endless 4/4), against 24 on d6827e9d.
    Fill 27 on base 477 (bf1d3ec1, run 13965 -- a line owing its three stays in progress while its rest pays it: 0 wasted threes, 0 divergences; combo_storm 8/8, factory 7 -- 16022 --, large_garbage 8/8, endless 4/4), against 24 and 4 wasted threes on 6c9135cf.
    Fill 24 on base 477 (6c9135cf, run 13939 -- the line in progress put down only for a third of a break's time: 4 wasted threes, 0 divergences; combo_storm 6 -- 3432, 19194 --, factory 6 -- 1075, 11845 --, large_garbage 8/8, endless 4/4), against 21 on d6827e9d. The window on lines not played out 26.6%, the board's own loss still the most (3707). The four wasted threes all combo_storm 5's, 5924-6024: a nine-swap survival line owing them to its chain, put down after its sixth swap as a line begun for a break that breaks no more (carryNone 38).
    Fill 21 on base 477 (d6827e9d, run 13924 -- the livelock and the clear's keying since dfefc3b6: 0 wasted threes, 0 divergences; combo_storm 7 -- 4193 --, factory 2 -- 4016, 4139, 7838, 8022, 8346, 16018 --, large_garbage 8/8, endless 4/4), against 26 on dfefc3b6. No loss keyed late (behind 0, clearWaits 0); each topped under garbage with no break in reach. Fill's factory over its last five runs on these builds: 4, 7, 6, 8, 2 of 8.
