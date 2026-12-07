@@ -190,7 +190,9 @@ static int readBoard_(Read *R) {
   // while the board is lost within OPENER_LOST, its breaks the board's way out, and the opener takes up again once it stands -- its
   // chains, thrown before or after, add up to the eight; set 86 combo_storm 2, a 4 thrown, the opener ended, and a 5 at 1027 the mode's)
   openerPaused = aboutLost && !openerOver;
-  if (((theOpp.has && theOpp.out) || thrown) && !openerOver) {
+  // (and over once either board tops out -- the owner's modes table: the opener, a fight's start until either board tops out, its top row
+  // reached as the engine has it: ours topped is the mode after it from then on)
+  if (((theOpp.has && theOpp.out) || thrown || F->v[FACT_US_TOPPED]) && !openerOver) {
     openerOver = 1; openerAt = decQ.b->clock;
     if (nswitch && modeRule < 0) modeRule = modeAt(0);   // (switching: the schedule's first mode from the opener's end on)
     int ni = modeRule >= 0 && thenRule >= 0 ? namedRule(modeRule) : -1;
