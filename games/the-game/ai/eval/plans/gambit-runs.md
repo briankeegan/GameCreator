@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Fill 22 on base 477 (41446cbd, run 14128 -- e3565dc5 without its own-payoff rule: 1 wasted three, 0 divergences; combo_storm 7 -- 9768 --, factory 5 -- 11870, 18038, 18735 --, large_garbage 6 -- 9365, 12454 --, endless 4/4), against 23 on e3565dc5: the rule costs no survival, and is kept.
    Finish 23 on base 511 (e3565dc5, run 14111: 0 wasted threes, 0 divergences; combo_storm 7 -- 6596 --, factory 5 -- 6438, 16396, 19060 --, large_garbage 7 -- 10876 --, endless 4/4), against 27 on bf1d3ec1. e3565dc5 on all three: 23, 23, 23; bf1d3ec1: 27, 27, 22. Each mode's runs on these builds: fill 19-27, finish 23-27, switching 21-27, about 24-25 on average -- one run of 28 games swings 3 or more either way.
    Fill 23 on base 477 (e3565dc5, run 14081: 1 wasted three, 0 divergences; combo_storm 6 -- 6726, 16386 --, factory 6 -- 10753, 16977 --, large_garbage 7 -- 18805 --, endless 4/4), against 27 on bf1d3ec1. Swaps refused at the press 99 (88 on bf1d3ec1). The wasted three large_garbage 3's at 6255: a three the panels of a slab its line broke at 6244-6253 made falling, counted to the swap at 6208 (after=2), which the guard's first look never sees.
    Switching 23 on base 503 (e3565dc5, run 14048 -- a carried line's owed three paid only by its own payoff: 0 wasted threes, 0 divergences; combo_storm 5 -- 6081, 12594, 14426 --, factory 6 -- 4984, 13055 --, large_garbage 8/8, endless 4/4), against 27 and 1 wasted three on f9ce5c08.
