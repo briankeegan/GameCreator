@@ -32,9 +32,10 @@ static int32_t owedAfter(Ctx *x, BS *still, int out, int32_t owed, int32_t baseC
 static LOCAL Ctx *outCtx;   // (each thread its own: the survival search runs on a worker beside the decision -- answer.c)
 static int32_t heldOf(Ctx *x, int n) { Node *e = NODE(x, n); return e->t + imax(e->stopTime + e->preStopTime, e->shakeTime); }
 // (THE RESERVE: with an input allowance said, the line kept is the latest lost of those that leave OUT_RESERVE actions of it -- unless one
-// that spends them lives and none of those does: what a line spends comes back only a window later, and the board's next break is
+// that spends them is lost OUT_LATER frames later still: what a line spends comes back only a window later, and the board's next break is
 // pressed out of what is left)
 #define OUT_RESERVE 20
+#define OUT_LATER 120
 // (THE SAVE NEAREST THE CURSOR: of two lines lost at frames finite, the later loss less what its actions cost -- an action comes back a
 // window later, OUT_ACT frames each (76 in 600) -- so a save across the board must buy that much more time than one at hand; one that
 // lasts beats one that does not)
@@ -250,7 +251,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
     for (int i = 0; i < nlev; i++) level[i] = top[idx[i]];
     perStep = nsteps ? (nowMs() - tl) / nsteps : 0;
   }
-  if (over.set && (!best.set || (over.lostAt == FOREVER && best.lostAt != FOREVER))) best = over;
+  if (over.set && (!best.set || (over.lostAt == FOREVER ? best.lostAt != FOREVER : best.lostAt != FOREVER && over.lostAt > best.lostAt + OUT_LATER))) best = over;
   outLean(q, x, root, &still, &best, to, rest, t0 + ms, baseCombo, baseChain);
   altsOn(&best, pool, npool);
   return best;
