@@ -3086,7 +3086,9 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   // what the rest of it makes: the rest is what the line was judged to live by)
   // (and where its rest no longer breaks, it is no longer the line in progress -- but its rest is still a line on the board: offered as
   // any line, ranked on what it makes and how long its board stands (carryNone 38), as a line begun in another mode is)
-  if (C->broke && !(x.broke > 0) && !(!C->popping && popLeft(decQ.b) > 0)) carryAsAny = 1;
+  // (but not a line owing its three whose rest still pays it -- a chain of two or a combo of four, front.c FOLLOW_FOR: put down, the three
+  // is wasted -- the owner: zero wasted threes; it stays the line in progress, the three owed carried through, rank.c THE THREE OWED)
+  if (C->broke && !(x.broke > 0) && !(!C->popping && popLeft(decQ.b) > 0) && !(threeOwed && (x.chain >= 2 || x.combo >= 4))) carryAsAny = 1;
   // (the rest no longer meeting the entry it was begun for -- the swaps pressed so far made part of it -- it is carried on for no entry,
   // ranked as the line in progress is: rank.c 1a)
   int aimGone = C->hasAim && !meets(&C->aim, x);
