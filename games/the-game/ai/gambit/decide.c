@@ -727,8 +727,8 @@ static int cutAlways(Judge **ord, int n, int (*named)(const Judge *), int32_t *c
     ord[m++] = J; }
   return m;
 }
-// THE NEXT BLOCK'S RESERVE (the owner: don't overspend if it's killing you; it's all about efficiency): with garbage on the board or on its
-// way, while the hold's own board stands a break's time, a line that breaks none of it is taken out where it leaves less than the next
+// THE NEXT BLOCK'S RESERVE (the owner: don't overspend if it's killing you; it's all about efficiency): in any game with an enemy, garbage on
+// the board, on its way or not yet sent, while the hold's own board stands a break's time, a line that breaks none of it is taken out where it leaves less than the next
 // break needs -- the panels it settles to under the rule's material floor and fewer than the hold keeps, or, where it does not live, the window
 // under a break's walk (BREAK_WALK) by the sooner of the next block's landing and the hold's own loss. Taken out of the order and held to
 // at the end of the move, whatever put the line there: the opener's chain, a set-up between moves, a dig
@@ -751,9 +751,6 @@ static int overspends(const Judge *J) {
   // its board stands a break's time longer than the hold's -- the swaps it pressed are spent either way, the rest buys the life, and the
   // life is the window's refill. Beside a hold that lives, it is held to them as any line is)
   if (J->carried && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave)) { overBegun++; return 0; }
-  // (and A LINE BEGUN WITH LITTLE LEFT TO WALK: the rest of the line in progress walking no more than a far line may walk over a near one
-  // (rank.c WALK_EARN), inside what the window holds now, is finished -- what it pressed is spent either way, and put down it bought nothing)
-  if (J->carried && J->k.nseq > 0 && pressAllowance >= 0 && lineWalk(J) <= WALK_EARN && lineWalk(J) <= pressAllowance) { overBegun++; return 0; }
   // (A BREAK THAT DOES NOT PAY -- the owner: keep enough panels to break the garbage: a break that clears more panels along its length than
   // the cells it converts is held to the material floor as any line is; one that pays its panels back is never held to it)
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
@@ -1339,7 +1336,9 @@ static int ranked(const Read *R, const Found *S) {
     if (!decF.under && garbageComing() && H && !H->o.dead && H->readyNext == 1) n = cutAlways(order, n, spendsAhead, &aheadCut, 39); }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     overHold = 0;
-    if ((decF.under || garbageComing()) && !ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
+    // (and between blocks as well, nothing on the board or told: the next block the enemy sends is in the telegraph at once and lands
+    // EARLIEST_LANDING after it -- overNeedAt -- and a window spent on the mode's own lines while nothing is told is spent before it lands)
+    if (!ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
       overHold = H; overMat = R->keepOn && R->keep.t[KEEP_MATERIAL].op; overFloor = R->keep.t[KEEP_MATERIAL];
       n = cutAlways(order, n, overspends, &overCut, 31);
     } else if (decF.under && !ruleNoEnemy && H && !H->o.dead) {
