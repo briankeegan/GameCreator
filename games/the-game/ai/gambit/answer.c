@@ -611,7 +611,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   { const Judge *L = P.line;
     int paid = L && L->o.j.threes > 0 && (L->o.j.threesThrough >= L->o.j.threes ||
                (L->carried && carryOwed && (L->apBroke > 0 || L->apChain >= 2 || L->apCombo >= 4) && L->o.j.done >= 0 && L->o.j.done <= 300));
-    A->wastes = !L || R.up ? 0 : paid ? 2 : 0; }
+    // (and never a line in progress whose own payoff the decision found does not come before its board is lost (carryUnpaid, rank.c
+    // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
+    A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : 0; }
   A->commitVoid = carryUnpaid;
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
