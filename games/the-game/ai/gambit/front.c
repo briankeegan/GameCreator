@@ -11,6 +11,7 @@
 #define LAND 60
 #define PLANN 4096         // frames of plan kept, by clock
 #define ASK_IDLE 30        // frames with no keys planned past which the next question is asked anyway
+#define ANSWER_MIN 6       // the fewest frames ahead a question is answered in: native.c's THINK_FRAMES and MARGIN_FRAMES before the frame it is cut at, and that frame
 #define MAXKEYS 2048
 #define MAXARRIVALS 1024
 #define FTHINK 8           // the answers' times kept, for how soon the next comes
@@ -1532,7 +1533,10 @@ static void afterFrame(int32_t bits) {
   if (gap >= 0 && F.lastSwapEnd + gap > at) { at = F.lastSwapEnd + gap; paced = 1; }
   // (A LINE IN HAND: asked no later than the frame its next swap is due -- a board predicted past it is one without the swap, and the
   // answer to it takes the line's place, so the swap is never pressed and the board the line was judged to leave never is)
-  if (F.lineN && lineDue() > now && at > lineDue()) { at = lineDue(); paced = 0; }
+  // (but only where an answer can be had by then (ANSWER_MIN): one asked sooner is cut before it begins and holds, and a line waiting
+  // for its swap's panels -- CLEAR_WAIT, NOKEY_TRIES -- is asked again a frame later, every frame it waits, nothing judged. Its swap is
+  // pressed as it comes due, the question out meanwhile asked with the time to answer)
+  if (F.lineN && lineDue() > now && at > lineDue() && lineDue() - now >= ANSWER_MIN) { at = lineDue(); paced = 0; }
   if (at - now > aheadOf()) return;
   int32_t hl, hs;
   int ok = predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
