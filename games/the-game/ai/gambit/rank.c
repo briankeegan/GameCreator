@@ -924,12 +924,12 @@ static int32_t inOpener;   // (the opener still playing: its chain is the opener
 #define NEAR_GAIN 30
 static int keptOverFloor(const Judge *c, const Judge *f) { return c->carried && !c->hold && !f->carried && !c->o.dead && !f->o.lives && (c->o.lives || diesAt(c) >= diesAt(f) + rankSave); }
 static int lostAlike(const Judge *x, const Judge *y) {
-  // (never alike near the end where the board itself is lost a break's time apart: the walk's charge is a preference, not a loss --
-  // r1362, 16608: a cut lost at 158 over a line lost at 414, alike on the walk charged; r1351, 478-513: a ready lost at 160 over 315)
+  // (never alike where the board itself is lost a break's time apart: the walk's charge is a preference, not a loss -- r1362, 16608: a
+  // cut lost at 158 over a line lost at 414, alike on the walk charged; r1351, 478-513: a ready lost at 160 over 315)
   // (each line's own loss: no walk charged, and no credit for moves after it -- a promise is no loss told: set 86 combo_storm 1, 6846, a
   // toward lost at 218 credited 494 put a break in progress lost at 242 down, the promise never kept and the board lost at 7141)
   { double dx = lostAtOf(x->o.lostAt, x->hold), dy = lostAtOf(y->o.lostAt, y->hold), dlo = dx < dy ? dx : dy, dhi = dx < dy ? dy : dx;
-    if (!x->o.lives && !y->o.lives && dlo >= 0 && dhi < 1e299 && dlo < NEAR_LOSS * rankSave && dhi - dlo >= rankSave) return 0; }
+    if (!x->o.lives && !y->o.lives && dlo >= 0 && dhi < 1e299 && dhi - dlo >= rankSave) return 0; }
   double lo = lostOf(x) < lostOf(y) ? lostOf(x) : lostOf(y), hi = lostOf(x) < lostOf(y) ? lostOf(y) : lostOf(x);
   int tlo = (int)(lo / rankSave), thi = (int)(hi / rankSave);
   // (or lost less than a break's time apart: the later buys no break more -- two breaks' time where either is the line in progress: its
@@ -939,10 +939,10 @@ static int lostAlike(const Judge *x, const Judge *y) {
 // (LOST ALIKE AT THE FINISH: within one break's time of each other -- the finish's own keys trade the board's life for a combo or a
 // shorter chain only where the trade costs less than a break; three breaks' time and more apart is a break the next decision loses)
 static int finishAlike(const Judge *x, const Judge *y) {
-  // (never alike where the boards themselves are lost a break's time apart near the end: as lostAlike -- the walk's charge and a promise
-  // are preferences, not a loss)
+  // (never alike where the boards themselves are lost a break's time apart: as lostAlike -- the walk's charge and a promise are
+  // preferences, not a loss)
   { double dx = lostAtOf(x->o.lostAt, x->hold), dy = lostAtOf(y->o.lostAt, y->hold), dlo = dx < dy ? dx : dy, dhi = dx < dy ? dy : dx;
-    if (!x->o.lives && !y->o.lives && dlo >= 0 && dhi < 1e299 && dlo < NEAR_LOSS * rankSave && dhi - dlo >= rankSave) return 0; }
+    if (!x->o.lives && !y->o.lives && dlo >= 0 && dhi < 1e299 && dhi - dlo >= rankSave) return 0; }
   double lo = lostOf(x) < lostOf(y) ? lostOf(x) : lostOf(y), hi = lostOf(x) < lostOf(y) ? lostOf(y) : lostOf(x);
   return lo >= rankSave && hi - lo < rankSave;
 }
@@ -1686,11 +1686,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double db = diesAt(b), dn = diesAt(o);
     if (db >= 0 && dn >= 0 && db < 1e299 && db - dn >= rankSave / 2) return (cmpKey = __LINE__, (b == x ? -1 : 1));
   }
-  // (WITHIN A BREAK'S TIME OF THE END, THE BOARD'S OWN LOSS: of two that do not live, the sooner lost within a break's time on the frame its
-  // own board is lost, the later own loss first -- the walk's charge is the next break's, and no break comes on a board lost first)
+  // (THE BOARD'S OWN LOSS -- the owner: survival first, a board lost sooner is never chosen: of two that do not live, the sooner lost within
+  // a break's time on the frame its own board is lost, or the two lost a break's time apart or more there, the later own loss first --
+  // the walk's charge is the next break's, a preference, never a loss: it does not make two boards a break's time apart alike)
   if (!lx && !x->o.lives && !y->o.lives) {
     double ox = lostAtOf(x->o.lostAt, x->hold), oy = lostAtOf(y->o.lostAt, y->hold);
-    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && (ox < oy ? ox : oy) < rankSave && ox != oy) return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
+    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && ox != oy && ((ox < oy ? ox : oy) < rankSave || ((ox > oy ? ox - oy : oy - ox) >= rankSave && !boughtWithPanels(x, y))))
+      return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
   }
   if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
@@ -1982,7 +1984,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double lo = lostOf(x) < lostOf(y) ? lostOf(x) : lostOf(y), hi = lostOf(x) < lostOf(y) ? lostOf(y) : lostOf(x);
     // (time attack: nothing coming, the rise never still -- of two that do not live the later loss decides, never the goal: a board held
     // for the mode's goal while it climbs is one that runs out of ways to live)
-    if (lx || (!ruleNoEnemy && lo >= rankSave && hi - lo < rankSave)) {
+    if (lx || (!ruleNoEnemy && lo >= rankSave && hi - lo < rankSave && lostAlike(x, y))) {
       int gx = goalKeyUnder(x), gy = goalKeyUnder(y);
       if (gx != gy) return (cmpKey = __LINE__, (gx - gy));
       // (and of two that make the first entry, or two set-ups toward it, the fewer presses: the owner, the goal first and the shortest
