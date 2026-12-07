@@ -1237,6 +1237,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
       lx = ly = 1;
     }
   }
+  // (THE BOARD'S OWN LOSS -- the owner: survival first, a board lost sooner is never chosen: of two that do not live, the sooner lost within
+  // a break's time on the frame its own board is lost, or the two lost a break's time apart or more there, the later own loss first --
+  // the walk's charge is the next break's, a preference, never a loss: it does not make two boards a break's time apart alike)
+  if (!lx && !x->o.lives && !y->o.lives) {
+    double ox = lostAtOf(x->o.lostAt, x->hold), oy = lostAtOf(y->o.lostAt, y->hold);
+    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && ox != oy && x->spends == y->spends && !boughtWithPanels(x, y) && ((ox < oy ? ox : oy) < rankSave || (ox > oy ? ox - oy : oy - ox) >= rankSave))
+      return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
+  }
   // 1. THE MODE BEFORE THE GUESS (the owner: modes are respected -- no three in finish them unless it is absolutely necessary, and fill
   // always extends and lines up its chains): of two that both live or both do not, the line the mode asks goes first wherever it lives
   // or is lost no more than a break's time sooner and leaves the window's reserve no shorter -- before the board played on, the plan
@@ -1685,14 +1693,6 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *b = x->apBroke > 0 ? x : y, *o = b == x ? y : x;
     double db = diesAt(b), dn = diesAt(o);
     if (db >= 0 && dn >= 0 && db < 1e299 && db - dn >= rankSave / 2) return (cmpKey = __LINE__, (b == x ? -1 : 1));
-  }
-  // (THE BOARD'S OWN LOSS -- the owner: survival first, a board lost sooner is never chosen: of two that do not live, the sooner lost within
-  // a break's time on the frame its own board is lost, or the two lost a break's time apart or more there, the later own loss first --
-  // the walk's charge is the next break's, a preference, never a loss: it does not make two boards a break's time apart alike)
-  if (!lx && !x->o.lives && !y->o.lives) {
-    double ox = lostAtOf(x->o.lostAt, x->hold), oy = lostAtOf(y->o.lostAt, y->hold);
-    if (ox >= 0 && oy >= 0 && ox < 1e299 && oy < 1e299 && ox != oy && ((ox < oy ? ox : oy) < rankSave || ((ox > oy ? ox - oy : oy - ox) >= rankSave && !boughtWithPanels(x, y))))
-      return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
   }
   if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
