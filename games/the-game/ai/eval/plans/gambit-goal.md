@@ -10,11 +10,11 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 23/28, 0 wasted (e3565dc5, run 14111) | |
-| fill | 477 | 22/28, 1 wasted (41446cbd, run 14128) | |
+| finish them | 511 | 23/28, 0 wasted (e3565dc5, run 14111) | aa3d9f72 |
+| fill | 477 | 26/28, 0 wasted (aa3d9f72, run 14147) | |
 | switching | 503 | 23/28, 0 wasted (e3565dc5, run 14048) | |
 
-Gambit is 7183b970's sources with the changes since (e3565dc5). Every run is recorded in `gambit-runs.md`.
+Gambit is 7183b970's sources with the changes since (aa3d9f72). Every run is recorded in `gambit-runs.md`.
 
 ## The order of work (the owner)
 
