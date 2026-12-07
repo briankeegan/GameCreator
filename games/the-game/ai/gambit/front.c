@@ -105,6 +105,7 @@ typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save
 typedef struct { int32_t id, total, pressed, why, next, acts, inh, q, dropped; } LineRec;   // dropped: its swap's keys cleared by a board not foreseen (dropFrom, dropAll) before it was pressed   // q: the frame of the decision that played the line   // inh: the actions it took over from the line it carried on   // why: what ended the line (END_*, or the order's key that put it down); next: the answer's line it was carried on as (END_ON)
 static LineRec lineRecs[LINE_RECS];
 static LineRec *lineRec(int32_t lid) { LineRec *r = lid > 0 ? &lineRecs[(lid - 1) % LINE_RECS] : 0; return r && r->id == lid ? r : 0; }
+static int lineToCome(void);   // (the line in hand still to come: below)
 // WHAT ENDED A LINE, for the swaps of it that came to nothing (noneWhy): the answer's word (answer.c ended: carried on, held, not
 // carried, dropped by the carry -- or the line number of the order's key that put it down, rank.c cmpKey), or the frame loop's own drop
 enum { END_ON = 1, END_HELD, END_NOTCARRIED, END_ANCHOR, END_STEP, END_NOBREAK, END_RAISE, END_MODE = 10, END_NOBOARD, END_NOKEYS, END_NOFIT, END_OVERWALK, END_DROPPED, NEND = 4096 };   // (16-21: answer.c ended, decide.c carryNone)
@@ -690,7 +691,7 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade)) {
+    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
@@ -702,7 +703,7 @@ static void take(void) {
       F.lineWastes = 0;
       for (int i = 0; i < PLANN; i++) if (F.planAt[i] != NUL && F.plan[i].lid == F.commitLine + 1) F.plan[i].save = 0;
     }
-    if (F.commitUntil && (!committedOn || !F.lineN)) F.commitUntil = 0;
+    if (F.commitUntil && (!committedOn || !lineToCome())) F.commitUntil = 0;
     // (THE MOVE IN HAND: a hold the clock left no time to judge for is no answer -- the line already in hand, or else the last answer's
     // line that lives and is no hold, is played on, from the frame it was asked for, each swap checked by the keys it makes)
     if (a.kind == 0 && a.empty) {
@@ -930,6 +931,19 @@ static int sameLine(int32_t from, int32_t lid) {
   const LineRec *r = lineRec(from);
   for (int hop = 0; r && hop < LINE_RECS; hop++) { if (r->id == lid) return 1; if (r->why != END_ON || !r->next) return 0; r = lineRec(r->next); }
   return 0;
+}
+// (THE LINE STILL TO COME: swaps of it not yet keyed, or keyed and not yet pressed)
+static int lineToCome(void) {
+  const LineRec *r = F.haveLineOf ? lineRec(F.lineOfId + 1) : 0;
+  return F.lineN > 0 || (r && swapsPlanned(r) > 0);
+}
+// (A LINE OWING ITS THREE: committed to it, its swaps still to come, and the three made -- let through by the guard, or still waiting
+// for its payoff: the owner, a three made is paid)
+static int owedMade(int32_t now) {
+  if (!(F.commitUntil > now && F.haveLineOf && lineToCome() && sameLine(F.commitLine + 1, F.lineOfId + 1))) return 0;
+  int made = F.commitLet;
+  for (int i = 0; i < F.nw3 && !made; i++) made = sameLine(F.w3[i].lid, F.commitLine + 1);
+  return made;
 }
 static void threeOpen(int32_t lid, int32_t now) {
   if (F.nw3 == 16) { F.st.wasted++; memmove(F.w3, F.w3 + 1, sizeof F.w3[0] * 15); F.nw3--; }
@@ -1393,15 +1407,14 @@ static int frontFrame(void) {
   // colours as shown)
   if (!diverged && F.nunseen && revealClears(t)) {
     if (F.loggedDiffer < 40) { char l[120]; snprintf(l, sizeof l, "REVEALCLEAR clock %d: a panel the plan was made without came to a clear", now); flog(l); F.loggedDiffer++; }
-    int owedOn = F.commitUntil > now && F.haveLineOf && F.lineN > 0 && sameLine(F.commitLine + 1, F.lineOfId + 1), made = F.commitLet;
-    for (int i = 0; owedOn && i < F.nw3 && !made; i++) made = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (owedOn && made) unseenOf(t);
+    if (owedMade(now)) unseenOf(t);
     else { dropAll(); F.st.revealCleared++; }
   }
   int32_t off = t->clock - t->stopWatch;
   // (GARBAGE UNFORESEEN: the keys planned before it lands are pressed as planned -- the board is the one they were judged on until then --
   // the rest dropped and asked again; garbage due at T is received once the frame before it has run)
-  if (F.nextAt > now) { int32_t u = unforeseenFirst(F.knew, F.nknew, F.arr, F.narr); if (u <= F.nextAt - off) { dropFrom(u + off - 1); F.st.unforeseen++; } }
+  // (and a line committed to the three it has made is pressed on through it, as through a colour shown)
+  if (F.nextAt > now) { int32_t u = unforeseenFirst(F.knew, F.nknew, F.arr, F.narr); if (u <= F.nextAt - off && !owedMade(now)) { dropFrom(u + off - 1); F.st.unforeseen++; } }
   if (F.pending && unforeseenBy(F.pKnew, F.pNknew, F.arr, F.narr, F.pAt - off)) { abortTo(F.pId); F.pending = 0; F.st.reasked++; }
   take();
   int32_t bits, save = 0, asked = 0, play = 0, lid = 0, idx = 0, repaired = 0;
