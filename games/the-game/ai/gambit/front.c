@@ -681,7 +681,11 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (committedOn && F.lineN > 0 && !(a.commitVoid && !owesMade)) {
+    // (and never while the line's next swap has no keys: its pair locked longer than the judge waits for one -- core/nodes.h PRESS_WAIT
+    // -- by a clear the judge did not see, colours shown since; the line is not the one judged, and the answer, made on the board as it
+    // is, is taken)
+    int stalled = F.noKeyClear > 0 || F.noKeyTries > 0;
+    if (committedOn && F.lineN > 0 && !stalled && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
@@ -768,6 +772,7 @@ static void take(void) {
     memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
     F.lineWastes = a.wastes; F.linePlay = a.play >= 0 ? a.play + 1 : 0;
     unseenOf(F.pBoard);
+    F.noKeyTries = 0; F.noKeyClear = 0;
     F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineMode = modeAt(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
     F.haveLineOf = 1; F.lineOfId = a.id; F.lineOfPressed = 0; F.lineOfSwap = a.kind == 1; F.lineOfMoved = 0;
     // (a line making a set-up three its own swaps pay off is committed to from the answer taken -- answers are taken ahead of the frames
