@@ -609,8 +609,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (and the line in progress owing its three, kept for its own chain, combo or break done within the count's time (front.c FOLLOW_FOR):
   // its threes are paid by it -- rank.c THE THREE OWED -- so the guard presses them)
   { const Judge *L = P.line;
+    // (its own payoff, never the chain or combo the line ends in -- the board's own may be part of that: rank.c paysInTime, judge.c payFirst)
     int paid = L && L->o.j.threes > 0 && (L->o.j.threesThrough >= L->o.j.threes ||
-               (L->carried && carryOwed && (L->apBroke > 0 || L->apChain >= 2 || L->apCombo >= 4) && L->o.j.done >= 0 && L->o.j.done <= 300));
+               (L->carried && carryOwed && paysInTime(L) && L->o.j.done >= 0 && L->o.j.done <= 300));
     // (and never a line in progress whose own payoff the decision found does not come before its board is lost (carryUnpaid, rank.c
     // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
     A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : 0; }
