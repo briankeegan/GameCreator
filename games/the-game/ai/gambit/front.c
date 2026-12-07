@@ -148,8 +148,7 @@ static struct {
   // the swaps pressed still followed, the garbage cells matched last frame, and the cursor where it was and whether it was walked
   MoveOpen moves[MOVE_OPEN]; int32_t nmoves, gMatched, curRowWas, curColWas, curWalked;
   int32_t gIds[MAXROWS * W], ngIds;   // (the garbage cells matched last frame, by id: a cell matched now that was not is a break begun now)
-  int32_t unseenIds[MAXROWS * W], nunseen;
-  int32_t garbIds[MAXROWS * W], ngarb;   // (and the garbage then, by id: a panel out of it keeps its id -- its colour unseen when the plan was made)   // (the panels whose colours the plan in force was made without: revealClears)
+  int32_t unseenIds[MAXROWS * W], nunseen;   // (the panels whose colours the plan in force was made without: revealClears)
   int32_t reaction, ahead, gap, jitter;
   uint32_t rnd;
   FStats st;
@@ -216,23 +215,11 @@ static void arrivalsOf(const Board *b) {
 // judged on (an unseen colour matches nothing in the engine), and the frame loop's check, a frame at a time, never sees it differ
 static int unseenColour(int32_t c);
 static void unseenOf(const Board *b) {
-  F.nunseen = 0; F.ngarb = 0;
+  F.nunseen = 0;
   for (int r = 0; r < b->nrows; r++) for (int c = 1; c <= W; c++) {
     const int32_t *f = b->p[r][c].f;
     if (!f[ISGARBAGE] && unseenColour(f[COLOR]) && F.nunseen < MAXROWS * W) F.unseenIds[F.nunseen++] = f[ID];
-    if (f[ISGARBAGE] && f[ID] != NUL && (!F.ngarb || F.garbIds[F.ngarb - 1] != f[ID]) && F.ngarb < MAXROWS * W) F.garbIds[F.ngarb++] = f[ID];
   }
-}
-// (and whether any of them is shown by now within a three's reach of the swap at (row, col): two rows and two columns past its pair --
-// where the board the swap's three is made on is one the plan was not judged on)
-static int unseenShownNear(const Board *t, int row, int col) {
-  for (int r = imax(0, row - 2); r < t->nrows && r <= row + 2; r++) for (int c = imax(1, col - 2); c <= W && c <= col + 3; c++) {
-    const int32_t *f = t->p[r][c].f;
-    if (f[ISGARBAGE] || f[COLOR] <= 0 || unseenColour(f[COLOR])) continue;
-    for (int i = 0; i < F.nunseen; i++) if (F.unseenIds[i] == f[ID]) return 1;
-    for (int i = 0; i < F.ngarb; i++) if (F.garbIds[i] == f[ID]) return 1;
-  }
-  return 0;
 }
 static int revealClears(const Board *t) {
   for (int r = 1; r < t->nrows; r++) for (int c = 1; c <= W; c++) {
@@ -405,7 +392,7 @@ static void planClearFrom(int32_t t) {
 // Everything planned and asked is dropped: the board is not the one it was made for.
 static void boardTookLine(void);
 static void dropAll(void) {
-  ftraceDrops |= 1; F.nunseen = 0; F.ngarb = 0; boardTookLine();
+  ftraceDrops |= 1; F.nunseen = 0; boardTookLine();
   if (F.pending) abortTo(F.pId);
   F.epoch++; clearBy = "drop"; planClearFrom(NUL + 1); F.nextAt = 0; F.lineN = 0; F.pending = 0;
 }
@@ -1462,10 +1449,8 @@ static int frontFrame(void) {
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
     // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
     // committed to, and the count waits for the line as for any three)
-    // (the judge's word taken only on the board it judged: with a colour its question did not show shown since beside the swap, the
-    // guard's own test decides)
-    int follows = 0, shown = wasted && save == 2 && (F.nunseen || F.ngarb) && unseenShownNear(t, t->curRow, t->curCol);
-    if (wasted && !F.guardSpoil && ((save == 2 && !shown && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    int follows = 0;
+    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
