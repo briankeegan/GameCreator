@@ -446,7 +446,7 @@ static int fairShare(Cand *c, int n, int cap) {
 #define NSTRIP 24   // the lines judged again with one swap left out or moved aside that waste no three (THE THREE TAKEN OUT)
 #define STRIP_LINES 3   // the best lines that waste a three, each judged again so
 #define STRIP_TAIL 3    // and each ended short, a swap fewer at a time, at most this many times (THE LINE ENDED SHORT)
-#define STRIP_MS 4      // (the judging's time for each line judged so)
+#define STRIP_MS 16     // (the judging's time for each line judged so: a line's judging, its life with it, takes about this)
 static Judge theJudged[MAXCANDS + 4 + NINTENT + NROUTE], *order[MAXCANDS + 6 + NINTENT + NROUTE + NSTRIP], stripped[NSTRIP];
 static int32_t orderN;   // (the lines in the order the move was picked from: decide's n)
 static int32_t phaseMs[3];
