@@ -445,6 +445,8 @@ static int fairShare(Cand *c, int n, int cap) {
 }
 #define NSTRIP 24   // the lines judged again with one swap left out or moved aside that waste no three (THE THREE TAKEN OUT)
 #define STRIP_LINES 3   // the best lines that waste a three, each judged again so
+#define STRIP_TAIL 3    // and each ended short, a swap fewer at a time, at most this many times (THE LINE ENDED SHORT)
+#define STRIP_MS 4      // (the judging's time for each line judged so)
 static Judge theJudged[MAXCANDS + 4 + NINTENT + NROUTE], *order[MAXCANDS + 6 + NINTENT + NROUTE + NSTRIP], stripped[NSTRIP];
 static int32_t orderN;   // (the lines in the order the move was picked from: decide's n)
 static int32_t phaseMs[3];
@@ -940,6 +942,13 @@ static int twoMadeThree(const Read *R, const Judge *J, Judge *out) {
 }
 static int32_t twoRemade;   // (2x lines made a plain break: the log's)
 static int32_t carryShort;   // (the swaps of the line in progress let go past a walk the window does not hold: the log's carryShort=)
+// (THE THREE TAKEN OUT's time: the frame's own deadline, each line judged in STRIP_MS of it)
+static int stripTime(void) { return !clockFrameOut || !clockFrameOut(); }
+static int stripJudge(const Read *R, const Cand *k, Judge *J) {
+  double due = clockDue, share = clockShare; clockDue = 0; clockShare = 0;
+  double sh = clockShareBegin(nowMs() + STRIP_MS); int ok = judgeCand(R, k, J); clockShareEnd(sh);
+  clockDue = due; clockShare = share; return ok;
+}
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
   forgone[0] = 0;   fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
@@ -1228,12 +1237,27 @@ static int ranked(const Read *R, const Found *S) {
     // fill on seed 86, 25 and 23 against 26 and 26 with it on)
     int asksChain = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) asksChain = 1;
     int ci = -1; if (!asksChain) for (int i = 0; i < n0; i++) if (order[i] == carriedJ) ci = i;
-    for (int i0 = -1; i0 < n0 && tried < STRIP_LINES && ns < NSTRIP && leftMs() > 0; i0++) {
+    for (int i0 = -1; i0 < n0 && tried < STRIP_LINES && ns < NSTRIP && (leftMs() > 0 || stripTime()); i0++) {
       int i = i0 < 0 ? ci : i0;
       if (i < 0 || (i0 >= 0 && i == ci)) continue;
       const Judge *J = order[i];
       if (J->hold || !wastesThree(J) || J->k.nseq < 1) continue;
       tried++;
+      // (THE LINE ENDED SHORT: a line that pays and then wastes a three in the swaps after its payoff -- a tail toward a next break that
+      // does not come in it -- is the same line ended before that three: its longest such prefix that wastes none is kept)
+      // (on the frame's own deadline, as the eight without its chain is -- the searches have spent theirs by now -- and only a line that
+      // breaks garbage: its tail is the next break's set-up)
+      for (int m = J->k.nseq - 1, tries = 0; J->apBroke > 0 && m >= 1 && tries < STRIP_TAIL && ns < NSTRIP && stripTime(); m--) {
+        tries++;
+        Cand k;
+        if (!candOf(&k, J->k.play, J->k.seq, m, J->k.aim, J->k.extend)) continue;
+        k.settled = J->k.settled; k.way = J->k.way;
+        if (!stripJudge(R, &k, &stripped[ns]) || wastesThree(&stripped[ns])) continue;
+        if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
+        if (none) readyNextFor(&stripped[ns]);
+        order[n++] = &stripped[ns++];
+        break;
+      }
       for (int s = 0; s < J->k.nseq && J->k.nseq >= 2 && ns < NSTRIP && leftMs() > 0; s++) {
         int32_t seq[MAXLINE]; int m = 0;
         for (int q = 0; q < J->k.nseq; q++) if (q != s) seq[m++] = J->k.seq[q];
