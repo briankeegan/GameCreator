@@ -1243,6 +1243,9 @@ static int ranked(const Read *R, const Found *S) {
       const Judge *J = order[i];
       if (J->hold || !wastesThree(J) || J->k.nseq < 1) continue;
       tried++;
+      // (a line that breaks garbage is judged so on the frame's own deadline, STRIP_MS each -- the searches have spent theirs by now;
+      // any other in what the searches leave)
+      int brk = J->apBroke > 0;
       // (THE LINE ENDED SHORT: a line that pays and then wastes a three in the swaps after its payoff -- a tail toward a next break that
       // does not come in it -- is the same line ended before that three: its longest such prefix that wastes none is kept)
       // (on the frame's own deadline, as the eight without its chain is -- the searches have spent theirs by now -- and only a line that
@@ -1258,13 +1261,13 @@ static int ranked(const Read *R, const Found *S) {
         order[n++] = &stripped[ns++];
         break;
       }
-      for (int s = 0; s < J->k.nseq && J->k.nseq >= 2 && ns < NSTRIP && leftMs() > 0; s++) {
+      for (int s = 0; s < J->k.nseq && J->k.nseq >= 2 && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); s++) {
         int32_t seq[MAXLINE]; int m = 0;
         for (int q = 0; q < J->k.nseq; q++) if (q != s) seq[m++] = J->k.seq[q];
         Cand k;
         if (!candOf(&k, J->k.play, seq, m, J->k.aim, J->k.extend)) continue;
         k.settled = J->k.settled; k.way = J->k.way;
-        if (!judgeCand(R, &k, &stripped[ns]) || wastesThree(&stripped[ns])) continue;
+        if (!(brk ? stripJudge(R, &k, &stripped[ns]) : judgeCand(R, &k, &stripped[ns])) || wastesThree(&stripped[ns])) continue;
         if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
         if (none) readyNextFor(&stripped[ns]);
         order[n++] = &stripped[ns++];
@@ -1272,8 +1275,8 @@ static int ranked(const Read *R, const Found *S) {
       // (THE THREE MOVED ASIDE -- the owner: a swap that lines up three, put one row up or down or one column over, lines up none: each
       // swap of the line in turn on each neighbouring pair, the rest as they were, judged again -- one that wastes no three is kept)
       static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
-      for (int s = 0; s < J->k.nseq && ns < NSTRIP && leftMs() > 0; s++)
-        for (int d = 0; d < 4 && ns < NSTRIP && leftMs() > 0; d++) {
+      for (int s = 0; s < J->k.nseq && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); s++)
+        for (int d = 0; d < 4 && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); d++) {
           int r = CR(J->k.seq[s]) + DR[d], c = CC(J->k.seq[s]) + DC[d];
           if (r < 1 || r >= decQ.b->nrows || c < 1 || c + 1 > W) continue;
           int32_t seq[MAXLINE]; for (int q = 0; q < J->k.nseq; q++) seq[q] = J->k.seq[q];
@@ -1281,7 +1284,7 @@ static int ranked(const Read *R, const Found *S) {
           Cand k;
           if (!candOf(&k, J->k.play, seq, J->k.nseq, J->k.aim, J->k.extend)) continue;
           k.settled = J->k.settled; k.way = J->k.way;
-          if (!judgeCand(R, &k, &stripped[ns]) || wastesThree(&stripped[ns])) continue;
+          if (!(brk ? stripJudge(R, &k, &stripped[ns]) : judgeCand(R, &k, &stripped[ns])) || wastesThree(&stripped[ns])) continue;
           if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
           if (none) readyNextFor(&stripped[ns]);
           order[n++] = &stripped[ns++];
