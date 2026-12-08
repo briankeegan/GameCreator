@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Switching 26 on base 503 (3703ad7f, run 14509: 0 wasted threes, 0 divergences; combo_storm 8/8, factory 7 -- 6707 --, large_garbage 7 -- 7642 --, endless 4/4), against 24 on ab4df0a5. 3703ad7f on all three: fill 26, finish 22, switching 26, no wasted three in any.
    Finish 22 on base 511 (3703ad7f, run 14493: 0 wasted threes, 0 divergences; combo_storm 6 -- 2826, 10168 --, factory 4 -- 2932, 11377, 12355, 18483 --, large_garbage 8/8, endless 4/4), against 24 on ab4df0a5. Swaps refused at the press 50, 13 spoiling the board's own chain.
    Fill 26 on base 477 (3703ad7f, run 14482 -- a new line's set-up three paid within THREE_FOLLOW of the root: 0 wasted threes, 0 divergences; combo_storm 7 -- 15029 --, factory 7 -- 3884 --, large_garbage 8/8, endless 4/4), against 23 on 7f0a7d8e and ab4df0a5. Swaps refused at the press 96, 57 spoiling the board's own chain.
    Breakpoints of run 14311 (finish, 2647ea04's losses), 7f0a7d8e against 3703ad7f (a new line's set-up three paid within THREE_FOLLOW of the root) at 1000, 1200, 1400, 1550: factory 6 from 13500 -- 7f0a7d8e lost at 1000 and 1400, 3703ad7f survives all four (at 13596 the break that pays its three at 199 is played, where 7f0a7d8e held, lost at 73); combo_storm 3 from 600 survived by both; factory 8 from 9500 lost by both at 9536.
