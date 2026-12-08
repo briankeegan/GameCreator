@@ -1040,7 +1040,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (holdLast) L_s(" holdLast=1");
   if (svAltUsed) { L_s(" svAlt="); L_i(svAltUsed); }
   if (svWaste[0]) { L_s(" svw="); L_i(svWaste[0]); L_s(":"); L_i(svWaste[1]); L_s(":"); L_i(svWaste[2]); }
-  if (forgone[0]) { L_s(" forgone="); L_play(forgone[1]); L_s(":"); L_i(forgone[2]); L_s(":"); L_i(forgone[3]); L_s(":f"); L_i(forgone[4]); }
+  if (forgone[0]) { L_s(" forgone="); L_play(forgone[1]); L_s(":"); L_i(forgone[2]); L_s(":"); L_i(forgone[3]); L_s(":f"); L_i(forgone[4]);
+    L_s(":w"); L_i(forgone[5]); L_s(":"); L_i(forgone[6]); L_s("/"); L_i(forgone[7]); L_s(":@"); L_i(forgone[8]); L_s(":p"); L_i(forgone[9]); L_s("/"); L_i(forgone[10]); L_s(":n"); L_i(forgone[11]); }
   { int any = 0; for (int i = 0; i < 8; i++) any |= holdWhyN[i]; if (any) { L_s(" holdWhy="); for (int i = 0; i < 8; i++) { if (i) L_s("/"); L_i(holdWhyN[i]); } } }
   // (THE HOLD OVER A LONGER LIFE: the hold ranked first beside a line whose own board is lost a break's time later -- the key that put the
   // hold first, the line's play and the frames it outlives the hold by: holdOver=k<key>:<play>:<frames>)

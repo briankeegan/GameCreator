@@ -684,7 +684,7 @@ static int riseLeft(const Board *b, int32_t sw, int col) {
   for (int f = 0; f < RISE_LOOK && riseB->gameOverClock <= 0; f++) { run(riseB); riseB->input = 0; riseB->pressSwap = 0; }
   return riseB->gameOverClock <= 0 && !(riseThrees(riseB) & ~before);
 }
-static int32_t forgone[5];   // (a save the no-three rule took out this decision: the log's forgone=)
+static int32_t forgone[12];   // (a save the no-three rule took out this decision: the log's forgone=, and why its three wastes)
 static int32_t holdLast, holdWhyN[8];   // (holdWhyN: of the lines beside the hold first, how many failed each test -- sooner, far from the best, no better, the answer's sooner, a three, the reserve, the floor, taken)   // (the hold ranked first gave way to a line no worse that leaves the board better: the log's holdLast=1)
 static int32_t freeSetup;   // (the second hand this decision: 1 a set-up swap pressed over the hold, 2 one before the carried line, 3 the whole eight before it; -1 to -6 asked and turned down, -7 the whole eight turned down, -8 the second eight's swap unloading the first; 0 not asked: the log's)
 static int32_t reachCut;   // (lines taken out for walking past the reach this decision: the log's reach=)
@@ -1307,7 +1307,11 @@ static int ranked(const Read *R, const Found *S) {
     if (!keepLives) for (int i = 0; i < n; i++) { const Judge *J = order[i]; int32_t ww = wasteWhy; int w = wastesThree(J); wasteWhy = ww;
       if (!w || J->hold || J->o.dead) continue;
       double l = J->o.lives ? 1e9 : lostOf(J);
-      if ((J->o.lives || l >= keptLost + rankSave) && l > forgone[2]) { forgone[0] = 1; forgone[1] = J->k.play; forgone[2] = (int32_t)imin((int)l, 9999); forgone[3] = (int32_t)keptLost; forgone[4] = fourOf ? (int32_t)imin((int)lostOf(fourOf), 9999) : -1; } }
+      if ((J->o.lives || l >= keptLost + rankSave) && l > forgone[2]) { forgone[0] = 1; forgone[1] = J->k.play; forgone[2] = (int32_t)imin((int)l, 9999); forgone[3] = (int32_t)keptLost; forgone[4] = fourOf ? (int32_t)imin((int)lostOf(fourOf), 9999) : -1;
+        // (and why its three wastes: the test (wastesThree), its threes and those followed through, the first three's frame, the payoff's
+        // frame and why it did not pay -- 1 not the line's own, 2 not in time -- and its swaps)
+        int32_t w2 = wasteWhy; wastesThree(J); forgone[5] = wasteWhy; wasteWhy = w2;
+        forgone[6] = J->o.j.threes; forgone[7] = J->o.j.threesThrough; forgone[8] = J->o.j.w3At; forgone[9] = J->o.j.payAt; forgone[10] = J->o.j.payWhy; forgone[11] = J->k.nseq; } }
     { int m = 0; for (int i = 0; i < n; i++) { if (wastesThree(order[i]) && !(wasteWhy == 2 && !keepLives && (order[i]->o.lives || lostOf(order[i]) >= keptLost)) && !(order[i] == carriedJ && ((carrySave && !(order[i]->o.j.threes > 0)) || (carryOwed && (order[i]->apBroke > 0 || order[i]->apChain >= 2 || order[i]->apCombo >= 4 || order[i]->o.j.threes <= 0)))) ) { dropAs(order[i]->k.play, DROP_WASTE); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carryWaste[5] = order[i]->o.j.w3At; carryWaste[6] = order[i]->o.j.payAt; carryWaste[7] = order[i]->o.j.payWhy; carryWaste[8] = order[i]->o.j.w3Path; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
     if (fourOf) for (int i = 0; i < n; i++) if (order[i] == fourOf) fourLog[0] = 2;
   // THE REACH (the owner: can't move more than five, keep moves close by -- and no emergency lets one through): no line may walk the
