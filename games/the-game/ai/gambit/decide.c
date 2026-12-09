@@ -1332,11 +1332,11 @@ static int ranked(const Read *R, const Found *S) {
         forgone[6] = J->o.j.threes; forgone[7] = J->o.j.threesThrough; forgone[8] = J->o.j.w3At; forgone[9] = J->o.j.payAt; forgone[10] = J->o.j.payWhy; forgone[11] = J->k.nseq; } }
     { int m = 0; for (int i = 0; i < n; i++) { if ((order[i]->carried && carryUnpaid && order[i]->o.j.threes > 0 && (wasteWhy = 1)) || (wastesThree(order[i]) && !(wasteWhy == 2 && !keepLives && (order[i]->o.lives || lostOf(order[i]) >= keptLost)) && !(isSave(order[i], keepLives, keptLost) && (order[i]->keptSave = 1)) && !(order[i] == carriedJ && ((carrySave && !(order[i]->o.j.threes > 0)) || (carryOwed && (order[i]->o.j.threes <= 0 || (!carryUnpaid && (order[i]->apBroke > 0 || order[i]->apChain >= 2 || order[i]->apCombo >= 4))))))) ) { dropAs(order[i]->k.play, DROP_WASTE); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carryWaste[5] = order[i]->o.j.w3At; carryWaste[6] = order[i]->o.j.payAt; carryWaste[7] = order[i]->o.j.payWhy; carryWaste[8] = order[i]->o.j.w3Path; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
     if (fourOf) for (int i = 0; i < n; i++) if (order[i] == fourOf) fourLog[0] = 2;
-  // THE OPENER'S WINDOW KEPT FOR A BREAK (the owner: the opener spending too many actions is a dangerous move; it reserves a break and is
-  // still played): in the opener, a line that breaks no garbage and leaves the input window under a break's walk (BREAK_WALK) at the next
-  // block's landing (rank.c allowAtLanding) is taken out, the line in progress and the hold kept; unless no line keeping it lives and its
-  // board lives or is lost a break's time later than the latest kept one's
-  if (inOpener && pressAllowance >= 0 && !ruleNoEnemy) {
+  // THE WINDOW KEPT FOR A BREAK (the owner: the window reserve saves enough to make a break; spending too many actions is a dangerous
+  // move): a line that breaks no garbage and leaves the input window under a break's walk (BREAK_WALK) at the next block's landing
+  // (rank.c allowAtLanding) is taken out, the line in progress and the hold kept; unless no line keeping it lives and its board lives or
+  // is lost a break's time later than the latest kept one's
+  if (pressAllowance >= 0 && !ruleNoEnemy) {
     int reserve = BREAK_WALK, keepLives = 0; double keptLost = -1;
     #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
