@@ -44,7 +44,6 @@ typedef struct {
   int32_t handAt[MAXLINE];     // the frame each swap handed on was judged pressed from (0: as soon as the one before is done)
   int32_t empty;               // a hold the clock left no time to judge anything for
   int32_t commitVoid;          // the line in progress judged lost before its payoff (decide.c unpaidCarry): the commitment to it ends
-  int32_t commitDies;          // and the line played outlives it by a break's time: the commitment ends, a three of it made or not
   int32_t wastes;              // the line's threes: 1 a three for nothing kept by the order as the board's save, 2 threes on its way to the garbage it breaks or its own chain (answer.c)
   int32_t play;                // the kind of line played (facts.c PLAY_NAME; -2 the raise)
   int32_t ended;               // what ended the line in progress before it (front.c lineEnds; answer.c)
@@ -685,11 +684,11 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade) && !a.commitDies) {
+    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
-    if (committedOn && ((a.commitVoid && !owesMade) || a.commitDies)) {
+    if (committedOn && a.commitVoid && !owesMade) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
       // (and its threes no longer told paid: the decision found the line's payoff does not come before its board is lost -- each three
