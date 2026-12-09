@@ -11,7 +11,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 | mode | base | last result | going |
 | --- | --- | --- | --- |
 | finish them | 511 | 21/28, 1 wasted (92614939, run 15177) | |
-| fill | 477 | 25/28, 5 wasted (90272669, run 15134) | |
+| fill | 477 | 25/28, 1 wasted (ca3a9990, run 15199) | |
 | switching | 503 | 26/28, 0 wasted (92614939, run 15148) | |
 
 Gambit is 7183b970's sources with the changes since (6edce404). Every run is recorded in `gambit-runs.md`.
@@ -54,7 +54,8 @@ Gambit is 7183b970's sources with the changes since (6edce404). Every run is rec
 - **Survival first; under garbage, the break first.** The mode's attacks are never switched off while garbage is on the board:
   breaking it first, they go on.
 - **No wasted three.** Every swap is tested at the press (front.c wastedSwap); a three that wastes is refused and moved aside to a
-  neighbouring pair the guard passes (repairSwap). A three its own line pays off is let through and the line pressed on to its payoff.
+  neighbouring pair the guard passes (repairSwap). **A three that saves is let through** (the owner): one the board is lost without and
+  outlives with it, at the press (front.c savesBoard) or in the decision (decide.c isSave) -- counted apart as a save, never as wasted. A three its own line pays off is let through and the line pressed on to its payoff.
   The decision chooses only lines the frame loop can play: the judge's test, the guard's and the count's are one.
 - **The opener raises to 11 rows** (`gambit-rules.json` `raise.to`; the owner: not changed) and never waits: the first swap as soon as
   the game starts. Be ready to break the garbage when it lands.
