@@ -30,12 +30,18 @@ static int32_t carryNone;   // (why no line in progress was offered: carriedCand
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
 // (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
 static int32_t carryUnpaid;
+static const Judge *carryPreSeen;   // (the line in progress as this decision judged it, 0 none: answer.c commitDies)
 // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: a line whose three pays nothing is kept where no line kept
-// lives and its board lives, or is lost a break's time or more later than the latest kept one's -- the board's save; never one whose
-// three cuts the board's own chain short or sets up the rise's three, which the press guard refuses whatever the board's life)
+// lives and its board lives, or is lost later than the latest kept one's -- by a break's time, or where that board is in danger, lost
+// within DANGER_BREAKS breaks' time, by a reaction -- the board's save; never one whose three cuts the board's own chain short or sets
+// up the rise's three, which the press guard refuses whatever the board's life)
+#define DANGER_BREAKS 2
+static int inDanger(int keepLives, double keptLost) { return !keepLives && keptLost >= 0 && keptLost < DANGER_BREAKS * rankSave; }
 static int isSave(const Judge *J, int keepLives, double keptLost) {
-  return !J->hold && !J->o.dead && !keepLives && !cutsShort(J) && !J->o.j.riseMade && (J->o.lives || lostOf(J) >= keptLost + rankSave);
+  if (J->hold || J->o.dead || keepLives || cutsShort(J) || J->o.j.riseMade) return 0;
+  return J->o.lives || lostOf(J) >= keptLost + (inDanger(keepLives, keptLost) ? rankReact : rankSave);
 }
+static int32_t carryDanger;   // (this decision: the board in danger, its best line making no three for nothing lost within DANGER_BREAKS breaks' time)
 static int32_t carryJudgeDrop = -1;   // (and for 19, why the judging dropped it: rank.c DROP_*, -1 none said)
 static int32_t rescues; static int32_t rescueOn;   // (decisions whose lines were all judged again past the clock: ranked, nothing judged in time)   // (the mode a named opener gives way to at the top-out; -1: none)
 
@@ -971,12 +977,13 @@ static int ranked(const Read *R, const Found *S) {
   // has its time -- judged after them it was let go unread hundreds of times a run, the move's own frame reached before its judge pressed
   // a swap. Its judging runs to the host's hard stop (clockFrameOut) all the same)
   static Judge carryPre; Cand ckPre; int ccPre = 0, cwaitPre = 0, carryPreOk = 0;
-  carryNone = 21; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0;
+  carryNone = 21; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0; carryDanger = 0;
   rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; } }
     clockDue = pd; clockShare = ps; }
   carryUnpaid = ccPre && carryPreOk && !paysInTime(&carryPre);
+  carryPreSeen = ccPre && carryPreOk ? &carryPre : 0;
   enOn = 0;
   if (ccPre && cwaitPre && ckPre.nseq > 0) { enR = CR(ckPre.seq[0]); enC = CC(ckPre.seq[0]); enOn = 1; }
   else if (decF.under) {
@@ -1313,6 +1320,7 @@ static int ranked(const Read *R, const Found *S) {
     // that wastes nothing lives and it lives, or is lost no sooner than the best of them: dying is not an option)
     int keepLives = 0; double keptLost = -1;
     for (int i = 0; i < n; i++) { if (wastesThree(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
+    carryDanger = inDanger(keepLives, keptLost);
     // (A SAVE FORGONE, for the log: a line taken out for its three that lives where none kept does, or is lost a break's time later than
     // the latest kept -- its play, its loss, the kept one's, and the nearest four's loss where one was offered: forgone=)
     forgone[0] = 0; forgone[2] = -1;
