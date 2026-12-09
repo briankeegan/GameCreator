@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Finish 26 on base 511 (32289ad6, run 14579: 0 wasted threes, 0 divergences; combo_storm 7 -- 20537 --, factory 8/8, large_garbage 7 -- 21255 --, endless 4/4), against 24 on fcee8789.
    Fill 24 on base 477 (32289ad6, run 14561 -- a three's line has 300 frames to pay it: 0 wasted threes, 0 divergences; combo_storm 6 -- 9854, 19924 --, factory 6 -- 6427, 16732 --, large_garbage 8/8, endless 4/4), against 24 and 1 wasted on fcee8789. Fill's forgone saves on fcee8789 (run 14534), 786 in 28 games, by why their three wastes: combos outside the mode that break nothing 130 (kept, not taken out), lineups whose chain pays at 243-244 frames 82, break lines, entries and nearest lines whose three nothing of theirs pays 159, a three set up for the rise 39.
    Switching 26 on base 503 (fcee8789, run 14551: 0 wasted threes, 0 divergences; combo_storm 8/8, factory 6 -- 3236, 14781 --, large_garbage 8/8, endless 4/4), against 26 on 3703ad7f.
    Fill 24 on base 477 (fcee8789, run 14534: 1 wasted three, 0 divergences; combo_storm 5 -- 10696, 12143, 13795 --, factory 7 -- 8511 --, large_garbage 8/8, endless 4/4), against 26 on 3703ad7f. fcee8789 on all three: finish 24, fill 24, switching 26 -- 74, as 3703ad7f's 22, 26, 26.
