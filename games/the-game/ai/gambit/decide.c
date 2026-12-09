@@ -2691,6 +2691,8 @@ static Played playOf(const Read *R, int n) {
     const Judge *T = P.line ? P.line : P.top ? P.top : H;
     int mine = T && !T->hold && T->k.nseq > 0 && CR(T->k.seq[0]) >= 1 && CR(T->k.seq[0]) <= 2 && (CC(T->k.seq[0]) == col || CC(T->k.seq[0]) == col - 1);
     int owes = T && T->carried && threeOwed;   // (a line in progress owing its three is carried on as it is: front.c sameLine)
+    // (ours: one of the two panels over the rising row a swap of ours moved -- the count holds that swap to the three, the rise's or not)
+    int ours = col > 0 && (movedByUs(decQ.b->p[1][col].f[ID]) || movedByUs(decQ.b->p[2][col].f[ID]));
     if (col > 0 && T && !T->o.dead && !mine && !owes && (T->hold || T->k.nseq + 1 <= MAXLINE)) {
       riseBroke = -1;
       if (riseChainOf(decQ.b, col) >= 2) riseBroke = -2;
@@ -2713,10 +2715,14 @@ static Played playOf(const Read *R, int n) {
           k.settled = T->hold ? 0 : T->settled;
           if (!judgeCand(R, &k, &RB)) RISE_NO(-5)
           if (RB.o.dead && !(T->o.dead || (!T->o.lives && diesAt(&RB) >= diesAt(T)))) RISE_NO(-5)   // (lost in its play, but no sooner than the move: near the top every line is)
-          if (!(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) RISE_NO(-6)   // (an unknown loss is never no sooner)
+          // (a hold that lives on a three the count holds a swap of ours to is no living board beside a line that breaks it up and is not
+          // lost within NEAR_LOSS breaks' time: the decisions after it keep that board alive -- the owner: no wasted threes, and no loss)
+          int heldOff = ours && T->hold && !RB.o.dead && (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= NEAR_LOSS * rankSave));
+          if (!heldOff && !(T->o.lives ? RB.o.lives : (RB.o.lives || (RB.o.lostAt != NOT_ASKED && diesAt(&RB) >= diesAt(T))))) RISE_NO(-6)   // (an unknown loss is never no sooner)
           if (!T->hold && (imax(0, RB.apBroke) < imax(0, T->apBroke) || RB.apChain < T->apChain || RB.apCombo < T->apCombo)) RISE_NO(-6)   // (and makes no less)
           if (soonerThanOffered(&RB, order, n)) RISE_NO(-7)
-          if (cutsShort(&RB) || wastesThree(&RB) || spendsReserve(&RB)) RISE_NO(-8)
+          // (the reserve is the next break's: with no garbage on the board or on its way, a three the count holds us to is not kept for it)
+          if (cutsShort(&RB) || wastesThree(&RB) || (spendsReserve(&RB) && !(ours && !decF.under && !garbageComing()))) RISE_NO(-8)
           P.line = P.top = &RB; P.wait = 0; P.deferred = 0; riseBroke = 1;
         }
 #undef RISE_NO

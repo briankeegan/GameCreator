@@ -825,6 +825,11 @@ static int32_t landShape(const Judge *J) { return decF.under ? J->o.j.hollow : J
 static const Judge *flatHold;
 // (THE THREE OWED: the line in progress made a three and has not yet made what it was for -- front.c threeOwed, decide.c ranked)
 static int32_t threeOwed, carryOwed;
+// (THE PANELS OUR SWAPS MOVED: those a swap of ours moved that the count still holds it to (front.c movesOn, MOVE_FOR) -- a three they
+// come to is the swap's, made by the rise or not: front.c ask, native.c)
+#define MOVED_MAX 64
+static int32_t movedIds[MOVED_MAX], nMovedIds;
+static int movedByUs(int32_t id) { for (int i = 0; i < nMovedIds; i++) if (movedIds[i] == id) return 1; return 0; }
 static int landsBetter(const Judge *J) {
   const Judge *H = flatHold;
   if (!H || H == J || J->hold || H->o.dead) return 0;
