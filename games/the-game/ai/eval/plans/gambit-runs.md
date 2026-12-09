@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Switching 22 on base 503 (af6c8651, run 14785 -- a three paid by the line it is the premise of commits to that line: 0 wasted threes, 0 divergences; combo_storm 6 -- 6145, 10957 --, factory 6 -- 6551, 15458 --, large_garbage 6 -- 7216, 15502 --, endless 4/4), against 22 on c53f97c4. Swaps refused at the press 47. Switching over its last seven builds: 23, 25, 23, 23, 24, 22, 22.
    Switching 22 on base 503 (c53f97c4, run 14757: 0 wasted threes, 0 divergences; combo_storm 6 -- 678, 18803 --, factory 4 -- 5859, 6875, 9930, 21450 --, large_garbage 8/8, endless 4/4), against 24 on b07d7839. Swaps refused at the press 47. Switching's factory over its last six runs: 5, 6, 6, 5, 5, 4 of 8. Combo_storm 2 at 672: a swap of line 22, ended at 659 by the answer whose board it is the premise of, refused at the press on c53f97c4's own-keys test, the answer's line dropped with it, the board lost at 678.
    Breakpoints of run 14739 (finish, c53f97c4) at 1000, 1465 and 1550: factory 7 lost from 13118 at 1465; factory 8 survives from 60 frames before its loss.
    Finish 26 on base 511 (c53f97c4, run 14739 -- a three paid at the press only by its own line's keys: 0 wasted threes, 0 divergences; combo_storm 8/8, factory 6 -- 13233, 13723 --, large_garbage 8/8, endless 4/4), against 21 on 5fba8545 and 26 on 32289ad6. Swaps refused at the press 19.
