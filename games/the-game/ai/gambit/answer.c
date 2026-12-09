@@ -625,7 +625,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
                (L->carried && carryOwed && paysInTime(L) && L->o.j.done >= 0 && L->o.j.done <= 300));
     // (and never a line in progress whose own payoff the decision found does not come before its board is lost (carryUnpaid, rank.c
     // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
-    A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : 0; }
+    A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : L->keptSave ? 1 : 0; }
   A->commitVoid = carryUnpaid;
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)

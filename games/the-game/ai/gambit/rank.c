@@ -45,6 +45,7 @@ typedef struct {
   int32_t ideas, ideasAsked;   // the ideas the board the line leaves holds (search/ideas.c; -1 the clock left none), asked when a key needs it
   int32_t rest, restCan, restAt, restAsked;   // how far the garbage is from coming down a row once the line's board is at rest, whether it can, and the frame it is (outcome.c restOf; -1 no answer), asked when a key needs it
   int32_t lengthens;            // time attack: the line makes the board's chain longer than it makes alone, below 13 (in the mode)
+  int32_t keptSave;             // a line whose three pays nothing, kept by the waste filter as the board's save (decide.c): handed on as one (answer.c wastes 1)
 } Judge;
 #define EXT_CUT_LOG 6
 static int32_t extCutLog[EXT_CUT_LOG][5], extCutN;   // (extensions the judge cut, this decision: swap cut, swaps, why, the last swap's walk frame, the search's chain)

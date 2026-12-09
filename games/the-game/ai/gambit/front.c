@@ -154,7 +154,7 @@ static struct {
   uint32_t rnd;
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
-  struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
+  struct { int32_t lid, until, open, save; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR; save: one the board needed not to die)
   int32_t commitLine, commitUntil, committed, commitVoided, commitLet;
   int32_t soonerLast;   // (the last frame asked sooner for a board lost: each frame asked so once)   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
@@ -940,9 +940,9 @@ static int owedMade(int32_t now) {
   for (int i = 0; i < F.nw3 && !made; i++) made = sameLine(F.w3[i].lid, F.commitLine + 1);
   return made;
 }
-static void threeOpen(int32_t lid, int32_t now) {
-  if (F.nw3 == 16) { F.st.wasted++; memmove(F.w3, F.w3 + 1, sizeof F.w3[0] * 15); F.nw3--; }
-  F.w3[F.nw3].lid = lid; F.w3[F.nw3].until = now + FOLLOW_FOR; F.w3[F.nw3].open = 1; F.w3[F.nw3].log[0] = 0; F.nw3++;
+static void threeOpen(int32_t lid, int32_t now, int32_t save) {
+  if (F.nw3 == 16) { if (F.w3[0].save) F.st.saved++; else F.st.wasted++; memmove(F.w3, F.w3 + 1, sizeof F.w3[0] * 15); F.nw3--; }
+  F.w3[F.nw3].lid = lid; F.w3[F.nw3].until = now + FOLLOW_FOR; F.w3[F.nw3].open = 1; F.w3[F.nw3].save = !!save; F.w3[F.nw3].log[0] = 0; F.nw3++;
 }
 static void threesOpenDrop(void) { int k = 0; for (int i = 0; i < F.nw3; i++) if (!F.w3[i].open) F.w3[k++] = F.w3[i]; F.nw3 = k; }
 static int threesSettle(void) {
@@ -958,6 +958,9 @@ static void threesDue(int32_t now) {
   int k = 0;
   for (int i = 0; i < F.nw3; i++) {
     if (F.w3[i].open || now < F.w3[i].until) { F.w3[k++] = F.w3[i]; continue; }
+    // (a three the board needed not to die, its line paying nothing after it: counted a save, never a three wasted -- the owner: threes
+    // that save are let through)
+    if (F.w3[i].save) { F.st.saved++; continue; }
     F.st.wasted++;
     if (F.w3[i].log[0] && F.loggedWasted < 400) { flog(F.w3[i].log); F.loggedWasted++; }
   }
@@ -1002,7 +1005,7 @@ static void countAttacks(const Board *b) {
   if (cc == 0 && (F.pendThree || F.pendThreeAlone || F.pendSave) && !hasActivePanels((Board *)b)) {
     // (a swap's three waiting for its line's break is logged when it is counted wasted, threesDue: one no record took has gone through)
     if (threesSettle() || F.pendLogWaits) F.pendLog[0] = 0;
-    F.st.wastedAlone += F.pendThreeAlone; F.st.saved += F.pendSave; F.pendThree = F.pendThreeAlone = F.pendSave = 0;
+    F.st.wastedAlone += F.pendThreeAlone; F.pendThree = F.pendThreeAlone = F.pendSave = 0;
     if (F.pendLog[0] && F.loggedWasted < 400) {
       flog(F.pendLog);
       // (the first few with the board their swap was pressed on: GAMBITX <frame pressed>)
@@ -1020,7 +1023,7 @@ static void countAttacks(const Board *b) {
     if (F.loggedThreeBroke < 400) { char l[64]; snprintf(l, sizeof l, "GAMBIT3 %d %d", b->clock, F.matchAt); flog(l); F.loggedThreeBroke++; }
   }
   if (fresh == 3 && cc < 2 && !brokeNow) {
-    if (bySwap) { if (F.matchSave) F.pendSave++; F.pendThree++; threeOpen(F.matchLid, b->clock); } else F.pendThreeAlone++;   // (a save waits for its line as any three: no excuses)
+    if (bySwap) { if (F.matchSave) F.pendSave++; F.pendThree++; threeOpen(F.matchLid, b->clock, F.matchSave); } else F.pendThreeAlone++;   // (a save waits for its line as any three: paid by it, counted through)
     // (each logged, the first few hundred: where, and the swap it came of -- to find what pressed it; a swap's three waiting for its
     // line keeps its own line, logged if it is counted wasted)
     if (F.loggedWasted < 400 && (!F.pendLog[0] || bySwap)) {
@@ -1250,6 +1253,13 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   // chain or four, by its own line's break alone)
   return (gc >= 2 && gc > ac) || big || (payer == lid && (guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard)));
 }
+// (the boards planFollows last played: the one the swap is pressed on outlives the one left alone by a reaction or more, and the one left
+// alone is lost within the look)
+static int savesBoard(void) {
+  if (!guardBoard || !aloneBoard) return 0;
+  int32_t ga = guardBoard->gameOverClock, aa = aloneBoard->gameOverClock;
+  return aa > 0 && (ga <= 0 || ga - aa >= F.reaction);
+}
 // THE THREE MOVED ASIDE, AT THE PRESS (the owner: a swap the guard refuses, put one row up or down or one column over, lines up no three):
 // the swaps the cursor reaches this frame -- where it is, or one cell on with a key the engine moves it on -- on a pair beside the refused
 // one, each played on a copy as the engine plays it, the garbage on its way landing, REPAIR_LOOK frames or till the board is lost, beside
@@ -1467,6 +1477,10 @@ static int frontFrame(void) {
     // (a swap cutting short a chain a three of another line began is never let through: that three's own line is no longer the one
     // pressed, and the count pays a three only by its own line's break -- spoilOwn)
     if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: the decision's own save (save 1), or a three whose board,
+    // played on as planFollows played it, outlives the board left alone by a reaction or more where that one is lost within the look --
+    // never one cutting the board's own chain short. Pressed, it is counted a save where its line pays nothing after it)
+    if (wasted && !F.guardSpoil && (save == 1 || savesBoard())) { wasted = 0; guard = 4; save = 1; }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
