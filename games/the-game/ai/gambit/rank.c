@@ -236,6 +236,9 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   J->settled = st; J->aim = aim; J->o = oc; J->back = k->nseq > 0 && swappedBack(CR(k->seq[0]), CC(k->seq[0]));
   J->apDone = j ? j->done : k->xDone; J->apFire = fire;
   if (j) { J->apNats = j->nats; for (int i = 0; i < j->nats; i++) J->apAts[i] = j->ats[i]; }
+  // (a line the clock stopped the judge on, the search's word giving no frames: the frames the judge began each swap it pressed on --
+  // handed to the frame loop, the line is pressed as it was judged, never each swap as soon as it can be)
+  else if (k->xNats <= 0 && oc.j.nats > 0) { J->apNats = imin(oc.j.nats, MAXLINE); for (int i = 0; i < J->apNats; i++) J->apAts[i] = oc.j.ats[i]; }
   else { J->apNats = k->xNats; for (int i = 0; i < k->xNats; i++) J->apAts[i] = k->xAts[i]; }
   J->apChain = m.chain; J->apChainAll = j ? j->chainAll : 0; J->apCombo = m.combo; J->apBroke = m.broke; J->apPlayed = !!j;
   J->apWhole = j ? j->whole.chain : 0;
