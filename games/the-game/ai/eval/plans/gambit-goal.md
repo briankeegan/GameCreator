@@ -10,9 +10,9 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 24/28, 0 wasted (87e5ffe2, run 14891) | |
+| finish them | 511 | 24/28, 0 wasted (87e5ffe2, run 14891) | the worst; 4c033a2f running |
 | fill | 477 | 25/28, 0 wasted (87e5ffe2, run 14857) | |
-| switching | 503 | 22/28, 0 wasted (87e5ffe2, run 14871) | the worst |
+| switching | 503 | 24/28, 0 wasted (4c033a2f, run 14909) | |
 
 Gambit is 7183b970's sources with the changes since (6edce404). Every run is recorded in `gambit-runs.md`.
 
