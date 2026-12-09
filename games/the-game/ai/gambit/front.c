@@ -44,7 +44,6 @@ typedef struct {
   int32_t handAt[MAXLINE];     // the frame each swap handed on was judged pressed from (0: as soon as the one before is done)
   int32_t empty;               // a hold the clock left no time to judge anything for
   int32_t commitVoid;          // the line in progress judged lost before its payoff (decide.c unpaidCarry): the commitment to it ends
-  int32_t commitDies;          // and, the board in danger, the line played outlives it by a break's time: the commitment ends, a three of it made or not
   int32_t wastes;              // the line's threes: 1 a three for nothing kept by the order as the board's save, 2 threes on its way to the garbage it breaks or its own chain (answer.c)
   int32_t play;                // the kind of line played (facts.c PLAY_NAME; -2 the raise)
   int32_t ended;               // what ended the line in progress before it (front.c lineEnds; answer.c)
@@ -685,11 +684,11 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade) && !a.commitDies) {
+    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
-    if (committedOn && ((a.commitVoid && !owesMade) || a.commitDies)) {
+    if (committedOn && a.commitVoid && !owesMade) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
       // (and its threes no longer told paid: the decision found the line's payoff does not come before its board is lost -- each three
@@ -1206,7 +1205,7 @@ static int32_t payerOf(int32_t lid) { return lid > 0 && !lineGoesOn(lid) && F.ha
 // (AND THE LINE'S NEXT SWAP, AS THE FRAME LOOP WILL KEY IT: the line in progress keys one swap at a time (follow), so a three its next
 // swap pays off is not in the plan when it is pressed -- past the keys planned, the line's next swap keyed on the board played so far,
 // from the frame the judge began its walk, as follow keys it. One swap and no more: a three owed to a swap further on is a line the
-// board may yet put down before it pays -- a three the board needs not to die is let through as its save (savesBoard))
+// board may yet put down before it pays -- a three the board needs not to die is let through as its save (threeSaves))
 #define LINE_LOOK 120   // (the frames of the line's next swap after the press the guard plays)
 #define LINE_SWAPS 1
 static int planFollows(const Board *t, int32_t bits, int32_t lid) {
@@ -1254,12 +1253,35 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   // chain or four, by its own line's break alone)
   return (gc >= 2 && gc > ac) || big || (payer == lid && (guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard)));
 }
-// (the boards planFollows last played: the one the swap is pressed on outlives the one left alone by a reaction or more, and the one left
-// alone is lost within the look)
-static int savesBoard(void) {
-  if (!guardBoard || !aloneBoard) return 0;
-  int32_t ga = guardBoard->gameOverClock, aa = aloneBoard->gameOverClock;
-  return aa > 0 && (ga <= 0 || ga - aa >= F.reaction);
+// THE SAVE: the board played on for GUARD_DIE frames, the garbage on its way landing as the game lands it -- with the swap not pressed
+// and nothing after it (livesFor 0), or with it pressed and the plan's keys after it as they will be pressed (livesFor 1). A three the
+// board is lost without within GUARD_DIE frames is its save where the decision kept its line as one (Planned.save 1) or the board lives
+// longer with it pressed
+#define GUARD_DIE 120
+static Board *dieBoard;
+// (the frames the board is played on before it is lost, GUARD_DIE when it is not)
+static int32_t livesFor(const Board *t, int32_t bits, int press) {
+  Board *g = dieBoard;
+  copyBoard(g, t);
+  static Arrival pend[MAXARRIVALS];
+  int32_t np = F.narr;
+  memcpy(pend, F.arr, sizeof(Arrival) * (unsigned long)np);
+  if (receiverTimed) landOn(g, pend, &np);
+  g->input = bits & ~(IN_SWAP | IN_RAISE); g->pressSwap = press;
+  for (int f = 0; f < GUARD_DIE && g->gameOverClock <= 0; f++) {
+    if (guardOut(f)) return GUARD_DIE;   // (out of the guard's time: no loss seen, so the three is not shown to be the save)
+    run(g); landOn(g, pend, &np);
+    Planned *q = press ? planOf(F.now + f + 1) : 0;
+    g->input = q ? q->bits & ~(IN_SWAP | IN_RAISE) : 0; g->pressSwap = q && (q->bits & IN_SWAP);
+  }
+  return g->gameOverClock > 0 ? g->gameOverClock - t->clock : GUARD_DIE;
+}
+static int threeSaves(const Board *t, int32_t bits, int planned) {
+  if (!dieBoard) dieBoard = nb_new();
+  if (!dieBoard) return 0;
+  int32_t without = livesFor(t, bits, 0);
+  if (without >= GUARD_DIE) return 0;
+  return planned == 1 || livesFor(t, bits, 1) > without;
 }
 // THE THREE MOVED ASIDE, AT THE PRESS (the owner: a swap the guard refuses, put one row up or down or one column over, lines up no three):
 // the swaps the cursor reaches this frame -- where it is, or one cell on with a key the engine moves it on -- on a pair beside the refused
@@ -1478,10 +1500,10 @@ static int frontFrame(void) {
     // (a swap cutting short a chain a three of another line began is never let through: that three's own line is no longer the one
     // pressed, and the count pays a three only by its own line's break -- spoilOwn)
     if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
-    // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: the decision's own save (save 1), or a three whose board,
-    // played on as planFollows played it, outlives the board left alone by a reaction or more where that one is lost within the look --
-    // never one cutting the board's own chain short. Pressed, it is counted a save where its line pays nothing after it)
-    if (wasted && !F.guardSpoil && (save == 1 || savesBoard())) { wasted = 0; guard = 4; save = 1; }
+    // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: one the board is lost without within GUARD_DIE frames,
+    // where the decision kept its line as the save (save 1) or the board lives longer with it pressed (threeSaves). Pressed, it is counted
+    // a save where its line pays nothing after it)
+    if (wasted && threeSaves(t, bits, save)) { wasted = 0; guard = 4; save = 1; }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);

@@ -423,7 +423,6 @@ typedef struct {
                     // threesThrough) -- the press guard lets them through, and the count waits for the line as for any three
   int32_t empty;                 // a hold the clock left no time to judge anything for (the frame loop plays the move in hand)
   int32_t commitVoid;            // the line in progress judged lost before its payoff (decide.c unpaidCarry): the frame loop's commitment to it ends
-  int32_t commitDies;            // and, the board in danger, the line played outlives it by a break's time: the commitment ends, a three of it made or not
   int32_t nalt, alt[MAXLINE];    // the move in hand: the best line that lives and is no hold, a ready one first
   int32_t aim;                   // a hold's: the first swap of the best line that is no hold -- the frame loop walks the cursor there (0: none)
   int32_t play, combo, chain, chainAll, broke, cleared, done, fire, nseq, seq[MAXLINE], rule, nlive, ncands;
@@ -628,9 +627,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
     A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : L->keptSave ? 1 : 0; }
   A->commitVoid = carryUnpaid;
-  // (SURVIVAL FIRST: the board in danger (decide.c carryDanger), the line in progress lost before its payoff and the line played outliving its
-  // board by a break's time -- the commitment that would press it on to a payoff its board does not live to see ends, whatever three of it is made)
-  A->commitDies = carryDanger && carryUnpaid && carryPreSeen && P.line && !P.line->carried && !P.line->hold && outlives(P.line, carryPreSeen);
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
