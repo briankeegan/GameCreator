@@ -405,7 +405,7 @@ static void L_d(double v) {
 }
 static void L_mv(int32_t mv) { L_i(CR(mv)); L_s(","); L_i(CC(mv)); }
 static void L_play(int p) { const char *s = p == -2 ? "raise" : PLAY_NAME[p]; for (; *s; s++) { char c[2] = { *s == ' ' ? '_' : *s, 0 }; L_s(c); } }
-static int32_t tsplit[6];   // (the decision's time: answer.c answerTurn, the log's tsplit=)
+static int32_t tsplit[6], tjudge[5];   // (the decision's time: answer.c answerTurn, the log's tsplit= and tjudge=)
 static const char DROP_CHAR[NDROPS] = { 'b', 'o', 't', 'f', 'r', 'u', 'c', 'w', 'j', '2' };
 
 // THE MOVE: the one order's choice -- the raise the opening called for, a line's first swap, or the hold
@@ -510,6 +510,10 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   brFoundNone = ran && !theBr.depth;
   clockShareEnd(searchShare);
   int starved = clockOut();   // (out of time before anything was judged)
+  // (and the clock the judging begins on, for the log: out or not, the ms to the decision's due and to the share in force, the frame's
+  // hard stop come, the question aborted -- tjudge=)
+  { double nw = nowMs(); tjudge[0] = starved; tjudge[1] = clockDue ? (int32_t)(clockDue - nw) : -1; tjudge[2] = clockShare ? (int32_t)(clockShare - nw) : -1;
+    tjudge[3] = clockFrameOut && clockFrameOut(); tjudge[4] = clockAborted; }
   int n = ranked(&R, &S);
   // (the floor's raise gives way to nothing: a low stack is raised, and the break it holds ready is made once it has risen (the owner)
   // -- the rows raised are the ones that leave a break once everything lands, decide.c read)
@@ -971,6 +975,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   L_s(" cof="); L_i(carrySkip);
   if (A->ended == 16) { L_s(" c16="); L_i(carryClr); }
   L_s(" tsplit="); for (int q = 0; q < 6; q++) { if (q) L_s("/"); L_i(tsplit[q]); }
+  L_s(" tjudge="); for (int q = 0; q < 5; q++) { if (q) L_s("/"); L_i(tjudge[q]); }
   L_s(" ms="); L_i((int64_t)brMs); L_s("/"); L_i((int64_t)S.searchMs); L_s("/"); L_i(phaseMs[0]); L_s("/"); L_i(phaseMs[1]); L_s("/"); L_i(phaseMs[2]);
   L_s(" cands=");
   int any = 0;
