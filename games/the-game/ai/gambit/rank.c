@@ -1196,6 +1196,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (!h->o.lives && !l->o.dead && dh >= 0 && dl >= 0 && (dl - dh >= rankSave || (l->apBroke > 0 && dl > dh)) && !spendsReserve(l) &&
         !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
+    // (and THE HOLD COLLECTS THE MOVES -- the owner: holding only makes sense when you're trying to collect enough moves: a line that
+    // breaks nothing and walks the window below its reserve, its own board lost less than a break's time after the hold's, goes after
+    // the hold wherever the hold's own board stands a break's time -- the actions it would spend are the next break's, and the window
+    // comes back only as its oldest presses leave it)
+    if (!h->o.lives && !h->o.dead && !l->o.lives && dh >= rankSave && dh < 1e299 && dl >= 0 && dl < 1e299 && dl - dh < rankSave &&
+        !(l->apBroke > 0) && spendsReserve(l))
+      return (cmpKey = __LINE__, (h == x ? -1 : 1));
   }
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
