@@ -1196,6 +1196,8 @@ static int lineGoesOn(int32_t lid) {
 }
 // (THE LINE THAT PAYS A SWAP'S THREE: its own while it goes on; a swap of a line an answer has ended since its keys were made is the
 // premise of the line in progress, judged on the board it makes -- that line's keys pay it, and the commitment holds to that line)
+// (every three of ours still unsettled -- the chain the guard's spoil test holds a swap to -- of the line lid, or one it carries on)
+static int spoilOwn(int32_t lid) { if (lid <= 0) return 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open && !sameLine(F.w3[i].lid, lid)) return 0; return 1; }
 static int32_t payerOf(int32_t lid) { return lid > 0 && !lineGoesOn(lid) && F.haveLineOf ? F.lineOfId + 1 : lid; }
 // (AND THE LINE'S NEXT SWAP, AS THE FRAME LOOP WILL KEY IT: the line in progress keys one swap at a time (follow), so a three its next
 // swap pays off is not in the plan when it is pressed -- past the keys planned, the line's next swap keyed on the board played so far,
@@ -1462,7 +1464,9 @@ static int frontFrame(void) {
     // committed to, and the count waits for the line as for any three -- a swap cutting the board's own chain short as well: the three
     // that began the chain is paid by the line's break, chain or combo after it, as the count pays it)
     int follows = 0;
-    if (wasted && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    // (a swap cutting short a chain a three of another line began is never let through: that three's own line is no longer the one
+    // pressed, and the count pays a three only by its own line's break -- spoilOwn)
+    if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
