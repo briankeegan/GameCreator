@@ -1202,12 +1202,12 @@ static int lineGoesOn(int32_t lid) {
 // (every three of ours still unsettled -- the chain the guard's spoil test holds a swap to -- of the line lid, or one it carries on)
 static int spoilOwn(int32_t lid) { if (lid <= 0) return 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open && !sameLine(F.w3[i].lid, lid)) return 0; return 1; }
 static int32_t payerOf(int32_t lid) { return lid > 0 && !lineGoesOn(lid) && F.haveLineOf ? F.lineOfId + 1 : lid; }
-// (AND THE LINE'S SWAPS TO COME, AS THE FRAME LOOP WILL KEY THEM: the line in progress keys one swap at a time (follow), so a three a
-// later swap of it pays off is not in the plan when it is pressed -- past the keys planned, each swap of the line keyed on the board
-// played so far, from the frame the judge began its walk, as follow keys it, every one due within LINE_LOOK: the judge counts a three
-// paid by its line's swap pressed within as many frames, and a three let through commits the frame loop to that line (COMMIT_FOR))
-#define LINE_LOOK 120   // (the frames after the press in which the guard keys the line's swaps, every one due in them: the judge's own for a three's
-                        // paying swap, judge.c PLAN_LOOK)
+// (AND THE LINE'S NEXT SWAP, AS THE FRAME LOOP WILL KEY IT: the line in progress keys one swap at a time (follow), so a three its next
+// swap pays off is not in the plan when it is pressed -- past the keys planned, the line's next swap keyed on the board played so far,
+// from the frame the judge began its walk, as follow keys it. One swap and no more: a three owed to a swap further on is a line the
+// board may yet put down before it pays -- a three the board needs not to die is let through as its save (savesBoard))
+#define LINE_LOOK 120   // (the frames of the line's next swap after the press the guard plays)
+#define LINE_SWAPS 1
 static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
   guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
@@ -1226,7 +1226,7 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
     guardLand(guardBoard, aloneBoard);
     int32_t k = f < PLAN_LOOK ? planKeyAt(f) : 0;
     // (the plan's keys done and the line's next swap's walk due: keyed on the board as the guard has played it)
-    if (ownLine && f > lastPlan && (lkAt < 0 || f >= lkAt + lk.n) && li < F.lineN && f < LINE_LOOK) {
+    if (ownLine && f > lastPlan && (lkAt < 0 || f >= lkAt + lk.n) && li < F.lineN && li < LINE_SWAPS && f < LINE_LOOK) {
       int32_t mv = F.line[li], judged = F.lineAt[li] > 0 ? F.lineAt[li] - F.now - 1 : 0;
       if (f >= judged) {
         if (!keysOf(guardBoard, 0, 0, guardPendG, guardNpG, MK_SWAP, CR(mv), CC(mv), &lk)) { ownLine = 0; }
@@ -1246,7 +1246,7 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
     }
     memcpy(was, now, sizeof(int32_t) * (unsigned long)nn); nwas = nn;
     if (fresh >= 4 && guardBoard->chainCounter < 2) big = 1;
-    int keysLeft = f < keyEnd || (ownLine && li < F.lineN && f < LINE_LOOK);
+    int keysLeft = f < keyEnd || (ownLine && li < F.lineN && li < LINE_SWAPS && f < LINE_LOOK);
     if (f >= PLAN_LOOK && !keysLeft && guardBoard->chainCounter == 0 && !hasActivePanels(guardBoard) && aloneBoard->chainCounter == 0 && !hasActivePanels(aloneBoard)) break;
   }
   // (a line other than the three's own pays it only with a chain or a combo of four or more: the count pays a three by any line's
