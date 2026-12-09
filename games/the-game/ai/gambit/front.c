@@ -1448,9 +1448,10 @@ static int frontFrame(void) {
     wasted = wastedSwap(t, bits);
     // (a three the judge saw its own line follow through -- the line's later step breaking garbage or making a chain (judge.c
     // threesThrough) -- or that the plan's own keys after it follow through as they are pressed (planFollows), is pressed, the line
-    // committed to, and the count waits for the line as for any three)
+    // committed to, and the count waits for the line as for any three -- a swap cutting the board's own chain short as well: the three
+    // that began the chain is paid by the line's break, chain or combo after it, as the count pays it)
     int follows = 0;
-    if (wasted && !F.guardSpoil && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    if (wasted && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; if (lid > 0) { F.commitLine = lid - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
