@@ -684,13 +684,17 @@ static void take(void) {
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
-    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade)) {
+    // (and where the board needs another line (commitVoid 2: answer.c THE BOARD'S SAVE OVER THE COMMITMENT) the answer is taken though the
+    // three is made -- that three, its line put down, counted a save)
+    int voids = a.commitVoid == 2 || (a.commitVoid && !owesMade);
+    if (committedOn && lineToCome() && !voids) {
       F.committed++;
       continue;
     }
-    if (committedOn && a.commitVoid && !owesMade) {
+    if (committedOn && voids) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
-      if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
+      if (owesMade) for (int i = 0; i < F.nw3; i++) if (sameLine(F.w3[i].lid, F.commitLine + 1)) F.w3[i].save = 1;
+      if (F.commitVoided <= 200) { char l[112]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d need=%d made=%d", F.now, F.commitLine + 1, F.lineN, a.commitVoid, owesMade); flog(l); }
       // (and its threes no longer told paid: the decision found the line's payoff does not come before its board is lost -- each three
       // of it still to press is the guard's to test itself, planFollows, never passed on the word of the answer that began it)
       F.lineWastes = 0;

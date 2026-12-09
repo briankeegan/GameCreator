@@ -626,7 +626,15 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     // (and never a line in progress whose own payoff the decision found does not come before its board is lost (carryUnpaid, rank.c
     // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
     A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : L->keptSave ? 1 : 0; }
-  A->commitVoid = carryUnpaid;
+  A->commitVoid = carryUnpaid ? 1 : 0;
+  // (THE BOARD'S SAVE OVER THE COMMITMENT (the owner: threes that save are let through): the line in progress -- or, where none was
+  // offered, the hold -- lost within DANGER_BREAKS breaks' time, and the decision's own another that lives or is lost a break's time
+  // later: the frame loop's commitment to the line in progress ends though its three is made, that three counted a save -- 2)
+  { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
+    const Judge *T = R.up ? 0 : P.top, *base = carriedJ && !carriedJ->hold ? carriedJ : (T && T->hold ? 0 : H);
+    if (T && base && T != base && !T->carried && !T->o.dead &&
+        (base->o.dead || (!base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
+      A->commitVoid = 2; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
