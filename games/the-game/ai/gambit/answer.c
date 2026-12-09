@@ -405,6 +405,7 @@ static void L_d(double v) {
 }
 static void L_mv(int32_t mv) { L_i(CR(mv)); L_s(","); L_i(CC(mv)); }
 static void L_play(int p) { const char *s = p == -2 ? "raise" : PLAY_NAME[p]; for (; *s; s++) { char c[2] = { *s == ' ' ? '_' : *s, 0 }; L_s(c); } }
+static int32_t tsplit[6];   // (the decision's time: answer.c answerTurn, the log's tsplit=)
 static const char DROP_CHAR[NDROPS] = { 'b', 'o', 't', 'f', 'r', 'u', 'c', 'w', 'j', '2' };
 
 // THE MOVE: the one order's choice -- the raise the opening called for, a line's first swap, or the hold
@@ -495,9 +496,15 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (R.under) onStart(brHave ? &brResume : 0);   // (the search beside the decision, from the frontier this one resumes)
   double ts = nowMs();
   searchAll(&R, &S);
+  double tAll = nowMs();
   if (beside) ran = breakEnd(&R, lineFrom, linePressed, &brMs);
+  double tBr = nowMs();
   searchMerge(&R, &S);
   S.searchMs = nowMs() - ts;
+  // (THE DECISION'S TIME, for the log: its span, the searches' end, and each phase -- from the decision's start: the board read, the
+  // searches, the break search beside them taken back, the merge -- tsplit=)
+  tsplit[0] = C2.due ? (int32_t)(C2.due - tStart) : -1; tsplit[1] = C2.due ? (int32_t)(searchesEnd() - tStart) : -1;
+  tsplit[2] = (int32_t)(ts - tStart); tsplit[3] = (int32_t)(tAll - tStart); tsplit[4] = (int32_t)(tBr - tStart); tsplit[5] = (int32_t)(nowMs() - tStart);
   batSearch = batOwn;
   C2.br = ran ? &theBr : 0; C2.brMs = (int32_t)brMs;
   brFoundNone = ran && !theBr.depth;
@@ -963,6 +970,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (S.haveAp) { L_s(" p0="); L_i(S.ap.perAim[0].set ? 1 : 0); L_s("/"); L_i(S.ap.nearest.set ? (int64_t)S.ap.nearest.near : -1); }
   L_s(" cof="); L_i(carrySkip);
   if (A->ended == 16) { L_s(" c16="); L_i(carryClr); }
+  L_s(" tsplit="); for (int q = 0; q < 6; q++) { if (q) L_s("/"); L_i(tsplit[q]); }
   L_s(" ms="); L_i((int64_t)brMs); L_s("/"); L_i((int64_t)S.searchMs); L_s("/"); L_i(phaseMs[0]); L_s("/"); L_i(phaseMs[1]); L_s("/"); L_i(phaseMs[2]);
   L_s(" cands=");
   int any = 0;
