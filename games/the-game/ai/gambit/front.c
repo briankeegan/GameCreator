@@ -1290,6 +1290,7 @@ static int32_t repairSwap(const Board *t, int32_t bits) {
     if (g.dies < a.dies) continue;   // (lost sooner than with nothing pressed)
     int32_t lives = g.dies - a.dies, broke = g.breaks > a.breaks || (g.breaks == a.breaks && g.cells < a.cells), chain = g.chain >= 2 && g.chain > a.chain ? g.chain : 0;
     if (g.breaks < a.breaks && lives <= 0) continue;   // (garbage the board alone breaks left whole, for nothing)
+    if (lives <= 0 && !broke && !chain) continue;   // (and a pair that does no good is no repair: nothing pressed, the next decision asked on the board as it is)
     int i = n++;
     in[i] = k; at[i][0] = repairBoard->curRow; at[i][1] = repairBoard->curCol; rank[i][0] = lives; rank[i][1] = broke ? a.cells - g.cells + 64 * (g.breaks - a.breaks) : 0; rank[i][2] = chain; rank[i][3] = repairBoard->curCol == c0;
   }
