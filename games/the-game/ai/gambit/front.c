@@ -156,6 +156,7 @@ static struct {
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR)
   int32_t commitLine, commitUntil, committed, commitVoided, commitLet;
+  int32_t voidLid;   // the line in progress the latest answer judged paid too late (commitVoid), plus one (0: none): no three of it let through
   int32_t soonerLast;   // (the last frame asked sooner for a board lost: each frame asked so once)   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
   int32_t noKeyClear;   // (frames of them its next swap's panels were in a clear: CLEAR_WAIT)
@@ -679,15 +680,20 @@ static void take(void) {
     // (the line followed through the answers that carried it on: sameLine; an answer whose first swap is the line's next swap is passed
     // over too -- what it presses after that swap is its own, and the line's payoff is in the line's own swaps)
     int committedOn = F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1);
+    // (THE LINE FOUND PAID TOO LATE: the answer's word that the line in progress is lost before its payoff holds for every three of it
+    // still to press, its keys planned before the answer's own or carried on -- the guard lets none of them through on a payoff to come)
+    // (an answer passed over for a line that owes a three leaves that line's threes to be paid: none of them refused)
+    int32_t voidLid = a.commitVoid && F.haveLineOf ? F.lineOfId + 1 : 0;
     // (passed over, it moves nothing: the line's next swap is keyed from the frame the judge pressed it from, never the answer's -- a
     // frame late is a panel its own three has locked)
     // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
     // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
     if (committedOn && lineToCome() && !(a.commitVoid && !owesMade)) {
-      F.committed++;
+      F.committed++; F.voidLid = 0;
       continue;
     }
+    F.voidLid = voidLid;
     if (committedOn && a.commitVoid && !owesMade) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
@@ -1466,7 +1472,7 @@ static int frontFrame(void) {
     int follows = 0;
     // (a swap cutting short a chain a three of another line began is never let through: that three's own line is no longer the one
     // pressed, and the count pays a three only by its own line's break -- spoilOwn)
-    if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    if (wasted && (!F.guardSpoil || spoilOwn(lid)) && !(F.voidLid && lid > 0 && sameLine(F.voidLid, lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
