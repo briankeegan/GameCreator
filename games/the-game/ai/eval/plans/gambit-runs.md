@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Breakpoints of run 15241 (fill, 0bc25809) at 1000 to 1550: every loss reproduces -- factory 7 from 12366, factory 6 from 21359 to 21407, factory 3 from 8379 to 8496, combo_storm 6 from 12860, combo_storm 5 from 5464 to 5556. Factory 7: from 12343 the takeover carried the line in progress (3,1 at 12366) and its break search found a break at 12439; the game put that line down at 12366 for a level judged 124 frames to the carry's 65, and no break was found again. Combo_storm 6: from 12838 a survive line breaking one block found at 12862; from 12860 none found, the board held to its loss.
    Switching 27 on base 503 (0bc25809, run 15254: 1 wasted three, 2 saves, 0 divergences; combo_storm 7 -- 10662 --, factory 8/8, large_garbage 8/8, endless 4/4). Swaps refused at the press 53.
    Fill 23 on base 477 (0bc25809, run 15241: 2 wasted threes, 1 save, 0 divergences; combo_storm 6 -- 5735, 12979 --, factory 5 -- 8558, 12486, 21526 --, large_garbage 8/8, endless 4/4). Swaps refused at the press 93.
    Finish 28 on base 511 (0bc25809, run 15223 -- a three the board needs not to die let through, counted a save: 1 wasted three, 1 save, 0 divergences; combo_storm 8/8, factory 8/8, large_garbage 8/8, endless 4/4), against 21 on 92614939 and 25 on e7889eca. Swaps refused at the press 35. 0bc25809 on all three: finish 28, fill 23, switching 27 -- 78; four wasted threes, four saves.
