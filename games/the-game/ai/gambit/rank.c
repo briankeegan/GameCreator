@@ -146,6 +146,9 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   if (oc.late) {
     if (oc.j.aliveTo <= 0) { dropAs(play, DROP_UNJUDGED); return 0; }
     oc.late = 0; oc.dead = 1; oc.lives = 0; oc.lostAt = oc.j.aliveTo; oc.ready = NOT_ASKED;
+    // (its threes followed through on the frames the judge pressed its swaps on -- where the search's word gives none, the frame loop presses
+    // each swap as soon as it can, never on those frames, and the payoff the judge saw is not the line it plays: none of them paid)
+    if (k->xNats <= 0) oc.j.threesThrough = 0;
   }
   const Judged *j = oc.dead ? 0 : &oc.j;
   Made m = j ? (Made){ j->made.combo, j->made.chain, j->made.broke, k->x.cells } : (Made){ k->x.combo, k->x.chain, k->x.broke, k->x.cells };
