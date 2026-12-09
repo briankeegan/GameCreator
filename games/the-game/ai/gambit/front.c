@@ -681,14 +681,14 @@ static void take(void) {
     int committedOn = F.commitUntil > F.now && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1);
     // (passed over, it moves nothing: the line's next swap is keyed from the frame the judge pressed it from, never the answer's -- a
     // frame late is a panel its own three has locked)
-    // (save where the decision judged that line lost before its payoff: a set-up three the board does not live to see paid is not begun,
-    // and one made is paid by nothing the line presses before the board is lost -- pressed on, the line only spends the board. The answer
-    // is taken: the owner, no wasted threes and no loss)
-    if (committedOn && lineToCome() && !a.commitVoid) {
+    // (save where the decision judged that line lost before its payoff and no three of it is yet made: a set-up three the board does not
+    // live to see paid is not begun -- the answer is taken. A three made is paid: the owner, zero wasted threes)
+    int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
+    if (committedOn && lineToCome() && !(a.commitVoid && !owesMade)) {
       F.committed++;
       continue;
     }
-    if (committedOn && a.commitVoid) {
+    if (committedOn && a.commitVoid && !owesMade) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (F.commitVoided <= 200) { char l[96]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d", F.now, F.commitLine + 1, F.lineN); flog(l); }
       // (and its threes no longer told paid: the decision found the line's payoff does not come before its board is lost -- each three
