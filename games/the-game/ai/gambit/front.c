@@ -1143,6 +1143,8 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke) 
 #define REFUSE_BLOCK 60      // the frames a refused swap's pair is kept out of the next decisions' first swaps
 static Board *guardBoard, *aloneBoard;
 static int32_t planKeyAt(int32_t f) { Planned *q = planOf(F.now + f + 1); return q ? q->bits : 0; }
+// (the plan's key f frames on where it is a key of the line lid or of a line carrying it on: the keys a line pays its own three with)
+static int32_t planKeyOf(int32_t f, int32_t lid) { Planned *q = planOf(F.now + f + 1); return q && lid > 0 && q->lid > 0 && sameLine(lid, q->lid) ? q->bits : 0; }
 static Arrival guardPendG[MAXARRIVALS], guardPendA[MAXARRIVALS]; static int32_t guardNpG, guardNpA;
 static void guardLand(Board *g, Board *a) { landOn(g, guardPendG, &guardNpG); landOn(a, guardPendA, &guardNpA); }
 #define GUARD_DEFER 24   // (the frames a line's last swap is held, its three beside garbage still falling or landing, for the garbage to rest: pressed then it breaks it)
@@ -1206,14 +1208,15 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   guardNpG = guardNpA = F.narr;
   static int32_t was[MAXROWS * W]; int nwas = 0, big = 0;
   int32_t gc = 0, ac = 0;
-  int32_t lastPlan = -1; for (int32_t f = 0; f < PLAN_LOOK; f++) if (planKeyAt(f)) lastPlan = f;
+  // (only the line's own keys: a later answer's line pays nothing of this one, and is no line the commitment holds to)
+  int32_t lastPlan = -1; for (int32_t f = 0; f < PLAN_LOOK; f++) if (planKeyOf(f, lid)) lastPlan = f;
   int ownLine = lid > 0 && F.haveLineOf && F.lineN > 0 && sameLine(lid, F.lineOfId + 1);
   static Keys lk; int li = 0, lkAt = -1, keyEnd = lastPlan;
   for (int f = 0; f < LINE_LOOK + THREE_SETTLE && guardBoard->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
     run(guardBoard); if (aloneBoard->gameOverClock <= 0) run(aloneBoard);
     guardLand(guardBoard, aloneBoard);
-    int32_t k = f < PLAN_LOOK ? planKeyAt(f) : 0;
+    int32_t k = f < PLAN_LOOK ? planKeyOf(f, lid) : 0;
     // (the plan's keys done and the line's next swap's walk due: keyed on the board as the guard has played it)
     if (ownLine && f > lastPlan && (lkAt < 0 || f >= lkAt + lk.n) && li < F.lineN && li < LINE_SWAPS && f < LINE_LOOK) {
       int32_t mv = F.line[li], judged = F.lineAt[li] > 0 ? F.lineAt[li] - F.now - 1 : 0;
