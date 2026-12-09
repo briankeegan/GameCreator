@@ -154,8 +154,8 @@ static int32_t linkBrokeOf(const Stats *s) { for (int j = 0; j < s->n; j++) if (
 // (THREE_SETTLE at most): g's fall no longer a chain than a's, and no garbage broken that a's left whole -- the garbage on its way landed
 // on each as the game lands it where the caller gives it (land: the press guard). g and a are played on (the caller's copies).
 #define FIRST_LOOK 60
-#define THREE_TIMELINE 240   // (and its payoff within the frames a three's line has, from the root: as THREE_FOLLOW -- a line begun is held to its payoff, front.c COMMIT_AHEAD)
-#define THREE_FOLLOW 240   // (the frames a three's line has to break garbage, chain or combo four or more after it for the three to be played: two thirds of
+#define THREE_TIMELINE 300   // (and its payoff within the frames a three's line has, from the root: as THREE_FOLLOW -- a line begun is held to its payoff, front.c COMMIT_AHEAD)
+#define THREE_FOLLOW 300   // (the frames a three's line has to break garbage, chain or combo four or more after it for the three to be played: inside the count's own wait, front.c FOLLOW_FOR, with the payoff's clear to spare)
 #define PLAN_LOOK 120    // (the frames of the plan's keys after a three the press guard plays out for its payoff, front.c planFollows: a line's first three is
                          // paid where the swap that pays it is pressed within them)
                            // the count's own (front.c FOLLOW_FOR), the rest the payoff's own clear; the line is pressed on to it
