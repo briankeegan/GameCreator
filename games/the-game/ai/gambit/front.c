@@ -871,7 +871,9 @@ static int follow(void) {
   // free -- core/nodes.h pressWalk -- never walked to only once the clear is done, a walk's frames after the panels above have fallen)
   int owes = 0; for (int i = 0; i < F.nw3 && !owes; i++) owes = F.haveLineOf && sameLine(F.w3[i].lid, F.lineOfId + 1);
   int clearing = owes && pairClearing(F.pr, CR(mv), CC(mv));
-  keyWaitAny = (F.lineAt[0] > 0 && due <= F.lineAt[0]) || clearing;
+  // (and keyed a frame or a few behind it -- the swap before ran its keys past the judged frame -- within a reaction: the pair the judge
+  // waited for is free on the same frame, and a line owing its three put down for want of a wait is that three wasted)
+  keyWaitAny = (F.lineAt[0] > 0 && due <= F.lineAt[0] + F.reaction) || clearing;
   int keyed = keysOf(F.pr, hl, hs, F.prPend, F.nprPend, MK_SWAP, CR(mv), CC(mv), &k);
   keyWaitAny = 0;
   if (!keyed) {
