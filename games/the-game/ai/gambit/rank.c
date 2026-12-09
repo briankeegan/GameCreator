@@ -1152,6 +1152,9 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
 // the window holding two breaks' walks, not meeting an earlier entry of the mode's list; c not lost before its own last swap is pressed
 // (a break's time at most), wasting no three, nor, beside the hold, walking the window below its reserve: there the hold collects the
 // moves. Near the loss too: a line half pressed, put down for one lost a few frames later, is its walk and the window thrown away)
+// Whether a line's board outlives the line's own end by a reaction: one lost before the next decision's swap can come down ends on a
+// board already lost (a line with no end -- apDone unknown -- is not asked)
+static int endsAlive(const Judge *c, double dc) { return c->apDone < 0 || dc >= (double)c->apDone + 1 + rankReact; }
 static int carriedKept(const Judge *c, const Judge *n) {
   double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
@@ -1161,8 +1164,10 @@ static int carriedKept(const Judge *c, const Judge *n) {
   int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner;
   // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
+  // (and a line ending short of a break's time is kept only where its board outlives its end by a reaction: one whose board is lost
+  // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && dc >= (c->apDone >= 0 ? imin(rankSave, c->apDone + 1) : rankSave) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
+         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave;
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
@@ -1250,10 +1255,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
       // (THE LINE IN PROGRESS NOT PUT DOWN FOR A FEW FRAMES: within a break's time, the line begun is put down for a fresh one only where
       // its own board is lost later by more than the walk to it costs (WALK_FRAMES an action) and by a third of a break's time -- the
       // board played on's margin (THE BOARD PLAYED ON, PLAYED_MARGIN): closer than that, two boards' losses are one guess, and a plan
-      // changed on it is the window spent twice)
+      // changed on it is the window spent twice) -- the line begun whose board outlives its own end by a reaction (endsAlive)
       const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
       double d = ox > oy ? ox - oy : oy - ox;
-      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3)))
+      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3) &&
+            endsAlive(sooner, ox < oy ? ox : oy)))
         return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
     }
   }
