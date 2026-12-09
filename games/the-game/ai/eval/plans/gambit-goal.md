@@ -10,7 +10,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 511 | 22/28, 0 wasted (4c033a2f, run 14929) | the worst |
+| finish them | 511 | 25/28, 1 wasted (079a05da, run 14948) | |
 | fill | 477 | 25/28, 0 wasted (87e5ffe2, run 14857) | |
 | switching | 503 | 24/28, 0 wasted (4c033a2f, run 14909) | |
 
