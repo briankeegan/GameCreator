@@ -1500,10 +1500,10 @@ static int frontFrame(void) {
     // (a swap cutting short a chain a three of another line began is never let through: that three's own line is no longer the one
     // pressed, and the count pays a three only by its own line's break -- spoilOwn)
     if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
-    // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: one the board is lost without within GUARD_DIE frames,
-    // where the decision kept its line as the save (save 1) or the board lives longer with it pressed (threeSaves). Pressed, it is counted
-    // a save where its line pays nothing after it)
-    if (wasted && threeSaves(t, bits, save)) { wasted = 0; guard = 4; save = 1; }
+    // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: one of a line the decision kept as the board's save (save
+    // 1: decide.c isSave, judged past the guard's look), or one the board is lost without within GUARD_DIE frames and lives longer with
+    // (threeSaves). Pressed, it is counted a save where its line pays nothing after it)
+    if (wasted && (save == 1 || threeSaves(t, bits, save))) { wasted = 0; guard = 4; save = 1; }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
