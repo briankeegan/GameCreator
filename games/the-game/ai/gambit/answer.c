@@ -602,6 +602,14 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       } }
   // (THE CURSOR NOT LEFT IDLE -- the owner: a person moves toward the next move while waiting: a hold names where the best line that is no
   // hold begins, and the frame loop walks the cursor there; a cursor walked changes nothing on the board)
+  // (THE LINE IN PROGRESS KEPT OVER A LATER LOSS, for the log: the line played carried on where a fresh line is lost a break's time later
+  // or lives -- the key that put it first, and the two losses: ck=kKEY:lost/lost)
+  ckKey = 0; ckLost[0] = ckLost[1] = 0;
+  if (P.line && P.line->carried && !P.line->hold && !P.line->o.lives)
+    for (int i = 0; i < n; i++) { const Judge *J = order[i];
+      if (J == P.line || J->hold || J->carried || J->o.dead || !(J->o.lives || diesAt(J) >= diesAt(P.line) + rankSave)) continue;
+      int32_t k = cmpKey; compareJudged(P.line, J); ckKey = cmpKey; cmpKey = k;
+      ckLost[0] = (int32_t)diesAt(P.line); ckLost[1] = J->o.lives ? -1 : (int32_t)diesAt(J); break; }
   A->aim = 0;
   if (d.kind == 0) for (int i = 0; i < n && !A->aim; i++) if (!order[i]->hold && order[i]->k.nseq > 0) A->aim = order[i]->k.seq[0];
   const Judge *top = R.up ? 0 : P.top;
@@ -693,6 +701,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // THE LOG LINE
   const Rule *rule = &theTables.r[R.rule];
   L_s("GAMBITD "); L_i(at); L_s(" @"); L_i(rule->name); L_s(" play="); L_play(P.name);
+  if (ckKey) { L_s(" ck=k"); L_i(ckKey); L_s(":"); L_i(ckLost[0]); L_s("/"); L_i(ckLost[1]); }
   if (noReason) { L_s(" noreason="); L_i(noReason); if (nrKey) { L_s(" nrKey=k"); L_i(nrKey); L_s(":"); L_i(nrLost[0]); L_s("/"); L_i(nrLost[1]); } }
   // (THE GOAL, EVERY DECISION -- the owner: not only why, the intention -- the log's aim=: the line played, for the goal it was begun or chosen
   // for; with none played: raise (the raise pressed or waited for), the line in progress that waits for the board -- its own goal --, the
