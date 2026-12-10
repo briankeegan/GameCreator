@@ -1458,8 +1458,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
   }
-  // 1. THE WINDOW'S FLOOR (the owner: efficiency is key; the window's reserve saves enough to make a break): under garbage, of two that
-  // do not live, a line that leaves the input window under a break's walk (BREAK_WALK) at the next landing goes after one that keeps it -- and of two that both leave it under, the
+  // 1. THE WINDOW'S FLOOR (the owner: efficiency is key): under garbage, of two that do not live, a line that leaves the input window
+  // under half a break's walk (BREAK_WALK) at the next landing goes after one that keeps it -- and of two that both leave it under, the
   // one that leaves FLOOR_STEP actions fewer goes after -- where the other's board stands a break's time, on its own or played on by the
   // policy (decide.c playedLostOf), and it is the hold, or breaks as much garbage and is no clear for nothing: a board left under that
   // floor is one that cannot press the break the next block needs, and the board played on is the one the policy presses breaks on
@@ -1467,7 +1467,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   #define FLOOR_STEP 4
   if (!lx && !ly && decF.under && pressAllowance >= 0 && !ruleNoEnemy && !x->o.lives && !y->o.lives && !x->o.dead && !y->o.dead) {
     int ax = allowAtLanding(x->hold ? 0 : lineWalk(x)), ay = allowAtLanding(y->hold ? 0 : lineWalk(y));
-    int kx = ax >= BREAK_WALK, ky = ay >= BREAK_WALK;
+    int kx = ax >= BREAK_WALK / 2, ky = ay >= BREAK_WALK / 2;
     if (!kx && !ky && (ax - ay >= FLOOR_STEP || ay - ax >= FLOOR_STEP)) { kx = ax > ay; ky = !kx; }
     // (never over a break begun -- the owner: a break begun is finished: the line in progress that breaks garbage has its walk pressed
     // already, and the hold that keeps the window throws that walk away with the garbage still on the board; runs 4697-4699, 240 holds
