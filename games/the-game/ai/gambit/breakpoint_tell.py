@@ -1,6 +1,6 @@
 # A BUILD MADE FOR A BREAKPOINT'S REPLAY -- patched into a build's source by breakpoint.sh, never into a build the games play:
 #   python3 breakpoint_tell.py GAMBIT_DIR
-# THE GAME TOLD: gn_tell(n, seq, opener, openerAt) -- whatever the frame loop had planned or asked dropped, the line the game had in
+# THE GAME TOLD: gn_tell(n, seq, at, opener, openerAt, askAt) -- whatever the frame loop had planned or asked dropped, the line the game had in
 # progress at the takeover (its swaps still to press, row*8+col in the rows of the board as it stands, 0 of them: none) carried by the
 # next decision as the game carried it (decide.c carryInto), and the opener's state (0 played out at openerAt, 1 on with its line in
 # progress, 2 on with none).
@@ -39,6 +39,10 @@ if 'static int carryInto(Carry *C' not in src['dec']:
 put('dec', RANKED, 'static void toldInto(const Read *R);   // (breakpoint_tell.py)\n' + RANKED, 'ranked')
 # (a question asked with no line in progress names none as -2, so -1 is the told line's alone: toldInto)
 put('frt', 'q.lineFrom = F.haveLineOf ? F.lineOfId : -1;', 'q.lineFrom = F.haveLineOf ? F.lineOfId : -2;   // (breakpoint_tell.py)', 'lineFrom')
+# (THE GAME'S NEXT QUESTION: the frame loop asks first for the frame the game's next decision was for, given the time the game's had -- asked
+# for the frame its line in hand next presses, it is answered unjudged and the hold put in the line's place)
+put('frt', 'static void afterFrame(int32_t bits) {', 'static int32_t toldAskAt;   // (breakpoint_tell.py)\nstatic void afterFrame(int32_t bits) {', 'toldAskAt')
+put('frt', '  if (at - now > aheadOf()) return;\n', '  if (toldAskAt > now + 1) at = toldAskAt;   // (breakpoint_tell.py)\n  toldAskAt = 0;\n  if (at - now > aheadOf()) return;\n', 'toldAskAt ask')
 put('dec', CARRIED, '    toldInto(R);\n' + CARRIED, 'carriedCand')
 READ = 'static int readBoard_(Read *R) {\n'
 put('dec', READ, 'static void toldState(void);   // (breakpoint_tell.py)\n' + READ + '  toldState();\n', 'readBoard_')
@@ -86,11 +90,12 @@ static void toldInto(const Read *R) {
 '''
 src['nat'] += '''
 // (breakpoint_tell.py: the game told at a replay's takeover -- the line in progress, the opener's state)
-void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock) {
+void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock, int askAt) {
   dropAll();   // (whatever was planned or asked before: the line carried is the game's)
   // (and no board expected next: the one predicted came from Gambit's own plan while it watched, and the game's last keys -- a walk
   // under way at the takeover -- are not in it; held to it, the first frame after the takeover differs and drops the line told)
   F.haveExpect = 0;
+  toldAskAt = askAt;
   // (and the answers' times the game's frame loop paces its questions by: while Gambit watched, each question was cut by the next frame's,
   // its time a few ms, and the questions after the takeover were asked a few frames ahead, every candidate unjudged -- the game's own took
   // up to a reaction each, the most one counts for: front.c take)

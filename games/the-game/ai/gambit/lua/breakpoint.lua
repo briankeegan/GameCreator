@@ -116,13 +116,16 @@ local function tell(t0, only)
   if not rest then return end
   if only then rest, restAt = {}, {} end
   local ffi = require("ffi")
-  pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock);")
+  pcall(ffi.cdef, "void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock, int askAt);")
   -- (told the instance that plays: GambitNative loads a copy of the library of its own, newBot)
   local lib = botLib
   if not lib or not pcall(function() return lib.gn_tell end) then io.stderr:write("breakpoint: this build cannot be told the game (no gn_tell)\n"); return end
   local arr, arrAt = ffi.new("int32_t[?]", math.max(1, #rest)), ffi.new("int32_t[?]", math.max(1, #rest))
   for i, v in ipairs(rest) do arr[i - 1] = v; arrAt[i - 1] = restAt[i] or 0 end
-  lib.gn_tell(#rest, arr, arrAt, opener, openerAt)
+  -- (and the frame the game's next decision was for: the first question is asked for it, with the time the game's had)
+  local askAt = 0
+  if not only and CASE.log and CASE.log.d then for _, x in ipairs(CASE.log.d) do if x[1] > t0 then askAt = x[1]; break end end end
+  lib.gn_tell(#rest, arr, arrAt, opener, openerAt, askAt)
   if only then return end
   io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps made, %d to press, the opener %s\n", t0, frame, play, made, #rest,
     opener == 0 and ("played out at " .. openerAt) or opener == 1 and "on with its line" or "on"))
