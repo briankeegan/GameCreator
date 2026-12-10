@@ -326,6 +326,8 @@ static int breakSearch(const Read *R, int32_t lineFrom, int32_t linePressed, dou
 enum { JOB_BREAK, JOB_PLAN, JOB_EXT, JOB_WIDE, JOB_SURVIVE };
 static int32_t jobKinds[5], njobKinds;
 static Broke theBrWide; static int32_t wideDone;
+// (and the break search of a doomed decision's own thread, beside the worker's: answer.c A BOARD NOTHING LIVED ON)
+static Broke theBrMain; static int32_t brMainSet, brMainUsed;
 // (where the break search ran, for the log: 0 not run, 1 a worker beside the searches, 2 the decision after a worker had not finished it,
 // 3 the decision with no worker free; and the ms it was given)
 static int32_t brWhere; static double brGiven;
@@ -498,9 +500,13 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // half the searches' time goes first to a survival search of the decision's own, twice the worker's width, on the decision's thread
   // beside the worker's -- the worker's runs at the idle class, on what the game and this thread leave it, and the lines the other searches
   // find on such a board are lost with the hold)
-  svMainSet = 0;
+  svMainSet = 0; brMainSet = 0; brMainUsed = 0;
   if (svDoomed && !R.up && C2.due && leftMs() > 0) {
-    double by = nowMs() + leftMs() / 2, old = clockShareBegin(by);
+    // (and, the break search on a worker, a quarter first to a break search of the decision's own: on such a board the break the worker's
+    // does not reach in its time is found in four times as much -- run 16310 factory 2, nothing but the hold for 150 frames, a break found
+    // again on each of its last six boards in 1000 ms, three of them in 250. Played where the worker's found none)
+    if (beside) { breakRunTo(&R, nowMs() + leftMs() / 4, &theBrMain); brMainSet = 1; }
+    double by = nowMs() + leftMs() / (brMainSet ? 3 : 2), old = clockShareBegin(by);
     svMain = outliveSave(&decQ, HORIZON + REST, REST, by - nowMs(), OUT_DEPTH, 2 * OUT_WIDTH);
     clockShareEnd(old); svMainSet = 1;
   }
@@ -508,6 +514,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   searchAll(&R, &S);
   double tAll = nowMs();
   if (beside) ran = breakEnd(&R, lineFrom, linePressed, &brMs);
+  brMainUsed = brMainSet && !theBr.depth && theBrMain.depth;
+  if (brMainUsed) theBr = theBrMain;
   double tBr = nowMs();
   searchMerge(&R, &S);
   S.searchMs = nowMs() - ts;
@@ -1005,6 +1013,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (ran) { int deep = 0; for (int i = 0; i < theBr.keepOut.n; i++) deep = imax(deep, theBr.keepOut.len[i]); L_s(" brDeep="); L_i(deep); }
   L_s(" bat="); L_i(batTaken); L_s("/"); L_i(batOwn); L_s(":"); L_i(batSearch); L_s("/"); L_i(batBusy); L_s("/"); L_i(batSmall); L_s("/"); L_i(batTight); L_s("/"); L_i(__atomic_exchange_n(&batJobs, 0, __ATOMIC_RELAXED));
   L_s(" brMs="); L_i((int64_t)brMs); L_s(" brAt="); L_i(brWhere); L_s("/"); L_i((int64_t)brGiven);
+  if (brMainSet) { L_s(" brm="); L_i(theBrMain.depth ? 1 : 0); if (brMainUsed) L_s("u"); }
   // (the jobs beside the decision, each one's end in ms from their start -- break, plan, ext, wide, survive; - not run -- and their stop)
   if (brWhere == 1 || brWhere == 2) { L_s(" jobs="); for (int k = 0; k < 5; k++) { if (k) L_s("/"); if (jobEndMs[k] < 0) L_s("-"); else L_i(jobEndMs[k]); } L_s(":"); L_i((int64_t)(brJobBy - brJobT0)); L_s(":"); L_i((int64_t)(C2.due ? (C2.due + brJobBy) / 2 - brJobT0 : 0)); }
   L_s(" plan="); L_i((int64_t)S.planShare); L_s("/"); L_i((int64_t)S.planFirst); L_s("/"); L_i(S.wide); L_s("/"); L_i((int64_t)S.ap.ms); L_s("/d"); L_i(S.planDepth); L_s("/l"); L_i(S.planLong);
