@@ -2084,9 +2084,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (neither lives, lost alike) THE ALLOWANCE'S RESERVE: a line that walks the input allowance below a break's walk (BREAK_WALK) after
     // one that keeps it, two breaks as two of anything else -- the break the next decisions find has to be pressed out of what is left
     // (nor over a combo the finish asks, lost no sooner: set 86 combo_storm 1, 7638, a 6x kept, lost at 300, over a 4 lost at 507)
+    // (and not where both leave the window under a break's walk at the next landing, under garbage, and the one it would put after is
+    // lost half a break's time later: neither keeps the reserve, and the frames the later one buys are the window coming back)
     if (pressAllowance >= 0) {
       int rx = reserveShort(x), ry = reserveShort(y);
-      if (rx != ry && !finishAsks(rx < ry ? y : x, rx < ry ? x : y)) return (cmpKey = __LINE__, (rx - ry));
+      const Judge *k = rx < ry ? x : y, *d = rx < ry ? y : x;
+      int bothOut = decF.under && allowAtLanding(x->hold ? 0 : lineWalk(x)) < BREAK_WALK && allowAtLanding(y->hold ? 0 : lineWalk(y)) < BREAK_WALK;
+      int buys = bothOut && lostOf(d) - lostOf(k) >= rankSave / 2;
+      if (rx != ry && !finishAsks(d, k) && !buys) return (cmpKey = __LINE__, (rx - ry));
     }
     // 4. (neither lives) a break in reach once the next block lands
     if (x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED && x->readyNext != y->readyNext) return (cmpKey = __LINE__, (x->readyNext ? -1 : 1));
