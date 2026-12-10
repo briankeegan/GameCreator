@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 16011's reach losses replayed at 1465, 3000 and 6000: factory 2 from 15792 lost by 3f7eed3e at all three (at 15852 -- not the search's speed: its own break floor), survived by ebfa7ac3 at all three; from 15400 and factory 3 from 5100 and 5289 survived by both. No loss of ebfa7ac3's comes back in a replay from before its deciding frame.
    Switching 25 on base 503 (3f7eed3e, run 16011: 2 wasted threes, 7 saves, 0 divergences; combo_storm 8/8, factory 5 -- 3795, 5348, 15851 --, large_garbage 8/8, endless 4/4), against 27 on ebfa7ac3. Swaps refused at the press 39. 3f7eed3e on all three: finish 27, fill 26, switching 25 -- 78, against 81 on ebfa7ac3; the breaks the floor holds back are factory's. Taken out; Gambit is ebfa7ac3's.
    Fill 26 on base 487 (3f7eed3e, run 15981: 0 wasted threes, 8 saves, 0 divergences; combo_storm 8/8, factory 6 -- 9304, 18841 --, large_garbage 8/8, endless 4/4), against 27 on ebfa7ac3. Swaps refused at the press 73. Both lost to the board, the window at 24 and 41 or more.
    Finish 27 on base 531 (3f7eed3e -- after the opener a break never takes the window under half a break's walk either; run 15955: 2 wasted threes, 2 saves, 0 divergences; combo_storm 8/8, factory 8/8, large_garbage 7 -- 13008 --, endless 4/4), against 27 (9 threes) on ebfa7ac3 and 23 on 27cc5b29. Swaps refused at the press 28. Large_garbage 5 lost to the board, the window at 20 or more, the search cut by the clock in 17 of the last 39 decisions.
