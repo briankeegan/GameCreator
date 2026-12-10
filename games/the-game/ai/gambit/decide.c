@@ -1100,7 +1100,9 @@ static int ranked(const Read *R, const Found *S) {
       static Cand lk; static Judge letJ;
       // (judged to the host's hard stop, as the line in progress is: offered after every other line is judged, it is judged in what the
       // decision has left -- none, mostly: run 16234 fill factory 3, the let-down dropped unjudged decision after decision)
-      if (!clockOut() && letDownCand(&lk)) { offered[PLAY_LEVEL]++;
+      // (and offered whether or not the decision's share is spent: it comes after every line is judged, so a share run out -- most
+      // decisions on a board this hard, run 16234 fill factory 3 -- skipped it, and the one line made for a perched slab went unseen)
+      if (letDownCand(&lk)) { offered[PLAY_LEVEL]++;
         double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
         int ok = judgeCand(R, &lk, &letJ);
         clockDue = pd; clockShare = ps;
