@@ -2692,7 +2692,9 @@ static Played playOf(const Read *R, int n) {
     double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     // (a line lost in its own play is taken where the hold is lost too and no sooner: doing something beats holding to the same loss)
-    #define DOES_OK(J) (!(J)->hold && (J)->k.nseq > 0 && (!(J)->o.dead || (H && !H->o.lives && diesAt(J) >= diesAt(H))) && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))) || ((J)->o.dead && diesAt(J) >= diesAt(H)))) && \
+    // (and never one whose second swap swaps its first straight back (judge.c noops): pressed alone -- the line handed on or not -- its
+    // first swap is half a flip, the board left as no line was judged to leave it)
+    #define DOES_OK(J) (!(J)->hold && (J)->k.nseq > 0 && !((J)->o.j.noops & 2) && (!(J)->o.dead || (H && !H->o.lives && diesAt(J) >= diesAt(H))) && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))) || ((J)->o.dead && diesAt(J) >= diesAt(H)))) && \
                         !soonerThanOffered((J), order, n) && !wastesThree(J) && !cutsShort(J) && !spendsReserve(J) && !undoesLast(J) && !farForNothing(J) && !openingSpends(J))
     for (int i = 0; i < n && !idleFilled; i++) if (DOES_OK(order[i])) { P.line = P.top = order[i]; idleFilled = 1; }
     if (!idleFilled) {
