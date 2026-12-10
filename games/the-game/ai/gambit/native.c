@@ -208,7 +208,7 @@ static void answerOne(FQuestion *q, Board *b, FAnswer *out) {
   out->lineKept = A->lineKept; out->holdLives = A->holdLives; out->brk = A->brk; out->urgent = A->urgent; out->idleMs = A->idleMs;
   out->aim = A->aim;
   out->guardAll = finishAsked();
-  out->empty = A->empty; out->commitVoid = A->commitVoid; out->nalt = A->nalt; for (int i = 0; i < A->nalt; i++) out->alt[i] = A->alt[i];
+  out->empty = A->empty; out->commitVoid = A->commitVoid; out->nalt = A->nalt; out->live = A->nlive > 0; for (int i = 0; i < A->nalt; i++) out->alt[i] = A->alt[i];
   out->ms = clock_ms() - t0; out->closeMs = clockWentOut ? clock_ms() - clockWentOut : 0;
   // the log line, its rule named and its wall time added
   static char line[sizeof logBuf + 128];

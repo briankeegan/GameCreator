@@ -49,6 +49,7 @@ typedef struct {
   int32_t ended;               // what ended the line in progress before it (front.c lineEnds; answer.c)
   int32_t nalt, alt[MAXLINE];  // the move in hand: the best line that lives and is no hold, its swaps (0: none)
   int32_t aim;                 // a hold's: where the best line that is no hold begins (answer.c), the cursor walked there (0: none)
+  int32_t live;                // a line the decision judged lives (answer.c nlive)
   int32_t guardAll;            // finish them's: every swap of the line tested at the press for a wasted three, the board just shown or not
   double ms, idleMs, closeMs;
 } FAnswer;
@@ -135,7 +136,7 @@ static struct {
   int32_t actsAtSwap;   // (the action count at the last swap pressed: moveBegin)
   int32_t lineGuardAll, altGuardAll;   // (the answer's guardAll for the line in hand and the move in hand)
   int32_t lineMode, altMode, lineTap, lineKept;   // the mode each was handed under (answer.c modeAt): a line is never pressed into another mode's game
-  int32_t lastHold, lastBrk, lastUrgent, havePace;
+  int32_t lastHold, lastBrk, lastUrgent, havePace, lastLive;   // lastLive: the last answer judged a line that lives
   int32_t lineWastes;   // the line in hand was played for a three, as the board's save
   int32_t linePlay;     // and the kind of line it is, plus one
   double thinking[FTHINK]; int32_t nthinking;
@@ -728,7 +729,7 @@ static void take(void) {
       at += a.raiseWait;
       F.st.played++;
       for (int i = 0; i < k.n; i++) planSet(at + i, (Planned){ k.ins[i], k.hl[i], k.hs[i], 0, 0, F.pPosted });
-      F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.havePace = 1;
+      F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.havePace = 1; F.lastLive = a.live;
       memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
       lineEnds(END_RAISE); F.lineN = 0; F.haveLineOf = 0;
       continue;
@@ -774,7 +775,7 @@ static void take(void) {
         if (o && o->why == END_ON && o != r) { o->next = r->id; r->acts = r->inh = o->acts; } else r->acts = r->inh = 0; } }
     F.nextAt = at + k.n;
     if (a.kind == 1) { F.lastSwapEnd = F.nextAt; F.haveSwapEnd = 1; }
-    F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.havePace = 1;
+    F.lastHold = a.holdLives; F.lastBrk = a.brk; F.lastUrgent = a.urgent; F.havePace = 1; F.lastLive = a.live;
     memcpy(F.knew, F.pKnew, sizeof(Arrival) * (unsigned long)F.pNknew); F.nknew = F.pNknew;
     F.lineWastes = a.wastes; F.linePlay = a.play >= 0 ? a.play + 1 : 0;
     unseenOf(F.pBoard);
@@ -1630,6 +1631,9 @@ static void afterFrame(int32_t bits) {
   // of 5 breaks missed were not found again in the live search's own 3 to 27 ms); a board lost before then is asked for its last frame
   // alive, below)
   if (F.havePace && !F.lastHold && !F.lastBrk && F.nextAt <= now) lead = imax(lead, imin(aheadOf(), F.reaction + 1));
+  // (AND NOTHING LIVING FOUND EITHER: held meanwhile, the next answer's time costs no move -- asked two reactions ahead, the survival
+  // search given twice the time: on boards where a decision's survival search finds no line that lives, one twice as long finds some)
+  if (F.havePace && !F.lastHold && !F.lastBrk && !F.lastLive && F.nextAt <= now) lead = imax(lead, imin(aheadOf(), 2 * (F.reaction + 1)));
   int32_t at = imax(F.nextAt > now ? F.nextAt : 0, now + lead);
   // (A LONG WAIT IS ASKED ABOUT: keys planned no sooner than ASK_IDLE frames off -- a line in hand waiting for its chain, its walk
   // planned on the frame it was judged to begin -- leave the frames before them idle, and they are asked about as any are: the answer
