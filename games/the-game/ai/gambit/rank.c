@@ -124,13 +124,13 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   if (!oc.dead && oc.j.cut >= 0 && play != PLAY_CARRY && play != PLAY_CARRYWAIT) {
     int adj = 0;
     if (oc.j.cutWhy == 2 && !st) { Outcome o2 = outcome(k->seq, k->nseq, 1); if (!(!o2.dead && o2.j.cut >= 0)) { oc = o2; st = 1; k->settled = 1; adj = 1; } }
-    // (A BREAK WAITED FOR -- the goal: survival first, under garbage the break first: under garbage, a line whose first swap's pair is locked
-    // -- a clear on the board holds it -- is judged again with the board let settle before that swap, as the line in progress waits for its
-    // board (carry_wait), and kept where it is then pressed out and breaks garbage: the answer holds and hands it on, its first swap pressed
-    // once the pair is free (answer.c timed). Run 16234 fill large_garbage 5, 18400: every breaking line cut so, the chain's clear on the
-    // board, the hold played and the board lost)
-    if (!adj && oc.j.cutWhy == 2 && oc.j.cut == 0 && decF.under) {
-      Outcome o4 = outcomeOf(k->seq, k->nseq, st, 0, 1);
+    // (A BREAK WAITED FOR -- the goal: survival first, under garbage the break first: under garbage, a line a swap of which has its pair
+    // locked -- a clear on the board holds it -- is judged again with the board let settle before that swap, as the line in progress waits
+    // for its board (carry_wait), and kept whole where it is then pressed out and breaks garbage: the answer hands it on, the swap pressed
+    // once the pair is free (answer.c timed, front.c follow). Run 16234 fill large_garbage 5, 18400: ten lines cut so, every one that
+    // broke, the chain's clear on the board, the hold played and the board lost)
+    if (!adj && oc.j.cutWhy == 2 && oc.j.cut >= 0 && oc.j.cut < k->nseq && decF.under) {
+      Outcome o4 = outcomeOf(k->seq, k->nseq, st, oc.j.cut, 1);
       if (!o4.late && !(!o4.dead && o4.j.cut >= 0) && o4.j.made.broke > 0) { oc = o4; adj = 3; }
     }
     if (!adj && oc.j.cut >= 1 && oc.j.cut < k->nseq) {
