@@ -165,6 +165,27 @@ local function rebuildSaved()
   for i, s in ipairs(R.stacks) do if s.stackType == 1 then us = us or i end end
   local all = IC.decompressInputString2(R.stacks[us].inputs)
   local upto = REBUILD and #all or UPTO
+  -- (A SWAP UNDER WAY AT THE TAKEOVER: the game's walk begun at it or in the frames just after, its keys a cursor step apart, to a swap
+  -- within SWAP_WAY frames -- the recorded keys are played on through that swap and Gambit takes over after it. Told the line with the
+  -- swap still to press, the frame loop keys it from the first board it sees, two frames after the game pressed it, and the board after
+  -- is one the game never had)
+  if not REBUILD then
+    local dec = {}; for n = 1, 64 do dec[K.base64encode[n]] = n - 1 end
+    local function bits(i) return dec[all:sub(i, i)] or 0 end
+    local SWAP_WAY, STEP = 16, 4
+    local i, last = upto + 1, nil
+    while i <= math.min(#all, upto + SWAP_WAY) do
+      local b = bits(i)
+      if b ~= 0 then
+        if not last and i > upto + STEP then break end
+        if last and i - last > STEP then break end
+        last = i
+        if math.floor(b / 16) % 2 == 1 then io.stderr:write(string.format("breakpoint: a swap under way at %d, pressed at %d: the takeover after it\n", upto, i)); upto = i; break end
+      elseif last and i - last > STEP then break end
+      i = i + 1
+    end
+    UPTO = upto
+  end
   -- (our keys given a frame at a time, as the client gives them: a stack handed them all at once runs ahead of its attacker)
   R.stacks[us].inputs = ""
   viewAt = function() return nil end
@@ -327,7 +348,7 @@ end
 if R.replayVersion then rebuildSaved() else rebuildLive() end
 -- THE BREAKPOINT: from BP_T0 on Gambit plays the stack (GambitNative.lua, libgambit.so in GC_GAMBIT_DIR) to BP_T1 at the game's own
 -- pace, sixty frames a second, the opponent's attacks still coming on their frames
-local T0, T1 = tonumber(os.getenv("BP_T0") or "") or CASE.t0, tonumber(os.getenv("BP_T1") or "") or CASE.t1
+local T0, T1 = UPTO, tonumber(os.getenv("BP_T1") or "") or CASE.t1
 if T0 and T1 and not first and not REBUILD then
   if bot then bot.ownInputs = true
   else newBot(); for _, k in ipairs(pressedBefore) do bot.inputs:press(k[1], k[2]) end end
