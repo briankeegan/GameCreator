@@ -494,6 +494,16 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (!beside) { brWhere = 3; brGiven = leftMs(); }
   int ran = beside ? 0 : breakSearch(&R, lineFrom, linePressed, &brMs);
   if (R.under) onStart(brHave ? &brResume : 0);   // (the search beside the decision, from the frontier this one resumes)
+  // (A BOARD NOTHING LIVED ON: where the last answer held a board that dies and judged no line that lives (the question's doomed, front.c),
+  // half the searches' time goes first to a survival search of the decision's own, twice the worker's width, on the decision's thread --
+  // the worker's runs at the idle class, on what the game and this thread leave it, and the lines the other searches find on such a
+  // board are lost with the hold)
+  svMainSet = 0;
+  if (svDoomed && !R.up && C2.due && leftMs() > 0) {
+    double by = nowMs() + leftMs() / 2, old = clockShareBegin(by);
+    svMain = outliveSave(&decQ, HORIZON + REST, REST, by - nowMs(), OUT_DEPTH, 2 * OUT_WIDTH);
+    clockShareEnd(old); svMainSet = 1;
+  }
   double ts = nowMs();
   searchAll(&R, &S);
   double tAll = nowMs();
