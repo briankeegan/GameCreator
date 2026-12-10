@@ -3048,6 +3048,7 @@ static int routeJudged(const Read *R, int n) {
 // (why the line in progress was not carried on, for the log: 0 carried or none, 1 its anchor panel gone, 2 a step no longer there to
 // press, 3 it no longer breaks and its swaps pressed did not, 4 it no longer makes what it was begun for)
 static int carryDrop;
+static int32_t carryHeldWait;   // (lines in progress the board held at their next pair, kept waiting for it this decision: the log's cwait=)
 static int carryLate;   // (the line in progress dropped only because the clock stopped its judging: answer.c gives no answer then)
 // (and for the log, the line dropped: the steps it had left, and for 2 how the judge ended it -- cut at, the steps it pressed)
 static int32_t carryDropN, carryDropRest[MAXLINE], carryDropDead, carryDropCut, carryDropWhy, carryDropNats;
@@ -3113,7 +3114,7 @@ static void pvCheck(int32_t skip) {
 }
 static int carriedCand(const Read *R, Cand *k, int *wait) {
   Carry *C = &theCarry;
-  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0;
+  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0;
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
@@ -3155,6 +3156,15 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   if (!j.dead && j.cutWhy == 1 && j.cut > 0 && j.cut < nrest) {
     carryShort = nrest - j.cut; nrest = j.cut; jo.nNotBefore = nrest; carryNBn = imin(nrest, 64);
     judge(&decQ, rest, nrest, &jo, &j);
+  }
+  // (A LINE IN PROGRESS WHOSE NEXT PAIR THE BOARD HOLDS -- a fall or a clear of the board's own, past the press's wait (core/nodes.h
+  // PRESS_WAIT) -- waits for the board as a settled line does, judged on the board settled and offered as carry_wait, ranked as any
+  // line: dropped, it is a line begun and abandoned for a few frames -- the goal: a line begun is pressed to its end unless survival
+  // needs another. Run 16310: 203 of 328 lines in progress dropped at a step, cut at their next swap on a board still moving)
+  if (!j.dead && j.nats < nrest && j.nats == 0 && j.cutWhy == 2 && !moving && (hasActivePanels(decQ.b) || decQ.b->swappingCount > 0)) {
+    JudgeOpts jw = jo; jw.waitTo = 1; Judged jl;
+    judge(&decQ, rest, nrest, &jw, &jl);
+    if (!(!jl.dead && jl.nats < nrest)) { j = jl; jo = jw; moving = 1; carryHeldWait++; }
   }
   for (int i = 0; i < j.nats && i < nrest; i++) rest[i] = (CR(rest[i]) + j.risen[i]) * 8 + CC(rest[i]);
   carryJ = j;
