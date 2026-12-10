@@ -1274,8 +1274,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
       // changed on it is the window spent twice) -- the line begun whose board outlives its own end by a reaction (endsAlive)
       const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
       double d = ox > oy ? ox - oy : oy - ox;
-      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3) &&
-            endsAlive(sooner, ox < oy ? ox : oy)))
+      // (and never past NEAR_LOSS breaks' time on both: a line begun whose own board stands that long is put down for no later loss --
+      // past it a later loss is a guess (lostAlike), and the plan changed on it is the window spent twice)
+      int farBoth = (ox < oy ? ox : oy) >= NEAR_LOSS * rankSave;
+      if (!(sooner->carried && !sooner->hold && !later->carried && ((d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3) &&
+            endsAlive(sooner, ox < oy ? ox : oy)) || farBoth)))
         return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
     }
   }
