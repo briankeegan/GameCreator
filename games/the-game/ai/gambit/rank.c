@@ -2058,12 +2058,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // -- on a board short of panels (below the floor) always; on one with panels to spare, not over a line lost a break's time later (run
     // 443, pressure, 47 panels: a break lost at 193 played over a line lost at 335). Short, the panels a break converts are the next
     // break's (run 444: large_garbage 7 to 3 of 8 with the break held to the later loss everywhere)
-    // -- and where the break leaves the input window under a break's walk at the next landing, not over a line lost half a break's time
-    // later: the next break is pressed out of the window, and the frames the other line buys are the window coming back
     int bx = x->apBroke > 0 && lostOf(x) >= rankSave, by = y->apBroke > 0 && lostOf(y) >= rankSave;
-    if (bx != by) { const Judge *b = bx ? x : y, *o = bx ? y : x;
-      double later = pressAllowance >= 0 && decF.under && !b->hold && allowAtLanding(lineWalk(b)) < BREAK_WALK ? rankSave / 2 : rankSave;
-      if (decF.belowFloor || lostOf(o) - lostOf(b) < later) return (cmpKey = __LINE__, (bx ? -1 : 1)); }
+    if (bx != by) { const Judge *b = bx ? x : y, *o = bx ? y : x; if (decF.belowFloor || lostOf(o) - lostOf(b) < rankSave) return (cmpKey = __LINE__, (bx ? -1 : 1)); }
     // 2'. (neither lives, under garbage) THE LINEUP FIRST: of two that break, the one that converts more full rows of the block -- the
     // lineup that keeps a slab breaking, row after row -- unless it is lost a break's time sooner: a row a line leaves is a row a later
     // break must make, and the board dies when the rows on it and coming outrun the rows broken (1d596973)
