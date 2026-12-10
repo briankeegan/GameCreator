@@ -91,6 +91,10 @@ void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int opene
   // (and no board expected next: the one predicted came from Gambit's own plan while it watched, and the game's last keys -- a walk
   // under way at the takeover -- are not in it; held to it, the first frame after the takeover differs and drops the line told)
   F.haveExpect = 0;
+  // (and the answers' times the game's frame loop paces its questions by: while Gambit watched, each question was cut by the next frame's,
+  // its time a few ms, and the questions after the takeover were asked a few frames ahead, every candidate unjudged -- the game's own took
+  // up to a reaction each, the most one counts for: front.c take)
+  F.nthinking = 0; while (F.nthinking < FTHINK) F.thinking[F.nthinking++] = (F.reaction + 1) * F.msPerFrame;
   int tn = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
   for (int i = 0; i < tn; i++) toldSeq[i] = seq[i];
   // (the bottom-row panel the told line is found again by, as the board stands at the takeover: one no swap of it moves)
