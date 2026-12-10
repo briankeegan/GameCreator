@@ -1183,8 +1183,9 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // the mode gives way to survival, and moves collected on a board lost first are no next break's)
   int sooner = dn >= 0 && dc < 1e299 && dc - dn >= rankSave;
   int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner;
-  // (a bigger break puts it down only while the window holds two breaks' walks: short of that, the walk begun is the break the window has)
-  int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
+  // (a bigger break puts it down while the window holds two breaks' walks, and whatever the window where its board is lost no sooner --
+  // the owner: the window is kept to break with, and the break that breaks more and lives as long is the one it is kept for)
+  int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK || dn >= dc);
   // (and a line ending short of a break's time is kept only where its board outlives its end by a reaction: one whose board is lost
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
@@ -1758,9 +1759,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // spends CHEAP_STEP actions fewer comes first, before the panels and the mode: the actions it keeps are the next break's (run 4604,
   // factory 5 of 8, every loss a board with a break on it and 0-7 actions to press it)
   #define CHEAP_STEP 3
+  // (and never over a dearer break that breaks more and is lost no sooner: the window is kept to break with -- the owner)
   if (!lx && decF.under && pressAllowance >= 0 && allowLeftAt(0, 0) < 3 * BREAK_WALK && x->apBroke > 0 && y->apBroke > 0 && !x->o.dead && !y->o.dead) {
     int wx = lineWalk(x), wy = lineWalk(y);
-    if (wx - wy >= CHEAP_STEP || wy - wx >= CHEAP_STEP) return (cmpKey = __LINE__, (wx - wy));
+    const Judge *ch = wx < wy ? x : y, *de = ch == x ? y : x;
+    int moreLater = de->apBroke > ch->apBroke && lostAtOf(de->o.lostAt, de->hold) >= lostAtOf(ch->o.lostAt, ch->hold);
+    if ((wx - wy >= CHEAP_STEP || wy - wx >= CHEAP_STEP) && !moreLater) return (cmpKey = __LINE__, (wx - wy));
   }
   // (neither lives, lost alike or bought with panels, under garbage below the floor) of two breaks, the one that leaves the next break
   // more panels -- before the mode and the walk
