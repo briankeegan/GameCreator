@@ -289,9 +289,9 @@ put('nat', ', s, (long long)(fixedMyWork - qWork0),', ', s, fxOutWhy, (int)(fxOu
 src['hst'] += """
 // (breakpoint_tell.py: GC_GAMBIT_FIXED, the units of work a millisecond each thread's clock runs at in place of the host's; 0 or unset: the host's)
 double hostFixedRate(void) { const char *e = getenv("GC_GAMBIT_FIXED"); return e && *e ? atof(e) : 0; }
-// (and RATE/SHARE: the workers' jobs think at SHARE of that rate -- on a runner they run at the idle class, on what the game, its
+// (and RATE:SHARE: the workers' jobs think at SHARE of that rate -- on a runner they run at the idle class, on what the game, its
 // X server and Gambit's own thread leave of four threads that are two cores' worth; none: the same rate)
-double hostFixedJobShare(void) { const char *e = getenv("GC_GAMBIT_FIXED"), *s = e ? strchr(e, '/') : 0; double v = s ? atof(s + 1) : 1; return v > 0 && v <= 1 ? v : 1; }
+double hostFixedJobShare(void) { const char *e = getenv("GC_GAMBIT_FIXED"), *s = e ? strchr(e, ':') : 0; double v = s ? atof(s + 1) : 1; return v > 0 && v <= 1 ? v : 1; }
 """
 for k, p in paths.items():
     open(p, 'w').write(src[k])
