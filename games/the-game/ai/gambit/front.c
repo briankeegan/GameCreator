@@ -593,11 +593,17 @@ static int calmGap(const Board *next) {
 
 // ---------------------------------------------------------------- questions and answers
 // (THE LINE'S SWAPS PRESSED BY A FRAME: those handed to the keys, less those with a key still planned at the frame or after -- the answer
-// taken then clears the keys from that frame on, so a swap whose keys run past it is never pressed, and the line is carried on from it)
+// taken then clears the keys from that frame on, so a swap whose keys run past it is never pressed, and the line is carried on from it.
+// A swap whose own press is planned before the frame is pressed, whatever waits of its walk are planned after it: the answer clears
+// those waits and not the swap, and a line carried on from that swap presses it again, a swap straight back)
 static int32_t linePressedBy(int32_t at) {
-  int32_t n = F.lineOfPressed; uint32_t open = 0;
+  int32_t n = F.lineOfPressed; uint32_t open = 0, swapped = 0;
   for (int i = 0; i < PLANN; i++)
-    if (F.planAt[i] != NUL && F.planAt[i] >= at && F.plan[i].swap && F.plan[i].lid == F.lineOfId + 1 && F.plan[i].idx >= 1 && F.plan[i].idx < 32) open |= 1u << F.plan[i].idx;
+    if (F.planAt[i] != NUL && F.plan[i].swap && F.plan[i].lid == F.lineOfId + 1 && F.plan[i].idx >= 1 && F.plan[i].idx < 32) {
+      if (F.planAt[i] >= at) open |= 1u << F.plan[i].idx;
+      else if (F.plan[i].bits & IN_SWAP) swapped |= 1u << F.plan[i].idx;
+    }
+  open &= ~swapped;
   while (open) { n -= (int32_t)(open & 1); open >>= 1; }
   return imax(0, n);
 }
