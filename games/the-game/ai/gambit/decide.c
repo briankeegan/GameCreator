@@ -1336,15 +1336,14 @@ static int ranked(const Read *R, const Found *S) {
   // move): in the opener, or after it with the window already under half a break's walk, a line that breaks no garbage and leaves the
   // input window under a break's walk (BREAK_WALK) at the next block's landing (rank.c allowAtLanding) is taken out, the line in progress
   // and the hold kept; unless no line keeping it lives and its board lives or is lost a break's time later than the latest kept one's --
-  // half a break's time where that one is lost within DANGER_BREAKS breaks' time (inDanger), and lost no sooner where it is lost within
-  // a break's time
+  // lost no sooner where that one is lost within DANGER_BREAKS breaks' time (inDanger)
   // -- and after the opener, whatever the window now, never under half a break's walk at the next landing
   if (pressAllowance >= 0 && !ruleNoEnemy) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
     #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
-    double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
+    double margin = inDanger(keepLives, keptLost) ? 0 : rankSave;
     int m = 0;
     for (int i = 0; i < n; i++) { const Judge *J = order[i];
       if (SPENDS(J) && !(!keepLives && !J->o.dead && (J->o.lives || lostOf(J) >= keptLost + margin))) { dropAs(J->k.play, DROP_FLOOR); continue; }
