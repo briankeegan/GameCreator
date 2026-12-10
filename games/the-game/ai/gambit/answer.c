@@ -644,7 +644,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     // (and never a line in progress whose own payoff the decision found does not come before its board is lost (carryUnpaid, rank.c
     // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
     A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : L->keptSave ? 1 : 0; }
-  A->commitVoid = carryUnpaid ? 1 : 0;
+  A->commitVoid = carryUnpaid || carryWasted ? 1 : 0;
   // (THE BOARD'S SAVE OVER THE COMMITMENT (the owner: threes that save are let through): the line in progress -- or, where none was
   // offered, the hold -- lost within DANGER_BREAKS breaks' time, and the decision's own another that lives or is lost a break's time
   // later: the frame loop's commitment to the line in progress ends though its three is made, that three counted a save -- 2)
@@ -778,6 +778,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (P.line && P.line->o.j.nats) { L_s(" pt="); for (int i = 0; i < P.line->o.j.nats; i++) { if (i) L_s("/"); L_i(P.line->o.j.pressT[i]); } }   // (the frame the judge pressed each swap on)
   if (P.line && P.line->apPlayed && P.line->apNats) { L_s(" rz="); for (int i = 0; i < P.line->apNats && i < MAXLINE; i++) { if (i) L_s("/"); L_i(P.line->o.j.risen[i]); } L_s(" cstep="); L_i(P.line->o.j.clearStep); L_s(" tb="); L_i(P.line->o.j.tightBits); L_s(" allow0="); L_i(pressAllowance); }
   if (carryUnpaid) L_s(" cvoid=1");
+  if (carryWasted) L_s(" cwaste=1");
   L_s(" swaps="); L_i(P.line ? P.line->k.nseq : 0);
   if (P.line && P.line->k.nseq > 0) { L_s(" seq="); for (int q = 0; q < P.line->k.nseq; q++) { if (q) L_s(";"); L_mv(P.line->k.seq[q]); } }   // (the line played, every swap: whether the next decision carries it on)
   // (SEVERAL IDEAS AT ONCE: the blocks the line played throws, every attack its own; the ideas the board it leaves holds, where a key
