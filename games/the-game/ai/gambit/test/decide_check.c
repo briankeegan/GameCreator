@@ -41,13 +41,17 @@ EXPORT(gb_replay_enemy) void gb_replay_enemy(int top, int out, int stop) { repla
 // (THE WINDOW'S PRESSES, gb_replay_ages before a replay: the frames ago each key still inside the input window went down, as a native
 // host says them with the question -- that replay's alone)
 EXPORT(gb_replay_ages) void gb_replay_ages(const int32_t *ages, int n) { hostWin = 1; nWinAges = imin(n, WINMAX); for (int i = 0; i < nWinAges; i++) winAges[i] = ages[i]; }
+// (A QUESTION DOOMED, gb_replay_doomed 1 before a replay: asked as the frame loop asks one after an answer that held a board that dies
+// and judged nothing living -- the survival search on the decision's own thread, the worker's not queued: answer.c svMain)
+static int32_t replayDoomed;
+EXPORT(gb_replay_doomed) void gb_replay_doomed(int on) { replayDoomed = on; }
 EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap) {
   if (gb_question_bytes(nbytes, replayLow ? 0 : narr) != 0) return -1;
   if (replayLow && !lowered(hostBoard, replayLow)) return -2;
   if (replayLow) hostQ.narr = 0;
   gb_new_game();
   if (replayLow) gambitHit = garbageSeen = 1;   // (the boards are cut from garbage games: garbage has been on them -- with none ever, endless, no stack is raised)
-  modeRule = mode; svDoomed = 0;   // (a question replayed says nothing of the answer before it)
+  modeRule = mode; svDoomed = replayDoomed;   // (a question replayed says nothing of the answer before it, unless told: gb_replay_doomed)
   curQid = abortId + 1;
   replayWork = work; clockNowOf = work > 0 ? replayNow : 0; clockFrameOut = 0; clockWork = 0;
   int topped = fullTop(hostBoard) >= hostBoard->height;

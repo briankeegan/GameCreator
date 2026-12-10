@@ -22,6 +22,7 @@ int gb_let_counts(int which);
 int gb_four_counts(int which);
 double gb_bits_ms(int cells);
 int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap);
+void gb_replay_doomed(int on);
 void gb_replay_last(int32_t *v);
 void gb_replay_low(int keep);
 void gb_replay_raise(int on);
@@ -531,6 +532,7 @@ int main(int argc, char **argv) {
   FILE *g = fopen(path, golden ? "w" : "r");
   if (!g) { fprintf(stderr, "test: no %s (test DIR golden writes it)\n", path); return 2; }
   static char rec[4096], rec2[4096], want[4096];
+  int doomedN = 0, doomedBad = 0;
   int nq = 0, unsteady = 0, moved = 0, changed = 0, liveDied = 0, sooner = 0, far = 0, over = 0, undoTried = 0, undoKept = 0, lows = 0, lowRaised = 0, riseFirst = 0, raises = 0, raiseHeld = 0, modes[64] = { 0 };
   while (gzgets(z, line, sizeof line)) {
     int mode = atoi(line);
@@ -551,6 +553,8 @@ int main(int argc, char **argv) {
     n = loadLine(b, &narr);
     gb_replay(n, narr, mode, REPLAY_WORK, rec2, sizeof rec2);
     if (strcmp(rec, rec2)) { unsteady++; if (unsteady <= 3) printf("  unsteady %d: %s\n               %s\n", nq, rec, rec2); }
+    // (every fourth asked again as doomed: the decision's own survival search, the workers' jobs beside it)
+    if (nq % 4 == 0) { n = loadLine(b, &narr); gb_replay_doomed(1); int r = gb_replay(n, narr, mode, REPLAY_WORK, rec2, sizeof rec2); gb_replay_doomed(0); if (r < 0) doomedBad++; else doomedN++; }
     if (golden) fprintf(g, "%s\n", rec);
     else if (fgets(want, sizeof want, g)) {
       want[strcspn(want, "\n")] = 0;
@@ -647,6 +651,8 @@ int main(int argc, char **argv) {
     fail |= missing || nr < 2; }
   // (with workers, a break they find reaches the decision whenever it is found: an answer the same twice is asked only of one thread)
   int workers = getenv("GC_GAMBIT_WORKERS") && atoi(getenv("GC_GAMBIT_WORKERS")) > 0;
+  printf("%s: questions doomed -- %d answered, %d not (answer.c svMain: the survival search on the decision's thread, the worker's not queued)\n", doomedBad || !doomedN ? "FAIL" : "ok", doomedN, doomedBad);
+  fail |= doomedBad || !doomedN;
   printf("%s: decisions replayed -- %d questions, %d answered differently on a second asking%s\n", unsteady && !workers ? "FAIL" : "ok", nq, unsteady,
          workers ? " (workers: not held)" : "");
   { int nm = 0; for (int i = 0; i < 64; i++) nm += modes[i] > 0;

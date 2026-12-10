@@ -166,6 +166,7 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   // (the board's own: the chain and the biggest combo its clears under way make settled -- a three is paid by the line's own, judge.c)
   int32_t baseCombo = 0, baseChain = 0;
   { int sb = settleOf(x, root); Stats bs; if (liveNode(x, sb) && statsOf(x, sb, &bs) && bs.cleared > 0) { baseChain = chainOfStats(&bs); baseCombo = biggestOf(&bs); } }
+  // (the beam is static, one for the process: one survival search at a time, never on two threads at once -- answer.c breakBegin)
   static OItem level[PLAN_POOL], kids[PLAN_KIDS];
   static int32_t idx[PLAN_KIDS], tmpI[PLAN_KIDS], kh[PLAN_KIDS], kr[PLAN_KIDS], kg[PLAN_KIDS], kl[PLAN_KIDS], ka[PLAN_KIDS], kp[PLAN_KIDS], ms1[MAXROWS * W];
   int nlev = 1;
