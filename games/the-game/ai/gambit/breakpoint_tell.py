@@ -155,13 +155,13 @@ put('nat', '  __atomic_store_n(&gameBurst, worst, __ATOMIC_SEQ_CST);', '  __atom
 # (readyStop) about then; on work, waited for where it is handed out, with no deadline it would be searched whole)
 put('dec', '  readyJobWork = clockWork; readyJobEnd = 0;', '  readyJobWork = clockWork; readyJobEnd = 0;\n  { int fixedOnD(void); if (fixedOnD()) readyJobEnd = clockDue; }   // (breakpoint_tell.py)', 'readyJobEnd')
 src['nat'] += '\nint fixedOnD(void) { return fixedOn(); }   // (breakpoint_tell.py: decide.c asks)\n'
-put('nat', 'double clock_ms(void) { return hostNowMs(); }', """double hostFixedRate(void);
+put('nat', 'double clock_ms(void) { return hostNowMs(); }', """double hostFixedRate(void), hostFixedJobShare(void);
 // (breakpoint_tell.py: the clock on work -- each thread's own: the game's, its frame's start and its work since; Gambit's, its decision's
 // start and its work since (and the jobs it waited on); a job's, when it was handed out and its work since; a slice of the search between
 // decisions, its frame's start and its work since. Gambit's thread, deciding, waits where it reaches the next frame's start while the game
 // plays that frame)
 #define FIXED_FRAME (1000.0 / 60)
-static double fixedRate = -1, fixedFrameMs, fixedNextMs, fixedStart, fixedBusyUntil, fixedPostedMs, fixedHand;
+static double fixedJobShare = -1, fixedRate = -1, fixedFrameMs, fixedNextMs, fixedStart, fixedBusyUntil, fixedPostedMs, fixedHand;
 static int64_t fixedFrameWork0, fixedJobsEndUs; static int32_t fixedDeciding, fixedTurn, fixedGo, fixedStop0, fixedJobsOn, gambitDoing;
 static LOCAL int32_t fixedRole, fixedTook, fixedSRole; static LOCAL double fixedBase, fixedCatch, fixedSBase; static LOCAL int64_t fixedWork0, fixedSWork0;
 enum { FX_OTHER, FX_GAMBIT, FX_JOB, FX_SLICE, FX_GAME };
@@ -171,7 +171,8 @@ static int fixedOn(void) { if (fixedRate < 0) fixedRate = hostFixedRate(); retur
 static double fixedNow(void) {
   switch (fixedRole) {
     case FX_GAMBIT: return fixedStart + fixedCatch + (double)(fixedMyWork - fixedWork0) / fixedRate;
-    case FX_JOB: case FX_SLICE: return fixedBase + (double)(fixedMyWork - fixedWork0) / fixedRate;
+    case FX_JOB: if (fixedJobShare < 0) fixedJobShare = hostFixedJobShare(); return fixedBase + (double)(fixedMyWork - fixedWork0) / (fixedRate * fixedJobShare);
+    case FX_SLICE: return fixedBase + (double)(fixedMyWork - fixedWork0) / fixedRate;
     case FX_GAME: return fixedFrameMs + (double)(fixedMyWork - fixedFrameWork0) / fixedRate;
     default: return fixedFrameMs;
   }
@@ -288,6 +289,9 @@ put('nat', ', s, (long long)(fixedMyWork - qWork0),', ', s, fxOutWhy, (int)(fxOu
 src['hst'] += """
 // (breakpoint_tell.py: GC_GAMBIT_FIXED, the units of work a millisecond each thread's clock runs at in place of the host's; 0 or unset: the host's)
 double hostFixedRate(void) { const char *e = getenv("GC_GAMBIT_FIXED"); return e && *e ? atof(e) : 0; }
+// (and RATE/SHARE: the workers' jobs think at SHARE of that rate -- on a runner they run at the idle class, on what the game, its
+// X server and Gambit's own thread leave of four threads that are two cores' worth; none: the same rate)
+double hostFixedJobShare(void) { const char *e = getenv("GC_GAMBIT_FIXED"), *s = e ? strchr(e, '/') : 0; double v = s ? atof(s + 1) : 1; return v > 0 && v <= 1 ? v : 1; }
 """
 for k, p in paths.items():
     open(p, 'w').write(src[k])
