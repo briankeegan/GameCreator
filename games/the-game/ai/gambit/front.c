@@ -156,6 +156,7 @@ static struct {
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
   struct { int32_t lid, until, open, save; char log[200]; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR; save: one the board needed not to die)
   int32_t commitLine, commitUntil, committed, commitVoided, commitLet;
+  int32_t voidSaveLid, voidSaveUntil;   // (a line whose commitment the board's save ended, its three made: that three, matched after, a save)
   int32_t soonerLast;   // (the last frame asked sooner for a board lost: each frame asked so once)   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
   int32_t noKeyTries;   // (frames a line owing its three has waited for its next swap to be pressable: NOKEY_TRIES)
   int32_t noKeyClear;   // (frames of them its next swap's panels were in a clear: CLEAR_WAIT)
@@ -694,6 +695,8 @@ static void take(void) {
     if (committedOn && voids) {
       F.commitVoided++; F.commitUntil = 0; committedOn = 0;
       if (owesMade) for (int i = 0; i < F.nw3; i++) if (sameLine(F.w3[i].lid, F.commitLine + 1)) F.w3[i].save = 1;
+      // (and its three pressed but not yet matched -- the clear is seen frames after the swap: a save when it is)
+      if (owesMade && a.commitVoid == 2) { F.voidSaveLid = F.commitLine + 1; F.voidSaveUntil = F.now + CLEAR_WAIT; }
       if (F.commitVoided <= 200) { char l[112]; snprintf(l, sizeof l, "GAMBITCV %d line=%d lineN=%d need=%d made=%d", F.now, F.commitLine + 1, F.lineN, a.commitVoid, owesMade); flog(l); }
       // (and its threes no longer told paid: the decision found the line's payoff does not come before its board is lost -- each three
       // of it still to press is the guard's to test itself, planFollows, never passed on the word of the answer that began it)
@@ -945,6 +948,7 @@ static int owedMade(int32_t now) {
   return made;
 }
 static void threeOpen(int32_t lid, int32_t now, int32_t save) {
+  if (!save && F.voidSaveLid && now <= F.voidSaveUntil && sameLine(lid, F.voidSaveLid)) save = 1;
   if (F.nw3 == 16) { if (F.w3[0].save) F.st.saved++; else F.st.wasted++; memmove(F.w3, F.w3 + 1, sizeof F.w3[0] * 15); F.nw3--; }
   F.w3[F.nw3].lid = lid; F.w3[F.nw3].until = now + FOLLOW_FOR; F.w3[F.nw3].open = 1; F.w3[F.nw3].save = !!save; F.w3[F.nw3].log[0] = 0; F.nw3++;
 }
