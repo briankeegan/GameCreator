@@ -30,7 +30,6 @@ typedef struct {
   int32_t nages, ages[512], window;          // the input window at the question's frame: how long before it each action inside went down
   int32_t noRaise;                           // a raise not offered: the countdown's, asked before any garbage is shown (frontCountdown)
   int32_t threeOwed;                         // the line in progress made a three it has not yet followed through (FOLLOW_FOR): decide.c carryOwed
-  int32_t doomed;                            // the last answer held a board that dies and judged no line that lives: answer.c svDoomed
   int32_t threeOpen;                         // a three a swap of ours made is on the board unsettled: the chain it begins is ours (judge.c chainOurs)
   int32_t nmoved, moved[MOVED_MAX];          // the panels swaps of ours moved that the count still holds them to (rank.c movedIds)
   double ms, posted;
@@ -624,7 +623,6 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   q.moveOff = moveOffBy(at);
   q.noRaise = F.askNoRaise;
   q.threeOwed = 0;
-  q.doomed = F.havePace && !F.lastHold && !F.lastLive;
   q.threeOpen = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) q.threeOpen = 1;
   q.nmoved = 0; for (int i = 0; i < F.nmoves; i++) for (int j = 0; j < F.moves[i].n && q.nmoved < MOVED_MAX; j++) if (F.moves[i].moved[j]) q.moved[q.nmoved++] = F.moves[i].ids[j];
   for (int i = 0; F.haveLineOf && i < F.nw3; i++) if (F.now < F.w3[i].until && sameLine(F.w3[i].lid, F.lineOfId + 1)) q.threeOwed = 1;

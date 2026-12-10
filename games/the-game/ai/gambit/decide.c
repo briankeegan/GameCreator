@@ -462,7 +462,6 @@ static Judge theJudged[MAXCANDS + 4 + NINTENT + NROUTE], *order[MAXCANDS + 6 + N
 static int32_t orderN;   // (the lines in the order the move was picked from: decide's n)
 static int32_t phaseMs[3];
 static Outlived svJob; static int32_t svJobDone;   // (the survival search already searched on a worker: answer.c breakJob)
-static Outlived svMain; static int32_t svMainSet, svDoomed;   // (and searched on the decision's own thread where the question says the last answer found nothing living: answer.c)
 static int carriedCand(const Read *R, Cand *k, int *wait);
 static int carryAsAny;   // (the line in progress begun for a break its rest no longer makes: offered as any line, not carried -- carryNone 38)
 static void pvKeep(const Judge *k, int first, int32_t qid); static int32_t pvSet, pvId, pvNew, pvKind, pvV[5];   // (pvKind: 0 not asked, 1 same, 2 not played, 3 the line ends past this frame, 4 lost, 5 clock, 6 rows, 9 a cell -- pvV its row, column, field, foreseen, real -- 10 a head field -- its index in pa.c HEAD from 1, foreseen, real -- 11 the rise timer, thousandths)
@@ -1107,8 +1106,6 @@ static int ranked(const Read *R, const Found *S) {
   if (!(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
     surviveAsked = 1;
     Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, OUT_WIDTH);
-    // (and the decision's own, where it searched one: the one that lives, else the one lost later)
-    if (svMainSet && svMain.set && svMain.nseq && (!sv.set || !sv.nseq || (svMain.lostAt == FOREVER ? sv.lostAt != FOREVER : sv.lostAt != FOREVER && svMain.lostAt > sv.lostAt))) sv = svMain;
     offered[PLAY_SURVIVE] = sv.set && sv.nseq ? 1 : 0;
     Cand sk;
     // (judged to the host's hard stop, as the line in progress is: it comes after every line proposed, and dying is not an option)
