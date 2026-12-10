@@ -1357,10 +1357,11 @@ static int ranked(const Read *R, const Found *S) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
     // (a line that breaks garbage passes: the reserve is kept to break with -- a break is pressed when it is there, or once everything has
     // landed, never held back to keep the window)
-    // (and the garbage let down off its perch with no break offered (propose.c letDownCand) passes: the break the reserve is kept for
-    // cannot be made while the garbage rests on the supports alone -- run 16234 fill factory 3, the slab on one column for 450 frames,
-    // the let-down offered and cut here each time, nothing broken, the board lost)
-    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && !((J)->k.letDown && !breakOffered) && allowAtLanding(lineWalk(J)) < reserve)
+    // (and under garbage with no break offered, a line digging for one passes -- a toward, a ready, the garbage let down off its perch
+    // (propose.c letDownCand) among them (rank.c digsForBreak): the break the reserve is kept for is not on the board, and the line that
+    // digs for it is what the reserve is for -- run 16234 fill factory 3, the slab on one column for 450 frames, the let-down cut here
+    // each time, nothing broken, the board lost)
+    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
