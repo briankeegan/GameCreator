@@ -772,10 +772,10 @@ static int overspends(const Judge *J) {
   // the cells it converts is held to the material floor as any line is; one that pays its panels back is never held to it)
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
   // (FILL'S OWN LINE -- the owner: fill always extends and lines up chains: the chains are what fill's panels are for, as the eights are
-  // finish them's -- held to a break's walk kept for the next landing alone, no margin over it and no floor of panels; the order's
-  // survival keys rank it as any line. Only where it breaks some: with garbage on the board or on its way, a chain that breaks none spends
-  // the panels and the window every break is made of)
-  if (fillChainLine(J) && J->apBroke > 0) return pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK;
+  // finish them's -- where it breaks some, no floor of panels and no window kept over it: the window is kept to break with; the order's
+  // survival keys rank it as any line. With garbage on the board or on its way, a chain that breaks none spends the panels and the window
+  // every break is made of)
+  if (fillChainLine(J) && J->apBroke > 0) return 0;
   // (the floor holds a line that lives too: it lives through the garbage told, and the storm tells more -- the rule's floor is for the
   // breaks of what is not told yet)
   // (only beside a hold that lives as well: a life is never given up for the floor)
@@ -1355,17 +1355,12 @@ static int ranked(const Read *R, const Found *S) {
   // -- and after the opener, whatever the window now, never under half a break's walk at the next landing
   if (pressAllowance >= 0 && !ruleNoEnemy) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
-    // (a line that breaks garbage and lives is the board's defence and passes; one whose board is lost all the same is held to the reserve
-    // as any line: the window it spends is the next break's)
+    // (a line that breaks garbage passes: the reserve is kept to break with -- a break is pressed when it is there, or once everything has
+    // landed, never held back to keep the window)
     // (and the garbage let down off its perch with no break offered (propose.c letDownCand) passes: the break the reserve is kept for
     // cannot be made while the garbage rests on the supports alone -- run 16234 fill factory 3, the slab on one column for 450 frames,
     // the let-down offered and cut here each time, nothing broken, the board lost)
-    // (nor a break on a board in danger -- the hold lost within DANGER_BREAKS breaks' time: the reserve is kept for the next break, and
-    // the board that does not break now sees none -- the goal: survival first, under garbage the break first. Run 16234 fill factory 3
-    // from 13440 at 1550: a break found every decision from 13681 to 13829 and cut here each time, the board topped and lost at 13845)
-    const Judge *RH = 0; for (int i = 0; i < n && !RH; i++) if (order[i]->hold) RH = order[i];
-    int holdDanger = RH && !RH->o.dead && !RH->o.lives && diesAt(RH) < DANGER_BREAKS * rankSave;
-    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0 && ((J)->o.lives || holdDanger)) && !((J)->k.letDown && !breakOffered) && allowAtLanding(lineWalk(J)) < reserve)
+    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && !((J)->k.letDown && !breakOffered) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
