@@ -648,10 +648,13 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (THE BOARD'S SAVE OVER THE COMMITMENT (the owner: threes that save are let through): the line in progress -- or, where none was
   // offered, the hold -- lost within DANGER_BREAKS breaks' time, and the decision's own another that lives or is lost a break's time
   // later: the frame loop's commitment to the line in progress ends though its three is made, that three counted a save -- 2)
+  // (one whose board is lost before it is pressed out ends it only for a line that outlives it: a save lost when it is, saves nothing,
+  // and the keys the frame loop has made for its next swap are put down for it)
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     const Judge *T = R.up ? 0 : P.top, *base = carriedJ && !carriedJ->hold ? carriedJ : (T && T->hold ? 0 : H);
     if (T && base && T != base && !T->carried && !T->o.dead &&
-        (base->o.dead || (!base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
+        ((base->o.dead && (T->o.lives || diesAt(T) > (base->o.lostAt == NOT_ASKED ? 0 : diesAt(base)))) ||
+         (!base->o.dead && !base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
       A->commitVoid = 2; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
