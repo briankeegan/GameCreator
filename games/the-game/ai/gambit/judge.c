@@ -644,7 +644,11 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     int last = k == nseq, mr = last ? 0 : CR(seq[k]), mc = last ? 0 : CC(seq[k]);
     if (k == nseq - 1) j->preLast = n;
     if (last && o->settled) break;   // (each step settled already)
-    if (o->waitTo > 0 && k == o->waitAt) {
+    // (THE WAIT ONLY WHERE NO JUDGED FRAME IS TO COME: a step of a line in progress whose walk was judged to begin at a frame still ahead
+    // (notBefore, below) is run to that frame; a settle in front of it would press it a reaction late, its frame already counting the
+    // settle -- and a line one swap from saving the board lost on that reaction)
+    int32_t judgedAt = !last && o->notBefore && k < o->nNotBefore && o->notBefore[k] > 0 ? o->notBefore[k] - q->b->clock : 0;
+    if (o->waitTo > 0 && k == o->waitAt && !(judgedAt > NODE(x, n)->t)) {
       int w = step(x, n, MK_LONG, 0, 0, imax(1, o->waitTo - NODE(x, n)->t));
       if (w == STEP_NULL && clockOut()) { j->late = 1; break; }
       if (!liveNode(x, w)) { j->dead = 1; j->deadAt = w == STEP_DEAD ? deadAt : NODE(x, n)->t; break; }
