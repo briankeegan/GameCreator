@@ -147,8 +147,8 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   if (oc.late) {
     if (oc.j.aliveTo <= 0) { dropAs(play, DROP_UNJUDGED); return 0; }
     oc.late = 0; oc.dead = 1; oc.lives = 0; oc.lostAt = oc.j.aliveTo; oc.ready = NOT_ASKED;
-    // (its threes followed through on the frames the judge pressed its swaps on -- where the search's word gives none, the frame loop presses
-    // each swap as soon as it can, never on those frames, and the payoff the judge saw is not the line it plays: none of them paid)
+    // (its threes followed through on the frames the judge pressed its swaps on -- where the search's word gives none, the swaps past the
+    // judge's cut have no frames and the payoff the judge saw is not the line it plays: none of them paid)
     if (k->xNats <= 0) oc.j.threesThrough = 0;
   }
   const Judged *j = oc.dead ? 0 : &oc.j;
@@ -240,7 +240,10 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   J->settled = st; J->aim = aim; J->o = oc; J->back = k->nseq > 0 && swappedBack(CR(k->seq[0]), CC(k->seq[0]));
   J->apDone = j ? j->done : k->xDone; J->apFire = fire;
   if (j) { J->apNats = j->nats; for (int i = 0; i < j->nats; i++) J->apAts[i] = j->ats[i]; }
-  else { J->apNats = k->xNats; for (int i = 0; i < k->xNats; i++) J->apAts[i] = k->xAts[i]; }
+  else if (k->xNats > 0) { J->apNats = k->xNats; for (int i = 0; i < k->xNats; i++) J->apAts[i] = k->xAts[i]; }
+  // (a line judged lost on its way, or cut by the clock, the search's word giving no frames: the frames the judge pressed its swaps from,
+  // as far as it pressed them -- pressed sooner, each is pressed on a board nobody judged, a three made there unseen)
+  else { J->apNats = oc.j.nats; for (int i = 0; i < oc.j.nats && i < MAXLINE; i++) J->apAts[i] = oc.j.ats[i]; }
   J->apChain = m.chain; J->apChainAll = j ? j->chainAll : 0; J->apCombo = m.combo; J->apBroke = m.broke; J->apPlayed = !!j;
   J->apWhole = j ? j->whole.chain : 0;
   breakSeen(J);
