@@ -643,7 +643,14 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
                (L->carried && carryOwed && paysInTime(L) && L->o.j.done >= 0 && L->o.j.done <= 300));
     // (and never a line in progress whose own payoff the decision found does not come before its board is lost (carryUnpaid, rank.c
     // paysInTime): the chain it ends in may be the board's own, and the guard, told it is paid, would press its three for nothing)
-    A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : L->keptSave ? 1 : 0; }
+    // (A CLEAR THE BOARD NEEDS: the hold lost within DANGER_BREAKS breaks' time and the line, which clears, a reaction later or alive --
+    // its three is the board's save whatever chain or break the judge sees it a link of: one that does not come, the three unpaid, is a
+    // save, never a three for nothing. The waste test passes a three it sees linked, so a line that is itself the best that wastes
+    // nothing is never asked whether it saves)
+    const Judge *Hd = 0; for (int i = 0; i < n && !Hd; i++) if (order[i]->hold) Hd = order[i];
+    int needed = L && !L->hold && !L->o.dead && (L->apCombo > 0 || L->apChain > 0) && Hd && !Hd->o.lives && diesAt(Hd) < DANGER_BREAKS * rankSave &&
+                 (L->o.lives || diesAt(L) >= diesAt(Hd) + rankReact);
+    A->wastes = !L || R.up ? 0 : paid && !(L->carried && carryUnpaid) ? 2 : L->keptSave || needed ? 1 : 0; }
   A->commitVoid = carryUnpaid || carryWasted ? 1 : 0;
   // (THE BOARD'S SAVE OVER THE COMMITMENT (the owner: threes that save are let through): the line in progress -- or, where none was
   // offered, the hold -- lost within DANGER_BREAKS breaks' time, and the decision's own another that lives or is lost a break's time

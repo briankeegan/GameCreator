@@ -1595,7 +1595,8 @@ static int frontFrame(void) {
     moveBegin(sb, save == 1, guard, play, lid, idx);   // (save: the survival search's three, for the count -- it waits for its line as any)
     if (sb->curCol >= 1 && sb->curCol + 1 <= W && sb->curRow >= 0 && sb->curRow < sb->nrows) {
       int32_t a = sb->p[sb->curRow][sb->curCol].f[ID], z = sb->p[sb->curRow][sb->curCol + 1].f[ID];
-      // (A SWAP STRAIGHT BACK: the pair the swap before it swapped, at its cell, frames after -- the board as it was, the swaps spent)
+      // (A SWAP STRAIGHT BACK: the pair the swap before it swapped, at its cell, frames after -- one the judge lets through where its line
+      // clears or breaks on the board then (rules.c swapBack); any other puts the board back as it was, the swaps spent)
       if (a != NUL && z != NUL && sb->curRow == F.swapRow && sb->curCol == F.swapCol && now - F.swapFrame <= SWAP_BACK && a == F.swapB && z == F.swapA) {
         F.st.swapBack++;
         if (F.loggedBack < 40) { char l[96]; snprintf(l, sizeof l, "GAMBITSB %d %d,%d after=%d line=%d idx=%d", now, sb->curRow, sb->curCol, now - F.swapFrame, lid, idx); flog(l); F.loggedBack++; }
