@@ -37,7 +37,6 @@ static int32_t carryWasted;
 // lives and its board lives, or is lost later than the latest kept one's -- by a break's time, or where that board is in danger, lost
 // within DANGER_BREAKS breaks' time, by a reaction -- the board's save; never one whose three cuts the board's own chain short or sets
 // up the rise's three, which the press guard refuses whatever the board's life)
-#define DANGER_BREAKS 2
 static int inDanger(int keepLives, double keptLost) { return !keepLives && keptLost >= 0 && keptLost < DANGER_BREAKS * rankSave; }
 static int isSave(const Judge *J, int keepLives, double keptLost) {
   if (J->hold || J->o.dead || keepLives || cutsShort(J) || J->o.j.riseMade) return 0;

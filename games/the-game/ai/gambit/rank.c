@@ -300,6 +300,7 @@ static int digWaits(const Judge *k, const Judge *H, int32_t react) {
 // it waits for -- that break is a candidate of its own)
 static int32_t rankReact;   // (frames to the next decision: a reaction and a frame, set by the decision -- decide.c ranked)
 static int32_t rankSave;    // (and the frames one break takes after it: a full-width slab's row popped -- flash, face, a pop a cell)
+#define DANGER_BREAKS 2   // (a board lost within this many breaks' time is in danger: survival before the line in progress and the reserve)
 static double lostAtOf(int32_t t, int hold) { return t == FOREVER ? 1e300 : t == NOT_ASKED ? (hold ? -1 : 1e299) : t; }
 // (THE WALK COUNTED IN THE LOSS: a line's loss less WALK_FRAMES for each action the cursor walks for it -- an action spent comes back a
 // window later, as the survival search counts it (search/outlive.c OUT_ACT) -- so a line across the board is the later loss only where
@@ -1187,8 +1188,13 @@ static int carriedKept(const Judge *c, const Judge *n) {
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK);
   // (and a line ending short of a break's time is kept only where its board outlives its end by a reaction: one whose board is lost
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
+  // (and n not lost later than it by half a break's time, each read played on (diesAt: its next moves, where they count) -- by a reaction
+  // where c's own board is lost within DANGER_BREAKS breaks' time: the goal, a line begun is pressed to its end unless survival needs
+  // another, and a board in danger needs the line that outlives it. Run 16346 fill combo_storm 5, 12024-12270: a line breaking 4 kept
+  // over lines lost 42 to 120 frames later -- 162 played on -- decision after decision, the board lost on the frame it was judged lost at)
+  double dcx = diesAt(c), dnx = n->o.lives ? 1e300 : diesAt(n), keep = dc < DANGER_BREAKS * rankSave ? rankReact : rankSave / 2;
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
+         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dnx - dcx < keep;
 }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
