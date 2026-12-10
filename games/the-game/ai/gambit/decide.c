@@ -1360,7 +1360,12 @@ static int ranked(const Read *R, const Found *S) {
     // (and the garbage let down off its perch with no break offered (propose.c letDownCand) passes: the break the reserve is kept for
     // cannot be made while the garbage rests on the supports alone -- run 16234 fill factory 3, the slab on one column for 450 frames,
     // the let-down offered and cut here each time, nothing broken, the board lost)
-    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0 && (J)->o.lives) && !((J)->k.letDown && !breakOffered) && allowAtLanding(lineWalk(J)) < reserve)
+    // (nor a break on a board in danger -- the hold lost within DANGER_BREAKS breaks' time: the reserve is kept for the next break, and
+    // the board that does not break now sees none -- the goal: survival first, under garbage the break first. Run 16234 fill factory 3
+    // from 13440 at 1550: a break found every decision from 13681 to 13829 and cut here each time, the board topped and lost at 13845)
+    const Judge *RH = 0; for (int i = 0; i < n && !RH; i++) if (order[i]->hold) RH = order[i];
+    int holdDanger = RH && !RH->o.dead && !RH->o.lives && diesAt(RH) < DANGER_BREAKS * rankSave;
+    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0 && ((J)->o.lives || holdDanger)) && !((J)->k.letDown && !breakOffered) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
