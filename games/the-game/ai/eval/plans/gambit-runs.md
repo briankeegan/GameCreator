@@ -4,6 +4,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Switching 26 on base 503 (0adc95b5, run 16043: 0 wasted threes, 13 saves, 0 divergences; combo_storm 7 -- 733 --, factory 7 -- 9941 --, large_garbage 8/8, endless 4/4), against 27 on ebfa7ac3 (0adc95b5 plays as ebfa7ac3 does: only the count changed). Swaps refused at the press 43. Combo_storm 5 lost in the opener to the board at 733; factory 3 to the window.
    Fill 27 on base 487 (0adc95b5 -- a three pressed before the board's save ends its line's commitment counted a save when matched; run 16029: 0 wasted threes, 13 saves, 0 divergences; combo_storm 8/8, factory 7 -- 11363 --, large_garbage 8/8, endless 4/4), against 27 and 3 wasted on ebfa7ac3. Swaps refused at the press 55. Factory 2 lost to the window.
    Run 15905's three wasted threes (fill combo_storm 1 at 17220, factory 1 at 8731, large_garbage 1 at 19721): each let through for its own line's payoff (guard 2), the commitment to that line ended for the board's save 3 to 9 frames later (GAMBITCV need=2 made=1) -- before the three's clear was matched and its count opened, so the save it was ended for was never marked on it.
    Run 16011's reach losses replayed at 1465, 3000 and 6000: factory 2 from 15792 lost by 3f7eed3e at all three (at 15852 -- not the search's speed: its own break floor), survived by ebfa7ac3 at all three; from 15400 and factory 3 from 5100 and 5289 survived by both. No loss of ebfa7ac3's comes back in a replay from before its deciding frame.
