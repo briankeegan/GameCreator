@@ -609,11 +609,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     for (int i = 0; i < n; i++) { const Judge *J = order[i];
       if (J == P.line || J->hold || J->carried || J->o.dead || !(J->o.lives || diesAt(J) >= diesAt(P.line) + rankSave)) continue;
       int32_t k = cmpKey; compareJudged(P.line, J); ckKey = cmpKey; cmpKey = k;
-      ckLost[0] = (int32_t)diesAt(P.line); ckLost[1] = J->o.lives ? -1 : (int32_t)diesAt(J);
-      // (and SURVIVAL FIRST IN DANGER (the owner: a board lost sooner is never chosen): the line in progress lost within DANGER_BREAKS
-      // breaks' time is put down for that line -- whatever key put it first)
-      if (diesAt(P.line) < DANGER_BREAKS * rankSave) { P.line = J; P.top = J; ckKey = -ckKey; }
-      break; }
+      ckLost[0] = (int32_t)diesAt(P.line); ckLost[1] = J->o.lives ? -1 : (int32_t)diesAt(J); break; }
   A->aim = 0;
   if (d.kind == 0) for (int i = 0; i < n && !A->aim; i++) if (!order[i]->hold && order[i]->k.nseq > 0) A->aim = order[i]->k.seq[0];
   const Judge *top = R.up ? 0 : P.top;
