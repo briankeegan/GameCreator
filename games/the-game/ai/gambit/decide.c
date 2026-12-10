@@ -1098,7 +1098,13 @@ static int ranked(const Read *R, const Found *S) {
     int breaks = 0; for (int i = 0; i < n && !breaks; i++) breaks = order[i]->apBroke > 0;
     if (!breaks) {
       static Cand lk; static Judge letJ;
-      if (!clockOut() && letDownCand(&lk)) { offered[PLAY_LEVEL]++; if (judgeCand(R, &lk, &letJ)) { order[n] = &letJ; n++; } }
+      // (judged to the host's hard stop, as the line in progress is: offered after every other line is judged, it is judged in what the
+      // decision has left -- none, mostly: run 16234 fill factory 3, the let-down dropped unjudged decision after decision)
+      if (!clockOut() && letDownCand(&lk)) { offered[PLAY_LEVEL]++;
+        double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
+        int ok = judgeCand(R, &lk, &letJ);
+        clockDue = pd; clockShare = ps;
+        if (ok) { order[n] = &letJ; n++; } }
       rankHold = H; sortJudged(order, n);
     }
   }
@@ -1349,7 +1355,10 @@ static int ranked(const Read *R, const Found *S) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
     // (a line that breaks garbage and lives is the board's defence and passes; one whose board is lost all the same is held to the reserve
     // as any line: the window it spends is the next break's)
-    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0 && (J)->o.lives) && allowAtLanding(lineWalk(J)) < reserve)
+    // (and the garbage let down off its perch with no break offered (propose.c letDownCand) passes: the break the reserve is kept for
+    // cannot be made while the garbage rests on the supports alone -- run 16234 fill factory 3, the slab on one column for 450 frames,
+    // the let-down offered and cut here each time, nothing broken, the board lost)
+    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0 && (J)->o.lives) && !((J)->k.letDown && !breakOffered) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
