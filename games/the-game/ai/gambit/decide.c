@@ -1341,7 +1341,8 @@ static int ranked(const Read *R, const Found *S) {
   // -- and after the opener, whatever the window now, never under half a break's walk at the next landing
   if (pressAllowance >= 0 && !ruleNoEnemy) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
-    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && allowAtLanding(lineWalk(J)) < reserve)
+    // (a break too, after the opener: never under half a break's walk at the next landing -- the next break is pressed out of that)
+    #define SPENDS(J) (!(J)->hold && !(J)->carried && allowAtLanding(lineWalk(J)) < ((J)->apBroke > 0 ? (inOpener ? 0 : BREAK_WALK / 2) : reserve))
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
