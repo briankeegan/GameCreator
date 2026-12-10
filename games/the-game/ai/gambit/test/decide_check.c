@@ -42,7 +42,7 @@ EXPORT(gb_replay_enemy) void gb_replay_enemy(int top, int out, int stop) { repla
 // host says them with the question -- that replay's alone)
 EXPORT(gb_replay_ages) void gb_replay_ages(const int32_t *ages, int n) { hostWin = 1; nWinAges = imin(n, WINMAX); for (int i = 0; i < nWinAges; i++) winAges[i] = ages[i]; }
 // (A QUESTION DOOMED, gb_replay_doomed 1 before a replay: asked as the frame loop asks one after an answer that held a board that dies
-// and judged nothing living -- the survival search on the decision's own thread, the worker's not queued: answer.c svMain)
+// and judged nothing living -- the survival search on the decision's own thread beside the worker's: answer.c svMain)
 static int32_t replayDoomed;
 EXPORT(gb_replay_doomed) void gb_replay_doomed(int on) { replayDoomed = on; }
 EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap) {

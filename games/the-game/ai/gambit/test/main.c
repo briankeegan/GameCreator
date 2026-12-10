@@ -651,7 +651,7 @@ int main(int argc, char **argv) {
     fail |= missing || nr < 2; }
   // (with workers, a break they find reaches the decision whenever it is found: an answer the same twice is asked only of one thread)
   int workers = getenv("GC_GAMBIT_WORKERS") && atoi(getenv("GC_GAMBIT_WORKERS")) > 0;
-  printf("%s: questions doomed -- %d answered, %d not (answer.c svMain: the survival search on the decision's thread, the worker's not queued)\n", doomedBad || !doomedN ? "FAIL" : "ok", doomedN, doomedBad);
+  printf("%s: questions doomed -- %d answered, %d not (answer.c svMain: the survival search on the decision's thread beside the worker's)\n", doomedBad || !doomedN ? "FAIL" : "ok", doomedN, doomedBad);
   fail |= doomedBad || !doomedN;
   printf("%s: decisions replayed -- %d questions, %d answered differently on a second asking%s\n", unsteady && !workers ? "FAIL" : "ok", nq, unsteady,
          workers ? " (workers: not held)" : "");

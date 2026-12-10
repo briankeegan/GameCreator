@@ -153,6 +153,9 @@ static void outLean(const Question *q, Ctx *x, int root, BS *still, Outlived *o,
     o->nseq = n; o->acts = acts; o->lostAt = lost; { const Board *eb = ensureBoard(x, end); if (eb) o->panels = panelsOn(eb); }
   }
 }
+typedef struct { OItem level[PLAN_POOL], kids[PLAN_KIDS], top[PLAN_POOL]; int32_t idx[PLAN_KIDS], tmpI[PLAN_KIDS], kh[PLAN_KIDS], kr[PLAN_KIDS],
+  kg[PLAN_KIDS], kl[PLAN_KIDS], ka[PLAN_KIDS], kp[PLAN_KIDS], ms1[MAXROWS * W], bPar[PLAN_KIDS], bMv[PLAN_KIDS], bAt[PLAN_KIDS + 1]; } OBeam;
+static LOCAL OBeam *outBeam;
 static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms, int depth, int width) {
   Outlived best, over; memset(&best, 0, sizeof best); memset(&over, 0, sizeof over);
   static LOCAL OAlt pool[OUT_POOL]; int npool = 0;
@@ -166,9 +169,13 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
   // (the board's own: the chain and the biggest combo its clears under way make settled -- a three is paid by the line's own, judge.c)
   int32_t baseCombo = 0, baseChain = 0;
   { int sb = settleOf(x, root); Stats bs; if (liveNode(x, sb) && statsOf(x, sb, &bs) && bs.cleared > 0) { baseChain = chainOfStats(&bs); baseCombo = biggestOf(&bs); } }
-  // (the beam is static, one for the process: one survival search at a time, never on two threads at once -- answer.c breakBegin)
-  static OItem level[PLAN_POOL], kids[PLAN_KIDS];
-  static int32_t idx[PLAN_KIDS], tmpI[PLAN_KIDS], kh[PLAN_KIDS], kr[PLAN_KIDS], kg[PLAN_KIDS], kl[PLAN_KIDS], ka[PLAN_KIDS], kp[PLAN_KIDS], ms1[MAXROWS * W];
+  // (the beam, each thread its own -- the worker's survival job and the decision's own run at once on a doomed question, answer.c svMain:
+  // taken from the heap once, on the thread's first search)
+  if (!outBeam) outBeam = (OBeam *)grab(sizeof(OBeam));
+  if (!outBeam) return best;
+  OItem *level = outBeam->level, *kids = outBeam->kids, *top = outBeam->top;
+  int32_t *idx = outBeam->idx, *tmpI = outBeam->tmpI, *kh = outBeam->kh, *kr = outBeam->kr, *kg = outBeam->kg, *kl = outBeam->kl, *ka = outBeam->ka,
+          *kp = outBeam->kp, *ms1 = outBeam->ms1, *bPar = outBeam->bPar, *bMv = outBeam->bMv, *bAt = outBeam->bAt;
   int nlev = 1;
   memset(&level[0], 0, sizeof level[0]); level[0].n = root;
   int keep = pressAllowance >= 0 ? allowLeftAt(0, 0) - OUT_RESERVE : 1 << 20;
@@ -180,7 +187,6 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
     if (nowMs() - t0 + perStep * nsteps > ms) break;
     int nk = 0;
     // (the level's swaps stepped on every thread first, then taken in this order: core/nodes.h stepBatch)
-    static int32_t bPar[PLAN_KIDS], bMv[PLAN_KIDS], bAt[PLAN_KIDS + 1];
     int nb = 0;
     for (int i = 0; i < nlev; i++) {
       bAt[i] = nb;
@@ -229,7 +235,6 @@ static Outlived outliveIn(const Question *q, int32_t to, int32_t rest, double ms
     for (int i = 0; i < nk; i++) { idx[i] = i; kh[i] = kids[i].h; kr[i] = kids[i].room; kg[i] = -kids[i].g; kp[i] = kids[i].p; ka[i] = -kids[i].acts; }
     sortByKeyDesc(idx, nk, kr, tmpI); sortByKeyDesc(idx, nk, ka, tmpI); sortByKeyDesc(idx, nk, kp, tmpI); sortByKeyDesc(idx, nk, kg, tmpI); sortByKeyDesc(idx, nk, kh, tmpI);
     int nkeep = imin(nk, 2 * width);
-    static OItem top[PLAN_POOL];
     for (int i = 0; i < nkeep; i++) top[i] = kids[idx[i]];
     for (int i = 0; i < nkeep; i++) {
       // (once a line within the reserve lives, only one that walks fewer actions is asked: of the lines that live, the one that walks least)

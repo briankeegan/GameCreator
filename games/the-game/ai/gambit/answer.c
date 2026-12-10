@@ -364,9 +364,7 @@ static int breakBegin(const Read *R, Found *S, int32_t lineFrom, int32_t linePre
   // (in the order a thread takes them, and a job no thread has begun when the searches end is not begun at all (jobsDone): the survival
   // search second, the backup where nothing lives, begun every decision with a thread to spare)
   njobKinds = 0; jobKinds[njobKinds++] = JOB_BREAK;
-  // (none where the question is doomed: the survival search is the decision's own then (svMain) -- search/outlive.c's beam is one, never
-  // two searches at once)
-  if (pool.nworkers >= 2 && !svDoomed) jobKinds[njobKinds++] = JOB_SURVIVE;
+  if (pool.nworkers >= 2) jobKinds[njobKinds++] = JOB_SURVIVE;
   if (planSplit) jobKinds[njobKinds++] = JOB_PLAN;
   if (extBeside) jobKinds[njobKinds++] = JOB_EXT;
   __atomic_store_n(&wideDone, 0, __ATOMIC_SEQ_CST);
@@ -497,9 +495,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   int ran = beside ? 0 : breakSearch(&R, lineFrom, linePressed, &brMs);
   if (R.under) onStart(brHave ? &brResume : 0);   // (the search beside the decision, from the frontier this one resumes)
   // (A BOARD NOTHING LIVED ON: where the last answer held a board that dies and judged no line that lives (the question's doomed, front.c),
-  // half the searches' time goes first to a survival search of the decision's own, twice the worker's width, on the decision's thread, in
-  // the worker's place (breakBegin) -- the worker's runs at the idle class, on what the game and this thread leave it, and the lines the
-  // other searches find on such a board are lost with the hold)
+  // half the searches' time goes first to a survival search of the decision's own, twice the worker's width, on the decision's thread
+  // beside the worker's -- the worker's runs at the idle class, on what the game and this thread leave it, and the lines the other searches
+  // find on such a board are lost with the hold)
   svMainSet = 0;
   if (svDoomed && !R.up && C2.due && leftMs() > 0) {
     double by = nowMs() + leftMs() / 2, old = clockShareBegin(by);
