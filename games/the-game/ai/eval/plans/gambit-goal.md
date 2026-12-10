@@ -119,7 +119,8 @@ where it meets the new mode's first entry or breaks garbage.
 - **The runners: skip by model, never by vendor.** A slower CPU model searches less in the same time. Each game job reads its model
   (`cpu.txt`); on a model listed in `gambit-24.yml` it dispatches the game again before it starts, until it lands on one that plays.
 - **The default bot still survives its 24**: it shares the engine and the searches.
-- **Main deploys the bots**: a change reaches main once its run shows survived no worse and the measure no worse. A change that only
+- **Main deploys the bots**: a change reaches main once its run shows survived no worse and the measure no worse. Main counts as
+  28/28 in every mode and is never measured again (the owner): a build reaches main at 28/28. A change that only
   logs or reports goes to main at once. Bot fights and deploys are the owner's.
 
 ## Open questions for the owner
