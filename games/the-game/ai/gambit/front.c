@@ -1631,9 +1631,10 @@ static void afterFrame(int32_t bits) {
   // of 5 breaks missed were not found again in the live search's own 3 to 27 ms); a board lost before then is asked for its last frame
   // alive, below)
   if (F.havePace && !F.lastHold && !F.lastBrk && F.nextAt <= now) lead = imax(lead, imin(aheadOf(), F.reaction + 1));
-  // (AND NOTHING LIVING FOUND EITHER: held meanwhile, the next answer's time costs no move -- asked two reactions ahead, the survival
-  // search given twice the time: on boards where a decision's survival search finds no line that lives, one twice as long finds some)
-  if (F.havePace && !F.lastHold && !F.lastBrk && !F.lastLive && F.nextAt <= now) lead = imax(lead, imin(aheadOf(), 2 * (F.reaction + 1)));
+  // (A HOLD ON A BOARD THAT DIES, NO LINE LIVING FOUND -- whatever break was found, whatever walk it keys: held meanwhile, the next
+  // answer's time costs no move -- asked two reactions ahead, the survival search given twice the time: on boards where a decision's
+  // survival search finds no line that lives, one twice as long finds some)
+  if (F.havePace && !F.lastHold && !F.lastLive && !F.lineN) lead = imax(lead, imin(aheadOf(), 2 * (F.reaction + 1)));
   int32_t at = imax(F.nextAt > now ? F.nextAt : 0, now + lead);
   // (A LONG WAIT IS ASKED ABOUT: keys planned no sooner than ASK_IDLE frames off -- a line in hand waiting for its chain, its walk
   // planned on the frame it was judged to begin -- leave the frames before them idle, and they are asked about as any are: the answer
