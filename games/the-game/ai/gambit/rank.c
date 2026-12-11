@@ -1384,7 +1384,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // does not outlive it -- let go, the three is wasted. Threes of its own on the way to it are paid by the same chain or combo)
   if (lx == ly && carryOwed && x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
-    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c))
+    // (but under garbage the break first -- the owner's first rule: a line that breaks garbage and is lost no sooner goes before the line
+    // in progress that breaks none, its three let go)
+    int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
+    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c) && !breakFirst)
       return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no

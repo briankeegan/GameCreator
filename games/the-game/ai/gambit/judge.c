@@ -606,7 +606,6 @@ static int32_t queueDrops(Ctx *x, int root, int end, int32_t by) {
 // (winWaitOff: a swap whose walk is over the window is cut, never waited for; winWaitAgain: the line waited for the window and broke
 // no garbage -- judge)
 static LOCAL int32_t winWaitOff, winWaitAgain;
-#define WIN_WAIT_MAX 120   // (two seconds: a break's time is about 160 frames at level 11)
 static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const JudgeOpts *o, Judged *j) {
   memset(j, 0, sizeof *j);
   winWaitAgain = 0;
@@ -629,7 +628,6 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   int32_t combo = 0, chain = 0, broke = 0, lastAt = 0, single[MAXCOMBOS + 64] = { 0 }, pieces = 0, links = 0;
   int32_t spent = 0, tight0 = pressTight;   // (the actions the line's swaps spend, and the decision's tightness, put back at the end)
   int winWaited = -1;   // (the first swap whose walk waited for the window)
-  int32_t winWaitedFor = 0;   // (the frames the line's walks have waited for the window, all told: WIN_WAIT_MAX)
   int kb = root;   // (the line's last node by ownChainBy)
   int32_t prevA = NUL, prevB = NUL;   // (the pair the swap before swapped, its ids as it was pressed: a swap back of it is a no-op)
   // (a three for nothing and the frame the board settles from it left alone: the line's next swap pressed no sooner, the three has settled
@@ -699,12 +697,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // waits is cut there)
       if (acts > left) {
         int32_t at = NODE(x, n)->t - NODE(x, root)->t, d = winWaitOff || !o->winWait ? -1 : allowWait(at, spent, acts);
-        // (and never past WIN_WAIT_MAX frames of waiting in all: a break pressed as the window lets it, its walks waiting on every
-        // press, is pressed while the garbage it was found for lands, moves and is added to -- the break it was judged making shrinks,
-        // and the window it waited for is empty when it ends, with the next block on its way)
-        if (d > 0 && winWaitedFor + d > WIN_WAIT_MAX) d = -1;
         if (d <= 0) { j->cut = k; j->cutWhy = 1; break; }
-        winWaitedFor += d;
         int w = step(x, n, MK_LONG, 0, 0, d);
         if (w == STEP_NULL && clockOut()) { j->late = 1; break; }
         if (!liveNode(x, w)) { j->cut = k; j->cutWhy = 1; break; }
