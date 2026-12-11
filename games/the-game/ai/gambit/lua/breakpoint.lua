@@ -60,15 +60,6 @@ local a, match, pressedBefore, viewAt, first
 -- (a live case: the rows our garbage has on its way to the enemy, read off the replay's queue of the enemy's -- our stack's own garbage has
 -- no enemy here to land on, so it would pile up on its way for ever; nil: a saved game's, its stack's own)
 local onWayAt
--- (the bot asked a frame's input, the garbage on its way to the enemy as the live game had it -- GambitNative rowsOnItsWay reads it)
-local function ask(fr)
-  local real = a.outgoingGarbage
-  if onWayAt then a.outgoingGarbage = { stagedGarbage = { { height = onWayAt(fr) } } } end
-  local ok, ch = pcall(bot.input, bot, a, match.garbageSources[a], viewAt and viewAt(fr, a.clock))
-  a.outgoingGarbage = real
-  if not ok then error(ch) end
-  return ch
-end
 
 -- THE BOT, made at the takeover or, with BP_SHADOW, where it starts watching: its window the recorded keys until t0
 local SHADOW = not REBUILD and (tonumber(os.getenv("BP_SHADOW") or "") or CASE.shadow) or nil
@@ -84,6 +75,15 @@ local IDLE = tonumber(os.getenv("BP_IDLE") or "")
 local TRACE = tonumber(os.getenv("BP_TRACE") or "")
 local function pace(due) if not FIXED then while socket.gettime() < due do socket.sleep(0.001) end end end
 local bot, watchFr, watchAt
+-- (the bot asked a frame's input, the garbage on its way to the enemy as the live game had it -- GambitNative rowsOnItsWay reads it)
+local function ask(fr)
+  local real = a.outgoingGarbage
+  if onWayAt then a.outgoingGarbage = { stagedGarbage = { { height = onWayAt(fr) } } } end
+  local ok, ch = pcall(bot.input, bot, a, match.garbageSources[a], viewAt and viewAt(fr, a.clock))
+  a.outgoingGarbage = real
+  if not ok then error(ch) end
+  return ch
+end
 -- (the stack's clock at each row it rose: a logged line names rows of the board it was decided on; and each swap the game made, its
 -- clock, row and column -- what the line in progress at the takeover is read off)
 local risenAt, swapsAt = {}, {}
