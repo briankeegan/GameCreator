@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   7a444a19 (with garbage on the board or on its way, the window's reserve a break's walk, half after the opener before) against
+   43a66956 on the live losses at 1000, 1200, 1400 and 1550: r4629 from 4131, r4634 from 1813, r4819 and r5092 alike (lost at the same
+   rates and frames); r5053 lost at 1000 and 1400 (3466) where 43a66956 lives at every rate. Taken out, no run of 28. r4634 from 1813:
+   c4559764 lives (1000, 1400, 1550) by raising at 2034, its five-row block still queued behind its level lines until 2041; 43a66956's
+   board settles, the block drops at 1936 with ten panels under it and the stack's top at 11, and no raise is to be had after.
+
    The live losses on c4559764 replayed again, the enemy read as the live client reads it (GambitNative opponentOf: the fourth-tallest
    column, and our garbage on its way to it). Breakpoints (find, 1465): r4629 4131, the rest as before. Main (43a66956) at 1000, 1200,
    1400 and 1550: r5053 survived 4/4 (c4559764 0/4); r4819 survived 1000 and 1200 (c4559764 0/4); r5092 survived 1000 and 1400
