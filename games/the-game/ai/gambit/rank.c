@@ -100,8 +100,6 @@ static void tierInsert(Tier *t, int pos, double v) {
   if (pos <= t->nlist) t->nlist++;
 }
 static void breakSeen(const Judge *J);
-static double lostAtOf(int32_t t, int hold);
-static int32_t rankSave;
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   memset(J, 0, sizeof *J);
   J->readyNext = NOT_ASKED; J->extLost = NOT_ASKED; J->played = NOT_ASKED; J->landHollow = -1;
@@ -140,19 +138,6 @@ static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
       if (!(!o3.dead && o3.j.cut >= 0)) { oc = o3; k->nseq = nk; memset(&k->x, 0, sizeof k->x); k->aim = -1; aim = -1; adj = 2; }
     }
     if (adj) cutAdjusted[adj]++;
-  }
-  // (THE BREAK THAT WAITS FOR THE BLOCK ON ITS WAY -- the owner: wait till everything lands: under garbage, the window short and a block
-  // on its way, a line that breaks is judged again with the board run until that block has landed and let settle before its first swap;
-  // where it then breaks a row more -- touching garbage comes off together, the block landed on the slab with it -- and its board is lost
-  // no sooner, it waits: two rows for one break's walk)
-  if (decF.under && !oc.dead && !oc.late && oc.j.cut < 0 && oc.j.made.broke > 0 && k->nseq > 0 && !clockOut() && pressAllowance >= 0 &&
-      allowLeftAt(0, 0) < 3 * 20) {   // (three breaks' walks: BREAK_WALK, below)
-    int32_t land = 0; for (int a = 0; a < decQ.narr; a++) if (decQ.arr[a].at > 0 && (!land || decQ.arr[a].at < land)) land = decQ.arr[a].at;
-    if (land > 0 && land < rankSave) {
-      Outcome ow = outcomeOf(k->seq, k->nseq, st, 0, land + 1);
-      if (!ow.late && !ow.dead && !(ow.j.cut >= 0) && ow.j.made.broke >= oc.j.made.broke + W && lostAtOf(ow.lostAt, 0) >= lostAtOf(oc.lostAt, 0)) {
-        oc = ow; cutAdjusted[0]++; }
-    }
   }
   outNBOn = 0; outWinWait = 0;
   // (A LINE THE JUDGE COULD NOT PLAY OUT IS NO LINE: a swap not there to press, however long the board is let settle, and the line
@@ -314,7 +299,7 @@ static int digWaits(const Judge *k, const Judge *H, int32_t react) {
 // (a line ready for the next block is lost where its readiness break leads, when that is later; a hold is not credited for the break
 // it waits for -- that break is a candidate of its own)
 static int32_t rankReact;   // (frames to the next decision: a reaction and a frame, set by the decision -- decide.c ranked)
-static int32_t rankSave;    // (and the frames one break takes after it: a full-width slab's row popped -- flash, face, a pop a cell; declared above judgeCand)
+static int32_t rankSave;    // (and the frames one break takes after it: a full-width slab's row popped -- flash, face, a pop a cell)
 static double lostAtOf(int32_t t, int hold) { return t == FOREVER ? 1e300 : t == NOT_ASKED ? (hold ? -1 : 1e299) : t; }
 // (THE WALK COUNTED IN THE LOSS: a line's loss less WALK_FRAMES for each action the cursor walks for it -- an action spent comes back a
 // window later, as the survival search counts it (search/outlive.c OUT_ACT) -- so a line across the board is the later loss only where
