@@ -1,7 +1,8 @@
 # Gambit: the goal
 
 **Fill, finish them and switching each survive 28/28 at level 11, with 0 wasted threes, each mode played as it asks.** A mode is done
-when it has played 28/28 twice in a row on one build, each time on a seed base it had not played before.
+when it has played 28/28 once, on a seed base it had not played before (the owner). With all three done, the build is merged to
+`main`.
 
 The 28 games of a run: 8 combo_storm, 8 factory, 8 large_garbage and 4 endless (no garbage, six minutes; the board must not die of its
 own rise). They are the real client's Training mode on the server's engine at level 11, with the game's own think and input budgets.
@@ -10,7 +11,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 541 | 28/28 on 531, 0 wasted, 9 saves (30f0dc0a, run 16371) | |
+| finish them | 541 | 28/28 on 531, 0 wasted, 9 saves (30f0dc0a, run 16371): done | |
 | fill | 487 | 27/28, 0 wasted (30f0dc0a, run 16346) | |
 | switching | 503 | 25/28, 0 wasted, 2 saves (30f0dc0a, run 16402) | |
 
