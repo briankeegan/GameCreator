@@ -1117,6 +1117,13 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       L_s(" wonBy=");
       for (int q = 0; q < 2; q++) { if (q) L_s(":"); if (s2[q]->o.lives) L_s("inf"); else { L_i((int64_t)diesAt(s2[q])); L_s("/"); L_i((int64_t)lostOf(s2[q])); } L_s("/w"); L_i(s2[q]->hold ? 0 : lineWalk(s2[q])); } }
     cmpKey = keepKey; }
+  // (THE CHAIN PASSED OVER, for the offense read: the line played chains under three, and a line ranked below it chains three or more,
+  // breaks no less and its board is lost no sooner -- the key that put it below, its kind and its chain)
+  if (top && !top->hold && top->apChainAll < 3) { const Judge *cj = 0; double tl = top->o.lives ? 1e9 : lostAtOf(top->o.lostAt, 0);
+    for (int i = 0; i < P.ncands && !cj; i++) { const Judge *j = order[i]; if (j == top || j->hold || j->o.dead || j->apChainAll < 3) continue;
+      double v = j->o.lives ? 1e9 : lostAtOf(j->o.lostAt, 0); if (v >= tl && imax(0, j->apBroke) >= imax(0, top->apBroke)) cj = j; }
+    if (cj) { int32_t keepKey = cmpKey; int c = compareJudged(top, cj);
+      L_s(" chainBy=k"); L_i(c < 0 ? cmpKey : 0); L_s(":"); L_play(cj->k.play); L_s(":x"); L_i(cj->apChainAll); cmpKey = keepKey; } }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];
