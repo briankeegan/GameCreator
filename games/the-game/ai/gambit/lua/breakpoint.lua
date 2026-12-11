@@ -391,12 +391,21 @@ local function rebuildLive()
     local f = byFrame[fr] or lastFoe
     if not f then return nil end
     lastFoe = f
+    -- (measured as the live client measures it, GambitNative opponentOf: a column's height the cells it holds that count -- a panel, or
+    -- garbage not falling -- the board's the fourth tallest; topped out a counting cell in the top row, Stack:isToppedOut)
     local g = cellsOf(R.grids[f[THEM + 8] + 1])
-    local h = {}
-    for c = 1, 6 do local top = 0 for r = 1, 13 do local v = g[r] and g[r][c]; if v and v ~= "." then top = r end end; h[c] = top end
-    local sorted = { unpack(h) }; table.sort(sorted, function(x, y) return x > y end)
-    local top = sorted[1]
-    return { seen = clock, out = top >= 12, top = top, top4 = sorted[4], stop = f[STOP] }
+    local hs, topped = {}, false
+    for c = 1, 6 do
+      local h = 0
+      for r = 1, 12 do
+        local v = g[r] and g[r][c]
+        if v and v ~= "." and not ((v:sub(1, 1) == "g" or v:sub(1, 1) == "G") and v:sub(2, 2) == "f") then h = h + 1; if r == 12 then topped = true end end
+      end
+      hs[c] = h
+    end
+    table.sort(hs, function(x, y) return x > y end)
+    local top4 = topped and 12 or hs[4]
+    return { seen = clock, out = topped, top = top4, top4 = top4, stop = f[STOP] }
   end
   -- (each frame's keys as the live game pressed them, on the stack's clock: Gambit takes over with the window they left it -- where the
   -- replay lists our presses (an: the frames a swap key and a direction key went down), those, each one action as the input budget
