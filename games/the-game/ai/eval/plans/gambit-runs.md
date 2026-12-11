@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The live losses on c4559764 replayed (breakpoint.lua: a live case presses the raises its game pressed, its garbage turns into the
+   colours the replay shows, a swap is read by the way the swapping cell came): r4629 rebuilds to its takeover and c4559764 dies there
+   on 4251, the live frame. From the breakpoint find gives (rate 1465): r4629 from 4191, r4634 from 1813, r4819 from 6543, r5053 from
+   3435. Main's Gambit (43a66956) from the case takeovers at 1000, 1200, 1400 and 1550: r4629 lost every rate (4251), r4634 lost every
+   rate (2112), r4819 lost every rate (6661-6663), r5053 lost three of four (survived 1400) -- none fixed. r4779 (from 1266) and r5154
+   (from 1196) both builds survive: those deaths are not there 60 frames before. r4629's turn, 4130: the window at 5, a break lost at
+   178 played over a survive line lost at 312 that chains 4 (rank.c 1845, the break first: the two within a break's time).
+   Fill's aim share read again (gambit_summary.js: fill=0 aims a three-chain, as decide.c fillList does): 29% (16616), 31% (16773),
+   31% (16944), 31% (16884), 30% (16570); 119-121 garbage cells and 21 blocks a minute on every build since 6cdf5c21.
+
    38bd97a3 (a break waits for the block on its way where it then breaks a row more, landw=): switching 27 on base 513 (run 16923, 10:36 to 10:48: 0 wasted, 7 saves; factory 7/8 -- 8140), fill 23 on base 497 (run 16944, 10:48 to 11:00: 0 wasted, 9 saves; combo_storm 5/8 -- 4654, 10322, 19881 --, factory 7/8 -- 9343 --, large_garbage 7/8 -- 10390), finish them 26 on base 561 (run 16973, 11:00 to 11:12: 0 wasted, 10 saves; combo_storm 7/8 -- 4346 --, factory 7/8 -- 7328); 0 divergences; total 76. The wait judged in 0 to 3 decisions of 270 to 1030 in the combo_storm losses, 17 of 507 in large_garbage 1. Taken out. Tight (the window at 40 or under) already holds every walk of two cells or more.
    9383eacf (of two breaks with the window short, the cheaper by the cell first): switching 25 on base 513 (run 16858, 09:46 to 09:58: 0 wasted, 15 saves; factory 7/8 -- 4312 --, large_garbage 6/8 -- 16638, 19522), fill 27 on base 497 (run 16884, 09:59 to 10:11: 0 wasted, 15 saves; combo_storm 7/8 -- 1582), finish them 25 on base 561 (run 16904, 10:11 to 10:23: 0 wasted, 11 saves; factory 5/8 -- 1433, 10313, 17462); 0 divergences; 115, 119, 109 cells a minute. Taken out. The three modes' totals on one build: 8cb83bca 83 (28 fill, 27 switching, 28 finish), bbce63d5 81, eb4846a3 80, 9383eacf 77.
    bbce63d5 taken out: its offense nothing (121 cells and 21.3 blocks a minute against 119 and 20.9), and fill's two losses on it large_garbage on boards short of panels -- large_garbage 4 of run 16773 at 12 panels (9 matchable) from 9415 with the window at 22 to 54, no raise to be had (the stop after each slab, refill -1/s52), towards to the end. The recent losses split: factory's (12 of 14) with the window at 10 or under in their last three seconds; large_garbage's with the window at 17 to 54 and the board short of panels (10 to 31).
