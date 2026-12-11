@@ -3167,9 +3167,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   // PRESS_WAIT) -- waits for the board as a settled line does, judged on the board settled and offered as carry_wait, ranked as any
   // line: dropped, it is a line begun and abandoned for a few frames -- the goal: a line begun is pressed to its end unless survival
   // needs another. Run 16310: 203 of 328 lines in progress dropped at a step, cut at their next swap on a board still moving)
-  // (and one whose next swap's walk cannot begin within a reaction while the board moves -- its pair held past it, judge.c cutWhy 3 --
-  // the same: it waits for the board)
-  if (!j.dead && j.nats < nrest && j.nats == 0 && (j.cutWhy == 2 || j.cutWhy == 3) && !moving && (hasActivePanels(decQ.b) || decQ.b->swappingCount > 0)) {
+  if (!j.dead && j.nats < nrest && j.nats == 0 && j.cutWhy == 2 && !moving && (hasActivePanels(decQ.b) || decQ.b->swappingCount > 0)) {
     JudgeOpts jw = jo; jw.waitTo = 1; Judged jl;
     judge(&decQ, rest, nrest, &jw, &jl);
     if (!(!jl.dead && jl.nats < nrest)) { j = jl; jo = jw; moving = 1; carryHeldWait++; }
