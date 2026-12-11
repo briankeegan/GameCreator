@@ -33,6 +33,24 @@ local CASE = readJson(assert(arg[1], "breakpoint: no case"))
 local caseDir = arg[1]:match("^(.*)/[^/]*$") or "."
 local R
 do local f = assert(io.popen("gunzip -c '" .. caseDir .. "/" .. CASE.replay .. "'")); R = json.decode(f:read("*a")); f:close() end
+-- (A LIVE GAME'S DECISIONS, as a saved game's log is made (make_case.py): the replay's own -- each decision's GAMBITD line, its frame
+-- (the frame asked on unlogged: its own), mode (the opener while osum= is logged), play, line, ms and ats -- the first of each frame)
+if not CASE.log and type(R.dec) == "table" then
+  local d, seen = {}, {}
+  for _, x in ipairs(R.dec) do
+    local line = type(x) == "table" and x[#x] or nil
+    local fr, mode, play
+    if type(line) == "string" then fr, mode, play = line:match("^GAMBITD (%d+) (.-) play=(%S+)") end
+    fr = tonumber(fr)
+    if fr and not seen[fr] then
+      seen[fr] = true
+      if line:find(" osum=", 1, true) then mode = "opener" end
+      d[#d + 1] = { fr, fr, mode, play, line:match(" seq=(%S+)") or "", tonumber(line:match(" wallMs=(%d+)") or "0"), line:match(" ats=(%S+)") or "" }
+    end
+  end
+  table.sort(d, function(x, y) return x[1] < y[1] end)
+  if #d > 0 then CASE.log = { d = d, m = {} } end
+end
 local REBUILD = os.getenv("BP_REBUILD") == "1"
 local UPTO = REBUILD and (CASE.lost or R["end"]) or tonumber(os.getenv("BP_T0") or "") or CASE.t0
 
