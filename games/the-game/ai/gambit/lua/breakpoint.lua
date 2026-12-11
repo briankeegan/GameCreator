@@ -229,7 +229,7 @@ local function rebuildLive()
       out[rr] = {}
       while j <= #row do
         local ch = row:sub(j, j)
-        if ch == "." then out[rr][c] = "."; j = j + 1 else out[rr][c] = row:sub(j, j + 1); j = j + 6 end
+        if ch == "." then out[rr][c] = "."; j = j + 1 else out[rr][c] = row:sub(j, j + 5); j = j + 6 end
         c = c + 1
       end
     end
@@ -319,8 +319,11 @@ local function rebuildLive()
           local function sw(gg, cc) local v = gg[r] and gg[r][cc]; return v and v ~= "." and v:sub(2, 2) == "s" end
           local function cell(gg, cc) return gg[r] and gg[r][cc] or "." end
           local new = (sw(g, c) and not sw(prev, c)) or (sw(g, c + 1) and not sw(prev, c + 1))
-          local moved = cell(g, c):sub(1, 1) == cell(prev, c + 1):sub(1, 1) and cell(g, c + 1):sub(1, 1) == cell(prev, c):sub(1, 1) and cell(prev, c) ~= cell(prev, c + 1)
-          if new and moved then swaps[fr - 1] = true end
+          local moved = cell(g, c):sub(1, 1) == cell(prev, c + 1):sub(1, 1) and cell(g, c + 1):sub(1, 1) == cell(prev, c):sub(1, 1) and cell(prev, c):sub(1, 2) ~= cell(prev, c + 1):sub(1, 2)
+          -- (or the cell swapping says which way it came -- its sixth character, R from the right, L from the left: a cell left empty
+          -- that a falling panel fills the next frame shows no colours traded)
+          local came = (sw(g, c) and cell(g, c):sub(6, 6) == "R") or (sw(g, c + 1) and cell(g, c + 1):sub(6, 6) == "L")
+          if new and (moved or came) then swaps[fr - 1] = true end
         end
         prev = g
       end
