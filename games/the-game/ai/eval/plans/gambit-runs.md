@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df1ee1fa (a line whose swap before is keyed waits NOKEY_TRIES for its next pair, as a line owing its three does) against 43a66956
+   at 1000 to 1550 on fill factory 1 of run 16648 from 7071 and 7262, switching factory 2 of run 16685 and the live losses: alike in
+   every case, at the same frames. Taken out. Fill factory 1, the one loss of runs 16648 and 16685 every rate replays (from 7262; from
+   7071 lost at 1200, 1400, 1550): at 7155 an entry breaking 18 in 4 swaps is taken with the window at 5, its first swap keyed to press
+   at 7170, its second found no keys at 7171 (the first's pair still swapping); at 7156 a colour shown out of the broken slab comes to a
+   clear the plan was made without (revealCleared) and everything planned is dropped -- no swap of the entry pressed, no break found by
+   the decisions after (hold lost at 76, then towards and holds with the window at 2 to 5), lost at 7258 to 7323. The replays' log of
+   DIVERGED lines is spent (40) in the frames watched before the takeover, so a drop after it is read off the match's counters.
+
    The live losses taken over ten seconds before them (r4819 6003, r4629 3531, r5092 18688, r4634 1513, r5053 2835) at 900 to 1600:
    c4559764 survived 39 of 40, 43a66956 36 of 40 (r5092 lost at 900, 1200, 1400; r4634 at 900). With the workers' jobs at a quarter of
    the rate (fixed RATE:0.25, the job share breakpoint_tell.py already takes) at 1000 to 1550: both 20 of 20. Run 16648's and 16685's
