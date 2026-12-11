@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   43a66956 switching on base 523, the games thinking on work (gambit-24 `fixed` 1465, breakpoint_tell.py's build in the real client):
+   run 16996, 11:19 to 12:01, cancelled -- not a measure. The client ran frames it never asked Gambit on: large_garbage games ended at
+   frames 23893 to 49209 with 2 to 4 bot frames, combo_storm 1 at 847; the garbage games took 13 to 38 minutes. The input is taken out.
+
    The live losses on c4559764 replayed (breakpoint.lua: a live case presses the raises its game pressed, its garbage turns into the
    colours the replay shows, a swap is read by the way the swapping cell came): r4629 rebuilds to its takeover and c4559764 dies there
    on 4251, the live frame. From the breakpoint find gives (rate 1465): r4629 from 4191, r4634 from 1813, r4819 from 6543, r5053 from

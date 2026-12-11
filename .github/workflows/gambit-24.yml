@@ -51,9 +51,6 @@ on:
       enemy:
         description: "virtual: a training fight's enemy a stack that moves as players' do, takes our garbage and digs it out (GC_GAMBIT_ENEMY) -- for a rule that reads the enemy's room"
         default: ''
-      fixed:
-        description: "Units of work a millisecond each of Gambit's threads thinks on (GC_GAMBIT_FIXED, gambit/breakpoint_tell.py), the game waiting on each answer as a replay does -- the same game on every runner, every death replayable; empty: the wall clock"
-        default: ''
       then:
         description: "The modes an opener gives way to at the top-out, a JSON list (`_` for a space: [\"finish_them\",\"big_chain\",\"pressure\",\"build\"]): every game is played once per mode on the same seed (GC_GAMBIT_THEN); [\"rotate\"]: each game one mode, in turn; none: the profile's mode all game"
         default: '[""]'
@@ -120,7 +117,6 @@ jobs:
           I_FIGHT: ${{ inputs.fight }}
           I_BLIND: ${{ inputs.blind }}
           I_ENEMY: ${{ inputs.enemy }}
-          I_FIXED: ${{ inputs.fixed }}
           I_STOP: ${{ inputs.stop_after }}
         run: |
           model=$(lscpu | sed -n 's/^Model name: *//p' | head -1)
@@ -128,7 +124,7 @@ jobs:
           if echo "$model" | grep -qiE '8573C|7763|9V74'; then
             for i in 1 2 3; do gh workflow run gambit-24.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
               -f profile="$I_PROFILE" -f frames="$I_FRAMES" -f panel_ref="$I_PANEL" -f workers="$I_WORKERS" -f bot="$I_BOT" -f seed="$I_SEED" \
-              -f gambit_from="$I_GAMBIT" -f fight="$I_FIGHT" -f blind="$I_BLIND" -f enemy="$I_ENEMY" -f fixed="$I_FIXED" -f stop_after="$I_STOP" \
+              -f gambit_from="$I_GAMBIT" -f fight="$I_FIGHT" -f blind="$I_BLIND" -f enemy="$I_ENEMY" -f stop_after="$I_STOP" \
               -f patterns="[\"$M_PATTERN\"]" -f games="[$M_GAME]" -f rounds="[$M_ROUND]" -f then="[\"$M_THEN\"]" \
               -f parent_run="$PARENT" -f hops="$((HOPS + 1))" && break; sleep 10; done
             echo "skipped runner: $model -- $M_PATTERN $M_GAME dispatched again for run $PARENT" >> "$GITHUB_STEP_SUMMARY"
@@ -206,7 +202,6 @@ jobs:
           GC_GAMBIT_FIGHT: ${{ inputs.fight }}
           GC_GAMBIT_BLIND: ${{ inputs.blind }}
           GC_GAMBIT_ENEMY: ${{ inputs.enemy }}
-          GC_GAMBIT_FIXED: ${{ inputs.fixed }}
         run: |
           # (rotate: game g gives way to the g-th of the four modes in turn, so the 28 games try each mode seven times)
           if [ "$GC_GAMBIT_THEN" = rotate ]; then M=(finish_them big_chain pressure build); export GC_GAMBIT_THEN=${M[$(( (${{ matrix.game }} - 1) % 4 ))]}; fi
@@ -221,8 +216,6 @@ jobs:
           # (the game ahead of everything else on the runner: this shell at nice -10, which the game and every thread it starts inherit -- the
           # runner's own processes no longer take the game's core mid-frame; Gambit's workers stay at the idle class)
           sudo renice -n -10 -p $$ > /dev/null || echo "::warning title=nice::the game plays at the runner's own priority"
-          # (thinking on work: the Gambit built with the clock the replays think on -- breakpoint_tell.py)
-          if [ -n "$GC_GAMBIT_FIXED" ]; then python3 games/the-game/ai/gambit/breakpoint_tell.py games/the-game/ai/gambit; fi
           bash games/the-game/ai/eval/training.sh "${{ inputs.bot || 'gambit' }}" "${{ matrix.pattern }}" 1
       - name: Results
         if: ${{ always() && steps.skip.outputs.skipped != '1' }}
