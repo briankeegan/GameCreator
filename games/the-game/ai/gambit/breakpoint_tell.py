@@ -80,7 +80,10 @@ static void toldInto(const Read *R) {
   int32_t seq[MAXLINE];
   for (int i = 0; i < n; i++) seq[i] = (CR(toldSeq[i]) + dr) * 8 + CC(toldSeq[i]);
   Cand c; static Judge J;
-  if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0) || !judgeCand(R, &c, &J)) return;
+  if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0)) return;
+  // (a break the window cuts, judged as a new line, is carried as the game had it -- its walks then wait for the window, as a break
+  // begun's do (decide.c carriedCand))
+  if (!judgeCand(R, &c, &J)) { if (!toldBreaks) return; memset(&J, 0, sizeof J); J.k = c; J.aim = -1; J.apBroke = 1; J.settled = c.settled; }
   if (!carryInto(&theCarry, R, &J, -1, 0)) { memset(&theCarry, 0, sizeof theCarry); return; }
   // (a line the game played for a break is carried as a break begun: its walks wait for the window, as the game's did -- judged here
   // as a new line, the window cuts it where its walk is over the window, and it breaks nothing)
