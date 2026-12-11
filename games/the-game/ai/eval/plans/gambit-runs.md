@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   1507a41e (the floor's raise refused for its rest only where the board left unraised stands longer) against 43a66956 on the live
+   losses at 1000 to 1550: every case alike, at the same frames -- never in play there. Taken out, no run of 28. The live losses' takeovers
+   come after the window is spent (r4629 at 4, r4819 at 7, both at 1 within 60 frames): a change to how the window or the material is
+   kept cannot show on them.
+
    7a444a19 (with garbage on the board or on its way, the window's reserve a break's walk, half after the opener before) against
    43a66956 on the live losses at 1000, 1200, 1400 and 1550: r4629 from 4131, r4634 from 1813, r4819 and r5092 alike (lost at the same
    rates and frames); r5053 lost at 1000 and 1400 (3466) where 43a66956 lives at every rate. Taken out, no run of 28. r4634 from 1813:
