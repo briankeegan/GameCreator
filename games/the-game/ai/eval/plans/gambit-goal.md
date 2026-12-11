@@ -82,7 +82,8 @@ Gambit is 7183b970's sources with the changes since (6edce404). Every run is rec
 - **Several ideas at once**: several chains or combos built at once, each continued on its own, then fired together (`search/ideas.c`).
 - **The cursor walks the shortest way, and does things on its way**: the nearer move is the better one; never corner to corner with
   nothing done between.
-- **DAS, always**: a walk is held to the wall and tapped otherwise (`core/nodes.h`).
+- **No DAS** (the owner's movement rules, TODO.md M1): no direction is held to auto-repeat -- every walk is tapped a cell at a time
+  (`core/nodes.h` NO_DAS).
 - **Every answer arrives in time for its move**; a decision may think across frames.
 - **Live deaths are read every session**: `https://ranmaru-stats.pages.dev/data/replay_r<N>.json.gz`; a loss's last decision carries
   `dies=1`. A live loss becomes a training pattern (`training-patterns/from_replay.py`).
