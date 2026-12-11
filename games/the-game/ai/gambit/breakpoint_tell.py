@@ -1,6 +1,6 @@
 # A BUILD MADE FOR A BREAKPOINT'S REPLAY -- patched into a build's source by breakpoint.sh, never into a build the games play:
 #   python3 breakpoint_tell.py GAMBIT_DIR
-# THE GAME TOLD: gn_tell(n, seq, at, opener, openerAt, askAt) -- whatever the frame loop had planned or asked dropped, the line the game had in
+# THE GAME TOLD: gn_tell(n, seq, at, opener, openerAt, askAt, breaks) -- whatever the frame loop had planned or asked dropped, the line the game had in
 # progress at the takeover (its swaps still to press, row*8+col in the rows of the board as it stands, 0 of them: none) carried by the
 # next decision as the game carried it (decide.c carryInto), and the opener's state (0 played out at openerAt, 1 on with its line in
 # progress, 2 on with none).
@@ -49,7 +49,7 @@ put('dec', READ, 'static void toldState(void);   // (breakpoint_tell.py)\n' + RE
 src['dec'] += '''
 // (breakpoint_tell.py: the line told at a replay's takeover, carried by the decision after it as the game carried it; and the opener's
 // state, put in force by the first decision begun after the telling -- one already thinking when it was told ends as it would have)
-static int32_t toldN = -1, toldSeq[MAXLINE], toldPend, toldOpener, toldOpenerAt;
+static int32_t toldN = -1, toldSeq[MAXLINE], toldPend, toldOpener, toldOpenerAt, toldBreaks;
 static void toldState(void) {
   if (!__atomic_exchange_n(&toldPend, 0, __ATOMIC_SEQ_CST)) return;
   // (the opener played out: the mode after it in force, as the opener's end puts it; on with its line: that line the opener's)
@@ -82,6 +82,9 @@ static void toldInto(const Read *R) {
   Cand c; static Judge J;
   if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0) || !judgeCand(R, &c, &J)) return;
   if (!carryInto(&theCarry, R, &J, -1, 0)) { memset(&theCarry, 0, sizeof theCarry); return; }
+  // (a line the game played for a break is carried as a break begun: its walks wait for the window, as the game's did -- judged here
+  // as a new line, the window cuts it where its walk is over the window, and it breaks nothing)
+  if (toldBreaks) theCarry.broke = 1;
   for (int i = theCarry.nrest - 1; i >= 0; i--) { theCarry.rest[i + done] = theCarry.rest[i]; theCarry.risen[i + done] = theCarry.risen[i]; theCarry.at[i + done] = theCarry.at[i]; }
   for (int i = 0; i < done; i++) { theCarry.rest[i] = seq[i]; theCarry.risen[i] = 0; theCarry.at[i] = 0; }
   theCarry.nrest += done;
@@ -90,7 +93,8 @@ static void toldInto(const Read *R) {
 '''
 src['nat'] += '''
 // (breakpoint_tell.py: the game told at a replay's takeover -- the line in progress, the opener's state)
-void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock, int askAt) {
+void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int openerAtClock, int askAt, int breaks) {
+  toldBreaks = breaks;
   dropAll();   // (whatever was planned or asked before: the line carried is the game's)
   // (and no board expected next: the one predicted came from Gambit's own plan while it watched, and the game's last keys -- a walk
   // under way at the takeover -- are not in it; held to it, the first frame after the takeover differs and drops the line told)
