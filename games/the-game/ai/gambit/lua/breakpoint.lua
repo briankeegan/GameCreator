@@ -252,11 +252,44 @@ local function rebuildLive()
   end
   local startRows = table.concat(buf, "", 1, 42)   -- rows 7..1
   local risen = table.concat(buf, "", 43)          -- row 0 at the start, then each risen row
+  -- THE GARBAGE'S COLOURS: each row of garbage matched turns into the colours the replay shows it with (a matched garbage cell's sixth
+  -- character), a row of the source's garbage buffer for each row converted, in the order the engine takes them (checkMatches
+  -- convertGarbagePanels: by frame, then rows upward); the columns no garbage was in are never read
+  local gbuf = {}
+  do
+    local prevM = {}
+    for _, f in ipairs(R.frames) do
+      local rows = {}
+      for r in (R.grids[f[GRID] + 1] .. "|"):gmatch("([^|]*)|") do rows[#rows + 1] = r end
+      local n, nowM, byRow = #rows, {}, {}
+      for i, row in ipairs(rows) do
+        local rr, j, c = n - i, 1, 1
+        while j <= #row do
+          local ch = row:sub(j, j)
+          if ch == "." then j = j + 1 else
+            if (ch == "g" or ch == "G") and row:sub(j + 1, j + 1) == "m" then
+              local key, col = rr * 8 + c, row:sub(j + 5, j + 5)
+              nowM[key] = true
+              if not prevM[key] and col:match("[1-8]") then byRow[rr] = byRow[rr] or {}; byRow[rr][c] = col end
+            end
+            j = j + 6
+          end
+          c = c + 1
+        end
+      end
+      local rs = {}
+      for r in pairs(byRow) do rs[#rs + 1] = r end
+      table.sort(rs)
+      for _, r in ipairs(rs) do local t = {}; for c = 1, 6 do t[c] = byRow[r][c] or "1" end; gbuf[#gbuf + 1] = table.concat(t) end
+      prevM = nowM
+    end
+  end
   local src = GeneratorSource(1, false)
   local clone0 = src.clone
   src.clone = function(self, stack)
     local s = clone0(self, stack)
     s.panelBuffer = startRows .. risen
+    s.garbagePanelBuffer = table.concat(gbuf) .. s.garbagePanelBuffer
     return s
   end
 
