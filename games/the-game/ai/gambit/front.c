@@ -98,7 +98,7 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define MOVE_FOR 600
 #define SWAP_BACK 60   // (the frames after a swap in which the same pair swapped at its cell is a swap straight back)
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
-#define NOKEY_TRIES 12   // (the frames a line owing its three waits for its next swap's panels to be pressable before it is dropped)
+#define NOKEY_TRIES 12   // (the frames a line owing its three, or one whose swap before is keyed, waits for its next swap's panels to be pressable before it is dropped)
 #define CLEAR_WAIT 90    // (and at most, while those panels are in a clear -- flashing or popping: a clear lasts FLASH + FACE + POP a panel)
 #define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
 #define COMMIT_FOR 330   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
@@ -901,7 +901,9 @@ static int follow(void) {
     if (clearing && !F.noKeyClear && !keysWithin(mv, due, CLEAR_WAIT)) { F.noKeyTries = 0; return lineDropped(due, "no keys press it while its pair clears", END_NOKEYS); }
     // (a pair in a clear -- the line's own three, flashing -- is pressable once it pops: waited for, CLEAR_WAIT at most)
     if (clearing && F.noKeyClear < CLEAR_WAIT) { F.noKeyClear++; F.st.clearWaits++; F.nextAt = due + 1; return 0; }
-    if (owes && F.noKeyTries < NOKEY_TRIES) { F.noKeyTries++; F.nextAt = due + 1; return 0; }
+    // (and a line whose swap before is keyed waits the same: its next pair can still be swapping a frame or a few after the swap before,
+    // pressed later than the judge pressed it -- dropped, the swap before goes with it, and the line is lost unpressed)
+    if ((owes || F.lineOfSwap || F.lineOfPressed > 0) && F.noKeyTries < NOKEY_TRIES) { F.noKeyTries++; F.nextAt = due + 1; return 0; }
     F.noKeyTries = 0; F.noKeyClear = 0;
     return lineDropped(due, "no keys press it", END_NOKEYS);
   }
