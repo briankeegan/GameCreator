@@ -195,8 +195,18 @@ static int32_t raiseReady(const Question *q, int32_t rows, double ms) {
   }
   return raiseReadyOn(q, rows, ms, x, st, at, top0, lastAt, t0);
 }
+// (THE BOARD LEFT UNRAISED, what a raise's loss is read against: the frames it stands left alone a REST once what is shown has landed --
+// REST where it stands them all, -1 where the landing is its loss)
+static int32_t unraisedStands(const Question *q, int32_t last) {
+  static Board *un; if (!un) un = nb_new();
+  Board *got = landedAll(q->b, q->arr, q->narr, last, un);
+  if (!got) return -1;
+  int32_t g = 0;
+  for (; g < REST && got->gameOverClock <= 0; g++) { got->input = 0; run(got); }
+  return got->gameOverClock > 0 ? g : REST;
+}
 static int32_t raiseReadyOn(const Question *q, int32_t rows, double ms, Ctx *x, Board *st, Board *at, int32_t top0, int32_t last, double t0) {
-  int32_t ok = 0;
+  int32_t ok = 0, unStands = unraisedStands(q, last);
   for (int k = 1; k <= rows; k++) {
     cloneBoard(st, q->b);
     int32_t f = 0;
@@ -207,7 +217,8 @@ static int32_t raiseReadyOn(const Question *q, int32_t rows, double ms, Ctx *x, 
     Board *got = landedAll(st, left, q->narr, imax(0, last - f), at);
     if (!got || nowMs() - t0 > ms) break;
     // (and once landed, alive a REST left alone (outcome.c): a raise that leaves the board only a break found in its last frames is one
-    // it dies of -- the decisions after it have no time to press it)
+    // it dies of -- the decisions after it have no time to press it -- where the board left unraised stands longer: lost as soon unraised,
+    // the raise is not what kills it, and its rows are the next break's panels)
     // (a plan once landed: the readiness every move is held to -- the break search's own answer in its share of the time, no count of swaps)
     Question q2 = *q; q2.b = got; q2.narr = 0;
     int rt = rootOf(x, &q2);
@@ -218,8 +229,9 @@ static int32_t raiseReadyOn(const Question *q, int32_t rows, double ms, Ctx *x, 
     // break the garbage as soon as it lands; the board left alone a REST after landing is asked only of a raise with no break ready)
     if (!(raiseOpens && r == 1)) {
       static Board *rest; if (!rest) rest = nb_new(); cloneBoard(rest, got);
-      for (int g = 0; g < REST && rest->gameOverClock <= 0; g++) { rest->input = 0; run(rest); }
-      if (rest->gameOverClock > 0) break; }
+      int32_t g = 0;
+      for (; g < REST && rest->gameOverClock <= 0; g++) { rest->input = 0; run(rest); }
+      if (rest->gameOverClock > 0 && g < unStands) break; }
     raiseAlive = k;
     if (r != 1) break;
     ok = k;
