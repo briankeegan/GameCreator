@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The losses of runs 17026, 17051, 17065 and 17073 made cases (from_run.sh). 43a66956 from four seconds before each loss at 1000 to
+   1550: switching factory 8 (8332), factory 6 (20269), combo_storm 6 (17249 to 17328) and combo_storm 2 (8767) lost at every rate;
+   the fill and finish them losses and switching factory 7 lived. Breakpoints (find, 1465): combo_storm 2 from 8656 (lives from 8642),
+   combo_storm 6 from 17317 (lives from 17314), factories 6 and 8 from no takeover at all. Combo_storm 2 from 8642: a walk toward work at
+   8695, a break of 32 found at 8708 (lost at 400), lived. From 8656 the cursor at 2,2: the walk and the break dropped as swaps straight
+   back (b1, b2: their first swap the pair 249d5c18 swapped within 60 frames before the takeover -- front.c SWAP_BACK, the owner's no
+   flip and back), the hold played, lost at 8742. A takeover from another build's game leaves 43a66956 that build's last swap.
+
    353d9636 (fill's chain going, its board outliving its end and lost no sooner than two breaks' time, not put down by THE BOARD'S OWN
    LOSS for a line lost later -- 249d5c18's cut lines were lost 100 to 550 frames sooner than the line put over them, a break's time or
    more, so its carve-out never held): fill 27 on base 497 (run 17073, 17:37 to 17:49: 0 wasted, 0 divergences; combo_storm 7/8 --
