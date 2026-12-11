@@ -1,6 +1,6 @@
 {
  "game": "r4629",
- "note": "a live loss on main c4559764 (ranmaru-stats version 12630bd7)",
+ "note": "a live loss on main c4559764 (ranmaru-stats version 12630bd7); c4559764 loses every run from 4191 (find, rate 1465)",
  "replay": "r4629.replay.json.gz",
  "live": "c4559764",
  "level": 10,

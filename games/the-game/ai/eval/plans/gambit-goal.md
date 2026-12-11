@@ -120,7 +120,9 @@ where it meets the new mode's first entry or breaks garbage.
   GC_GAMBIT_FIXED): of the last six losses, five lived taken over a second before them -- the same fact measured two ways. The plan:
   each decision's work set in units (a rate under every runner model's, so the answer comes early and is pressed on the frame it was
   for), the wall clock only a cap, and the frame loop asking each question on a frame the game's own clock fixes, never on the frame an
-  answer happened to arrive -- then a game is the same game on every runner, and every death replays as it happened.
+  answer happened to arrive -- then a game is the same game on every runner, and every death replays as it happened. The replay's
+  build (breakpoint_tell.py) cannot be dropped into the real client: the client runs frames it does not ask the bot on (run 16996:
+  2 to 4 bot frames in games of 23893 to 49209), so the game has to be driven frame by frame as lua/breakpoint.lua drives it.
 - **Gambit is its own program, in C**, in `games/the-game/ai/gambit/` (its layout: `gambit/README.md`). One judge (`judge.c`,
   `outcome.c`), one ranking (`rank.c`), one set of rules handed to every search (`rules.c`), one clock (`core/clock.h`).
 - **When something fails, find where two things measure the same fact differently, and make them one.**
