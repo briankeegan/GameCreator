@@ -293,6 +293,20 @@ local function rebuildLive()
       end
     end
   end
+  -- our manual raises: a raise pressed on a frame acts on the next (Stack:run: handleManualRaise, then controls) -- the stop time put
+  -- to 0 from more than 1, or the displacement falling two frames running (the passive rise falls at most one each
+  -- SPEED_TO_RISE_TIME / 16, 2.9 frames or more) -- pressed where ours is not raising already
+  local DISP, STOPU = US + 10, US + 4
+  local function fell(fr)
+    local f, p = byFrame[fr], byFrame[fr - 1]
+    if not f or not p then return false end
+    return f[DISP] == p[DISP] - 1 or (p[DISP] <= 1 and f[DISP] == 16)
+  end
+  local function raisedOn(fr)
+    local f, p = byFrame[fr], byFrame[fr - 1]
+    if not f or not p then return false end
+    return (p[STOPU] > 1 and f[STOPU] == 0) or (fell(fr) and fell(fr + 1))
+  end
   local function keyFor(fr)
     local f, p = byFrame[fr], byFrame[fr - 1]
     if not f or not p then return K.idle end
@@ -300,6 +314,7 @@ local function rebuildLive()
     if f[ROW] > p[ROW] then v = v + 8 elseif f[ROW] < p[ROW] then v = v + 4 end   -- up / down
     if f[COL] > p[COL] then v = v + 1 elseif f[COL] < p[COL] then v = v + 2 end   -- right / left
     if swaps[fr] then v = v + 16 end
+    if raisedOn(fr + 1) and not fell(fr) then v = v + 32 end   -- (a raise begun)
     return K.base64encode[v + 1]
   end
   local function ours(stack)
@@ -336,7 +351,7 @@ local function rebuildLive()
     if f and fr > 2 then a.cur_row, a.cur_col = f[ROW], f[COL] end
     pressedBefore[#pressedBefore + 1] = { keyFor(fr - 1), a.clock }
     watch(fr, keyFor(fr - 1))
-    a:receiveConfirmedInput(swaps[fr] and K.swap or K.idle)
+    a:receiveConfirmedInput(K.base64encode[(swaps[fr] and 16 or 0) + ((raisedOn(fr + 1) and not a.manual_raise) and 32 or 0) + 1])
     match:run()
     local g = gridAt(fr); local o = ours(a)
     for r = 0, 13 do for c = 1, 6 do
