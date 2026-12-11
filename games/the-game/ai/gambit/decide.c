@@ -3170,6 +3170,14 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
     judge(&decQ, rest, nrest, &jw, &jl);
     if (!(!jl.dead && jl.nats < nrest)) { j = jl; jo = jw; moving = 1; carryHeldWait++; }
   }
+  // (AND ONE WHOSE LATER PAIR ITS OWN SWAPS HOLD: a swap of the line clears, and the next swap's pair is in that clear or falling after
+  // it -- the line waits there for the board to settle, as the judge's break waited for does (rank.c judgeCand), its swaps before it
+  // pressed as judged; dropped, its break is lost to a line found on a board the swaps pressed have changed)
+  else if (!j.dead && j.nats < nrest && j.nats > 0 && j.cut == j.nats && j.cutWhy == 2 && !moving) {
+    JudgeOpts jw = jo; jw.waitTo = 1; jw.waitAt = j.cut; Judged jl;
+    judge(&decQ, rest, nrest, &jw, &jl);
+    if (!jl.dead && jl.nats == nrest) { j = jl; jo = jw; carryHeldWait++; }
+  }
   // (A BREAK PRESSED ONCE THE BLOCK HAS LANDED -- the owner: breaking sooner is better, but wait till everything lands: under garbage, a
   // line in progress that breaks, with a block on its way landing after its last swap would be pressed, is judged too with that swap
   // pressed no sooner than the block has landed; where it then breaks more garbage, its last swap waits for the landing -- the block
