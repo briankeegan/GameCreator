@@ -57,6 +57,18 @@ local UPTO = REBUILD and (CASE.lost or R["end"]) or tonumber(os.getenv("BP_T0") 
 -- each rebuild gives our stack, its match, the keys pressed before t0 on the stack's clock ({ key, clock }), the opponent's view a
 -- frame (nil: none, a training game), and the first difference from the replay (nil: none)
 local a, match, pressedBefore, viewAt, first
+-- (a live case: the rows our garbage has on its way to the enemy, read off the replay's queue of the enemy's -- our stack's own garbage has
+-- no enemy here to land on, so it would pile up on its way for ever; nil: a saved game's, its stack's own)
+local onWayAt
+-- (the bot asked a frame's input, the garbage on its way to the enemy as the live game had it -- GambitNative rowsOnItsWay reads it)
+local function ask(fr)
+  local real = a.outgoingGarbage
+  if onWayAt then a.outgoingGarbage = { stagedGarbage = { { height = onWayAt(fr) } } } end
+  local ok, ch = pcall(bot.input, bot, a, match.garbageSources[a], viewAt and viewAt(fr, a.clock))
+  a.outgoingGarbage = real
+  if not ok then error(ch) end
+  return ch
+end
 
 -- THE BOT, made at the takeover or, with BP_SHADOW, where it starts watching: its window the recorded keys until t0
 local SHADOW = not REBUILD and (tonumber(os.getenv("BP_SHADOW") or "") or CASE.shadow) or nil
@@ -174,7 +186,7 @@ local function watch(fr, key)
     watchFr, watchAt = fr, socket.gettime()
   end
   pace(watchAt + (fr - watchFr) / 60)
-  bot:input(a, match.garbageSources[a], viewAt and viewAt(fr, a.clock))
+  ask(fr)
   bot.inputs:press(key, a.clock)
 end
 
@@ -387,6 +399,13 @@ local function rebuildLive()
   -- THE OPPONENT AS GAMBIT SAW IT: the replay's other board each frame (the last one past its end) -- its height, the row four of its six
   -- columns reach, topped out, its stop -- as the view a live game ships (GambitNative opponentOf), so the modes change as the game's did
   local lastFoe
+  onWayAt = function(fr)
+    local f = byFrame[fr] or lastFoe
+    local q = f and R.queues[f[THEM + 9] + 1] or ""
+    local n = 0
+    for kind, h in q:gmatch("([st]%d*):%d+x(%d+)") do n = n + tonumber(h) end
+    return n
+  end
   viewAt = function(fr, clock)
     local f = byFrame[fr] or lastFoe
     if not f then return nil end
@@ -455,7 +474,7 @@ if T0 and T1 and not first and not REBUILD then
   while fr < T1 and not a:game_ended() do
     fr = fr + 1
     pace(t0 + (fr - T0) / 60)
-    local ch = bot:input(a, match.garbageSources[a], viewAt(fr, a.clock))
+    local ch = ask(fr)
     if IDLE and fr <= IDLE then ch = K.idle end
     if ch ~= K.idle then pressed = pressed + 1 end
     a:receiveConfirmedInput(ch)
