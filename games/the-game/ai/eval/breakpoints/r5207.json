@@ -1,0 +1,297 @@
+{
+ "game": "r5207",
+ "note": "a live game (won) on d743633c: 3748 to 3832 three lines in 40 frames, a three at 3785 for a chain that never linked",
+ "replay": "r5207.replay.json.gz",
+ "live": "d743633c",
+ "level": 10,
+ "t0": 3740,
+ "t1": 9892,
+ "lost": 9832,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "chain": [
+     447,
+     514
+    ],
+    "chainEndTime": 605
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 514,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 712,
+    "metal": false
+   },
+   {
+    "chain": [
+     797
+    ],
+    "chainEndTime": 888
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 937,
+    "metal": false
+   },
+   {
+    "chain": [
+     1336
+    ],
+    "chainEndTime": 1427
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1600,
+    "metal": false
+   },
+   {
+    "chain": [
+     1681
+    ],
+    "chainEndTime": 1772
+   },
+   {
+    "chain": [
+     1783,
+     1850
+    ],
+    "chainEndTime": 1941
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2080,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2080,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2417,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2417,
+    "metal": false
+   },
+   {
+    "chain": [
+     2970,
+     3076,
+     3079
+    ],
+    "chainEndTime": 3195
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 3076,
+    "metal": false
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 3076,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 3210,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3210,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3484,
+    "metal": false
+   },
+   {
+    "chain": [
+     3815
+    ],
+    "chainEndTime": 3965
+   },
+   {
+    "chain": [
+     4153,
+     4220,
+     4288
+    ],
+    "chainEndTime": 4379
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 4379,
+    "metal": false
+   },
+   {
+    "chain": [
+     4469
+    ],
+    "chainEndTime": 4560
+   },
+   {
+    "chain": [
+     4804,
+     4805,
+     4911
+    ],
+    "chainEndTime": 5002
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 5090,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 5347,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 5347,
+    "metal": false
+   },
+   {
+    "chain": [
+     5379,
+     5613,
+     5804
+    ],
+    "chainEndTime": 5955
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 5974,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 5974,
+    "metal": false
+   },
+   {
+    "chain": [
+     6351,
+     6509,
+     6581,
+     6648
+    ],
+    "chainEndTime": 6739
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 6362,
+    "metal": false
+   },
+   {
+    "chain": [
+     6981,
+     6985
+    ],
+    "chainEndTime": 7076
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 7148,
+    "metal": false
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 7725,
+    "metal": false
+   },
+   {
+    "chain": [
+     7725,
+     8020
+    ],
+    "chainEndTime": 8111
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 7886,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 8448,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 8448,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 8803,
+    "metal": false
+   },
+   {
+    "chain": [
+     8888,
+     8955
+    ],
+    "chainEndTime": 9046
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 9055,
+    "metal": false
+   },
+   {
+    "chain": [
+     9379,
+     9380
+    ],
+    "chainEndTime": 9573
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 9606,
+    "metal": false
+   }
+  ]
+ }
+}
