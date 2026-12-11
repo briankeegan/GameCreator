@@ -267,7 +267,10 @@ jobs:
           for r in luasocket luafilesystem luautf8; do for i in 1 2 3; do timeout 180 luarocks install --local $r --lua-version 5.1 && break; sleep 10; done; done
           eval "$(luarocks --lua-version 5.1 path)"
           (cd panel-game && LUA_PATH="./?.lua;./common/lib/?.lua;$LUA_PATH" LUA_CPATH="./common/lib/?.so;./common/lib/?/?.so;$LUA_CPATH" luajit ../games/the-game/ai/gambit/lua/breakpoint.test.lua)
-          for c in games/the-game/ai/eval/breakpoints/*.json; do PANEL_GAME=$PWD/panel-game games/the-game/ai/gambit/breakpoint.sh check "$(basename "$c" .json)" || exit 1; done
+          # (every case checked, each one that does not rebuild named)
+          bad=; for c in games/the-game/ai/eval/breakpoints/*.json; do n=$(basename "$c" .json)
+            if out=$(PANEL_GAME=$PWD/panel-game games/the-game/ai/gambit/breakpoint.sh check "$n"); then echo "$n: $out"; else echo "$n: $out"; bad="$bad $n"; fi; done
+          [ -z "$bad" ] || { echo "::error title=breakpoint cases::not rebuilt:$bad"; exit 1; }
       - name: The Gambit of another commit
         if: ${{ inputs.gambit_from != '' }}
         env:
