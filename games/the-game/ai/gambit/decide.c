@@ -3177,7 +3177,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   if (!j.dead && !moving && decF.under && nrest > 0 && j.nats == nrest && j.made.broke > 0) {
     int32_t land = NOT_ASKED;
     for (int a = 0; a < decQ.narr; a++) if (decQ.arr[a].at > 0 && (land == NOT_ASKED || decQ.arr[a].at < land)) land = decQ.arr[a].at;
-    if (land != NOT_ASKED && land > j.pressT[nrest - 1]) {
+    if (land != NOT_ASKED && land > j.ats[nrest - 1]) {
       int32_t nbl[MAXLINE]; for (int i = 0; i < nrest; i++) nbl[i] = notBefore[i];
       nbl[nrest - 1] = decQ.b->clock + land + 1;
       JudgeOpts jl = jo; jl.notBefore = nbl; Judged kl;
