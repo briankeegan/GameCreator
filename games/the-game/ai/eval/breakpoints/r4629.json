@@ -1,11 +1,11 @@
 {
  "game": "r4629",
- "note": "a live loss on main c4559764 (ranmaru-stats version 12630bd7); c4559764 loses every run from 4071 (find, rate 1465, the game told from the replay)",
+ "note": "a live loss on main c4559764 (ranmaru-stats version 12630bd7); c4559764 loses every run from 4131 (find, rate 1465, the game told from the replay, the enemy read as the live client reads it)",
  "replay": "r4629.replay.json.gz",
  "live": "c4559764",
  "level": 10,
- "t0": 4071,
- "t1": 4671,
+ "t0": 4131,
+ "t1": 4731,
  "lost": 4251,
  "attacks": {
   "delayBeforeStart": 0,

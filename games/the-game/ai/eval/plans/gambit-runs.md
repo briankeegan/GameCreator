@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The live losses on c4559764 replayed again, the enemy read as the live client reads it (GambitNative opponentOf: the fourth-tallest
+   column, and our garbage on its way to it). Breakpoints (find, 1465): r4629 4131, the rest as before. Main (43a66956) at 1000, 1200,
+   1400 and 1550: r5053 survived 4/4 (c4559764 0/4); r4819 survived 1000 and 1200 (c4559764 0/4); r5092 survived 1000 and 1400
+   (c4559764 1000); r4629 lost 4/4 (4294, 4295; c4559764 survived 1000); r4634 lost 1000 to 1400 at 2112, c4559764 the same, and at
+   1550 one replay was still playing 110 minutes on (breakpoint.sh now stops a replay at 900 s and reports it HUNG). r4629 at 4131: the
+   window at 4, at 1 from 4216 to the loss, spent from 3728 to 4066 on chains of 2 to 5 (7 to 10 swaps a line); ten rows on their way
+   to columns 1 and 6 at eight high, columns 2 to 5 at two to five.
+
    The live losses on c4559764, told the game's own mode and line at the takeover (breakpoint.lua reads the replay's decisions; before,
    a live case took over told nothing and played a fresh game's opener -- the replays above are void). Breakpoints (find, 1465): r4629
    4071, r4634 1873, r4819 6603, r5053 3435, r5092 19108. Main (43a66956) at 1000/1200/1400/1550: r5092 survived 4/4 (c4559764 1/4),
