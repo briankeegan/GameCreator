@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   353d9636 (fill's chain going, its board outliving its end and lost no sooner than two breaks' time, not put down by THE BOARD'S OWN
+   LOSS for a line lost later -- 249d5c18's cut lines were lost 100 to 550 frames sooner than the line put over them, a break's time or
+   more, so its carve-out never held): fill 27 on base 497 (run 17073, 17:37 to 17:49: 0 wasted, 0 divergences; combo_storm 7/8 --
+   5450); 597 of 2019 attacks met fill's aim (30%, against 29% on 249d5c18 and 43a66956), 119 cells and 21.0 blocks a minute. 249d5c18
+   on finish them: 26 on base 561 (run 17065, 17:25 to 17:37: 0 wasted; factory 7/8 -- 20489 --, large_garbage 7/8 -- 15009; 46% of
+   its attacks met its aims, eights 4%). Both taken out: the offense alike, switching set back (23). Of fill's wrong attacks 447 to 475
+   a run are the garbage's own chains falling (no swap's), 204 to 220 a combo that set off a chain after it.
+
    249d5c18 on switching: 23 on base 513 (run 17051, 17:13 to 17:25: 1 wasted three, 0 divergences; combo_storm 6/8 -- 8989, 17463 --,
    factory 5/8 -- 8331, 13281, 20380); 43a66956 had 25 on it, 38bd97a3 27.
 
