@@ -1361,7 +1361,9 @@ static int ranked(const Read *R, const Found *S) {
     // (propose.c letDownCand) among them (rank.c digsForBreak): the break the reserve is kept for is not on the board, and the line that
     // digs for it is what the reserve is for -- run 16234 fill factory 3, the slab on one column for 450 frames, the let-down cut here
     // each time, nothing broken, the board lost)
-    #define SPENDS(J) (!(J)->hold && !(J)->carried && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve)
+    // (and under garbage the line in progress too -- the goal: never the next break pushed out of reach: a line begun that breaks none
+    // and walks the window under the reserve at the next landing is the next break's window spent, begun or not)
+    #define SPENDS(J) (!(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
