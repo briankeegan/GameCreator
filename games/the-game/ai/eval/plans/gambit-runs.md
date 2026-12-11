@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   249d5c18 on switching: 23 on base 513 (run 17051, 17:13 to 17:25: 1 wasted three, 0 divergences; combo_storm 6/8 -- 8989, 17463 --,
+   factory 5/8 -- 8331, 13281, 20380); 43a66956 had 25 on it, 38bd97a3 27.
+
    249d5c18 (fill's line in progress making its chain, the board moving of its own, put down within a break's time only for a line
    lost a break's time later -- rank.c THE BOARD'S OWN LOSS; of run 16648's 70 2x chains an entry line made, 68 came from entries not
    pressed to their last swap): fill 27 on base 497 (run 17026, 16:58 to 17:10: 0 wasted, 0 divergences; factory 7/8 -- 10115, the
