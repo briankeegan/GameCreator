@@ -89,7 +89,6 @@ typedef struct {
 } Read;
 // (the decision's list as the order reads it, decide.c read: the index in R->asked of the one rule's three that breaks and of the first
 // entry asked without a break, -1 none; and whether the mode is fill -- decide.c fillList)
-#define DANGER_BREAKS 2   // (a board lost within this many breaks' time is in danger: decide.c inDanger, THE BOARD'S OWN LOSS)
 static int32_t askedThree = -1, askedAttack0 = -1, rankFill, rankFillN;   // (rankFillN: the longest chain the room took, decide.c fillN)
 
 // a sub-key put in at `pos`, the keys from there on after it (one that does not fit is dropped from the end)
@@ -1287,14 +1286,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
       // board played on's margin (THE BOARD PLAYED ON, PLAYED_MARGIN): closer than that, two boards' losses are one guess, and a plan
       // changed on it is the window spent twice) -- the line begun whose board outlives its own end by a reaction (endsAlive)
       // (and FILL'S CHAIN GOING -- the owner: a chain going is carried on to the mode's target whenever the board survives it: fill's line
-      // in progress making a chain of three or more, its board outliving its own end and lost no sooner than DANGER_BREAKS breaks' time,
-      // is not put down here for a line lost later -- two boards lost that far off are guesses, and cut, its chain fires short of three)
+      // in progress making its chain, the board moving of its own, is put down within a break's time only for a line lost a break's time
+      // later -- cut, its chain fires short of three)
       const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
-      double d = ox > oy ? ox - oy : oy - ox, soonest = ox < oy ? ox : oy;
-      int chainGoing = fillChainLine(sooner) && sooner->carried && !sooner->hold && !later->carried && soonest >= DANGER_BREAKS * rankSave &&
-                       endsAlive(sooner, soonest);
-      if (!chainGoing && !(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3) &&
-            endsAlive(sooner, soonest)))
+      double d = ox > oy ? ox - oy : oy - ox;
+      int chainGoing = fillChainLine(sooner) && decQ.b && cascadeLive(decQ.b);
+      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3 || chainGoing) &&
+            endsAlive(sooner, ox < oy ? ox : oy)))
         return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
     }
   }
