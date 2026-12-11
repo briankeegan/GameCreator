@@ -79,12 +79,15 @@ wordsOf() { echo "$1.words-$2"; }
 
 # the Gambit settings the case's game played under (a saved game's mode: GC_GAMBIT_THEN and the like), as NAME=VALUE words
 envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
+# the frames Gambit watches the game before it takes over, to take over with the searches the game's had grown: the case's shadow, else
+# two seconds (BP_SHADOW overrides)
+shadowOf() { python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('shadow', -120))" "$CASES/$1.json"; }
 
 # ROOT CASE LOG -> the window played once; what Gambit was told at the takeover and the last line in LOG.txt
 playOnce() {
   local root=$1 c=$2 log=$3
   : > "$log.log"   # (GambitNative appends to its log)
-  (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 BP_SHADOW=${BP_SHADOW:--120} GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
+  (cd "$PANEL" && env $(envOf "$c") BP_T0=$T0 BP_SHADOW=${BP_SHADOW:-$(shadowOf "$c")} GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
     GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} GC_GAMBIT_FIXED=$FIXED \
     luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json" 2>&1 | awk '/^breakpoint: told/ { print } { last = $0 } END { print last }' > "$log.txt")
 }
