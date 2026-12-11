@@ -3051,6 +3051,7 @@ static int routeJudged(const Read *R, int n) {
 // (why the line in progress was not carried on, for the log: 0 carried or none, 1 its anchor panel gone, 2 a step no longer there to
 // press, 3 it no longer breaks and its swaps pressed did not, 4 it no longer makes what it was begun for)
 static int carryDrop;
+static int32_t carryLandWait;   // (lines in progress whose last swap waits for the block on its way to land, breaking more: the log's cland=)
 static int32_t carryHeldWait;   // (lines in progress the board held at their next pair, kept waiting for it this decision: the log's cwait=)
 static int carryLate;   // (the line in progress dropped only because the clock stopped its judging: answer.c gives no answer then)
 // (and for the log, the line dropped: the steps it had left, and for 2 how the judge ended it -- cut at, the steps it pressed)
@@ -3117,7 +3118,7 @@ static void pvCheck(int32_t skip) {
 }
 static int carriedCand(const Read *R, Cand *k, int *wait) {
   Carry *C = &theCarry;
-  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0;
+  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLandWait = 0;
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
@@ -3168,6 +3169,25 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
     JudgeOpts jw = jo; jw.waitTo = 1; Judged jl;
     judge(&decQ, rest, nrest, &jw, &jl);
     if (!(!jl.dead && jl.nats < nrest)) { j = jl; jo = jw; moving = 1; carryHeldWait++; }
+  }
+  // (A BREAK PRESSED ONCE THE BLOCK HAS LANDED -- the owner: breaking sooner is better, but wait till everything lands: under garbage, a
+  // line in progress that breaks, with a block on its way landing after its last swap would be pressed, is judged too with that swap
+  // pressed no sooner than the block has landed; where it then breaks more garbage, its last swap waits for the landing -- the block
+  // landed on the slab comes off with it)
+  if (!j.dead && !moving && decF.under && nrest > 0 && j.nats == nrest && j.made.broke > 0) {
+    int32_t land = NOT_ASKED;
+    for (int a = 0; a < decQ.narr; a++) if (decQ.arr[a].at > 0 && (land == NOT_ASKED || decQ.arr[a].at < land)) land = decQ.arr[a].at;
+    if (land != NOT_ASKED && land > j.pressT[nrest - 1]) {
+      int32_t nbl[MAXLINE]; for (int i = 0; i < nrest; i++) nbl[i] = notBefore[i];
+      nbl[nrest - 1] = decQ.b->clock + land + 1;
+      JudgeOpts jl = jo; jl.notBefore = nbl; Judged kl;
+      judge(&decQ, rest, nrest, &jl, &kl);
+      if (!kl.dead && kl.nats == nrest && kl.made.broke > j.made.broke) {
+        j = kl; jo = jl; notBefore[nrest - 1] = nbl[nrest - 1]; jo.notBefore = notBefore;
+        if (nrest - 1 < 64) carryNB[nrest - 1] = nbl[nrest - 1];
+        carryLandWait++;
+      }
+    }
   }
   for (int i = 0; i < j.nats && i < nrest; i++) rest[i] = (CR(rest[i]) + j.risen[i]) * 8 + CC(rest[i]);
   carryJ = j;
