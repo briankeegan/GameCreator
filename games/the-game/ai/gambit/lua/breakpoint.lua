@@ -398,13 +398,31 @@ local function rebuildLive()
     local top = sorted[1]
     return { seen = clock, out = top >= 12, top = top, top4 = sorted[4], stop = f[STOP] }
   end
-  -- (each frame's keys as the live game pressed them, on the stack's clock: Gambit takes over with the window they left it)
+  -- (each frame's keys as the live game pressed them, on the stack's clock: Gambit takes over with the window they left it -- where the
+  -- replay lists our presses (an: the frames a swap key and a direction key went down), those, each one action as the input budget
+  -- counts it (a direction key, up and down in turn, so two on frames running are two); else the keys read off the cursor and swaps,
+  -- which miss a press that moved nothing)
+  local liveKey
+  do
+    local A = type(R.an) == "table" and R.an[(R.mine or 1)] or nil
+    if type(A) == "table" and type(A.sw) == "table" and type(A.mv) == "table" then
+      local sw, mv, turn = {}, {}, 0
+      for _, e in ipairs(A.sw) do sw[e] = true end
+      for _, e in ipairs(A.mv) do mv[e] = (mv[e] or 0) + 1 end
+      liveKey = function(fr)
+        local v = sw[fr] and 16 or 0
+        if mv[fr] then turn = 1 - turn; v = v + (turn == 1 and 8 or 4) end
+        return K.base64encode[v + 1]
+      end
+    end
+  end
   pressedBefore = {}
   for fr = 1, UPTO do
     local f = byFrame[fr - 1]
     if f and fr > 2 then a.cur_row, a.cur_col = f[ROW], f[COL] end
-    pressedBefore[#pressedBefore + 1] = { keyFor(fr - 1), a.clock }
-    watch(fr, keyFor(fr - 1))
+    local key = liveKey and liveKey(fr - 1) or keyFor(fr - 1)
+    pressedBefore[#pressedBefore + 1] = { key, a.clock }
+    watch(fr, key)
     a:receiveConfirmedInput(K.base64encode[(swaps[fr] and 16 or 0) + ((raisedOn(fr) and not a.manual_raise) and 32 or 0) + 1])
     match:run()
     local g = gridAt(fr); local o = ours(a)
