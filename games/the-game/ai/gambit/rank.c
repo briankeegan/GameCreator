@@ -1285,9 +1285,13 @@ static int compareJudged(const Judge *x, const Judge *y) {
       // its own board is lost later by more than the walk to it costs (WALK_FRAMES an action) and by a third of a break's time -- the
       // board played on's margin (THE BOARD PLAYED ON, PLAYED_MARGIN): closer than that, two boards' losses are one guess, and a plan
       // changed on it is the window spent twice) -- the line begun whose board outlives its own end by a reaction (endsAlive)
+      // (and FILL'S CHAIN GOING -- the owner: a chain going is carried on to the mode's target whenever the board survives it: fill's line
+      // in progress making its chain, the board moving of its own, is put down within a break's time only for a line lost a break's time
+      // later -- cut, its chain fires short of three)
       const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
       double d = ox > oy ? ox - oy : oy - ox;
-      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3) &&
+      int chainGoing = fillChainLine(sooner) && decQ.b && cascadeLive(decQ.b);
+      if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3 || chainGoing) &&
             endsAlive(sooner, ox < oy ? ox : oy)))
         return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
     }
