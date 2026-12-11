@@ -502,12 +502,12 @@ function meetsAim(aim, combo, chain) {
   return !!(aim.combo || aim.chain);
 }
 // (A LIST'S FILL, as the decision before the attack read it -- decide.c fillList: the chains of three or more the enemy's room took, the
-// longest logged as fill=N; none, 0: the list's other aims)
+// longest logged as fill=N, down to three; fill=0, none took: a three-chain all the same, as decide.c aims; not logged: the list's other aims)
 var lastFill = null;
 function aimsNow(rule) {
   var l = rule.aims || [];
   if (!l.some(function (x) { return x && x.chain === 'fill'; })) return l;
-  if (lastFill >= 3) { var o = []; for (var n = lastFill; n >= 3; n--) o.push({ chain: '==' + n }); return o; }
+  if (lastFill !== null) { var o = []; for (var n = Math.max(3, lastFill); n >= 3; n--) o.push({ chain: '==' + n }); return o; }
   return l.filter(function (x) { return !(x && x.chain === 'fill'); });
 }
 function aimOf(mode, a, into) {
