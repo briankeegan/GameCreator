@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The live losses taken over ten seconds before them (r4819 6003, r4629 3531, r5092 18688, r4634 1513, r5053 2835) at 900 to 1600:
+   c4559764 survived 39 of 40, 43a66956 36 of 40 (r5092 lost at 900, 1200, 1400; r4634 at 900). With the workers' jobs at a quarter of
+   the rate (fixed RATE:0.25, the job share breakpoint_tell.py already takes) at 1000 to 1550: both 20 of 20. Run 16648's and 16685's
+   losses from a second before at RATE:0.25: fill factory 1 lost at every rate (7323), switching factory 2 at 1000 and 1550 (17466), the
+   other four lived. The replays' workers at full rate are not why the deaths live in them: a Gambit taking over ten seconds out lives
+   through what the games and the live fights died of.
+
    1507a41e (the floor's raise refused for its rest only where the board left unraised stands longer) against 43a66956 on the live
    losses at 1000 to 1550: every case alike, at the same frames -- never in play there. Taken out, no run of 28. The live losses' takeovers
    come after the window is spent (r4629 at 4, r4819 at 7, both at 1 within 60 frames): a change to how the window or the material is
