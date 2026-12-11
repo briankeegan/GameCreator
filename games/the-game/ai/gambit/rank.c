@@ -1240,10 +1240,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
       lostOf(x) >= rankSave && lostOf(y) >= rankSave) {
     const Judge *keep = panelsLeft(x) > panelsLeft(y) ? x : y, *sp = keep == x ? y : x;
     int begun = sp->carried && !sp->hold && !keep->carried && lostOf(sp) > lostOf(keep);
-    // (but never fill's chain over the break that pays, where it is lost no sooner -- the goal: fill goes for chains, under garbage too,
-    // the ideal line breaks garbage between the links it adds, and the material floor excepts a break)
-    int chainFirst = fillChainLine(sp) && !fillChainLine(keep) && lostOf(sp) >= lostOf(keep);
-    if (!begun && !chainFirst && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
+    if (!begun && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
   }
   // 1. lives before does not -- the line in progress that lives by the horizon alone beside a line of the mode's first entry lost no sooner
   // than it, the two alike: the mode gives way to survival only (the owner), never to a plan that lives by the horizon alone
