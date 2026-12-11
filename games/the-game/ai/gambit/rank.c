@@ -1774,6 +1774,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (!lx && decF.under && pressAllowance >= 0 && allowLeftAt(0, 0) < 3 * BREAK_WALK && x->apBroke > 0 && y->apBroke > 0 && !x->o.dead && !y->o.dead) {
     int wx = lineWalk(x), wy = lineWalk(y);
     const Judge *ch = wx < wy ? x : y, *de = ch == x ? y : x;
+    // (THE CHEAPER BY THE CELL: the walk each garbage cell broken costs -- a break of two rows for a few actions more is the cheaper break,
+    // each row its own break's walk otherwise: of two, the one costing a quarter less a cell or more, its board lost no sooner, first)
+    { const Judge *pc = (double)wx * y->apBroke < (double)wy * x->apBroke ? x : y, *pd = pc == x ? y : x;
+      double cc = (double)lineWalk(pc) / pc->apBroke, cd = (double)lineWalk(pd) / pd->apBroke;
+      if (cc * 4 <= cd * 3 && lostAtOf(pc->o.lostAt, pc->hold) >= lostAtOf(pd->o.lostAt, pd->hold)) return (cmpKey = __LINE__, (pc == x ? -1 : 1)); }
     int moreLater = de->apBroke > ch->apBroke && lostAtOf(de->o.lostAt, de->hold) >= lostAtOf(ch->o.lostAt, ch->hold);
     if ((wx - wy >= CHEAP_STEP || wy - wx >= CHEAP_STEP) && !moreLater) return (cmpKey = __LINE__, (wx - wy));
   }
