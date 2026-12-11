@@ -1,0 +1,67 @@
+{
+ "game": "r5154",
+ "note": "a live loss on main c4559764 (ranmaru-stats version 12630bd7)",
+ "replay": "r5154.replay.json.gz",
+ "live": "c4559764",
+ "level": 10,
+ "t0": 1196,
+ "t1": 1796,
+ "lost": 1256,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "chain": [
+     478,
+     545
+    ],
+    "chainEndTime": 637
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 545,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 738,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 815,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 912,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 912,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1020,
+    "metal": false
+   },
+   {
+    "chain": [
+     1025,
+     1092,
+     1159
+    ],
+    "chainEndTime": 1250
+   }
+  ]
+ }
+}

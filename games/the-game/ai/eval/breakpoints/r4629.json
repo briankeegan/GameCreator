@@ -1,0 +1,146 @@
+{
+ "game": "r4629",
+ "note": "a live loss on main c4559764 (ranmaru-stats version 12630bd7)",
+ "replay": "r4629.replay.json.gz",
+ "live": "c4559764",
+ "level": 10,
+ "t0": 4191,
+ "t1": 4791,
+ "lost": 4251,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "chain": [
+     387,
+     454,
+     523,
+     592,
+     673
+    ],
+    "chainEndTime": 764
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 592,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 801,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 946,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 946,
+    "metal": false
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 1181,
+    "metal": false
+   },
+   {
+    "chain": [
+     1271,
+     1338,
+     1396
+    ],
+    "chainEndTime": 1487
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 1601,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1793,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1793,
+    "metal": false
+   },
+   {
+    "chain": [
+     1902
+    ],
+    "chainEndTime": 1993
+   },
+   {
+    "chain": [
+     2047,
+     2114
+    ],
+    "chainEndTime": 2205
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 2486,
+    "metal": false
+   },
+   {
+    "chain": [
+     2574
+    ],
+    "chainEndTime": 2665
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 2762,
+    "metal": false
+   },
+   {
+    "chain": [
+     2762
+    ],
+    "chainEndTime": 2853
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3068,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3215,
+    "metal": false
+   },
+   {
+    "chain": [
+     3611,
+     3680,
+     3754,
+     3986
+    ],
+    "chainEndTime": 4136
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3680,
+    "metal": false
+   }
+  ]
+ }
+}

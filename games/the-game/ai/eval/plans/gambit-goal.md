@@ -19,6 +19,11 @@ Gambit is 7183b970's sources with the changes since (6edce404). Every run is rec
 
 ## The order of work (the owner)
 
+0. **Now: better offense (the owner, after finish them and switching reached 28 and the build was merged).** Survival is held at
+   what it is -- a change set back on survival is not kept -- and each change is measured by the offense the runs report: the share
+   of each mode's attacks that meet its aim, garbage cells sent a minute, blocks thrown a minute. Baseline (runs 16570 fill, 16526
+   switching): fill 1% of attacks meet its aim (13 of 2083; 99% extra, 709 made by the garbage falling on its own), finish them 44%
+   (its eights 3%), the opener 44-67% (its 8+ chain 0%); 119 and 114 garbage cells a minute, 21 blocks a minute.
 1. **The worst mode, each time.** The next change is for the mode with the fewest survived in its latest run. That mode is worked on
    until it is at about 27, then the next worst, until all three are at 27. Then all three go to 28, each change run on all three and
    checked for a mode it set back.
