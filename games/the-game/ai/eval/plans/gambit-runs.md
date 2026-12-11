@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   249d5c18 (fill's line in progress making its chain, the board moving of its own, put down within a break's time only for a line
+   lost a break's time later -- rank.c THE BOARD'S OWN LOSS; of run 16648's 70 2x chains an entry line made, 68 came from entries not
+   pressed to their last swap): fill 27 on base 497 (run 17026, 16:58 to 17:10: 0 wasted, 0 divergences; factory 7/8 -- 10115, the
+   window at 1 to 2 from 25 in the run-up, carries 12). Offense alike: 577 of 2008 attacks met fill's aim (29%), 2x 672 (33%), 119 cells
+   and 21.0 blocks a minute; the input spent for nothing 14.4%.
+
    df1ee1fa (a line whose swap before is keyed waits NOKEY_TRIES for its next pair, as a line owing its three does) against 43a66956
    at 1000 to 1550 on fill factory 1 of run 16648 from 7071 and 7262, switching factory 2 of run 16685 and the live losses: alike in
    every case, at the same frames. Taken out. Fill factory 1, the one loss of runs 16648 and 16685 every rate replays (from 7262; from
