@@ -508,6 +508,10 @@ function meetsAim(aim, combo, chain) {
 var lastFill = null;
 function aimsNow(rule) {
   var l = rule.aims || [];
+  // (a list that asks combos and no chain reads as the decision reads it -- decide.c read: its exact eight asks eight or more, its exact
+  // four four or more, so a 7 or an 11 meets it)
+  if (!l.some(function (x) { return x && x.chain; }))
+    return l.map(function (x) { return x && (x.combo === '==8' || x.combo === '==4') ? Object.assign({}, x, { combo: '>=' + x.combo.slice(2) }) : x; });
   if (!l.some(function (x) { return x && x.chain === 'fill'; })) return l;
   if (lastFill !== null && lastFill <= 3) return [{ chain: '>=3' }];
   if (lastFill !== null) { var o = []; for (var n = Math.max(3, lastFill); n >= 3; n--) o.push({ chain: '==' + n }); return o; }

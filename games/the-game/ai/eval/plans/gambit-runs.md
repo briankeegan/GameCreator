@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The run's summary reads finish them's list as the decision does (decide.c read: in a list asking combos and no chain, an exact 8 asks 8
+   or more and an exact 4 four or more): a 7 or an 11 met the bot's list and the summary called it extra. Finish them re-read: 47% in run
+   17192 (8e8c5659), 46% in run 17578 (b6d4a672). A measure, not a gain. Of the eights offered and not played in 17578, 1345 of about 1960
+   were lines whose own board was lost, sooner by a second or more.
+
    b6d4a672: finish them 28 on base 571 (run 17578, 14:59 to 15:09: 0 wasted, 0 divergences); 44% met its aim (combo 8 3%), 108 cells and
    21.0 blocks a minute -- as before (45%, 108, 21.0). Finish them done on 571; kept on the branch, offense flat. Its extras: 2x 1056 (758
    made by the garbage falling on its own), 3x 286, 4x 105.
