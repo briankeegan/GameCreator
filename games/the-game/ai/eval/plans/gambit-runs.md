@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   gambit.profdata regenerated (49 source commits since a23dd0cb's) and timed against the one kept, the same build at -O3 -march=native,
+   on 200 boards of run 17026's games (800 decisions replayed at fixed work): 8.1 and 8.7 s against 8.5 and 8.6 s, the same answers. Kept as
+   it was.
+
    A line digging for a break let through the window's reserve only where it leaves half a break's walk at the next landing, against
    43a66956 at 1000 to 1550: r4819, r5092, r5053, fill factory 1 of run 16648 from 7071 and switching combo_storm 6 of run 17051 from
    17314 alike; r4629 from 4131 lost sooner at every rate (4230 against 4294). Taken out.
