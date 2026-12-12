@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   bd97a6a1 (put to the owner, an experiment: under garbage with the window under two breaks' walks, fill's chain lines that break
+   nothing and are not the line in progress spend as any line keeping no reserve): fill 27 on base 497 (run 17083, 19:33 to 19:45: 0
+   wasted, 0 divergences; combo_storm 7/8 -- 7549, a board loss with the window at 19 or more; factory 8/8); 585 of 1992 attacks met
+   fill's aim (29%), 117 cells and 20.5 blocks a minute; the input spent for nothing 13.7%. Taken out: alike.
+
    gambit.profdata regenerated (49 source commits since a23dd0cb's) and timed against the one kept, the same build at -O3 -march=native,
    on 200 boards of run 17026's games (800 decisions replayed at fixed work): 8.1 and 8.7 s against 8.5 and 8.6 s, the same answers. Kept as
    it was.
