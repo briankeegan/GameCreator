@@ -4,6 +4,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   956a1eca (a35b071c taken out; 0143ea01's save-spoiled three kept; a swap straight back keyed by another answer whose question was
+   posted before the swap it undoes is not pressed -- fill factory 1 of run 17263, 7,3 pressed at 398 by one line and again at 408 by the
+   next, the board lost at 419. Of that run's 49 swaps straight back, 11 were keyed so, 28 by answers asked after the swap, 10 unknown).
+
+   0143ea01 (a35b071c and a save that spoils a chain our three began counting that three a save): switching 23 on base 513 (run 17273,
+   to 22:55: 0 divergences; factory 4/8 -- 1824, 6113, 10533, 16193 --, large_garbage 2890), 1 wasted three. The two runs since a35b071c
+   lost 7 factory games, the two before it 1: a35b071c's longer-followed swaps feed the rise's own panels (movedByUs) and the line owing
+   a three, not the count alone. Taken out.
+
+   Switching's losses of run 17235 on 8e8c5659 at 1465: combo_storm 2 loses from 5355, lives from 5344; factory 5 lives taken over a
+   second out; large_garbage 6 loses from 7162, lives from 7156.
+
    a35b071c (a swap matched followed on to MOVE_FALL, a clear with several swaps' panels the latest's): fill 25 on base 497 (run 17263, to
    22:31: 0 divergences; factory 1 -- 419, the carried line's loss judged 416 at 389 and 15 at 405 --, factory 4 -- 14464 --, factory 8
    -- 4057, both with the window at 2 to 10), 2 wasted threes; 30% met fill's aim, 119 cells a minute. Its report: of 69 boards near the
