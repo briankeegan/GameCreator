@@ -1363,10 +1363,7 @@ static int ranked(const Read *R, const Found *S) {
     // each time, nothing broken, the board lost)
     // (and under garbage the line in progress too -- the goal: never the next break pushed out of reach: a line begun that breaks none
     // and walks the window under the reserve at the next landing is the next break's window spent, begun or not)
-    // (and FILL'S CHAINS WITH THE WINDOW SHORT -- put to the owner: under garbage, with the window under two breaks' walks, a chain line
-    // that breaks nothing and is not the line in progress spends as any line keeping no reserve does)
-    #define CHAIN_SHORT(J) (rankFill && decF.under && pressAllowance < 2 * BREAK_WALK && !(J)->hold && !(J)->carried && !((J)->apBroke > 0) && fillChainLine(J))
-    #define SPENDS(J) (CHAIN_SHORT(J) || (!(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
+    #define SPENDS(J) (!(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
@@ -1376,7 +1373,6 @@ static int ranked(const Read *R, const Found *S) {
       order[m++] = order[i]; }
     n = m;
     #undef SPENDS
-    #undef CHAIN_SHORT
   }
   // THE REACH (the owner: can't move more than five, keep moves close by -- and no emergency lets one through): no line may walk the
   // cursor more than REACH_STEPS steps, rows and columns, from the cursor to its first swap or from one swap to the next
