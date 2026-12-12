@@ -523,7 +523,8 @@ static int goalKeyOf(const Judge *J) {
   if (rankFill) {
     if (J->met > 0 && J->met != askedThree) return 1;
     if ((J->k.play == PLAY_LINEUP || J->k.play == PLAY_EXTEND) && J->apChainAll >= 3) return 1;
-    if (J->apBroke > 0 && J->apChainAll < 2) return 2;
+    // (and of those, a break whose clear is a combo the list does not ask after the one that is none: combos are finish them's)
+    if (J->apBroke > 0 && J->apChainAll < 2) return J->outside && J->apCombo >= 4 ? 2 + MAXAIMS : 2;
   }
   if (fallbackOf(J)) return 2 + J->met;
   if (J->outside && !(J->apBroke > 0) && (J->apCombo > 0 || J->apChain > 0)) return 3 + MAXAIMS;
