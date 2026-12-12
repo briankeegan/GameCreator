@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   A line digging for a break let through the window's reserve only where it leaves half a break's walk at the next landing, against
+   43a66956 at 1000 to 1550: r4819, r5092, r5053, fill factory 1 of run 16648 from 7071 and switching combo_storm 6 of run 17051 from
+   17314 alike; r4629 from 4131 lost sooner at every rate (4230 against 4294). Taken out.
+
    r5207 (live, won, d743633c), the owner's review of 3784: a lineup whose first swap (1,1) clears three 5s in column 1, the page
    calling it a three for nothing. Read off the replay and the judge on the board of 3787 (the decision's own, 43a66956's judge): the
    slab above rests on column 1 (5, 5, 3) and column 6 (8, 1, 5); the three takes column 1's prop away, 3,5 and 2,5 take column 6's (the
