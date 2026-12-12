@@ -4,6 +4,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Finish them's wasted three of run 17167 (combo_storm 2, the three of 2s at 15609): the survive line of 15576 (2,1 a four of 3s, then
+   1,2 a three of 2s) set up a 2-chain due at 15664 -- the board of 15621 run on alone makes it. The decision of 15621, asked at 15595,
+   pressed break_line's 6,1 at 15642, and that swap ends the chain (run on from 15621 with it: no chain). Its log says own=2/2 ownKept=0:
+   keepsChain was 0, but cutsShort counts a cut only where the mode asks a chain (finish them asks none) or a three of ours began it
+   (chainOurs), and chainOurs was read when the question was posted -- 15595, before the three was made at 15609. The guard then let
+   the swap through as the board's save (guard=4, every line judged dying). Fix: the three open is read on the board the decision is
+   judged on -- front.c predict plays the count's own rule over the predicted frames.
+
+   005f9ec2: fill 25 on base 497 (run 17159, to 21:02: 0 wasted, 0 divergences; combo_storm 1 -- 15298, the board --, factory 5 --
+   11487 --, large_garbage 6 -- 14899, the board); 30% of attacks met fill's aim, 120 cells a minute. Finish them 28 on base 561 (run
+   17167, to 21:14), 1 wasted three (above), so not done; 46% met its aim, combo 8 3%, 108 cells a minute.
+
    005f9ec2 (the line in progress that lives not put down by THE MODE BEFORE THE GUESS for a mode's line that lives -- the owner,
    efficiency: a line begun is pressed to its end unless survival needs another; under garbage a line breaking more aside -- r5207 3766,
    a lineup put down after one swap by rank.c 1312, both alive): switching 26 on base 513 (run 17131, 20:39 to 20:51: 0 wasted, 0
