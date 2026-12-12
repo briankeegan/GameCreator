@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b6d4a672 (finish them's rule in the one test: a combo aim is met by the combo with a 2x at most -- rank.c finishCombo said so, but
+   rules.c meets, which the break search's breakCat, the plan and extend searches and the entry a line meets read, refused any chain: a
+   combo break that set off a 2x ranked below a plain three in the search). Finish them on 571 next.
+   Fill's 17489 losses at 1465: factory 7 loses from 7619.
+
    9c090a4f: switching 27 on base 523 (run 17543, to 14:37: 0 wasted, 0 divergences; large_garbage 1 -- 18330); fill's aim 40%, finish
    them's 44%, 118 cells and 21.7 blocks a minute (114 and 21.0 on 956a1eca). With fill's 25 over its control's 23 on 517 and its offense
    up on every measure, 9c090a4f is merged. Fill's 17489 losses at 1465: combo_storm 7 loses from 8554.
