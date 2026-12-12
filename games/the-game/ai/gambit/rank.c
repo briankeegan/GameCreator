@@ -1304,7 +1304,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // lost no sooner on the frame its board is lost, and breaks as much garbage -- before the plan
   // kept, the panels kept for the next break and the flatness floors; never where it leaves a tower TOWER_HIGH rows tall with garbage on
   // the board or on its way)
-  if (!x->hold && !y->hold && goalLine(x) != goalLine(y)) {
+  // (but THE LINE BEGUN, LIVING, PRESSED TO ITS END -- the owner, efficiency: a line begun is pressed to its end unless survival needs
+  // another: the line in progress that lives is not put down here for another that lives -- under garbage the break first, a line
+  // breaking more aside)
+  if (!x->hold && !y->hold && goalLine(x) != goalLine(y) &&
+      !((x->carried || y->carried) && x->o.lives && y->o.lives &&
+        !(decF.under && imax(0, (goalLine(x) ? x : y)->apBroke) > imax(0, (goalLine(x) ? y : x)->apBroke)))) {
     const Judge *g = goalLine(x) ? x : y, *o = g == x ? y : x;
     int towers = g->o.j.tower >= TOWER_HIGH && (decF.under || garbageComing());
     int noSooner = g->o.lives || (!o->o.lives && diesAt(g) >= diesAt(o) && diesAt(g) < 1e299);
