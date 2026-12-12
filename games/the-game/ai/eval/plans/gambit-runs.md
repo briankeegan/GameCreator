@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a9f582cd (bd97a6a1's fill chains held to the reserve under garbage with the window under two breaks' walks, again on 956a1eca -- the
+   best fill on 497, 27, was on it, and every report since reads the window as what took the break: 45 of 87 boards near 17315's losses
+   had one under a full window; and a swap let through as the board's save counts its own line's open threes saves).
+
+   956a1eca: fill 25 on base 497 (run 17315, to 23:33: 0 divergences; combo_storm 3 -- 17311 --, combo_storm 8 -- 15305 --, factory 4
+   -- 10065; each turn a carried break, then none, the window at 2 to 18), 1 wasted three; 30% met fill's aim, 119 cells a minute; 58
+   swaps straight back not pressed (staleBack), each logged one 13 frames after the swap it would undo. The wasted three (factory 2,
+   three at 13532 by 5,2 of the survive line 5,1;5,2;4,1): let through for its payoff (guard=2); the payoff 4,1 then pressed at 13539 as
+   the board's save (guard=4) and the chain never came.
+
    956a1eca: switching 28 on base 513 (run 17299, to 23:17: 0 wasted, 0 divergences); fill's aim 28%, finish them's 43%, 114 cells a
    minute; the input spent for nothing 12%. Switching done on 513; fill next on this build.
 
