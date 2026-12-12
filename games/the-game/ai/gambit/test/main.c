@@ -442,10 +442,34 @@ static int raisePressed(const char *dir) {
   printf("%s: the raise pressed as answered -- %d raises keyed, %d pressed past the rows they asked\n", over || !raises ? "FAIL" : "ok", raises, over);
   return over || !raises;
 }
+int gb_engine_bench(int frames, int32_t *out);
+double clock_ms(void);
+// THE ENGINE BENCH (test DIR enginebench LOG FRAMES): every GAMBITL board in LOG run FRAMES frames on a fixed pattern of keys, the hash
+// of every board after every frame and the time -- a faster engine prints the same hash in less
+static int engineBench(const char *log, int frames) {
+  static char line[1 << 17];
+  FILE *f = fopen(log, "r");
+  if (!f) return 2;
+  uint64_t h = 0; long total = 0; int boards = 0;
+  double t0 = clock_ms();
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    if (n < 0 || gb_question_bytes(n, narr) != 0) continue;
+    int32_t out[3]; gb_engine_bench(frames, out);
+    h = h * 1099511628211ull ^ ((uint64_t)(uint32_t)out[1] << 32 | (uint32_t)out[2]);
+    total += out[0]; boards++;
+  }
+  fclose(f);
+  printf("enginebench: %d boards, %ld frames, hash %016llx, %.0f ms\n", boards, total, (unsigned long long)h, clock_ms() - t0);
+  return boards ? 0 : 1;
+}
 int main(int argc, char **argv) {
   const char *dir = argc > 1 ? argv[1] : "test";
   if (argc > 4 && !strcmp(argv[2], "board")) return drawBoard(argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "replay")) return replayLoss(dir, argv[3], atoi(argv[4]));
+  if (argc > 4 && !strcmp(argv[2], "enginebench")) return engineBench(argv[3], atoi(argv[4]));
   if (argc > 2 && !strcmp(argv[2], "speed")) return speed(dir);
   if (argc > 2 && !strcmp(argv[2], "opening")) return opening(dir);
   if (argc > 2 && !strcmp(argv[2], "wait")) return waitWindow(dir);

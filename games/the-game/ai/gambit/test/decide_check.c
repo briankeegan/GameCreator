@@ -668,3 +668,25 @@ EXPORT(gb_wait_last) int gb_wait_last(int which) {
   const Judge *J = order[0];
   return !J->hold && !J->idle && waitSpends(J) && lostOf(J) < lostOf(H);
 }
+
+// THE ENGINE ON A LOGGED BOARD (gb_engine_bench, test DIR enginebench LOG FRAMES -- the bench a faster engine is held to): the question's
+// board run FRAMES frames, keys pressed on a fixed pattern (a direction every 13th frame, the swap every 11th), the board's bytes -- its
+// head, its queue and its rows -- hashed every 25th frame and after the last (FNV-1a). Into out: the frames run and the hash's two halves.
+EXPORT(gb_engine_bench) int gb_engine_bench(int frames, int32_t *out) {
+  static Board *eb; if (!eb) eb = nb_new();
+  if (!hostBoard) return -1;
+  cloneBoard(eb, hostBoard);
+  unsigned long long h = 1469598103934665603ull;
+  int i = 0;
+  for (; i < frames && eb->gameOverClock <= 0; i++) {
+    static const int32_t dirs[4] = { IN_UP, IN_RIGHT, IN_DOWN, IN_LEFT };
+    eb->input = (i % 13 == 0 ? dirs[(i / 13) & 3] : 0) | (i % 11 == 0 ? IN_SWAP : 0);
+    run(eb);
+    if (i % 25 != 24 && i + 1 < frames && eb->gameOverClock <= 0) continue;   // (hashed every 25th frame and the last: the engine's time, not the hash's)
+    const unsigned char *bytes[3] = { (const unsigned char *)eb, (const unsigned char *)eb->inc, (const unsigned char *)eb->p };
+    unsigned long lens[3] = { BOARD_HEAD, (unsigned long)eb->ninc * sizeof(Incoming), (unsigned long)eb->nrows * sizeof(Panel) * (W + 1) };
+    for (int k = 0; k < 3; k++) for (unsigned long j = 0; j < lens[k]; j++) { h ^= bytes[k][j]; h *= 1099511628211ull; }
+  }
+  out[0] = i; out[1] = (int32_t)(h >> 32); out[2] = (int32_t)h;
+  return i;
+}
