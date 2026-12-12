@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a9f582cd: fill 28 on base 497 (run 17336, 23:44 to 23:54: 0 wasted, 0 divergences); 30% of attacks met fill's aim, 120 cells and
+   21.1 blocks a minute. Fill done on 497. With finish them (561, 8e8c5659) and switching (513, 956a1eca) done, a9f582cd is merged.
+
    a9f582cd (bd97a6a1's fill chains held to the reserve under garbage with the window under two breaks' walks, again on 956a1eca -- the
    best fill on 497, 27, was on it, and every report since reads the window as what took the break: 45 of 87 boards near 17315's losses
    had one under a full window; and a swap let through as the board's save counts its own line's open threes saves).
