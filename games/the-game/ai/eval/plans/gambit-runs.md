@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Fill's convert lines (propose.c convertLines: a panel waiting beside where a break's converted row lands, a link of the garbage's own
+   chain) in run 17489: offered in 3523 of 28148 decisions, played 38 times; dropped mostly as wasting a three (1535) or below the floor
+   (962). Replayed on the logged boards of three games, the dropped ones are plain threes (whole chain 0): the walked panel matches the
+   panels standing there before the converted row lands -- the proposer's land and the judge's play disagree on when.
+
    The run's summary reads finish them's list as the decision does (decide.c read: in a list asking combos and no chain, an exact 8 asks 8
    or more and an exact 4 four or more): a 7 or an 11 met the bot's list and the summary called it extra. Finish them re-read: 47% in run
    17192 (8e8c5659), 46% in run 17578 (b6d4a672). A measure, not a gain. Of the eights offered and not played in 17578, 1345 of about 1960
