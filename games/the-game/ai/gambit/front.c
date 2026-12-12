@@ -126,6 +126,7 @@ static struct {
   Arrival knew[MAXARRIVALS]; int32_t nknew;          // the garbage on its way the plan was decided knowing
   Arrival nextPend[MAXARRIVALS]; int32_t nnextPend;  // still to land after the predicted next frame
   Arrival prPend[MAXARRIVALS]; int32_t nprPend;
+  int32_t prOpen;   // (a three of ours open on the board predicted into pr, as the count would hold it there: predict, predOpen)
   // the question out: its id and frame, the board it was asked of, its raise and garbage, the garbage known when it was asked
   int32_t pending, pId, pEpoch, pAt, pPaced, pHoldLeft, pHoldStarted, pNarr, pNknew;
   int32_t countdownAsked;   // (the opening asked during the countdown: frontCountdown)
@@ -423,9 +424,42 @@ static void holdRaise(Board *b, int32_t *hl, int32_t *hs, int32_t *bits) {
   raiseStep(&h, b, bits);
   *hl = h.raiseFrames; *hs = h.raiseStarted;
 }
+// A THREE OF OURS OPEN, ON THE BOARD PREDICTED (judge.c chainOurs): the count's own rule (countAttacks) played on the predicted frames --
+// a clear of exactly three, no garbage broken and no chain counting, with a panel in it a swap of ours moved (front.c movesOn's, or a
+// swap pressed on the way) opens one; a chain counting or a swap's clear of four or more pays it; the board at rest settles it. The
+// decision is judged on the board at its frame, so a three our swap makes between the question and that frame is the board's
+#define PRED_IDS 64
+static int32_t predIds[PRED_IDS], npredIds, predMatched[MAXROWS * W], npredMatched;
+static int predOurs(int32_t id) {
+  for (int i = 0; i < npredIds; i++) if (predIds[i] == id) return 1;
+  for (int i = 0; i < F.nmoves; i++) for (int j = 0; j < F.moves[i].n; j++) if (F.moves[i].moved[j] && F.moves[i].ids[j] == id) return 1;
+  return 0;
+}
+static int predOpen(const Board *b, int open) {
+  static int32_t now[MAXROWS * W];
+  int nn = 0, fresh = 0, ours = 0, broke = 0;
+  for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) {
+    const int32_t *f = b->p[r][c].f;
+    if (f[STATE] != MATCHED) continue;
+    if (f[ISGARBAGE]) { broke = 1; continue; }
+    if (f[COLOR] <= 0 || f[ID] == NUL) continue;
+    now[nn++] = f[ID];
+    int seen = 0; for (int i = 0; i < npredMatched && !seen; i++) seen = predMatched[i] == f[ID];
+    if (!seen) { fresh++; ours |= predOurs(f[ID]); }
+  }
+  memcpy(predMatched, now, sizeof(int32_t) * (unsigned long)nn); npredMatched = nn;
+  int32_t cc = b->chainCounter;
+  if (cc >= 2 || (ours && fresh >= 4)) return 0;
+  if (ours && fresh == 3 && !broke) return 1;
+  if (cc == 0 && open && !hasActivePanels((Board *)b)) return 0;
+  return open;
+}
 static int predict(const Board *b, int32_t at, int32_t holdLeft, int32_t holdStarted, const Arrival *from, int32_t nfrom, Board *out,
                    int32_t *hL, int32_t *hS) {
   copyBoard(out, b);
+  int open = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) open = 1;
+  npredIds = 0; npredMatched = 0;
+  for (int r = 1; r < out->nrows; r++) for (int c = 1; c <= W; c++) { const int32_t *f = out->p[r][c].f; if (f[STATE] == MATCHED && !f[ISGARBAGE] && f[COLOR] > 0 && f[ID] != NUL && npredMatched < MAXROWS * W) predMatched[npredMatched++] = f[ID]; }
   memcpy(F.prPend, from, sizeof(Arrival) * (unsigned long)nfrom); F.nprPend = nfrom;
   int32_t hl = holdLeft, hs = holdStarted;
   if (receiverTimed) landOn(out, F.prPend, &F.nprPend);   // (a transit due now lands before the frame runs)
@@ -442,12 +476,16 @@ static int predict(const Board *b, int32_t at, int32_t holdLeft, int32_t holdSta
       if (out->curCol >= 1 && out->curCol + 1 <= W && out->curRow >= 0 && out->curRow < out->nrows) {
         int32_t a = out->p[out->curRow][out->curCol].f[ID], z = out->p[out->curRow][out->curCol + 1].f[ID];
         if (a != NUL && z != NUL) { F.prSwapA = a; F.prSwapB = z; }
+        if (a != NUL && npredIds < PRED_IDS) predIds[npredIds++] = a;
+        if (z != NUL && npredIds < PRED_IDS) predIds[npredIds++] = z;
       }
     }
     run(out);
     if (out->err) { predictErr = out->err; return 0; }
+    open = predOpen(out, open);
     landOn(out, F.prPend, &F.nprPend);
   }
+  if (out == F.pr) F.prOpen = open;
   *hL = hl; *hS = hs;
   return 1;
 }
@@ -634,6 +672,7 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   q.threeOwed = 0;
   q.doomed = F.havePace && !F.lastHold && !F.lastLive;
   q.threeOpen = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) q.threeOpen = 1;
+  if (b == F.pr) q.threeOpen = F.prOpen;   // (the board asked on is the one predicted: its own, at its frame)
   q.nmoved = 0; for (int i = 0; i < F.nmoves; i++) for (int j = 0; j < F.moves[i].n && q.nmoved < MOVED_MAX; j++) if (F.moves[i].moved[j]) q.moved[q.nmoved++] = F.moves[i].ids[j];
   for (int i = 0; F.haveLineOf && i < F.nw3; i++) if (F.now < F.w3[i].until && sameLine(F.w3[i].lid, F.lineOfId + 1)) q.threeOwed = 1;
   // (and the line in progress played for its threes -- on its way to a break, or as the save -- begun by the frame asked for: its first
