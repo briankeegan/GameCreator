@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b64b8fd0 (offense through the window: a line in progress NEAR_LOSS breaks' time from lost put down for a fresh line, no hold, only
+   where that one's board is lost two breaks' time later -- rank.c THE BOARD'S OWN LOSS ended lines costing 4753 actions of 53181 in run
+   17336, 9% of the window; the reports read the window as what takes the break and what passes the mode's attack over).
+
+   e63b7d23 (the break that pays never puts down the mode's earlier entry for panels where it is lost no sooner): fill 27 on base 507
+   (run 17351: combo_storm 6 -- 13408), 1 wasted three; 30% met fill's aim, 117 cells a minute -- no offense moved. Taken out.
+   Offense read on 17336 and 17192: fill's wrong attacks are 2x (712, 346 made by the garbage falling alone), 4-combos (313, 214 by its
+   carried lines), 4x (195); finish them's 2x (1015, 516 the garbage's own); of fill's decisions with the board making a 2x alone, 362
+   offered a line making it 3x -- every one on a board judged dying, the 3x lost sooner; holds were 32% of decisions, kept over set-ups by
+   the window's reserve (k1924), the board played on (k1383) and the line in progress (k1637).
+
    a9f582cd: fill 28 on base 497 (run 17336, 23:44 to 23:54: 0 wasted, 0 divergences); 30% of attacks met fill's aim, 120 cells and
    21.1 blocks a minute. Fill done on 497. With finish them (561, 8e8c5659) and switching (513, 956a1eca) done, a9f582cd is merged.
 
