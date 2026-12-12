@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   8e8c5659: switching 25 on base 513 (run 17235, to 22:20: 0 wasted, 0 divergences; combo_storm 2 -- 5534 --, factory 5 -- 1940 --,
+   large_garbage 6 -- 7395); 005f9ec2 had 26 on it. Fill's aim 28%, finish them's 43%, 114 cells a minute.
+
    8e8c5659: fill 26 on base 497 (run 17203, to 22:08: 0 divergences; combo_storm 18595, large_garbage 5773), 1 wasted three; 31% of
    attacks met fill's aim, 120 cells a minute. The wasted three (factory 8, three 2s at 1182): the survive line of 1163 pressed 5,4 at
    1172, a 1 into column 5 (three 1s) and the 2 above it falling into column 4 (three 2s, 7 frames later) -- two threes, as its judging
