@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   8e8c5659 (a three of ours open read on the board the decision is judged on -- finish them combo_storm 2 of run 17167): finish them 28
+   on base 561 (run 17192, to 21:53: 0 wasted, 0 divergences); 45% of attacks met its aim, combo 8 3%, 108 cells a minute; the input
+   spent for nothing 12%. Finish them done on 561; fill and switching next on this build.
+
    Finish them's wasted three of run 17167 (combo_storm 2, the three of 2s at 15609): the survive line of 15576 (2,1 a four of 3s, then
    1,2 a three of 2s) set up a 2-chain due at 15664 -- the board of 15621 run on alone makes it. The decision of 15621, asked at 15595,
    pressed break_line's 6,1 at 15642, and that swap ends the chain (run on from 15621 with it: no chain). Its log says own=2/2 ownKept=0:
