@@ -104,7 +104,7 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define COMMIT_FOR 330   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
 #define COMMIT_AHEAD 300   // (the frames from a set-up three's answer its line is held to before the three is made: its walks and swaps)
 #define MOVE_FALL 60
-typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
+typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb, done; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
 // (the lines whose swaps are followed: each answer's swaps in all and how many of them were pressed, by the answer's id)
 #define LINE_RECS 64
 typedef struct { int32_t id, total, pressed, why, next, acts, inh, q, dropped; } LineRec;   // dropped: its swap's keys cleared by a board not foreseen (dropFrom, dropAll) before it was pressed   // q: the frame of the decision that played the line   // inh: the actions it took over from the line it carried on   // why: what ended the line (END_*, or the order's key that put it down); next: the answer's line it was carried on as (END_ON)
@@ -1126,7 +1126,9 @@ static void countAttacks(const Board *b) {
 // ---------------------------------------------------------------- every move on the way: what each swap pressed came to
 // A swap pressed is followed by the ids of the panels it moves -- the two swapped, and those above them that fall in the MOVE_FALL
 // frames after it -- until one of them is matched or MOVE_FOR frames pass: matched before the next swap is pressed, the swap cleared;
-// after it, the swap set the clear up; a clear that breaks garbage, a break; none matched, a swap that did nothing.
+// after it, the swap set the clear up; a clear that breaks garbage, a break; none matched, a swap that did nothing. A swap matched is
+// still followed to MOVE_FALL frames after it: every clear its moves make there is its own -- a panel it let fall into a second three
+// is that swap's three, as the judge counts it (judge.c threes), and a clear with panels of several swaps is the latest's.
 // EVERY SWAP, ONE LINE (GAMBITM): the frame it was pressed, where, the kind of line, what it came to (c a clear, s a set-up, b a break,
 // n nothing), its place in its line, the actions pressed for it since the swap before, what ended its line (front.c lineEnds; 0
 // not yet), the ids of the two cells it swapped (0 none: a swap of the same two ids twice running is a swap back), and q= the frame of
@@ -1153,7 +1155,7 @@ static void noneOf(const MoveOpen *m) {
 static void moveBegin(const Board *b, int32_t save, int32_t guard, int32_t play, int32_t lid, int32_t idx) {
   { int i = swapRingN++ % SWAPRING; if (!swapRing[i]) swapRing[i] = nb_new(); if (swapRing[i]) { cloneBoard(swapRing[i], b); swapRingAt[i] = b->clock; } }
   for (int i = 0; i < F.nmoves; i++) F.moves[i].swapsAfter++;
-  if (F.nmoves == MOVE_OPEN) { noneOf(&F.moves[0]); memmove(F.moves, F.moves + 1, sizeof(MoveOpen) * (MOVE_OPEN - 1)); F.nmoves--; }
+  if (F.nmoves == MOVE_OPEN) { if (!F.moves[0].done) noneOf(&F.moves[0]); memmove(F.moves, F.moves + 1, sizeof(MoveOpen) * (MOVE_OPEN - 1)); F.nmoves--; }
   MoveOpen *m = &F.moves[F.nmoves++]; memset(m, 0, sizeof *m); m->at = b->clock; m->save = save; m->guard = guard; m->play = play; m->lid = lid; m->idx = idx;
   m->row = b->curRow; m->col = b->curCol; m->acts = F.st.actions + 1 - F.actsAtSwap; F.actsAtSwap = F.st.actions + 1;
   { LineRec *r = lineRec(lid); if (r && r->pressed < idx + 1) r->pressed = idx + 1; }
@@ -1190,8 +1192,12 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke) 
       if (!m->moved[j] && b->clock - m->at <= MOVE_FALL && (st == HOVERING || st == FALLING)) m->moved[j] = 1;
       if (m->moved[j]) for (int q = 0; q < nfresh && !done; q++) done = fresh[q] == m->ids[j];
     }
-    if (done) { bySwap = 1; F.matchLid = m->lid; if (broke) threeThrough(m->lid); F.matchAt = m->at; F.matchAfter = m->swapsAfter; F.matchSave = m->save; F.matchGuard = m->guard; if (broke) F.st.moveBreak++; else if (!m->swapsAfter) F.st.moveClear++; else F.st.moveSetup++; moveLog(m, broke ? 'b' : !m->swapsAfter ? 'c' : 's'); continue; }
-    if (!alive || b->clock - m->at > MOVE_FOR) { noneOf(m); continue; }
+    if (done) {
+      bySwap = 1; F.matchLid = m->lid; if (broke) threeThrough(m->lid); F.matchAt = m->at; F.matchAfter = m->swapsAfter; F.matchSave = m->save; F.matchGuard = m->guard;
+      if (!m->done) { if (broke) F.st.moveBreak++; else if (!m->swapsAfter) F.st.moveClear++; else F.st.moveSetup++; moveLog(m, broke ? 'b' : !m->swapsAfter ? 'c' : 's'); }
+      m->done = 1;
+    }
+    if (m->done ? b->clock - m->at > MOVE_FALL : (!alive || b->clock - m->at > MOVE_FOR)) { if (!m->done) noneOf(m); continue; }
     if (k != i) F.moves[k] = *m;
     k++;
   }
