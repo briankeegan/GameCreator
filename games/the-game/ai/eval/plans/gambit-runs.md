@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   9c090a4f: fill 25 on base 517 (run 17489, to 14:12: 0 wasted, 0 divergences; combo_storm 3 -- 17291 --, combo_storm 7 -- 8731 --,
+   factory 7 -- 7888); 48% met fill's aim (41 and 44% before), 123 cells and 21.4 blocks a minute -- 2x 560 (31%), 4-combos 230 (13%),
+   4x 204, 5x 104: fewer and bigger attacks, 1.84 rows each (1.62). Offense up; survival 25 as 87992b13 on this base -- 6c9e3721 run on
+   517 next, the base's own control.
+
    9c090a4f (fill's entry, the room taking three at most, is any chain of three or more in the list itself -- the break search's breakCat
    read it as an exact 3x, the rank (fillChain) and the summary as three or more: one list for all three).
 
