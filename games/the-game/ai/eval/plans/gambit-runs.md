@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b6d4a672: finish them 28 on base 571 (run 17578, 14:59 to 15:09: 0 wasted, 0 divergences); 44% met its aim (combo 8 3%), 108 cells and
+   21.0 blocks a minute -- as before (45%, 108, 21.0). Finish them done on 571; kept on the branch, offense flat. Its extras: 2x 1056 (758
+   made by the garbage falling on its own), 3x 286, 4x 105.
+
    b6d4a672 (finish them's rule in the one test: a combo aim is met by the combo with a 2x at most -- rank.c finishCombo said so, but
    rules.c meets, which the break search's breakCat, the plan and extend searches and the entry a line meets read, refused any chain: a
    combo break that set off a 2x ranked below a plain three in the search). Finish them on 571 next.
