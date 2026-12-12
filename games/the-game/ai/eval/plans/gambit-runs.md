@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   r5207 (live, won, d743633c), the owner's review of 3784: a lineup whose first swap (1,1) clears three 5s in column 1, the page
+   calling it a three for nothing. Read off the replay and the judge on the board of 3787 (the decision's own, 43a66956's judge): the
+   slab above rests on column 1 (5, 5, 3) and column 6 (8, 1, 5); the three takes column 1's prop away, 3,5 and 2,5 take column 6's (the
+   page's "came to nothing"), 2,4 stacks 1, 1 in column 4. The slab done converting at 3911, its bottom row's 1 lands on them at 3920 and
+   the three of 1s breaks the rest, a link. Judged without the 1,1 swap: column 1 holds the slab a row too high, nothing broken (made
+   chain 2, broke 0; with it chain 3, broke 6; the rest of the line pressed 13 frames later judges the same). A dig, not a waste. The
+   churn before it stands: 3748's entry and 3766's lineup each put down after one swap.
+
    The losses of runs 17026, 17051, 17065 and 17073 made cases (from_run.sh). 43a66956 from four seconds before each loss at 1000 to
    1550: switching factory 8 (8332), factory 6 (20269), combo_storm 6 (17249 to 17328) and combo_storm 2 (8767) lost at every rate;
    the fill and finish them losses and switching factory 7 lived. Breakpoints (find, 1465): combo_storm 2 from 8656 (lives from 8642),
