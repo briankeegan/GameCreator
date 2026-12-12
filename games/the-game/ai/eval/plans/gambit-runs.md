@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   9c090a4f (fill's entry, the room taking three at most, is any chain of three or more in the list itself -- the break search's breakCat
+   read it as an exact 3x, the rank (fillChain) and the summary as three or more: one list for all three).
+
+   87992b13 (fill: a break making a 2x outside the list ranked with the combo breaks): fill 25 on base 517 (run 17456, to 13:49: 0
+   wasted, 0 divergences; combo_storm 1 -- 6961 --, 2 -- 11718 --, 3 -- 19681); 41% met fill's aim, 2x still 35%, 115 cells and 20.3
+   blocks a minute. Taken out. The goal keys order lines only where survival is alike; under garbage the survival keys decide almost
+   every choice, so a goal key moves little.
+
    The run's summary now counts fill's aim as the decision does: where the room takes three at most, any chain of three or more meets
    it (rank.c fillChain -- the owner: the enemy full, fill extends its chains); it counted an exact 3x only. Fill's share re-read:
    44% in run 17336 (a9f582cd) and in run 17421 (6c9e3721), where the summary said 30% and 29%. A measure, not a gain.
