@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   005f9ec2 (the line in progress that lives not put down by THE MODE BEFORE THE GUESS for a mode's line that lives -- the owner,
+   efficiency: a line begun is pressed to its end unless survival needs another; under garbage a line breaking more aside -- r5207 3766,
+   a lineup put down after one swap by rank.c 1312, both alive): switching 26 on base 513 (run 17131, 20:39 to 20:51: 0 wasted, 0
+   divergences; factory 7/8 -- 15633 --, large_garbage 7/8 -- 7452); 43a66956 had 25 on it, 249d5c18 23. Fill's aim 27%, finish them's
+   44%, 115 cells a minute; the input spent for nothing 14.9%. Kept; fill and finish them next.
+
    Switching combo_storm 6 of run 17051 on 43a66956, from 17314 (lives) and 17317 (lost at 17455): from 17317, a survive line of 14
    swaps (lost at 512, breaking 32) taken at 17324 with the window at 2, its walks waiting on it; the decisions of 17330 and 17338 cut
    by their question's abort at 16 ms (oy=1, of 99 and 250 given), every candidate unjudged, the line in progress judged to no swap
