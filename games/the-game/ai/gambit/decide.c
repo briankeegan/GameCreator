@@ -1363,7 +1363,10 @@ static int ranked(const Read *R, const Found *S) {
     // each time, nothing broken, the board lost)
     // (and under garbage the line in progress too -- the goal: never the next break pushed out of reach: a line begun that breaks none
     // and walks the window under the reserve at the next landing is the next break's window spent, begun or not)
-    #define SPENDS(J) (!(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve)
+    // (but never the window's last half a break's walk: a dig that leaves less at the next landing leaves no break it finds the keys to
+    // press -- r4629, r4819: the last actions walked toward work, the board lost with the window at 1)
+    #define SPENDS(J) (!(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && \
+                       !(decF.under && !breakOffered && digsForBreak(J) && allowAtLanding(lineWalk(J)) >= BREAK_WALK / 2) && allowAtLanding(lineWalk(J)) < reserve)
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
