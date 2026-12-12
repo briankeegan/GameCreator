@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0185f21c (a calm board's question asked up to four reactions ahead, never past half the frames until its stop ends or the next block
+   lands -- fill combo_storm 1 of run 17083 from 6951: the hold at 0.5 to 2 times a decision's work, a swap at 4 times; every board of its
+   last 400 frames searched again had no break to find): fill 24 on base 497 (run 17115, 19:58 to 20:10: 0 wasted, 0 divergences, 1
+   late move, 8 answers the allowance refused; combo_storm 6/8 -- 796, 11655 --, factory 6/8 -- 4927, 11175; three of four with the window
+   at 0 to 1); 30% of attacks met fill's aim, 117 cells a minute. Taken out.
+
    bd97a6a1 (put to the owner, an experiment: under garbage with the window under two breaks' walks, fill's chain lines that break
    nothing and are not the line in progress spend as any line keeping no reserve): fill 27 on base 497 (run 17083, 19:33 to 19:45: 0
    wasted, 0 divergences; combo_storm 7/8 -- 7549, a board loss with the window at 19 or more; factory 8/8); 585 of 1992 attacks met
