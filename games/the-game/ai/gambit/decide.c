@@ -122,6 +122,9 @@ static void fillList(List *L) {
   for (int n = MAXCHAIN; n >= 3 && !nmax; n--) { int32_t risen = imax(0, FILL_FLIGHT + FILL_LINK * (n - 1) - stop) / perRow; if (n - 1 <= free - risen - 1) nmax = n; }
   List out; memset(&out, 0, sizeof out);
   for (int n = imax(3, nmax); n >= 3 && out.n < MAXAIMS; n--) { Aim a; memset(&a, 0, sizeof a); a.chain.op = OP_EQ; a.chain.n = n; a.chain.near = 1; a.brk = -1; out.aim[out.n++] = a; }
+  // (the room taking three at most, the entry is any chain of three or more -- the owner: the enemy full, fill extends its chains; the
+  // search's break, the rank and the run's summary read it so)
+  if (nmax <= 3 && out.n == 1) out.aim[0].chain.op = OP_GE;
   *L = out; fillN = nmax;
 }
 static int decisionFloor(const Board *b) { return floorKeepOn ? keepsFloor(&floorKeep, b, 0) : -1; }
