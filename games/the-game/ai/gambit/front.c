@@ -1567,7 +1567,10 @@ static int frontFrame(void) {
     // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: one of a line the decision kept as the board's save (save
     // 1: decide.c isSave, judged past the guard's look), or one the board is lost without within GUARD_DIE frames and lives longer with
     // (threeSaves). Pressed, it is counted a save where its line pays nothing after it)
-    if (wasted && (save == 1 || threeSaves(t, bits, save))) { wasted = 0; guard = 4; save = 1; }
+    if (wasted && (save == 1 || threeSaves(t, bits, save))) { wasted = 0; guard = 4; save = 1;
+      // (and a chain a three of ours began, spoiled by that save: the three counted a save, as one whose line the board's save puts
+      // down is (commitVoid 2))
+      if (F.guardSpoil) for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) F.w3[i].save = 1; }
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
