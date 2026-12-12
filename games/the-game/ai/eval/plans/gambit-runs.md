@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Switching combo_storm 6 of run 17051 on 43a66956, from 17314 (lives) and 17317 (lost at 17455): from 17317, a survive line of 14
+   swaps (lost at 512, breaking 32) taken at 17324 with the window at 2, its walks waiting on it; the decisions of 17330 and 17338 cut
+   by their question's abort at 16 ms (oy=1, of 99 and 250 given), every candidate unjudged, the line in progress judged to no swap
+   (carryDrop=2, n0: not cut, not dead) and put down -- holds and towards after, the window at 0 to 2. One divergence after the
+   takeover. In run 17083's games the same drop (carryDrop=2, no cut, n0) came 57 times, every one a hold, most on boards already lost.
+
    0185f21c (a calm board's question asked up to four reactions ahead, never past half the frames until its stop ends or the next block
    lands -- fill combo_storm 1 of run 17083 from 6951: the hold at 0.5 to 2 times a decision's work, a swap at 4 times; every board of its
    last 400 frames searched again had no break to find): fill 24 on base 497 (run 17115, 19:58 to 20:10: 0 wasted, 0 divergences, 1
