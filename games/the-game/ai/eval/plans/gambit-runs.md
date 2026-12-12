@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The run's summary now counts fill's aim as the decision does: where the room takes three at most, any chain of three or more meets
+   it (rank.c fillChain -- the owner: the enemy full, fill extends its chains); it counted an exact 3x only. Fill's share re-read:
+   44% in run 17336 (a9f582cd) and in run 17421 (6c9e3721), where the summary said 30% and 29%. A measure, not a gain.
+
+   6c9e3721: fill 28 on base 507 (run 17421, 13:15 to 13:25: 0 wasted, 0 divergences); 29% (44% re-read) met fill's aim, 4-combos 294
+   of 2079, 121 cells and 21.3 blocks a minute -- the 4-combos did not move. Fill done on 507; kept on the branch, offense flat.
+
    6c9e3721 (fill: of breaks with no chain that survive alike, one whose clear is a combo the list does not ask after one that is none --
    fill's 4-combos were 15% of its attacks, 214 of 313 by its own carried lines; a break pressed as a three sends nothing the mode does
    not ask).
