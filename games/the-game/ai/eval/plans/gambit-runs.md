@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   6c9e3721 on fill 517, the base's control: 23 (run 17520, to 14:24: combo_storm 3 -- 5060 --, 4 -- 13371 --, 6 -- 712 --, factory 3
+   -- 20724 --, factory 7 -- 9096); 43% met fill's aim, 115 cells and 20.3 blocks a minute. 517 is a hard base: 9c090a4f's 25 there is
+   survival held, and its offense is up on every measure. Switching on 523 next, then the merge.
+   Fill's losses of run 17489 on 9c090a4f at 1465: combo_storm 3 loses from 17078, lives from 17060.
+
    9c090a4f: fill 25 on base 517 (run 17489, to 14:12: 0 wasted, 0 divergences; combo_storm 3 -- 17291 --, combo_storm 7 -- 8731 --,
    factory 7 -- 7888); 48% met fill's aim (41 and 44% before), 123 cells and 21.4 blocks a minute -- 2x 560 (31%), 4-combos 230 (13%),
    4x 204, 5x 104: fewer and bigger attacks, 1.84 rows each (1.62). Offense up; survival 25 as 87992b13 on this base -- 6c9e3721 run on
