@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   956a1eca: switching 28 on base 513 (run 17299, to 23:17: 0 wasted, 0 divergences); fill's aim 28%, finish them's 43%, 114 cells a
+   minute; the input spent for nothing 12%. Switching done on 513; fill next on this build.
+
+   0143ea01's wasted three (switching endless 4, three at 4632 by 4,2 at 4626): judged to make the board's own 2-chain a 3 (own=2/3); run
+   on from 4603, the board alone makes its 2-chain at 4685, and with 4,2 at 4745 -- later, and no 3. Between the three's pop and that
+   chain the board reads at rest for 3 frames (4687 to 4689: a panel LANDING, which the engine does not count active).
+
    956a1eca (a35b071c taken out; 0143ea01's save-spoiled three kept; a swap straight back keyed by another answer whose question was
    posted before the swap it undoes is not pressed -- fill factory 1 of run 17263, 7,3 pressed at 398 by one line and again at 408 by the
    next, the board lost at 419. Of that run's 49 swaps straight back, 11 were keyed so, 28 by answers asked after the swap, 10 unknown).
