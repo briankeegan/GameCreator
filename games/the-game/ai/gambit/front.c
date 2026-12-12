@@ -15,6 +15,7 @@
 #define MAXKEYS 2048
 #define MAXARRIVALS 1024
 #define FTHINK 8           // the answers' times kept, for how soon the next comes
+#define CALM_THINK 4       // a calm board's question asked up to this many reactions ahead (A CALM BOARD THINKS LONGER)
 
 typedef struct { int32_t at, capped; Incoming g; } Arrival;   // at: the stopWatch it is received on; capped: held back (search.h CAPPED_AT)
 typedef struct { int32_t bits, holdLeft, holdStarted, swap, save, asked, play, lid, idx; } Planned;   // save: a key of a line the survival search found the board needed; asked: the frame the question it came of was posted on; play: the kind of line it is a key of, plus one (0: none); lid, idx: the answer whose line it is, plus one, and the swap's place in it
@@ -1654,6 +1655,17 @@ static void afterFrame(int32_t bits) {
   // answer's time costs no move -- asked two reactions ahead, the survival search given twice the time: on boards where a decision's
   // survival search finds no line that lives, one twice as long finds some)
   if (F.havePace && !F.lastHold && !F.lastLive && !F.lineN) lead = imax(lead, imin(aheadOf(), 2 * (F.reaction + 1)));
+  // (A CALM BOARD THINKS LONGER -- danger is the engine's clock: a hold on a board that dies, no line living found and none in hand, the
+  // board's stop and the next landing both far off: asked up to CALM_THINK reactions ahead, never past half the frames until the sooner
+  // of the two -- the answer's time costs no move, and on lost games' boards four times the work changes the move on a third of them,
+  // most lost later)
+  int32_t calmAhead = 0;
+  if (F.havePace && !F.lastHold && !F.lastLive && !F.lineN && !F.lastBrk && next->chainCounter == 0) {
+    int32_t room = next->stopTime + next->preStopTime;
+    for (int i = 0; i < F.narr; i++) room = imin(room, F.arr[i].at - next->stopWatch);
+    calmAhead = imin(CALM_THINK * (F.reaction + 1), room / 2);
+    if (calmAhead > lead) lead = calmAhead;
+  }
   int32_t at = imax(F.nextAt > now ? F.nextAt : 0, now + lead);
   // (A LONG WAIT IS ASKED ABOUT: keys planned no sooner than ASK_IDLE frames off -- a line in hand waiting for its chain, its walk
   // planned on the frame it was judged to begin -- leave the frames before them idle, and they are asked about as any are: the answer
@@ -1671,7 +1683,7 @@ static void afterFrame(int32_t bits) {
   // for its swap's panels -- CLEAR_WAIT, NOKEY_TRIES -- is asked again a frame later, every frame it waits, nothing judged. Its swap is
   // pressed as it comes due, the question out meanwhile asked with the time to answer)
   if (F.lineN && lineDue() > now && at > lineDue() && lineDue() - now >= ANSWER_MIN) { at = lineDue(); paced = 0; }
-  if (at - now > aheadOf()) return;
+  if (at - now > imax(aheadOf(), calmAhead)) return;
   int32_t hl, hs;
   int ok = predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
   // (the board predicted lost by then: asked a reaction before the last frame it is still alive, or as soon as an answer can be had
