@@ -87,6 +87,7 @@ typedef struct {
   int32_t actsBy[NPLAYS + 1], actsLost[4096];   // (THE WINDOW SPENT: the actions pressed, by the kind of line -- 0 none -- and those of a line put down or dropped before its end, by what ended it)   // (and by what became of their line: dropped before its later swaps, those pressed, its last swap)
   int32_t together;   // (several ideas at once: a clear begun, no link of a chain, while another is still clearing)
   int32_t swapBack;   // (a swap pressed straight back: the same two panels at the same cell as the swap before it, within SWAP_BACK frames)
+  int32_t staleBack;   // (a swap straight back not pressed: keyed by another answer whose question was posted before the swap it undoes)
   int32_t wasted, wastedAlone, wasteRefused, wasteRepaired, saved, guardLet, refusedSpoil, through, threeBroke;   // (threeBroke: a clear of three that broke garbage, made by a swap -- the break a combo could have made; a wasted three: a clear of three that broke no garbage, was no link of a chain and whose line broke none after it -- a swap's, the stack's own; saved: one of a line the survival search found the board needed not to die; through: a three whose line broke garbage after it)
 } FStats;
 enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
@@ -167,7 +168,7 @@ static struct {
   int32_t noKeyClear;   // (frames of them its next swap's panels were in a clear: CLEAR_WAIT)
   int32_t refWhy[5];   // (swaps the guard refused, by why: 0 the rise's three or a chain spoiled, 1 its time ran out, 2 beside garbage it broke none, 3 nothing beside it)
   int32_t deferUntil, deferRow, deferCol, deferSave, deferPlay, deferLid, deferIdx, deferred, deferPressed;   // (a swap held for the garbage beside its three to come to rest: GUARD_DEFER)
-  int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB, swapRow, swapCol, swapFrame, loggedBack;
+  int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB, swapRow, swapCol, swapFrame, swapLid, loggedBack;
   int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
 
@@ -1539,6 +1540,15 @@ static int frontFrame(void) {
     if (!(now < F.raiseCutUntil)) { dropAll(); F.st.raiseCut++; }
     F.raiseCutUntil = now + 30;
   }
+  // (A SWAP STRAIGHT BACK ANOTHER ANSWER KEYED BLIND: the pair the swap before it swapped, at its cell, keyed by another answer whose
+  // question was posted before that swap went down -- judged on a board without it, it puts the board back, two swaps for nothing (the
+  // owner: no flip and back). Not pressed; the line's other keys go on, on the board with the swap made)
+  if ((bits & IN_SWAP & ~F.prevBits) && p && lid && lid != F.swapLid && asked < F.swapFrame && now - F.swapFrame <= SWAP_BACK &&
+      t->curRow == F.swapRow && t->curCol == F.swapCol && t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows &&
+      t->p[t->curRow][t->curCol].f[ID] == F.swapB && t->p[t->curRow][t->curCol + 1].f[ID] == F.swapA) {
+    bits &= ~IN_SWAP; F.st.staleBack++;
+    if (F.loggedBack < 40) { char l[112]; snprintf(l, sizeof l, "GAMBITSX %d %d,%d after=%d line=%d asked=%d by=%d", now, t->curRow, t->curCol, now - F.swapFrame, lid, asked, F.swapLid); flog(l); F.loggedBack++; }
+  }
   // (no wasted three pressed: the swap refused, the plan dropped, the next decision asked on the board as it is)
   // (let through only as the save: the board lost without it)
   // (only where colours were shown since the question the swap came of was asked: otherwise the board is the one the judge played the
@@ -1643,7 +1653,7 @@ static int frontFrame(void) {
         F.st.swapBack++;
         if (F.loggedBack < 40) { char l[96]; snprintf(l, sizeof l, "GAMBITSB %d %d,%d after=%d line=%d idx=%d", now, sb->curRow, sb->curCol, now - F.swapFrame, lid, idx); flog(l); F.loggedBack++; }
       }
-      F.swapA = a; F.swapB = z; F.swapRow = sb->curRow; F.swapCol = sb->curCol; F.swapFrame = now;
+      F.swapA = a; F.swapB = z; F.swapRow = sb->curRow; F.swapCol = sb->curCol; F.swapFrame = now; F.swapLid = lid;
     }
   }
   F.curWalked = !!(bits & (IN_UP | IN_DOWN | IN_LEFT | IN_RIGHT));
@@ -1781,8 +1791,8 @@ static void statsLine(char *out, int cap) {
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), "}");
   // (the swaps still followed when the match ends are counted by what they came to so far: nothing yet; a swap's three still waiting
   // for its line when the match ends, its FOLLOW_FOR not run out, is counted apart: wastedOpen)
-  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"repaired\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"swapBack\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"clearWaits\":%d,\"askedSooner\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
-                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.wasteRepaired, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.st.swapBack, F.committed, F.deferred, F.deferPressed, F.st.clearWaits, F.st.askedSooner, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
+  if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"moves\":{\"clear\":%d,\"setup\":%d,\"break\":%d,\"none\":%d,\"open\":%d,\"cells\":%d,\"together\":%d,\"wasted\":%d,\"wastedOpen\":%d,\"wastedAlone\":%d,\"refusedWaste\":%d,\"repaired\":%d,\"saved\":%d,\"guardLet\":%d,\"refusedSpoil\":%d,\"through\":%d,\"threeBroke\":%d,\"swapBack\":%d,\"staleBack\":%d,\"committed\":%d,\"deferred\":%d,\"deferPressed\":%d,\"clearWaits\":%d,\"askedSooner\":%d,\"refusedWhy\":[%d,%d,%d,%d,%d]}",
+                        F.st.moveClear, F.st.moveSetup, F.st.moveBreak, F.st.moveNone, F.nmoves, F.st.cursorCells, F.st.together, F.st.wasted, F.nw3, F.st.wastedAlone, F.st.wasteRefused, F.st.wasteRepaired, F.st.saved, F.st.guardLet, F.st.refusedSpoil, F.st.through, F.st.threeBroke, F.st.swapBack, F.st.staleBack, F.committed, F.deferred, F.deferPressed, F.st.clearWaits, F.st.askedSooner, F.refWhy[0], F.refWhy[1], F.refWhy[2], F.refWhy[3], F.refWhy[4]);
   if (k < cap) k += snprintf(out + k, (unsigned long)(cap - k), ",\"noneBy\":{");
   first = 1;
   for (int z = 0; z < NPLAYS && k < cap; z++) if (F.st.noneBy[z]) { k += snprintf(out + k, (unsigned long)(cap - k), "%s\"%s\":%d", first ? "" : ",", PLAY_NAME[z], F.st.noneBy[z]); first = 0; }
