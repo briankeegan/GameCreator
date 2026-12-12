@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a35b071c (a swap matched followed on to MOVE_FALL, a clear with several swaps' panels the latest's): fill 25 on base 497 (run 17263, to
+   22:31: 0 divergences; factory 1 -- 419, the carried line's loss judged 416 at 389 and 15 at 405 --, factory 4 -- 14464 --, factory 8
+   -- 4057, both with the window at 2 to 10), 2 wasted threes; 30% met fill's aim, 119 cells a minute. Its report: of 69 boards near the
+   losses searched again, none had a break the live search missed; 26 had one under a full window. The two threes: combo_storm 7, three
+   2s at 4404 beginning a 2-chain the break_search 3,2 of 4454 spoiled, let through as the board's save (guard=4) -- now that three
+   counts a save, as one whose line the board's save puts down (0143ea01); endless 1, three at 14031 let through (guard=2) for a payoff
+   whose line an answer had ended at 14015 (END_HELD), then the next answer taken over it -- not yet fixed.
+
+   Fill's losses of run 17203 on 8e8c5659 at 1465: combo_storm 1 loses from 18464, lives from 18451; large_garbage 8 loses from 5220,
+   lives from 5189 -- the takeover from 5189 pressed nearly the same break and came to the same 7-panel board by 5281: the turn is later.
+
    8e8c5659: switching 25 on base 513 (run 17235, to 22:20: 0 wasted, 0 divergences; combo_storm 2 -- 5534 --, factory 5 -- 1940 --,
    large_garbage 6 -- 7395); 005f9ec2 had 26 on it. Fill's aim 28%, finish them's 43%, 114 cells a minute.
 
