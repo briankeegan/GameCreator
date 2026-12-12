@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   8e8c5659: fill 26 on base 497 (run 17203, to 22:08: 0 divergences; combo_storm 18595, large_garbage 5773), 1 wasted three; 31% of
+   attacks met fill's aim, 120 cells a minute. The wasted three (factory 8, three 2s at 1182): the survive line of 1163 pressed 5,4 at
+   1172, a 1 into column 5 (three 1s) and the 2 above it falling into column 4 (three 2s, 7 frames later) -- two threes, as its judging
+   said (w3=2). At 1182 the board's save voided the line's commitment (GAMBITCV need=2 made=1), which counts its threes saves; but the
+   count had dropped the 1172 swap at its first three and credited the second to the 1056 swap whose panel was also in it. Fix: a swap
+   matched is still followed to MOVE_FALL frames after it, a clear with several swaps' panels the latest's.
+
+   Fill's three losses of run 17159 replayed on 005f9ec2 at 1465: large_garbage 6 survives taken over a second out; combo_storm 1 loses
+   from 15229 and lives from 15210; factory 5 loses from 11267 and lives from 11248 -- the takeover levelled 5,1 at 11377 and found a
+   6-swap survive line at 11427 with the window at 20, where the game levelled 4,1 and found none.
+
    8e8c5659 (a three of ours open read on the board the decision is judged on -- finish them combo_storm 2 of run 17167): finish them 28
    on base 561 (run 17192, to 21:53: 0 wasted, 0 divergences); 45% of attacks met its aim, combo 8 3%, 108 cells a minute; the input
    spent for nothing 12%. Finish them done on 561; fill and switching next on this build.
