@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   6c9e3721 (fill: of breaks with no chain that survive alike, one whose clear is a combo the list does not ask after one that is none --
+   fill's 4-combos were 15% of its attacks, 214 of 313 by its own carried lines; a break pressed as a three sends nothing the mode does
+   not ask).
+
+   b64b8fd0: fill 25 on base 507 (run 17390, to 13:03: 0 wasted, 0 divergences; combo_storm 1 -- 18789 --, combo_storm 3 -- 12110 --,
+   large_garbage 4 -- 10660); 29% met fill's aim, 121 cells and 21.3 blocks a minute; the window on lines not played out 28.5% (29.9%
+   before), the key's own 3388 actions (4753). Offense flat, survival down: taken out.
+
    b64b8fd0 (offense through the window: a line in progress NEAR_LOSS breaks' time from lost put down for a fresh line, no hold, only
    where that one's board is lost two breaks' time later -- rank.c THE BOARD'S OWN LOSS ended lines costing 4753 actions of 53181 in run
    17336, 9% of the window; the reports read the window as what takes the break and what passes the mode's attack over).
