@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   23c89727 (the list's break searched a swap or two past): finish them 27 on base 581 (run 18337: factory 1 -- 20350; 0 divergences);
+   57% met its aim (1636 of 2888), 109 cells and 21.9 blocks a minute; 10 wasted threes, all saves. The list's break offered on 1,116
+   decisions, played on 280. A three that breaks is no attack: each one made a combo is one more the mode asks. Next: up to three swaps
+   past (1df46e3d).
+
+   cf85a79f (the list's break one swap past, in fill too; the log's xd): fill 21 on base 527 (run 18315: combo_storm 3 -- 5011, 15918,
+   20504 --, factory 2 -- 4360, 20024 --, large_garbage 2 -- 16376, 19382; 0 divergences); 56% met fill's aim (926 of 1650), 130 cells
+   and 22.5 blocks a minute; 9 wasted threes, all saves; 2x chains 414. Where the hold was played over a kept extension, the next
+   block's reserve (decide.c overspends) took the extension out: 31 its cut, 538 times in 398 decisions. Next: a link on fill's chain
+   falling keeps no next block's reserve (af0720c5).
+
    3c5c1921 (the break the mode's list asks, a swap past one it does not, offered beside it -- search/break.c, the touch beam): finish
    them 26 on base 581 (run 18297: combo_storm 1 -- 11876 --, factory 1 -- 1452; 0 divergences); 57% met its aim (1550 of 2721), 106
    cells and 21.4 blocks a minute; 8 wasted threes, 7 of them saves; threes that broke garbage 355 (383 before). The list's break
