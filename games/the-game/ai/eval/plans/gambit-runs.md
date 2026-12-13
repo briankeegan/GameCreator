@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Wasted threes now count the board's saves (the owner: not even saves) -- gambit_summary.js adds them to the count. Counted so, the
+   recent runs' wasted threes: 18081 21, 18046 20, 18025 9, 17998 27 (fill's 28/28 on 517), 17958 18, 17916 11; switching's 28/28
+   (17639) 13. No mode is done while its run has one.
+
+   dbf5a57f (fill's falling chains extended as wide and deep as the opener's, 80 and 8): fill 25 on base 527 (run 18081: combo_storm 1
+   -- 6788 --, factory 2 -- 5781, 12743; 0 divergences); 53% met fill's aim (907 of 1706), 129 cells and 22.3 blocks a minute -- no
+   gain on 3724d692's 54%: taken out. Its 2x extras 488, 217 of them the garbage falling on its own.
+
    3724d692 (the attack first played: the line ahead by the list moved to the front once the order is made, where the attack first
    puts it there): fill 24 on base 527 (run 18046, to 01:40: combo_storm 2 -- 2472, 8072 --, factory 2 -- 9478, 19447; 0 wasted, 0
    divergences); 54% met fill's aim (892 of 1652), 126 cells and 21.9 blocks a minute; the mode passed over 207 times (the first entry,
