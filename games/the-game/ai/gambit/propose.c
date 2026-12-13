@@ -1198,6 +1198,8 @@ static int proposeAll(const Read *R, const Found *S, Cand *out, int cap) {
     int play = br->lineup ? PLAY_LINEUPBREAK : PLAY_BREAKSEARCH;
     #define BX(k) do { (k)->x.broke = 6; (k)->xDone = br->at ? br->at : -1; (k)->xFire = br->at ? br->at : -1; } while (0)
     if (br->pathLen) { int m0 = n; ADD(play, br->path, br->pathLen, -1, 0); if (n > m0) BX(&out[m0]); }
+    // (and the break the mode's list asks, a swap past one it does not: search/break.c, the touch beam)
+    if (br->listLen) { int m0 = n; ADD(play, br->listPath, br->listLen, -1, 0); if (n > m0) { BX(&out[m0]); out[m0].xDone = out[m0].xFire = br->listAt ? br->listAt : -1; } }
     else for (int i = 0; i < br->nmoves; i++) {
       int hasPair = br->pairs[i][0] != 0, m0 = n;
       int32_t one = br->moves[i];
