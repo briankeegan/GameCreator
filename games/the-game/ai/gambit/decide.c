@@ -671,7 +671,7 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
   return 0;
 }
 static int32_t fourOffered;   // (the nearest four offered where nothing lives this decision: the log's)
-static const Judge *fourBOf;   // (the nearest four that breaks, judged this decision: the log's fourB= -- 1 offered, 2 played)
+static const Judge *fourBOf;   // (the nearest four that breaks -- in fill the nearest three that breaks -- judged this decision: the log's fourB= -- 1 offered, 2 played)
 static const Judge *fourOf;   // (and its judging, while the order holds it: the log's four= -- 2 kept by the waste cut, its combo, its threes owed, its loss)
 static int32_t fourLog[4];
 static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
@@ -1162,6 +1162,19 @@ static int ranked(const Read *R, const Found *S) {
           outRooted = 1; int ok = judgeCand(R, &bk, &fourBJ); outRooted = 0;
           if (ok) { for (int s2 = 0; s2 < fourBJ.o.j.nats && s2 < fourBJ.k.nseq && s2 < MAXLINE; s2++) fourBJ.k.seq[s2] = (CR(fourBJ.k.seq[s2]) + fourBJ.o.j.risen[s2]) * 8 + CC(fourBJ.k.seq[s2]);
             readyNextFor(&fourBJ); order[n++] = &fourBJ; sortJudged(order, n); fourBOf = &fourBJ; } }
+      }
+    }
+    // (THE NEAREST THREE THAT BREAKS -- fill asks chains, and a combo is none: under garbage, the fewest swaps that line up three of a
+    // colour with a panel touching the garbage (search/break.c breakNearLine), offered beside the nearest four where it is another line)
+    if (rankFill && garbageOn(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
+      int32_t tl[MAXPATH]; int nt = 0;
+      if (breakNearLine(decQ.b, tl, &nt) < NEAR_MISS && nt > 0 && nt <= MAXLINE) {
+        int same = nf == nt; for (int i = 0; same && i < nt; i++) same = fl[i] == tl[i];
+        Cand tk; static Judge threeBJ;
+        if (!same && candOf(&tk, PLAY_CLEAR, tl, nt, -1, 0)) { tk.settled = 0; offered[PLAY_CLEAR]++;
+          outRooted = 1; int ok = judgeCand(R, &tk, &threeBJ); outRooted = 0;
+          if (ok) { for (int s2 = 0; s2 < threeBJ.o.j.nats && s2 < threeBJ.k.nseq && s2 < MAXLINE; s2++) threeBJ.k.seq[s2] = (CR(threeBJ.k.seq[s2]) + threeBJ.o.j.risen[s2]) * 8 + CC(threeBJ.k.seq[s2]);
+            readyNextFor(&threeBJ); order[n++] = &threeBJ; sortJudged(order, n); fourBOf = &threeBJ; } }
       }
     }
   }
