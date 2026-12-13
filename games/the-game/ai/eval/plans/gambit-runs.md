@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b3a5c3ba (a link on fill's chain falling keeps no landing's reserve either; the log's xd names the order's filters): fill 28 on base
+   527 (run 18424: 0 divergences); 59.6% met fill's aim (1049 of 1761), 134 cells and 23.1 blocks a minute; 16 wasted threes, all
+   saves. 2x chains 391, 4x chains 305 (229-248 before); the extension played on 1,602 decisions. Fill moves to base 537. Where the hold
+   was still played over a kept extension: a wasted three (cut 1) 143, the tower and the perch (33, 34) 156, the reach 23 -- the
+   owner's rules, each.
+
    1df46e3d (the list's break searched up to three swaps past): finish them 27 on base 581 (run 18397: large_garbage 1 -- 15012; 0
    divergences); 58% met its aim (1658 of 2867), 106 cells and 21.6 blocks a minute; 4 wasted threes, all saves. The list's break
    offered on 1,351 decisions, played on 319; where it was not, a line in progress was carried on most. Its three-breaks left: 372, the
