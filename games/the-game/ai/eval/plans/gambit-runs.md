@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   1df46e3d (the list's break searched up to three swaps past): finish them 27 on base 581 (run 18397: large_garbage 1 -- 15012; 0
+   divergences); 58% met its aim (1658 of 2867), 106 cells and 21.6 blocks a minute; 4 wasted threes, all saves. The list's break
+   offered on 1,351 decisions, played on 319; where it was not, a line in progress was carried on most. Its three-breaks left: 372, the
+   most of them made while a slab pops. Next: up to four swaps past (aa0b88a6).
+
    af0720c5 (a link on fill's chain falling keeps no next block's reserve): fill 26 on base 527 (run 18380: factory 1 -- 13627 --,
    large_garbage 1 -- 12897; 0 divergences); 57% met fill's aim (1007 of 1756), 133 cells and 23.1 blocks a minute -- fill's most;
    13 wasted threes, all saves. 2x chains 384 (414 before); the extension played on 1,463 decisions. Where the hold was still played
