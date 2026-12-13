@@ -1213,7 +1213,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
     else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
     else if (oa < ob - rankSave) w = 'S';
-    else if (spendsReserve(a) && !spendsReserve(b)) w = 'R';
+    else if (spendsReserve(a) && !spendsReserve(b) && !fillAsks(a, b) && !finishAsks(a, b)) w = 'R';   // (the reserve key's own exceptions)
     else if (windowDead(a)) w = 'W';
     else r = a == x ? -1 : 1;
   }
