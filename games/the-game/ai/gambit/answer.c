@@ -955,6 +955,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     for (int i = 1; i < n && !g; i++) { const Judge *j = order[i]; if (!j->hold && (j->met == 0 || j->modeFirst) && (j->o.lives || (!order[0]->o.lives && diesAt(j) >= diesAt(order[0])))) g = j; }
     if (g) { int32_t keep = cmpKey; compareJudged(order[0], g);
       L_s(" goalMiss=k"); L_i(cmpKey); L_s(":"); L_s(PLAY_NAME[order[0]->k.play]); L_s(":"); L_i(order[0]->o.lives ? -1 : (int32_t)diesAt(order[0])); L_s("/"); L_i(g->o.lives ? -1 : (int32_t)diesAt(g));
+      { char aw = '-'; attackFirst(order[0], g, &aw); char as[2] = { aw, 0 }; L_s(":af"); L_s(as); }   // (why THE ATTACK FIRST did not put it first)
       cmpKey = keep; }
   }
   // (THE DIG THE MODE ASKS, OFFERED: under garbage, the lines offered that break and meet the mode's list with a combo of four or more --
