@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   9c090a4f on finish them 581, the base's control: 28 (run 17707, to 21:14: 0 wasted, 0 divergences); 47% met its aim, 108 cells and 21.1
+   blocks a minute. afb1d7ca's 26 there is a setback for finish them (its two losses each survive taken over a second out). b6d4a672, the
+   one change of it finish them reads alone, raised no offense: taken out -- 108bda54, afb1d7ca's fill walk and reach kept, on 581 next.
+
    afb1d7ca: finish them 26 on base 581 (run 17676, to 21:02: 0 wasted, 0 divergences; combo_storm 2 -- 7000 --, combo_storm 6 --
    2548); 46% met its aim, 106 cells and 20.5 blocks a minute. 9c090a4f, main's, on 581 next: the base's control.
 
