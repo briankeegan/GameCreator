@@ -924,6 +924,9 @@ static int waitSpends(const Judge *J) { return pressAllowance >= 0 && waitOf() >
 static int letsDown(const Judge *J) {
   const Judge *H = rankHold;
   if (!decF.under || breakOffered || !H || J->hold || J->o.dead || H->o.dead || clears(J) || J->o.j.clearedPanels > 0) return 0;
+  // (never while a block on the board is still coming down (facts.c FACT_US_NEXTLANDS, decF.next): the last let-down has not landed, and
+  // the break it lets the garbage down onto is not on the board until it has)
+  if (decF.next != NOT_ASKED && decF.next > 1) return 0;
   if (lostAtOf(J->o.lostAt, 0) < lostAtOf(H->o.lostAt, 1)) return 0;
   if (cutsShort(J) || J->o.j.chainAll < H->o.j.chainAll) return 0;
   if (restOn(H) < 0 || !H->restCan || restOn(J) < 0 || restOn(J) >= restOn(H)) return 0;
