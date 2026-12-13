@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b90d398f (fill offered the nearest three that breaks, at rest -- search/break.c breakNearLine): fill 23 on base 527 (run 18169:
+   combo_storm 2 -- 18534, 19717 --, factory 3 -- 1053, 4918, 11723; 0 divergences); 53% met fill's aim, 128 cells and 22.3 blocks a
+   minute; 13 wasted threes, all saves. Offered 780 times, played 3: where it was offered a three that breaks was already being played.
+   Taken out (15be9b43).
+
+   f9174fef (finish them offered the nearest four that breaks, at rest -- search/break.c breakFourLine): finish them 27 on base 581 (run
+   18144: factory 1 -- 19098; 0 divergences); 56% met its aim (1571 of 2819), 108 cells and 21.6 blocks a minute; 8 wasted threes, 7 of
+   them saves. Offered 602 times, played once: where it was offered a combo was already being played -- the rise is not its. Its
+   three-breaks (404) and chains came while the board moved, where it was not offered. Next: offered whatever moves on the board
+   (211cda6b).
+
    f86842d0 (3724d692's Gambit, saves counted as wasted threes): switching 28 on base 533 (run 18120: 0 divergences); 27 wasted
    threes, 26 of them the board's save. Its fill met its aim on 44% (415 of 934), its finish them 52% (725 of 1397); 119 cells and 22.1
    blocks a minute. Switching moves to base 543.
