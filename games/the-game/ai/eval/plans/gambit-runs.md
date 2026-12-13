@@ -4,6 +4,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   85ee0308 (the survival line sending an attack the mode does not ask gives way to the survival search's next that sends none and
+   lives as long): finish them 26 on base 581 (run 18270: factory 2 -- 773, 16398; 0 divergences); 55% met its aim (1501 of 2732), 106
+   cells and 21.2 blocks a minute; 4 wasted threes, all saves. The next swapped in on 1,170 decisions; no gain. Where finish them broke
+   garbage by a three or a chain, a combo that breaks was offered on 286 of about 1,900 decisions: the break search ends on the first
+   level that breaks. Next: the break the list asks, a swap past one it does not, offered beside it (3c5c1921).
+
+   91b07847 (fill's chain falling, extended into its list, keeps no window reserve): fill 25 on base 527 (run 18258: combo_storm 1 --
+   17976 --, large_garbage 2 -- 6750, 9211; 0 divergences); 55% met fill's aim (959 of 1747), 131 cells and 22.6 blocks a minute; 18
+   wasted threes, all saves. The reserve no longer took the extension out, and the hold was still played over it on 254 decisions: the
+   stall cut (no stalling under garbage) took it out on 129, the reach on 66. Next: fill's extension is never a stall (3a048a44, with
+   85ee0308's survival change).
+
    ac2916d5 (3724d692's moves, the log's xtra): fill 25 on base 527 (run 18248: factory 3 -- 6627, 8744, 18026; 0 divergences); 55% met
    fill's aim (951 of 1734) -- 54% on the same moves in run 18046: a point between runs. 129 cells and 22.3 blocks a minute; 9 wasted
    threes, all saves. An attack fill does not ask, played over a line alike by the list sending none (1614 lines begun): none offered
