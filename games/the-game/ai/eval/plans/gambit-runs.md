@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   (the owner: attack first, then every mode to 28) -- the next change for attack: THE ATTACK FIRST, rank.c, before the line in progress's
+   key: of two whose boards do not live, neither within two breaks' time, the line meeting the mode's earlier entry goes first where its
+   board is lost no more than a break's time sooner, its walk charged (lostOf), the window's reserve kept and its window not dead.
+   108bda54 (afb1d7ca less b6d4a672): finish them 25 on base 581 (run 17737, to 21:35: combo_storm 7298 and 17274, large_garbage 3026);
+   47% met its aim. The control there is 28: the setback is afb1d7ca's fill walk check, which finish them reads in its grown threes.
+
    9c090a4f on finish them 581, the base's control: 28 (run 17707, to 21:14: 0 wasted, 0 divergences); 47% met its aim, 108 cells and 21.1
    blocks a minute. afb1d7ca's 26 there is a setback for finish them (its two losses each survive taken over a second out). b6d4a672, the
    one change of it finish them reads alone, raised no offense: taken out -- 108bda54, afb1d7ca's fill walk and reach kept, on 581 next.
