@@ -101,7 +101,9 @@ static void tierInsert(Tier *t, int pos, double v) {
 }
 static void breakSeen(const Judge *J);
 // (FILL'S EXTENSIONS, WHAT BECAME OF EACH -- the log's xd=: judged out (j, the drop's letter), cut by the order's cut (c, its number),
-// gone from the order otherwise (x), in it (k, its place), played (p); its chain and the entry it meets)
+// gone from the order otherwise (x), in it (k, its place), played (p); its chain and the entry it meets. The cuts below 28 are the
+// order's filters: 1 a wasted three, 2 the window kept for a break, 3 endless's window, 4 a 2x not taken to three, 5 amid the slabs,
+// 6 a clear for blocks not landed)
 #define XDN 8
 static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
 static void xdCutBy(const Judge *J, int why) { for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
