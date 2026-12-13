@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   211cda6b (finish them's four that breaks offered whatever moves on the board): finish them 25 on base 581 (run 18196: combo_storm 2
+   -- 15874, 19995 --, factory 1 -- 16365; 0 divergences); 56% met its aim (1567 of 2774), 107 cells and 21.5 blocks a minute; 6 wasted
+   threes, all saves. Offered as a combo that breaks 837 times, played twice: 95% of those decisions were already playing a combo. The
+   threes and chains that break come on boards with no clean four. The four that breaks taken out (c2d8012c). Next: fill on ac2916d5,
+   the log's xtra -- an attack the mode does not ask played over a line sending none, and the attack first's reason (run 18248).
+
    b90d398f (fill offered the nearest three that breaks, at rest -- search/break.c breakNearLine): fill 23 on base 527 (run 18169:
    combo_storm 2 -- 18534, 19717 --, factory 3 -- 1053, 4918, 11723; 0 divergences); 53% met fill's aim, 128 cells and 22.3 blocks a
    minute; 13 wasted threes, all saves. Offered 780 times, played 3: where it was offered a three that breaks was already being played.
@@ -11,7 +17,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
    f9174fef (finish them offered the nearest four that breaks, at rest -- search/break.c breakFourLine): finish them 27 on base 581 (run
    18144: factory 1 -- 19098; 0 divergences); 56% met its aim (1571 of 2819), 108 cells and 21.6 blocks a minute; 8 wasted threes, 7 of
-   them saves. Offered 602 times, played once: where it was offered a combo was already being played -- the rise is not its. Its
+   them saves. Offered 602 times, played once: where it was offered a combo was already being played. Its
    three-breaks (404) and chains came while the board moved, where it was not offered. Next: offered whatever moves on the board
    (211cda6b).
 
