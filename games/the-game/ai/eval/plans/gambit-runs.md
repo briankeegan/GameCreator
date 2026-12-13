@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Switching's losses of run 18658 (c987884c), found on gambit-breakpoint.yml at 1000 to 1550: large_garbage 6 lost at 1573, from 1177
+   to 1199 -- a second let-down (a level, 2,5) pressed while the first block was still coming down (land=53), ranked over the hold by
+   the set-up before the hold (the owner's: hold is dumb), the hold lost 1 frame sooner; held, a break showed at 1219 and the game lived.
+   0e3ad894: a let-down is no set-up over the hold while a block on the board is still coming down (with 460e73dd: none let down then)
+   -- from 1177 it lives at 1000, 1200, 1465 and 1550; c987884c lost at 1465 and 1550. Factory 8 lost at 16410, from 16159-16230: the
+   decision at 16234 ran out of judging time, the survival line among 16 taken out unjudged (j), and a break of 6 played lost at 176
+   where the survival line is lost at 226. b3bf9ff9: under garbage the survival search's line is judged before the lines proposed.
+   Large_garbage 5 lost at 19418, from 19298: 8 panels under a slab, a coin flip between two ready swaps 130 frames before the end.
+   Factory 1 lost at 16536 only from 16476 at 1000.
+
    37c26c5c (the attack first never puts down a line in progress that meets the list too): finish them 27 on base 591 (run 18725:
    factory 1 -- 9295; 0 divergences); 56% met its aim (1578 of 2807), input spent for nothing 14.2% (15.6%); 105 cells and 21.4 blocks a
    minute; 3 wasted threes, all saves. Fill 26 on base 537 (run 18757: factory 1 -- 15072 --, large_garbage 1 -- 6678); 59.0% met fill's
