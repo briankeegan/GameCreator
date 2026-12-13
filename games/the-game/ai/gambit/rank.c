@@ -1046,6 +1046,11 @@ static int finishComboBy(const Judge *c, const Judge *o) { return !c->hold && !c
 // after it for the reserve or the cursor's place: set 86 combo_storm 1, 1219-1282, a 6 lost later passed over three times for a 4)
 // (A COMBO THE FINISH ASKS, OVER THE ALLOWANCE'S RESERVE: sp a combo of four or more within the list with at most a 2x, beside kp that
 // makes no combo as big with as short a chain, lost no sooner (or living) -- the owner: any combo beats a 3; the combo is the break itself)
+// (A CHAIN FILL ASKS, OVER THE ALLOWANCE'S RESERVE, as finish them's combo: sp a line meeting fill's list -- a chain the room takes --
+// beside kp that meets none, lost no sooner (or living) -- the owner: fill always extends and lines up its chains)
+static int fillAsks(const Judge *sp, const Judge *kp) {
+  return rankFill && !sp->hold && sp->met >= 0 && (kp->hold || kp->met < 0) && (sp->o.lives || (!kp->o.lives && diesAt(sp) >= diesAt(kp)));
+}
 static int finishAsks(const Judge *sp, const Judge *kp) {
   // (its chain held against the other's: the board's own chain falling is sent by both -- set 86 combo_storm 1, run 4086, 7187-7241: an 8
   // lost at 408 that left the board's 3x falling put after a 4 lost at 366 that sent the same 3x, for the reserve)
@@ -1945,7 +1950,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int rises = !lx && !decF.under && !garbageComing() && !sp->o.dead && diesAt(sp) >= diesAt(kp) + WALK_FRAMES;
     // (nor, in finish them, against a combo the list asks: a combo of four or more with at most a 2x, beside a line that makes no such
     // combo, is played over the reserve where it is lost no sooner -- the owner: any combo beats a 3; the combo is the break itself)
-    int asks = finishAsks(sp, kp);
+    int asks = finishAsks(sp, kp) || fillAsks(sp, kp);
     // (nor against a flatten the window has room for, beside the hold or a line that is none: rank.c flattenFree -- the set-up key below
     // decides between them)
     int flat = flattenFree(sp) && !flattenFree(kp);
