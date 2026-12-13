@@ -12,7 +12,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    cf85a79f (the list's break one swap past, in fill too; the log's xd): fill 21 on base 527 (run 18315: combo_storm 3 -- 5011, 15918,
    20504 --, factory 2 -- 4360, 20024 --, large_garbage 2 -- 16376, 19382; 0 divergences); 56% met fill's aim (926 of 1650), 130 cells
    and 22.5 blocks a minute; 9 wasted threes, all saves; 2x chains 414. Where the hold was played over a kept extension, the next
-   block's reserve (decide.c overspends) took the extension out: 31 its cut, 538 times in 398 decisions. Next: a link on fill's chain
+   block's reserve (decide.c overspends, the cut numbered 31) took the extension out 531 times in 398 decisions. Next: a link on fill's chain
    falling keeps no next block's reserve (af0720c5).
 
    3c5c1921 (the break the mode's list asks, a swap past one it does not, offered beside it -- search/break.c, the touch beam): finish
