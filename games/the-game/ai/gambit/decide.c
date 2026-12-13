@@ -765,6 +765,7 @@ static int32_t overNeedAt(void) {
 #define OVER_MARGIN 5
 static double landLife(const Judge *X);
 static int32_t overBegun;
+static int fillExtends(const Judge *J);   // (below: a link on fill's chain falling, into its list)
 static int overspends(const Judge *J) {
   if (!overHold || J->hold || J->o.dead) return 0;
   // (A LINE BEGUN IS FINISHED WHERE IT OUTLIVES THE HOLD: the rest of the line in progress is never taken out by the floors below where
@@ -779,6 +780,9 @@ static int overspends(const Judge *J) {
   // survival keys rank it as any line. With garbage on the board or on its way, a chain that breaks none spends the panels and the window
   // every break is made of)
   if (fillChainLine(J) && J->apBroke > 0) return 0;
+  // (and a link or two on fill's chain already falling, taking it into the list: the chain is under way whatever the line does, and the
+  // link is the mode's attack -- decide.c fillExtends)
+  if (fillExtends(J)) return 0;
   // (the floor holds a line that lives too: it lives through the garbage told, and the storm tells more -- the rule's floor is for the
   // breaks of what is not told yet)
   // (only beside a hold that lives as well: a life is never given up for the floor)

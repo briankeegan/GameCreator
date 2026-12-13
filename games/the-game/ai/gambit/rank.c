@@ -103,13 +103,13 @@ static void breakSeen(const Judge *J);
 // (FILL'S EXTENSIONS, WHAT BECAME OF EACH -- the log's xd=: judged out (j, the drop's letter), cut by the order's cut (c, its number),
 // gone from the order otherwise (x), in it (k, its place), played (p); its chain and the entry it meets)
 #define XDN 8
-static const Judge *xdJ[XDN]; static int32_t xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
+static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
 static void xdCutBy(const Judge *J, int why) { for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
 static int judgeCandIn(const Read *R, const Cand *k0, Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   int32_t d0 = lastDrop; lastDrop = -1;
   int ok = judgeCandIn(R, k0, J);
-  if (rankFill && xdN < XDN && (k0->play == PLAY_LINEUP || k0->play == PLAY_EXTEND)) {
+  if (rankFill && !xdSkip && xdN < XDN && (k0->play == PLAY_LINEUP || k0->play == PLAY_EXTEND)) {
     xdJ[xdN] = ok ? J : 0; xdCut[xdN] = 0; xdChain[xdN] = ok ? J->apChain : 0; xdMet[xdN] = ok ? J->met : -9; xdDrop[xdN] = ok ? -1 : lastDrop; xdN++; }
   if (lastDrop < 0) lastDrop = d0;
   return ok;
@@ -2368,7 +2368,7 @@ static int walkTried(const Read *R, const Cand *k, Judge *J, int ok, int most) {
     int32_t keepDrops[NPLAYS][NDROPS], keepCut[4], keepCutBr[4]; memcpy(keepDrops, dropped, sizeof dropped); memcpy(keepCut, cutWhy, sizeof cutWhy); memcpy(keepCutBr, cutWhyBreak, sizeof cutWhyBreak);
     int keepUnbroken = unbroken.set;
     lastCut = -1;
-    int wok = judgeCand(R, &w, &JW);
+    xdSkip = 1; int wok = judgeCand(R, &w, &JW); xdSkip = 0;   // (the walk's other order: the log's xd= is the line's own judging)
     memcpy(dropped, keepDrops, sizeof dropped); memcpy(cutWhy, keepCut, sizeof cutWhy); memcpy(cutWhyBreak, keepCutBr, sizeof cutWhyBreak); unbroken.set = keepUnbroken;
     if (wok && !(ok && compareJudged(&JW, J) > 0)) { *J = JW; return 1; }
     if (!wok && (lastCut < 0 || lastCutWhy != 2 || lastCut >= k->nseq)) break;
