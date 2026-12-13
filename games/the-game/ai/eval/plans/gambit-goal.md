@@ -11,15 +11,19 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 581 | 27/28, 4 wasted (saves), aim 58% (1df46e3d, run 18397) | toward 60% |
-| fill | 537 | 27/28, 11 wasted (saves), aim 60.5% (ef272222, run 18518) | past 60% |
-| switching | 543 | 24/28, 6 wasted (saves), aim fill 50% / finish 54% (c987884c, run 18658); fill 56% / finish 54% on 6f528bde | toward 60% |
+| finish them | 591 | 27/27, 6 wasted (saves), aim 57%, 73% without the garbage's own chains (ef272222's sources, run 18704) | to 28 |
+| fill | 537 | 27/28, 11 wasted (saves), aim 60.5%, 68% without (ef272222, run 18518) | to 28 |
+| switching | 543 | 24/28, 6 wasted (saves), aim about 52%, 64% without (ef272222's sources, run 18658) | to 28: first |
 
 Gambit on `main` is 9c090a4f's sources. Every run is recorded in `gambit-runs.md`.
 
 ## The order of work (the owner)
 
-0. **Now: better offense (the owner, after finish them and switching reached 28 and the build was merged).** Survival is held at
+0. **Offense: each mode's aim share past 60% (the owner), then every mode to 28.** Fill met its aim on 60.5% of its attacks; finish
+   them and switching on 73% and 64% of theirs without the chains the garbage makes falling on its own (the owner: 72% is great) --
+   57% and about 52% with them, the garbage's chains no line can stop within the rules (the break first; never the board's own chain
+   spoiled). Both are reported. Now every mode to 28/28 with 0 wasted threes, saves among them, offense held.
+   Before that: **better offense (the owner, after finish them and switching reached 28 and the build was merged).** Survival is held at
    what it is -- a change set back on survival is not kept -- and each change is measured by the offense the runs report: the share
    of each mode's attacks that meet its aim, garbage cells sent a minute, blocks thrown a minute. Baseline (runs 16570 fill, 16526
    switching; fill's share from run 16616): fill 29% of attacks meet its aim (612 of 2086; of the rest, 2x chains 678, 4-combos
