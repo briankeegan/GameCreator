@@ -1514,7 +1514,7 @@ static int ranked(const Read *R, const Found *S) {
   // (each such line, the best ranked first, offered beside it as a plain break where it can be: twoMadeThree)
   { static Judge remade[4]; int n0 = n;
     for (int i = 0, tries = 0; i < n0 && tries < 4 && n < MAXCANDS + 5 + NINTENT + NROUTE + NSTRIP && !clockOut(); i++)
-      if (shortChain(order[i])) { if (twoMadeThree(R, order[i], &remade[tries])) { order[n++] = &remade[tries]; twoRemade++; } tries++; }
+      if (shortChain(order[i])) { if (twoMadeThree(R, order[i], &remade[tries]) && !farForNothing(&remade[tries])) { order[n++] = &remade[tries]; twoRemade++; } tries++; }   // (the reach holds for it as for every line: THE REACH, above)
     if (twoRemade) sortJudged(order, n); }
   { int keeps = 0, twoLives = 0; double twoLost = -1, keptLost = -1;
     for (int i = 0; i < n; i++) {
