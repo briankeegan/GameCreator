@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   3724d692 (the attack first played: the line ahead by the list moved to the front once the order is made, where the attack first
+   puts it there): fill 24 on base 527 (run 18046, to 01:40: combo_storm 2 -- 2472, 8072 --, factory 2 -- 9478, 19447; 0 wasted, 0
+   divergences); 54% met fill's aim (892 of 1652), 126 cells and 21.9 blocks a minute; the mode passed over 207 times (the first entry,
+   all carried). Kept toward 60%. Next: fill's falling chains extended as wide and deep as the opener's (dbf5a57f, run 18081).
+
    f6f9419f: finish them 27 on base 581 (run 18025, to 01:05: large_garbage 8 -- 17161); 54% met its aim (52%), combo 8 5%, 106 cells and
    21.1 blocks a minute. Its extras' chains: 2x 885 (438 by the garbage falling on its own), 3x 263 (155), 4x 84 (50) -- with every chain
    of its own lines gone it would stand near 69%. Its outKey passes are lines going for an earlier entry later in the line.
