@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   3c5c1921 (the break the mode's list asks, a swap past one it does not, offered beside it -- search/break.c, the touch beam): finish
+   them 26 on base 581 (run 18297: combo_storm 1 -- 11876 --, factory 1 -- 1452; 0 divergences); 57% met its aim (1550 of 2721), 106
+   cells and 21.4 blocks a minute; 8 wasted threes, 7 of them saves; threes that broke garbage 355 (383 before). The list's break
+   offered on 825 decisions, played on 168. Next: searched a swap or two past (23c89727).
+
+   3a048a44 (fill's extension never a stall; 85ee0308's survival change): fill 24 on base 527 (run 18283: factory 3 -- 5689, 6785,
+   14320 --, large_garbage 1 -- 11767; 0 divergences); 55% met fill's aim (936 of 1696), 130 cells and 22.5 blocks a minute; 10 wasted
+   threes, all saves. Extensions played 1,127 times, 2x chains 435 (452-494 before); the hold still played over a kept extension on
+   448 decisions, the extension gone from the order on most. Next: the log's xd, what became of each (cf85a79f).
+
    85ee0308 (the survival line sending an attack the mode does not ask gives way to the survival search's next that sends none and
    lives as long): finish them 26 on base 581 (run 18270: factory 2 -- 773, 16398; 0 divergences); 55% met its aim (1501 of 2732), 106
    cells and 21.2 blocks a minute; 4 wasted threes, all saves. The next swapped in on 1,170 decisions; no gain. Where finish them broke
