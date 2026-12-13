@@ -1222,6 +1222,17 @@ static int compareJudged(const Judge *x, const Judge *y) {
         !(l->apBroke > 0) && pressAllowance >= 0 && !ruleNoEnemy && allowAtLanding(lineWalk(l)) < BREAK_WALK)
       return (cmpKey = __LINE__, (h == x ? -1 : 1));
   }
+  // THE ATTACK FIRST (the owner: attack first, then every mode to 28): of two whose boards do not live, neither lost within two breaks'
+  // time, the one meeting an earlier entry of the mode's list goes first where its board is lost no more than a break's time sooner --
+  // keeping the window's reserve as the other does: the next break is pressed out of it
+  if (!lx && !x->o.lives && !y->o.lives && (x->met >= 0 || y->met >= 0) && x->met != y->met) {
+    int ex = x->met >= 0 ? x->met : MAXAIMS, ey = y->met >= 0 ? y->met : MAXAIMS;
+    const Judge *a = ex < ey ? x : y, *b = a == x ? y : x;
+    double oa = lostOf(a), ob = lostOf(b);   // (each with its walk charged, as every loss the order weighs)
+    if (!a->hold && !a->o.dead && oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299 && (oa < ob ? oa : ob) >= 2 * rankSave && oa >= ob - rankSave &&
+        !(spendsReserve(a) && !spendsReserve(b)) && !windowDead(a))
+      return (cmpKey = __LINE__, (a == x ? -1 : 1));
+  }
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
   // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
