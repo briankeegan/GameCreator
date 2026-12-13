@@ -1140,9 +1140,9 @@ static int ranked(const Read *R, const Found *S) {
   // decision on a board at rest, the fewest swaps that line up four of a colour anywhere with no three on the way (search/break.c
   // clearNearLine) offered as a line, pressed straight)
   fourOffered = 0; fourOf = 0; fourBOf = 0;
-  if (!R->pop && !hasActivePanels(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
-    int32_t fl[MAXPATH]; int nf = 0;
-    if (clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
+  int32_t fl[MAXPATH]; int nf = 0; int still = !R->pop && !hasActivePanels(decQ.b);
+  {
+    if (still && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1 && clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
       Cand fk; static Judge fourJ;
       // (pressed straight, rooted: each swap where its panels have risen to by then, and handed on named so)
       if (candOf(&fk, PLAY_CLEAR, fl, nf, -1, 0)) { fk.settled = 0; offered[PLAY_CLEAR]++;
@@ -1151,8 +1151,9 @@ static int ranked(const Read *R, const Found *S) {
           readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; fourOf = &fourJ;
           fourLog[0] = 1; fourLog[1] = fourJ.apCombo; fourLog[2] = fourJ.o.j.threes - fourJ.o.j.threesThrough; fourLog[3] = fourJ.o.lostAt; } }
     }
-    // (THE NEAREST FOUR THAT BREAKS -- finish them asks combos: under garbage, the fewest swaps that line up four of a colour in a column
-    // with a panel touching the garbage (search/break.c breakFourLine), offered beside the nearest four where it is another line)
+    // (THE NEAREST FOUR THAT BREAKS -- finish them asks combos: under garbage, whatever is moving on the board, the fewest swaps that line
+    // up four of a colour in a column with a panel touching the garbage (search/break.c breakFourLine), offered beside the nearest four
+    // where it is another line)
     if (finishAsked() && garbageOn(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
       int32_t bl[MAXPATH]; int nb = 0;
       if (breakFourLine(decQ.b, bl, &nb) < NEAR_MISS && nb > 0 && nb <= MAXLINE) {
@@ -1166,7 +1167,7 @@ static int ranked(const Read *R, const Found *S) {
     }
     // (THE NEAREST THREE THAT BREAKS -- fill asks chains, and a combo is none: under garbage, the fewest swaps that line up three of a
     // colour with a panel touching the garbage (search/break.c breakNearLine), offered beside the nearest four where it is another line)
-    if (rankFill && garbageOn(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
+    if (rankFill && still && garbageOn(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
       int32_t tl[MAXPATH]; int nt = 0;
       if (breakNearLine(decQ.b, tl, &nt) < NEAR_MISS && nt > 0 && nt <= MAXLINE) {
         int same = nf == nt; for (int i = 0; same && i < nt; i++) same = fl[i] == tl[i];
