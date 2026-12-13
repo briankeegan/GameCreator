@@ -2045,7 +2045,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
         // the set-up first only within WALK_EARN actions of the other, or lost NEAR_GAIN frames later; run 4119, 849: a toward walked 20
         // actions over a hold lost on the same frame)
         int nearEnough = lineWalk(m) - lineWalk(h) <= WALK_EARN || (diesAt(m) - diesAt(h) >= NEAR_GAIN && !m->o.dead);
-        if (m->k.nseq && nearEnough && !wastesThree(m) && (!spendsReserve(m) || flattenFree(m)) && (!chaining || (chainReach(m) >= chainReach(h) && !cutsShort(m))))
+        // (nor a let-down while a block on the board is still coming down: the last one has not landed, and the board it lets the
+        // garbage onto is not there yet -- letsDown)
+        int dropEarly = m->k.drop && decF.next != NOT_ASKED && decF.next > 1;
+        if (m->k.nseq && nearEnough && !dropEarly && !wastesThree(m) && (!spendsReserve(m) || flattenFree(m)) && (!chaining || (chainReach(m) >= chainReach(h) && !cutsShort(m))))
           return (cmpKey = __LINE__, (sx ? -1 : 1));
       }
       // (of two set-ups: the one that lands the board flatter (landShape), then the zip among them, then the more zipped)
