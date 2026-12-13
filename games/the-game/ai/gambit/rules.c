@@ -29,12 +29,11 @@ static int test(double v, Test t) {
   return 1;
 }
 static int32_t chainOf(Made m) { return imax(m.chain, m.combo > 0 ? 1 : 0); }
-// What a line makes against an aim. An aim that names a combo and no chain is met by the combo, a 2x with it at most -- the owner,
-// finish them: any combo, a 2x allowed (rank.c finishCombo) -- one clear's combo: a longer chain whose largest match is that size does
-// not meet it.
+// What a line makes against an aim. An aim that names a combo and no chain is a combo of one clear: a chain whose largest match is
+// that size does not meet it.
 static int meets(const Aim *a, Made m) {
   m.chain = chainOf(m);
-  if (a->combo.op && !a->chain.op && m.chain > 2) return 0;
+  if (a->combo.op && !a->chain.op && m.chain > 1) return 0;
   if (a->combo.op && !test(m.combo, a->combo)) return 0;
   if (a->chain.op && !test(m.chain, a->chain)) return 0;
   if (a->send.op && !test(m.cells, a->send)) return 0;
