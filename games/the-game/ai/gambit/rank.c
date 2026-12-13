@@ -100,7 +100,21 @@ static void tierInsert(Tier *t, int pos, double v) {
   if (pos <= t->nlist) t->nlist++;
 }
 static void breakSeen(const Judge *J);
+// (FILL'S EXTENSIONS, WHAT BECAME OF EACH -- the log's xd=: judged out (j, the drop's letter), cut by the order's cut (c, its number),
+// gone from the order otherwise (x), in it (k, its place), played (p); its chain and the entry it meets)
+#define XDN 8
+static const Judge *xdJ[XDN]; static int32_t xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
+static void xdCutBy(const Judge *J, int why) { for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
+static int judgeCandIn(const Read *R, const Cand *k0, Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
+  int32_t d0 = lastDrop; lastDrop = -1;
+  int ok = judgeCandIn(R, k0, J);
+  if (rankFill && xdN < XDN && (k0->play == PLAY_LINEUP || k0->play == PLAY_EXTEND)) {
+    xdJ[xdN] = ok ? J : 0; xdCut[xdN] = 0; xdChain[xdN] = ok ? J->apChain : 0; xdMet[xdN] = ok ? J->met : -9; xdDrop[xdN] = ok ? -1 : lastDrop; xdN++; }
+  if (lastDrop < 0) lastDrop = d0;
+  return ok;
+}
+static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   memset(J, 0, sizeof *J);
   J->readyNext = NOT_ASKED; J->extLost = NOT_ASKED; J->played = NOT_ASKED; J->landHollow = -1;
   J->k = *k0;
