@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e237b434 (the attack first with the reserve key's exceptions): fill 24 on base 517 (run 17958, to 00:30); 51% met fill's aim, 128
+   cells and 22.3 blocks a minute -- no gain on 7c660484's 53%: taken out. Fill's extras there: 4-combos 235 and 6-combos 98, 19% of its
+   attacks -- without them its 909 asked would be 63%. Next: of two alike by the list, the line that sends nothing the mode does not ask
+   first, on the attack first's terms.
+
    7c660484 (fill's chain over the allowance's reserve, as finish them's combo -- rank.c fillAsks): fill 24 on base 517 (run 17916, to
    00:10: combo_storm 1 -- 3899 --, combo_storm 2, factory 3, large_garbage 7); 53% met fill's aim (51%), 127 cells and 22.1 blocks a
    minute; 3x 29% the most sent, 2x 27%. Kept. Its passes: af- 81, N 41, S 37, I 31, R 24, L 11 (108). Next: the attack first holds a
