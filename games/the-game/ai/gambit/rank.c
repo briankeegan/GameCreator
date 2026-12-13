@@ -837,6 +837,13 @@ static int fillChainClean(const Judge *o, const Judge *t) {
   if (!rankFill || o->hold || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || o->apCombo >= 4 || o->met < 0 || o->met != t->met) return 0;
   return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
 }
+// (FINISH THEM'S COMBO, CLEAN: of two that meet the list alike, the combo whose clear sets off no chain over the one that does -- a 2x is
+// allowed with a combo (the owner), and it is an attack the list does not ask: lost no more than a break's time sooner, the window's
+// reserve kept)
+static int finishComboClean(const Judge *o, const Judge *t) {
+  if (!finishAsked() || o->hold || t->hold || o->o.dead || t->o.dead || t->apChain < 2 || o->apChain >= 2 || o->met < 0 || o->met != t->met) return 0;
+  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
+}
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
@@ -1394,6 +1401,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
   //   fill: of two meeting its list alike, the chain no combo begins (fillChainClean)
   if (fillChainClean(x, y)) return (cmpKey = __LINE__, -1);
   if (fillChainClean(y, x)) return (cmpKey = __LINE__, 1);
+  //   finish them: of two meeting its list alike, the combo that sets off no chain (finishComboClean)
+  if (finishComboClean(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishComboClean(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
   // garbage on the board and the window under two breaks' walks, of two that do not live, both played on, the one that leaves a break
   // in reach once the next block lands (readyNext) goes first where its board played on is lost no more than a break's time sooner --
