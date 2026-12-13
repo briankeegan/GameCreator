@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   afb1d7ca: switching 28 on base 523 (run 17639, to 20:49: 0 wasted, 0 divergences); fill's aim 36%, finish them's 46%, 113 cells and
+   21.0 blocks a minute (9c090a4f 27 there, 40%, 44%, 118, 21.7). Switching done on 523; finish them on 581 next, then the merge.
+   Fill's 17607 loss at 1465: factory 8 loses from 16097, lives from 16080.
+
    afb1d7ca: fill 27 on base 517 (run 17607, to 20:37: 0 wasted, 0 divergences; factory 8 -- 16197); 44% met fill's aim, 124 cells and
    21.7 blocks a minute (9c090a4f 25 there, 48%, 123, 21.4; the control 23). Kept; switching on 523 next.
 
