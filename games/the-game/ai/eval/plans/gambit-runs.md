@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   6f528bde: switching 26 on base 543 (run 18587: combo_storm 2 -- 3987, 20898; 0 divergences); its fill met its aim on 56% (492 of
+   885), its finish them 54% (727 of 1343) -- about 55% of its attacks (52% on 44c06d25); 121 cells and 22.2 blocks a minute; 11 wasted
+   threes, all saves. Next: where the list asks a combo, the touch beam's dive toward the nearest four that breaks too (2a6d6dd4).
+
    6f528bde (in the order, fill's chain no combo begins first and finish them's combo that sets off no chain first, of two meeting the
    list alike): finish them 26 on base 581 (run 18544: factory 2 -- 6353, 13519; 0 divergences); 56% met its aim (1549 of 2752), 108
    cells and 21.6 blocks a minute; 1 wasted three, a save. Fill 28 on base 537 (run 18573: 0 divergences); 55.7% met fill's aim (1005
