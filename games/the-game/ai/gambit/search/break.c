@@ -23,7 +23,7 @@
 #define TRIM_MS 5        // the ms a found line is trimmed in, past the search's share (trimPath)
 // (the touch beam from its wider beam on, its narrower left to another thread searching the same board: answer.c's wide job)
 static LOCAL int32_t touchFrom;
-#define LIST_PAST 2   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
+#define LIST_PAST 3   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
 #define LINEUP_DEPTH 8
 #define LINEUP_BEAM 12
 #define PAIR 5
@@ -489,7 +489,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     // searched too -- one more swap near the cursor can cost fewer actions than one far from it; the better of the two by the level's
     // own key, actions before the material)
     int64_t heldB = -1; int foundTd = -1;
-    // (THE LIST'S BREAK A SWAP OR TWO ON: the level's best break one the mode's list does not ask -- a three, a chain or a combo outside
+    // (THE LIST'S BREAK A FEW SWAPS ON: the level's best break one the mode's list does not ask -- a three, a chain or a combo outside
     // it -- the LIST_PAST levels after are searched too, from every line of the level that broke nothing; a break there the list asks is offered beside
     // the first (listPath), never in its place)
     int listTd = -1, cheapDue = 0; int64_t shallowB = -1; int32_t shallowLen = 0, shallowAt = 0, shallowPath[MAXPATH];
