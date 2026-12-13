@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   af0720c5 (a link on fill's chain falling keeps no next block's reserve): fill 26 on base 527 (run 18380: factory 1 -- 13627 --,
+   large_garbage 1 -- 12897; 0 divergences); 57% met fill's aim (1007 of 1756), 133 cells and 23.1 blocks a minute -- fill's most;
+   13 wasted threes, all saves. 2x chains 384 (414 before); the extension played on 1,463 decisions. Where the hold was still played
+   over a kept extension: the landing's reserve (decide.c spendsLanding, 37) took it out 207 times, and filters the log did not name
+   527. Next: the landing's reserve too, and the log names the order's filters (b3a5c3ba).
+
    23c89727 (the list's break searched a swap or two past): finish them 27 on base 581 (run 18337: factory 1 -- 20350; 0 divergences);
    57% met its aim (1636 of 2888), 109 cells and 21.9 blocks a minute; 10 wasted threes, all saves. The list's break offered on 1,116
    decisions, played on 280. A three that breaks is no attack: each one made a combo is one more the mode asks. Next: up to three swaps
