@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f86842d0 (3724d692's Gambit, saves counted as wasted threes): switching 28 on base 533 (run 18120: 0 divergences); 27 wasted
+   threes, 26 of them the board's save. Its fill met its aim on 44% (415 of 934), its finish them 52% (725 of 1397); 119 cells and 22.1
+   blocks a minute. Switching moves to base 543.
+
    Wasted threes now count the board's saves (the owner: not even saves) -- gambit_summary.js adds them to the count. Counted so, the
    recent runs' wasted threes: 18081 21, 18046 20, 18025 9, 17998 27 (fill's 28/28 on 517), 17958 18, 17916 11; switching's 28/28
    (17639) 13. No mode is done while its run has one.
