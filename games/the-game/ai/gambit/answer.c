@@ -973,6 +973,16 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       L_s(" outKey=k"); L_i(cmpKey); L_s(":"); L_s(PLAY_NAME[order[0]->k.play]); L_s(":"); L_s(PLAY_NAME[g->k.play]); L_s(":"); L_i(order[0]->o.lives ? -1 : (int32_t)diesAt(order[0])); L_s("/"); L_i(g->o.lives ? -1 : (int32_t)diesAt(g));
       cmpKey = keep; }
   }
+  // (AN ATTACK THE MODE DOES NOT ASK, PLAYED OVER A LINE SENDING NONE: the line played sends an attack outside the list, and a line
+  // offered alike by the list sends none -- why THE ATTACK FIRST did not put that one first, the two's losses and its play:
+  // xtra=WHY:lost/lost:play)
+  if (n && order[0] && extraAttack(order[0])) {
+    const Judge *g = 0;
+    for (int i = 1; i < n && !g; i++) { const Judge *j = order[i]; if (!j->hold && j->met == order[0]->met && !extraAttack(j)) g = j; }
+    if (g) { char aw = '-'; attackFirst(g, order[0], &aw); char as[2] = { aw, 0 };
+      L_s(" xtra="); L_s(as); L_s(":"); L_i(order[0]->o.lives ? -1 : (int32_t)diesAt(order[0])); L_s("/"); L_i(g->o.lives ? -1 : (int32_t)diesAt(g)); L_s(":"); L_s(PLAY_NAME[g->k.play]); }
+    else L_s(" xtra=0");
+  }
   // (a two-column eight offered and not played: the key the line played was ranked first by, before the best of them, and the two's losses)
   if (n && order[0] && !order[0]->k.twin) for (int i = 1; i < n; i++) if (order[i]->k.twin == 1) {
     int32_t keep = cmpKey; int lost8 = compareJudged(order[0], order[i]) < 0;
