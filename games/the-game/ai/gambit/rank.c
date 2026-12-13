@@ -831,12 +831,6 @@ static int fillNoComboOver(const Judge *o, const Judge *t) {
   if (t->apBroke > 0 && !(o->apBroke > 0)) return 0;   // (a combo that breaks gives way to a line that breaks too, however many cells: the life below weighs them)
   return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
 }
-// (and of two that meet fill's list alike, the chain whose first clear is no combo over the one a combo begins -- the combo is an attack
-// fill does not ask, sent beside the chain it asks: lost no more than a break's time sooner, the window's reserve kept)
-static int fillChainClean(const Judge *o, const Judge *t) {
-  if (!rankFill || o->hold || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || o->apCombo >= 4 || o->met < 0 || o->met != t->met) return 0;
-  return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
-}
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
@@ -1391,9 +1385,6 @@ static int compareJudged(const Judge *x, const Judge *y) {
   //   fill: a line that fires no combo over one that fires a combo and no chain (fillNoComboOver)
   if (fillNoComboOver(x, y)) return (cmpKey = __LINE__, -1);
   if (fillNoComboOver(y, x)) return (cmpKey = __LINE__, 1);
-  //   fill: of two meeting its list alike, the chain no combo begins (fillChainClean)
-  if (fillChainClean(x, y)) return (cmpKey = __LINE__, -1);
-  if (fillChainClean(y, x)) return (cmpKey = __LINE__, 1);
   // 1. READY BEFORE THE WINDOW RUNS OUT (the stream lands a block every 100-150 frames and the window holds 76 actions in 600): with
   // garbage on the board and the window under two breaks' walks, of two that do not live, both played on, the one that leaves a break
   // in reach once the next block lands (readyNext) goes first where its board played on is lost no more than a break's time sooner --
