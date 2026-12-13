@@ -1199,14 +1199,20 @@ static int carriedKept(const Judge *c, const Judge *n) {
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead)
+// (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
+// in finish them a chain)
+static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->apCombo >= 4 || J->apChain >= 2); }
 static int attackFirst(const Judge *x, const Judge *y, char *why) {
   char w = '-';
   int r = 0;
+  // (and of two alike by the list, the one that sends nothing the mode does not ask, no hold, before the one that does -- the owner: the
+  // attacks the mode asks, 60% and on)
+  int byExtra = x->met == y->met && extraAttack(x) != extraAttack(y) && !(extraAttack(x) ? y : x)->hold;
   if (x->o.lives || y->o.lives) w = 'L';
-  else if (!(x->met >= 0 || y->met >= 0) || x->met == y->met) w = 'M';
+  else if (!byExtra && (!(x->met >= 0 || y->met >= 0) || x->met == y->met)) w = 'M';
   else {
     int ex = x->met >= 0 ? x->met : MAXAIMS, ey = y->met >= 0 ? y->met : MAXAIMS;
-    const Judge *a = ex < ey ? x : y, *b = a == x ? y : x;
+    const Judge *a = byExtra ? (extraAttack(x) ? y : x) : ex < ey ? x : y, *b = a == x ? y : x;
     double oa = lostOf(a), ob = lostOf(b);   // (each with its walk charged, as every loss the order weighs)
     if (a->hold) w = 'H';
     else if (a->o.dead) w = 'D';
