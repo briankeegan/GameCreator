@@ -23,7 +23,7 @@
 #define TRIM_MS 5        // the ms a found line is trimmed in, past the search's share (trimPath)
 // (the touch beam from its wider beam on, its narrower left to another thread searching the same board: answer.c's wide job)
 static LOCAL int32_t touchFrom;
-#define LIST_PAST 3   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
+#define LIST_PAST 4   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
 #define LINEUP_DEPTH 8
 #define LINEUP_BEAM 12
 #define PAIR 5
