@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ac2916d5 (3724d692's moves, the log's xtra): fill 25 on base 527 (run 18248: factory 3 -- 6627, 8744, 18026; 0 divergences); 55% met
+   fill's aim (951 of 1734) -- 54% on the same moves in run 18046: a point between runs. 129 cells and 22.3 blocks a minute; 9 wasted
+   threes, all saves. An attack fill does not ask, played over a line alike by the list sending none (1614 lines begun): none offered
+   527, the clean line dead in its own play 518, within a break's time 240, one living 192, lost a break's time sooner 95 -- survival's,
+   each. But with the board's own chain standing at 2, the extension search found and kept a third link on 1,900 decisions, and the
+   order played the hold or the line in progress over it on most: the window's reserve took the extension out (fill's chains with the
+   window short, decide.c CHAIN_SHORT, on 89% of decisions) about 430 times. Next: the extension of the chain falling into fill's list
+   keeps no reserve (91b07847).
+
    211cda6b (finish them's four that breaks offered whatever moves on the board): finish them 25 on base 581 (run 18196: combo_storm 2
    -- 15874, 19995 --, factory 1 -- 16365; 0 divergences); 56% met its aim (1567 of 2774), 107 cells and 21.5 blocks a minute; 6 wasted
    threes, all saves. Offered as a combo that breaks 837 times, played twice: 95% of those decisions were already playing a combo. The
