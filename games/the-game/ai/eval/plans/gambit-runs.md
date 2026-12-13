@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b25cb0da (ef272222's sources): finish them 27 of 27 on base 591 (run 18704: one factory game left no result; 0 divergences); 57% met
+   its aim (1568 of 2759) -- 73% without the 617 chains the garbage made falling on its own; 106 cells and 21.4 blocks a minute; 6
+   wasted threes, all saves. Input spent on lines not played out 15.6%: the attack first (rank.c, its key) put down 1,559 lines in
+   progress, survival's lost-later key 1,743. Next: the attack first never puts down a line in progress that meets the list too
+   (37c26c5c).
+
    9c069760 (the attack first where both lines live, the window's reserve kept): finish them 26 on base 581 (run 18684: factory 1 --
    18797 --, large_garbage 1 -- 20311; 0 divergences); 56% met its aim (1583 of 2837), 107 cells and 21.4 blocks a minute; 7 wasted
    threes, all saves. Lines left on the table 509 decisions (761); no gain: taken out (b25cb0da, ef272222's sources). Finish them's runs
