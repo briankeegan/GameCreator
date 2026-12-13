@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f6f9419f: finish them 27 on base 581 (run 18025, to 01:05: large_garbage 8 -- 17161); 54% met its aim (52%), combo 8 5%, 106 cells and
+   21.1 blocks a minute. Its extras' chains: 2x 885 (438 by the garbage falling on its own), 3x 263 (155), 4x 84 (50) -- with every chain
+   of its own lines gone it would stand near 69%. Its outKey passes are lines going for an earlier entry later in the line.
+   The attack first within half a break's time fails the check of the answers (one lost a break's time sooner than one offered): a board
+   within a break's time is survival's. Next, on fill's new base 527: the attack first's line moved to the front once the order is made
+   (2a990f49's, again on f6f9419f -- fill's af- passes 131 in run 17958).
+
    f6f9419f (of two alike by the list, the line sending nothing the mode does not ask first, on the attack first's terms): fill 28 on base
    517 (run 17998, 00:41 to 00:52: 0 wasted, 0 divergences); 52% met fill's aim, 125 cells and 21.7 blocks a minute. Fill done on 517.
    Its 4-combos and up made by a line: 359, of which 320 by decisions that offered no break without a combo -- the search finds none, the
