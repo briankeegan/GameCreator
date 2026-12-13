@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   9c069760 (the attack first where both lines live, the window's reserve kept): finish them 26 on base 581 (run 18684: factory 1 --
+   18797 --, large_garbage 1 -- 20311; 0 divergences); 56% met its aim (1583 of 2837), 107 cells and 21.4 blocks a minute; 7 wasted
+   threes, all saves. Lines left on the table 509 decisions (761); no gain: taken out (b25cb0da, ef272222's sources). Finish them's runs
+   with the list's break: 57, 57, 58, 57, 56, 56, 56 -- about 57%. Its three-breaks while a slab pops are survival's: 361 of 375 beside a
+   hold lost sooner. Next: finish them on base 591, the best build's level on a fresh base.
+
    c987884c (ef272222's sources): switching 24 on base 543 (run 18658: factory 2 -- 16409, 16535 --, large_garbage 2 -- 1572, 19417;
    0 divergences); its fill met its aim on 50% (453 of 900), its finish them 54% (715 of 1330) -- about 52%; 123 cells and 22.7 blocks a
    minute; 6 wasted threes, all saves. Switching's parts are small (900 and 1,330 attacks): a few points between runs. In finish them's
