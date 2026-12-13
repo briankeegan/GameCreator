@@ -1964,13 +1964,6 @@ static Played playOf(const Read *R, int n) {
   for (int i = 0; i < n; i++) if (order[i]->hold && order[i]->o.lives) holdLivesNow = 1;
   // (and never while a chain falls: the raise cannot come then, and the chain is extended)
   P.wait = R->low && !R->up && !(n && order[0]->k.extend) && holdLivesNow && !cascadeLive(decQ.b) && decQ.b->chainCounter == 0 && !cdAsk;
-  // (THE ATTACK FIRST, PLAYED -- rank.c attackFirst: the order is no total one, so the line meeting the mode's earliest entry that the
-  // attack first puts before the line ranked first is moved to the front, once)
-  if (n > 1 && !R->up && !P.wait) {
-    int gi = -1; for (int i = 1; i < n; i++) { const Judge *J = order[i]; if (!J->hold && J->met >= 0 && (gi < 0 || J->met < order[gi]->met)) gi = i; }
-    if (gi > 0 && (order[0]->met < 0 || order[gi]->met < order[0]->met) && attackFirst(order[gi], order[0], 0) < 0) {
-      Judge *g = order[gi]; for (int i = gi; i > 0; i--) order[i] = order[i - 1]; order[0] = g; }
-  }
   P.top = R->up || P.wait ? 0 : (n ? order[0] : 0);
   // THE HOLD GOES LAST AMONG EQUALS (the owner: holding only makes sense when you're trying to collect enough moves; otherwise you should
   // be doing things -- setting, flattening, zipping): the hold ranked first, the best ranked line lost no sooner than it by its own
