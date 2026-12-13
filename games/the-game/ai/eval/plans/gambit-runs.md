@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   (the owner: every mode's aim to 60% before every mode to 28.) 1d6c819c: the attack first takes the mode's entry lost up to two
+   breaks' time sooner (one before).
+   2a990f49 (the attack first's winner moved to the front once the order is made): fill 22 on base 517 (run 17855, to 23:27: combo_storm
+   1, 2, 3, factory 3 -- 1403 --, factory 6, large_garbage 5); 52% met fill's aim, 127 cells and 22.0 blocks a minute. A point of attack
+   for four games: taken out. The attack first's reasons there: L 82, N 46, I 38, S 23, R 17.
+
    a9bcacc5 (the attack first a break's time out): fill 26 on base 517 (run 17828, to 22:57: factory 8 -- 13341 --, large_garbage 4 --
    3629); 51% met fill's aim (48%), 127 cells and 22.2 blocks a minute; 3x 29% the most sent, 2x 28% (32%); the mode passed over 382
    times (522). Of those, about 100 where the attack first put the entry first (af-) and the sort played another: the order is no total
