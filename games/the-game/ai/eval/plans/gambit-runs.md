@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   afb1d7ca (a fill walk -- a converted row's link, a three grown to four -- is no walk where the panel it brings lines up three on its
+   way, on the cells of the board played from: factory 2 of run 17489 at 20817, the convert line 6,3 6,4 made a plain three at 34 frames
+   with panels standing there, its slab still popping above; and a line remade from a short chain held to the reach, which the test's
+   answers found one past once the candidates changed).
+
    Fill's convert lines (propose.c convertLines: a panel waiting beside where a break's converted row lands, a link of the garbage's own
    chain) in run 17489: offered in 3523 of 28148 decisions, played 38 times; dropped mostly as wasting a three (1535) or below the floor
    (962). Replayed on the logged boards of three games, the dropped ones are plain threes (whole chain 0): the walked panel matches the
