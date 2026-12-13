@@ -1193,7 +1193,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
          !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
-// board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead)
+// board dead, I a loss not known, N within a break's time, S lost more than two breaks' time sooner, R the reserve spent, W its window dead)
 static int attackFirst(const Judge *x, const Judge *y, char *why) {
   char w = '-';
   int r = 0;
@@ -1207,7 +1207,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (a->o.dead) w = 'D';
     else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
     else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
-    else if (oa < ob - rankSave) w = 'S';
+    else if (oa < ob - 2 * rankSave) w = 'S';
     else if (spendsReserve(a) && !spendsReserve(b)) w = 'R';
     else if (windowDead(a)) w = 'W';
     else r = a == x ? -1 : 1;
@@ -1246,7 +1246,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
       return (cmpKey = __LINE__, (h == x ? -1 : 1));
   }
   // THE ATTACK FIRST (the owner: attack first, then every mode to 28): of two whose boards do not live, neither lost within a break's
-  // time, the one meeting an earlier entry of the mode's list goes first where its board is lost no more than a break's time sooner --
+  // time, the one meeting an earlier entry of the mode's list goes first where its board is lost no more than two breaks' time sooner --
   // keeping the window's reserve as the other does: the next break is pressed out of it (attackFirst)
   if (!lx) { int a = attackFirst(x, y, 0); if (a) return (cmpKey = __LINE__, a); }
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
