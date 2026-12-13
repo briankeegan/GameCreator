@@ -1006,6 +1006,13 @@ static int ranked(const Read *R, const Found *S) {
     if (gr > 1) { int bc = -1; for (int c = 1; c <= W; c++) if (b->p[gr][c].f[ISGARBAGE] && (bc < 0 || iabs(c - b->curCol) < iabs(bc - b->curCol))) bc = c;
       enR = gr - 1; enC = imin(bc, W - 1); enOn = 1; }
   }
+  // (THE SURVIVAL LINE FIRST: under garbage, the survival search finished beside the decision, its line is judged before the lines
+  // proposed -- where the clock runs out on them it is the line the board needs judged, and the clock never takes it out unjudged)
+  int svFirst = 0;
+  if (decF.under && __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE) && svJob.set && svJob.nseq) {
+    Cand sk0; if (candOf(&sk0, PLAY_SURVIVE, svJob.seq, svJob.nseq, -1, 0)) { sk0.settled = 0; offered[PLAY_SURVIVE] = 1; surviveAsked = 1;
+      if (judgeWalkedIn(R, &sk0, &theJudged[n], sk0.nseq) && !wastesThree(&theJudged[n])) { readyNextFor(&theJudged[n]); order[n] = &theJudged[n]; n++; svFirst = 1; } }
+  }
   for (int i = 0; i < nc; i++) if (judgeWalked(R, &theCands[i], &theJudged[n])) { order[n] = &theJudged[n]; n++; }
   // (NOTHING JUDGED IN TIME: the searches and the proposing took the decision's time and the clock stopped the judge on every line --
   // every line is judged again up to the move's own frame, the host's hard stop (clockFrameOut): a board is never held for want of a
@@ -1123,11 +1130,11 @@ static int ranked(const Read *R, const Found *S) {
     }
   }
   double t2 = nowMs();
-  surviveAsked = 0;
+  surviveAsked = svFirst;
   // (the survival search's line, the backup where nothing lives: the worker's whenever it has finished -- it was searched beside the
   // decision, in the searches' time -- else searched here in what time the decision has left)
   int svDone = __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE);
-  if (!(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
+  if (!svFirst && !(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
     surviveAsked = 1;
     Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, OUT_WIDTH);
     // (and the decision's own, where it searched one: the one that lives, else the one lost later)
