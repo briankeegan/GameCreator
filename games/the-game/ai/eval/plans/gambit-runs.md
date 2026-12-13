@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f6f9419f (of two alike by the list, the line sending nothing the mode does not ask first, on the attack first's terms): fill 28 on base
+   517 (run 17998, 00:41 to 00:52: 0 wasted, 0 divergences); 52% met fill's aim, 125 cells and 21.7 blocks a minute. Fill done on 517.
+   Its 4-combos and up made by a line: 359, of which 320 by decisions that offered no break without a combo -- the search finds none, the
+   order does not pass one over. Finish them on 581 next, where the extras are chains.
+
    e237b434 (the attack first with the reserve key's exceptions): fill 24 on base 517 (run 17958, to 00:30); 51% met fill's aim, 128
    cells and 22.3 blocks a minute -- no gain on 7c660484's 53%: taken out. Fill's extras there: 4-combos 235 and 6-combos 98, 19% of its
    attacks -- without them its 909 asked would be 63%. Next: of two alike by the list, the line that sends nothing the mode does not ask
