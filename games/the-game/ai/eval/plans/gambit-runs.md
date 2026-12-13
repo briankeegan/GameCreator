@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0344e92e (the attack first): fill 25 on base 517 (run 17760, to 22:13: combo_storm 5 -- 15263 --, combo_storm 6 -- 19291 --, factory 4
+   -- 12871); 48% met fill's aim, 128 cells and 22.2 blocks a minute -- the most yet (afb1d7ca 44%, 124, 21.7); the mode passed over 522
+   times (718). Of those, 125 by the panels' key and 54 by the line in progress's with the entry lost no sooner and neither board near:
+   the next build logs why the attack first let each go (goalMiss ...:afWHY), its play the same.
+
    (the owner: attack first, then every mode to 28) -- the next change for attack: THE ATTACK FIRST, rank.c, before the line in progress's
    key: of two whose boards do not live, neither within two breaks' time, the line meeting the mode's earlier entry goes first where its
    board is lost no more than a break's time sooner, its walk charged (lostOf), the window's reserve kept and its window not dead.
