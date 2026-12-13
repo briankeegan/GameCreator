@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0d8abdb9 (the attack first, logged): finish them 25 on base 581 (run 17795, to 22:36: factory 7 -- 1546 --, large_garbage 3 -- 18531
+   --, large_garbage 7 -- 13910); 52% met its aim (46-47% before), 109 cells and 21.5 blocks a minute (106-108, 20.5-21.1) -- combo 6 478
+   (367), combo 5 166 (103), combo 8 4%, 2x 886 (1056), threes that broke garbage 366 (486). The mode passed over 53 times; the attack
+   first let them go mostly within two breaks' time (N) or beside a line that lives (L). Next: within a break's time only.
+
    0344e92e (the attack first): fill 25 on base 517 (run 17760, to 22:13: combo_storm 5 -- 15263 --, combo_storm 6 -- 19291 --, factory 4
    -- 12871); 48% met fill's aim, 128 cells and 22.2 blocks a minute -- the most yet (afb1d7ca 44%, 124, 21.7); the mode passed over 522
    times (718). Of those, 125 by the panels' key and 54 by the line in progress's with the entry lost no sooner and neither board near:
