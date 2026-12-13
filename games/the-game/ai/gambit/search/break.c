@@ -188,8 +188,6 @@ static int nearLineOf(const Bits *B, int32_t *seq, int *nseq) { return nearLineI
 static int breakNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineOf(&scratchBits, seq, nseq); }
 // (the nearest clear that is no wasted three -- the owner: there is always a way without a three: a match of four anywhere, its own combo)
 static int clearNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineLen(&scratchBits, 1, 4, seq, nseq); }
-// (the nearest four that breaks: a column of four of a colour, a panel of it touching garbage, walked in with no three on the way)
-static int breakFourLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineLen(&scratchBits, 0, 4, seq, nseq); }
 static int breakNear(const Board *b) { return breakNearLine(b, 0, 0); }
 // A PERCHED BLOCK (perchedDrops): a garbage block whose bottom row is held up by panels in some of the columns under it and by nothing in
 // the others -- a hollow under it. Its supports walked along their row past the block's nearer edge let it down, and the stack's height

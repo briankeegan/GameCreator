@@ -671,7 +671,6 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
   return 0;
 }
 static int32_t fourOffered;   // (the nearest four offered where nothing lives this decision: the log's)
-static const Judge *fourBOf;   // (the nearest four that breaks, judged this decision: the log's fourB= -- 1 offered, 2 played)
 static const Judge *fourOf;   // (and its judging, while the order holds it: the log's four= -- 2 kept by the waste cut, its combo, its threes owed, its loss)
 static int32_t fourLog[4];
 static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
@@ -970,7 +969,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 }
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   fourOffered = 0; fourOf = 0; fourBOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
+  forgone[0] = 0;   fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1139,10 +1138,10 @@ static int ranked(const Read *R, const Found *S) {
   // (THE NEAREST FOUR -- the owner: you could always turn it into a 4; zip and flatten, there is always a way that is no three: every
   // decision on a board at rest, the fewest swaps that line up four of a colour anywhere with no three on the way (search/break.c
   // clearNearLine) offered as a line, pressed straight)
-  fourOffered = 0; fourOf = 0; fourBOf = 0;
-  int32_t fl[MAXPATH]; int nf = 0; int still = !R->pop && !hasActivePanels(decQ.b);
-  {
-    if (still && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1 && clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
+  fourOffered = 0; fourOf = 0;
+  if (!R->pop && !hasActivePanels(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
+    int32_t fl[MAXPATH]; int nf = 0;
+    if (clearNearLine(decQ.b, fl, &nf) < NEAR_MISS && nf > 0 && nf <= MAXLINE) {
       Cand fk; static Judge fourJ;
       // (pressed straight, rooted: each swap where its panels have risen to by then, and handed on named so)
       if (candOf(&fk, PLAY_CLEAR, fl, nf, -1, 0)) { fk.settled = 0; offered[PLAY_CLEAR]++;
@@ -1150,20 +1149,6 @@ static int ranked(const Read *R, const Found *S) {
         if (ok) { for (int s2 = 0; s2 < fourJ.o.j.nats && s2 < fourJ.k.nseq && s2 < MAXLINE; s2++) fourJ.k.seq[s2] = (CR(fourJ.k.seq[s2]) + fourJ.o.j.risen[s2]) * 8 + CC(fourJ.k.seq[s2]);
           readyNextFor(&fourJ); order[n++] = &fourJ; sortJudged(order, n); fourOffered = 1; fourOf = &fourJ;
           fourLog[0] = 1; fourLog[1] = fourJ.apCombo; fourLog[2] = fourJ.o.j.threes - fourJ.o.j.threesThrough; fourLog[3] = fourJ.o.lostAt; } }
-    }
-    // (THE NEAREST FOUR THAT BREAKS -- finish them asks combos: under garbage, whatever is moving on the board, the fewest swaps that line
-    // up four of a colour in a column with a panel touching the garbage (search/break.c breakFourLine), offered beside the nearest four
-    // where it is another line)
-    if (finishAsked() && garbageOn(decQ.b) && !clockOut() && n < (int)(sizeof order / sizeof order[0]) - NSTRIP - 1) {
-      int32_t bl[MAXPATH]; int nb = 0;
-      if (breakFourLine(decQ.b, bl, &nb) < NEAR_MISS && nb > 0 && nb <= MAXLINE) {
-        int same = nf == nb; for (int i = 0; same && i < nb; i++) same = fl[i] == bl[i];
-        Cand bk; static Judge fourBJ;
-        if (!same && candOf(&bk, PLAY_CLEAR, bl, nb, -1, 0)) { bk.settled = 0; offered[PLAY_CLEAR]++;
-          outRooted = 1; int ok = judgeCand(R, &bk, &fourBJ); outRooted = 0;
-          if (ok) { for (int s2 = 0; s2 < fourBJ.o.j.nats && s2 < fourBJ.k.nseq && s2 < MAXLINE; s2++) fourBJ.k.seq[s2] = (CR(fourBJ.k.seq[s2]) + fourBJ.o.j.risen[s2]) * 8 + CC(fourBJ.k.seq[s2]);
-            readyNextFor(&fourBJ); order[n++] = &fourBJ; sortJudged(order, n); fourBOf = &fourBJ; } }
-      }
     }
   }
   // (THE BOARD PLAYED ON: where nothing lives, the policy's own move offered as a line, then the
