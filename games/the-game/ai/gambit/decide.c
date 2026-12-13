@@ -1131,7 +1131,15 @@ static int ranked(const Read *R, const Found *S) {
           // (THE NEXT ANSWER: the survival line taken out as a three wasted, the survival search's next, each begun by a swap of its own,
           // judged in turn -- the first that wastes none takes its place: search/outlive.c altsOn)
           for (int a2 = 0; !svClean && a2 < sv.nalt; a2++) { Cand ak; if (!candOf(&ak, PLAY_SURVIVE, sv.alt[a2], sv.altN[a2], -1, 0)) continue; ak.settled = 0;
-            if (judgeWalkedIn(R, &ak, &svAltJ, ak.nseq) && !wastesThree(&svAltJ)) { readyNextFor(&svAltJ); theJudged[n + 1] = svAltJ; svClean = 1; svAltUsed = a2 + 1; } } order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
+            if (judgeWalkedIn(R, &ak, &svAltJ, ak.nseq) && !wastesThree(&svAltJ)) { readyNextFor(&svAltJ); theJudged[n + 1] = svAltJ; svClean = 1; svAltUsed = a2 + 1; } }
+          // (THE NEXT ANSWER, SENDING NONE THE MODE DOES NOT ASK: the survival line sending an attack outside the list, the survival search's
+          // next judged in turn -- the first that wastes none, sends nothing outside the list and lives as it does, or is lost no sooner,
+          // takes its place: the board's life the same, the attack the mode's: the log's svAlt= 100 and up)
+          if (svClean && extraAttack(&theJudged[n + 1])) { const Judge *s0 = &theJudged[n + 1]; int live0 = s0->o.lives; double l0 = lostOf(s0);
+            for (int a2 = 0; a2 < sv.nalt; a2++) { Cand ak; if (!candOf(&ak, PLAY_SURVIVE, sv.alt[a2], sv.altN[a2], -1, 0)) continue; ak.settled = 0;
+              if (judgeWalkedIn(R, &ak, &svAltJ, ak.nseq) && !svAltJ.o.dead && !wastesThree(&svAltJ) && !extraAttack(&svAltJ) && svAltJ.met >= s0->met && (svAltJ.o.lives || (!live0 && lostOf(&svAltJ) >= l0))) {
+                readyNextFor(&svAltJ); theJudged[n + 1] = svAltJ; svAltUsed = 100 + a2 + 1; break; } } }
+          order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
     clockDue = svDue; clockShare = svShare;
     if (sv.set) svLost = sv.lostAt == FOREVER ? 1e9 : sv.lostAt;
   }
