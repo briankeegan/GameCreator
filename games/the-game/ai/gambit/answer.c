@@ -1107,6 +1107,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (opReadyNow) L_s(" opReady=1");
   if (holdLast) L_s(" holdLast=1");
   if (svAltUsed) { L_s(" svAlt="); L_i(svAltUsed); }
+  if (P.line && fillExtends(P.line)) L_s(" fx=1");   // (the line played extends fill's chain falling into its list: decide.c fillExtends)
   if (svWaste[0]) { L_s(" svw="); L_i(svWaste[0]); L_s(":"); L_i(svWaste[1]); L_s(":"); L_i(svWaste[2]); }
   if (forgone[0]) { L_s(" forgone="); L_play(forgone[1]); L_s(":"); L_i(forgone[2]); L_s(":"); L_i(forgone[3]); L_s(":f"); L_i(forgone[4]);
     L_s(":w"); L_i(forgone[5]); L_s(":"); L_i(forgone[6]); L_s("/"); L_i(forgone[7]); L_s(":@"); L_i(forgone[8]); L_s(":p"); L_i(forgone[9]); L_s("/"); L_i(forgone[10]); L_s(":n"); L_i(forgone[11]); }

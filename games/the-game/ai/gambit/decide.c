@@ -918,8 +918,11 @@ static int fillKeepsWindow(const Judge *J) { return fillChainLine(J) && pressAll
 // hold's board has one, has spent what that block's break is made of; one that lives is kept)
 static int32_t aheadCut;   // (lines so taken out this decision: the log's ahead=)
 static int spendsAhead(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && J->o.j.clearedPanels > 0 && J->readyNext == 0; }
+// (FILL'S CHAIN FALLING, EXTENDED INTO ITS LIST: a line of the extension's search, the board's own chain under way, that makes it a chain
+// fill's list asks -- a link or two on a chain already falling: the mode's attack, never a stall, and keeping no window reserve)
+static int fillExtends(const Judge *J) { return rankFill && !J->hold && J->met >= 0 && (J->k.play == PLAY_LINEUP || (J->k.play == PLAY_EXTEND && cascadeLive(decQ.b))); }
 static int stallSpends(const Judge *J) { return pressAllowance < 0 || allowAtLanding(lineWalk(J)) < BREAK_WALK; }
-static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J) && stallSpends(J); }
+static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && !fillExtends(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J) && stallSpends(J); }
 static int32_t needlessTrimmed;   // (swaps taken out of the line played that it lost nothing without: the log's)
 static int32_t combosDropped;   // (combos the mode does not ask for, played as a line without one: the log's)
 static void dropCombo(const Read *R, Judge *J) {
@@ -1376,10 +1379,8 @@ static int ranked(const Read *R, const Found *S) {
     // and walks the window under the reserve at the next landing is the next break's window spent, begun or not)
     // (and FILL'S CHAINS WITH THE WINDOW SHORT -- put to the owner: under garbage, with the window under two breaks' walks, a chain line
     // that breaks nothing and is not the line in progress spends as any line keeping no reserve does)
-    // (and FILL'S CHAIN FALLING, EXTENDED INTO ITS LIST: the board's own chain under way, a line of the extension's search that makes it a
-    // chain the list asks spends nothing -- a link or two on a chain already falling, the extra made the mode's attack)
-    int ownFalling = cascadeLive(decQ.b) || R->pop;
-    #define EXTENDS_OWN(J) (rankFill && ownFalling && ((J)->k.play == PLAY_EXTEND || (J)->k.play == PLAY_LINEUP) && (J)->met >= 0)
+    // (and fill's chain falling, extended into its list: decide.c fillExtends)
+    #define EXTENDS_OWN(J) fillExtends(J)
     #define CHAIN_SHORT(J) (rankFill && decF.under && pressAllowance < 2 * BREAK_WALK && !(J)->hold && !(J)->carried && !((J)->apBroke > 0) && fillChainLine(J) && !EXTENDS_OWN(J))
     #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
