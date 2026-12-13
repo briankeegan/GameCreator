@@ -190,8 +190,6 @@ static int nearLineOf(const Bits *B, int32_t *seq, int *nseq) { return nearLineI
 static int breakNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineOf(&scratchBits, seq, nseq); }
 // (the nearest clear that is no wasted three -- the owner: there is always a way without a three: a match of four anywhere, its own combo)
 static int clearNearLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineLen(&scratchBits, 1, 4, seq, nseq); }
-// (the nearest four that breaks: a column of four of a colour, a panel of it touching garbage, walked in with no three on the way)
-static int breakFourLine(const Board *b, int32_t *seq, int *nseq) { bitsOf(b, &scratchBits); return nearLineLen(&scratchBits, 0, 4, seq, nseq); }
 static int breakNear(const Board *b) { return breakNearLine(b, 0, 0); }
 // A PERCHED BLOCK (perchedDrops): a garbage block whose bottom row is held up by panels in some of the columns under it and by nothing in
 // the others -- a hollow under it. Its supports walked along their row past the block's nearer edge let it down, and the stack's height
@@ -548,14 +546,10 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       // (THE DIVE: each of the beam's first lines played on along its own board's nearest break -- breakNear's line, its panels walked to
       // it -- k steps where the level grows every swap of every line)
       int64_t diveB = -1; int32_t diveKey = 0, diveLen = 0, diveAt = 0, diveCarried = 0, divePath[MAXPATH];
-      // (and where the mode's list asks a combo, each dived again toward the nearest four that breaks -- a column of four of a colour, a
-      // panel of it touching the garbage (breakFourLine): the break the list asks, as near as the three)
-      int diveFour = 0; for (int a = 0; a < theList.n; a++) if (theList.aim[a].combo.op) diveFour = 1;
-      for (int di = 0; di < ntl * (diveFour ? 2 : 1) && di / (diveFour ? 2 : 1) < DIVE_N && !SEARCH_OUT(); di++) {
-        int i = diveFour ? di / 2 : di, four = diveFour && (di & 1);
+      for (int i = 0; i < ntl && i < DIVE_N && !SEARCH_OUT(); i++) {
         Line *l = tl[i]; static LOCAL int32_t dl[MAXPATH]; int dn = 0;
         const Board *db = ensureBoard(x, l->n);
-        if (!db || (four ? breakFourLine(db, dl, &dn) : breakNearLine(db, dl, &dn)) >= NEAR_MISS || dn <= 0 || l->len + dn > MAXPATH) continue;
+        if (!db || breakNearLine(db, dl, &dn) >= NEAR_MISS || dn <= 0 || l->len + dn > MAXPATH) continue;
         int32_t path[MAXPATH]; int len = l->len, node = l->n, ok = 1;
         for (int k = 0; k < len; k++) path[k] = l->path[k];
         for (int k = 0; k < dn && ok; k++) {
