@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   bd509ef2 (a combo aim met by the combo with a 2x at most): finish them 26 on base 581 (run 18636: factory 1 -- 12394 --,
+   large_garbage 1 -- 15011; 0 divergences); 51% met its aim (1413 of 2783) -- 2x chains 1026 (834 on 1df46e3d): the searches took the
+   combo that sets off a 2x for the list's own. Taken out (ef272222's sources again). Next: switching on them.
+
    2a6d6dd4 (where the list asks a combo, the touch beam's dive toward the nearest four that breaks too): finish them 25 on base 581 (run
    18607: factory 1 -- 1463 --, large_garbage 2 -- 9688, 14795; 0 divergences); 56% met its aim (1516 of 2695), 109 cells and 22.0
    blocks a minute; 5 wasted threes, all saves. No gain on 1df46e3d's 58%: taken out (c6581fef, ef272222's sources). Finish them's share
