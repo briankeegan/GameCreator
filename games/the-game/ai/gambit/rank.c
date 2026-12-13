@@ -1213,7 +1213,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
          !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
 }
-// (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives and the other not, M no earlier entry, H the entry a hold, D its
+// (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead)
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
 // in finish them a chain)
@@ -1224,15 +1224,8 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
   // (and of two alike by the list, the one that sends nothing the mode does not ask, no hold, before the one that does -- the owner: the
   // attacks the mode asks, 60% and on)
   int byExtra = x->met == y->met && extraAttack(x) != extraAttack(y) && !(extraAttack(x) ? y : x)->hold;
-  if (x->o.lives != y->o.lives) w = 'L';
+  if (x->o.lives || y->o.lives) w = 'L';
   else if (!byExtra && (!(x->met >= 0 || y->met >= 0) || x->met == y->met)) w = 'M';
-  else if (x->o.lives) {
-    // (BOTH LIVE: survival is not at stake -- the earlier entry first, or the line sending nothing the mode does not ask, where it keeps
-    // the window's reserve as the other does and its window is not dead)
-    int ex = x->met >= 0 ? x->met : MAXAIMS, ey = y->met >= 0 ? y->met : MAXAIMS;
-    const Judge *a = byExtra ? (extraAttack(x) ? y : x) : ex < ey ? x : y, *b = a == x ? y : x;
-    if (a->hold) w = 'H'; else if (spendsReserve(a) && !spendsReserve(b)) w = 'R'; else if (windowDead(a)) w = 'W'; else r = a == x ? -1 : 1;
-  }
   else {
     int ex = x->met >= 0 ? x->met : MAXAIMS, ey = y->met >= 0 ? y->met : MAXAIMS;
     const Judge *a = byExtra ? (extraAttack(x) ? y : x) : ex < ey ? x : y, *b = a == x ? y : x;
