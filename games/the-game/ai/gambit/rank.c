@@ -1214,8 +1214,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
          !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
-// board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
-// C the line in progress meets the list too)
+// board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead)
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
 // in finish them a chain)
 static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->apCombo >= 4 || J->apChain >= 2); }
@@ -1231,10 +1230,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     int ex = x->met >= 0 ? x->met : MAXAIMS, ey = y->met >= 0 ? y->met : MAXAIMS;
     const Judge *a = byExtra ? (extraAttack(x) ? y : x) : ex < ey ? x : y, *b = a == x ? y : x;
     double oa = lostOf(a), ob = lostOf(b);   // (each with its walk charged, as every loss the order weighs)
-    // (never the line in progress put down for it where that line meets the list too: its pressed swaps are the attack's, and a plan
-    // changed for an earlier entry is the window spent twice)
-    if (b->carried && !b->hold && b->met >= 0) w = 'C';
-    else if (a->hold) w = 'H';
+    if (a->hold) w = 'H';
     else if (a->o.dead) w = 'D';
     else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
     else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
