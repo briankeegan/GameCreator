@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b3bf9ff9 (under garbage, the survival search's line judged first) on switching's cases against c987884c, at 1000 to 1550: factory 8
+   from 16230 lost by both at every rate; from 16159 lost at 1000 where c987884c lived; large_garbage 6 from 1177 lived at every rate
+   (0e3ad894's); large_garbage 5 from 19298 and factory 1 from 16476 as before. Taken out (2fbdf162, 0e3ad894's sources). Switching on
+   2fbdf162 next.
+
    Switching's losses of run 18658 (c987884c), found on gambit-breakpoint.yml at 1000 to 1550: large_garbage 6 lost at 1573, from 1177
    to 1199 -- a second let-down (a level, 2,5) pressed while the first block was still coming down (land=53), ranked over the hold by
    the set-up before the hold (the owner's: hold is dumb), the hold lost 1 frame sooner; held, a break showed at 1219 and the game lived.
