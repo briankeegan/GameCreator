@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a9bcacc5 (the attack first a break's time out): fill 26 on base 517 (run 17828, to 22:57: factory 8 -- 13341 --, large_garbage 4 --
+   3629); 51% met fill's aim (48%), 127 cells and 22.2 blocks a minute; 3x 29% the most sent, 2x 28% (32%); the mode passed over 382
+   times (522). Of those, about 100 where the attack first put the entry first (af-) and the sort played another: the order is no total
+   one. Next: that line moved to the front once the order is made.
+
    0d8abdb9 (the attack first, logged): finish them 25 on base 581 (run 17795, to 22:36: factory 7 -- 1546 --, large_garbage 3 -- 18531
    --, large_garbage 7 -- 13910); 52% met its aim (46-47% before), 109 cells and 21.5 blocks a minute (106-108, 20.5-21.1) -- combo 6 478
    (367), combo 5 166 (103), combo 8 4%, 2x 886 (1056), threes that broke garbage 366 (486). The mode passed over 53 times; the attack
