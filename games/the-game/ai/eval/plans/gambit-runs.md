@@ -11,7 +11,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
    44c06d25 (the list's break three swaps past, again): switching 26 on base 543 (run 18491: factory 1 -- 11034 --, large_garbage 1 --
    4835; 0 divergences); its fill met its aim on 52% (436 of 846; 44% on 3724d692), its finish them 52% (715 of 1378); 122 cells and 22.6
-   blocks a minute; 4 wasted threes, all saves. 81 of its attacks were set up by a swap made in the other mode: the rest are each mode's
+   blocks a minute; 4 wasted threes, all saves. 82 of its attacks were set up by a swap made in the other mode: the rest are each mode's
    own -- finish them's part sends more chains than finish them alone (18% 3x and up), fill's more combos (24%).
 
    aa0b88a6 (the list's break searched up to four swaps past): finish them 25 on base 581 (run 18453: combo_storm 1 -- 6851 --,
