@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   1d6c819c (the attack first two breaks' time sooner): fill 23 on base 517 (run 17890, to 23:48); 51% met fill's aim, 127 cells and 22.1
+   blocks a minute -- no attack gained: taken out. Its passes: L 108 (one of the two lives -- the window's reserve key decides there, and
+   finish them's combo goes over the reserve where fill's chain did not), af- 87, N 55, I 40, R 26. Next: fill's chain over the reserve
+   as finish them's combo (rank.c fillAsks).
+
    (the owner: every mode's aim to 60% before every mode to 28.) 1d6c819c: the attack first takes the mode's entry lost up to two
    breaks' time sooner (one before).
    2a990f49 (the attack first's winner moved to the front once the order is made): fill 22 on base 517 (run 17855, to 23:27: combo_storm
