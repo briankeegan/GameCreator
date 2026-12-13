@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ef272222 (in fill, of the extensions that meet an aim alike, the one sending no combo the list does not ask first -- search/extend.c):
+   fill 27 on base 537 (run 18518: large_garbage 1 -- 21123; 0 divergences); 60.5% met fill's aim (1047 of 1730) -- fill past 60%; 134
+   cells and 23.1 blocks a minute; 11 wasted threes, all saves. A combo that set off a chain 149 (167 before). Next: the same in the
+   order (fill's chain no combo begins first, 45fb24fc) and finish them's combo that sets off no chain first (6f528bde).
+
+   44c06d25 (the list's break three swaps past, again): switching 26 on base 543 (run 18491: factory 1 -- 11034 --, large_garbage 1 --
+   4835; 0 divergences); its fill met its aim on 52% (436 of 846; 44% on 3724d692), its finish them 52% (715 of 1378); 122 cells and 22.6
+   blocks a minute; 4 wasted threes, all saves. 81 of its attacks were set up by a swap made in the other mode: the rest are each mode's
+   own -- finish them's part sends more chains than finish them alone (18% 3x and up), fill's more combos (24%).
+
    aa0b88a6 (the list's break searched up to four swaps past): finish them 25 on base 581 (run 18453: combo_storm 1 -- 6851 --,
    factory 1 -- 9587 --, large_garbage 1 -- 6683; 0 divergences); 57% met its aim (1532 of 2666), 106 cells and 21.5 blocks a minute;
    12 wasted threes, all saves. Fill 26 on base 537 (run 18477: combo_storm 1 -- 9286 --, large_garbage 1 -- 12050); 58.7% met fill's
