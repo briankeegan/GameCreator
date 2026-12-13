@@ -11,9 +11,9 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 581 | 27/28, 0 wasted, aim 54% (f6f9419f, run 18025); 28/28 on 571 (b6d4a672) | toward 60% |
-| fill | 527 | 24/28, 0 wasted, aim 54% (3724d692, run 18046); 28/28 on 517 | toward 60% |
-| switching | 533 | 28/28 on 523, 0 wasted (afb1d7ca, run 17639) | |
+| finish them | 581 | 27/28, 9 wasted (saves), aim 54% (f6f9419f, run 18025) | toward 60% |
+| fill | 527 | 24/28, 20 wasted (saves), aim 54% (3724d692, run 18046) | toward 60% |
+| switching | 533 | 28/28 on 523, 13 wasted (saves) (afb1d7ca, run 17639) | |
 
 Gambit on `main` is 9c090a4f's sources. Every run is recorded in `gambit-runs.md`.
 
@@ -62,7 +62,8 @@ Gambit on `main` is 9c090a4f's sources. Every run is recorded in `gambit-runs.md
   breaking it first, they go on.
 - **No wasted three.** Every swap is tested at the press (front.c wastedSwap); a three that wastes is refused and moved aside to a
   neighbouring pair the guard passes (repairSwap). **A three that saves is let through** (the owner): one the board is lost without and
-  outlives with it, at the press (front.c savesBoard) or in the decision (decide.c isSave) -- counted apart as a save, never as wasted. A three its own line pays off is let through and the line pressed on to its payoff.
+  outlives with it, at the press (front.c savesBoard) or in the decision (decide.c isSave) -- and counted as a wasted three (the owner: not
+  even saves). A mode is not done while its run has one, save or not. A three its own line pays off is let through and the line pressed on to its payoff.
   The decision chooses only lines the frame loop can play: the judge's test, the guard's and the count's are one.
 - **The opener raises to 11 rows** (`gambit-rules.json` `raise.to`; the owner: not changed) and never waits: the first swap as soon as
   the game starts. Be ready to break the garbage when it lands.
