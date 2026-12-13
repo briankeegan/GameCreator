@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   aa0b88a6 (the list's break searched up to four swaps past): finish them 25 on base 581 (run 18453: combo_storm 1 -- 6851 --,
+   factory 1 -- 9587 --, large_garbage 1 -- 6683; 0 divergences); 57% met its aim (1532 of 2666), 106 cells and 21.5 blocks a minute;
+   12 wasted threes, all saves. Fill 26 on base 537 (run 18477: combo_storm 1 -- 9286 --, large_garbage 1 -- 12050); 58.7% met fill's
+   aim (1001 of 1706), 133 cells and 23.0 blocks a minute; 13 wasted threes, all saves. No gain on three swaps past: back to three
+   (44c06d25). Next: switching on 44c06d25 (run 18491); in fill, of the extensions that meet an aim alike, the one sending no combo the
+   list does not ask first -- the extension kept the one sending the most cells, a combo's among them (ef272222).
+
    b3a5c3ba (a link on fill's chain falling keeps no landing's reserve either; the log's xd names the order's filters): fill 28 on base
    527 (run 18424: 0 divergences); 59.6% met fill's aim (1049 of 1761), 134 cells and 23.1 blocks a minute; 16 wasted threes, all
    saves. 2x chains 391, 4x chains 305 (229-248 before); the extension played on 1,602 decisions. Fill moves to base 537. Where the hold
