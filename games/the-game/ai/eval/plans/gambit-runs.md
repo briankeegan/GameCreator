@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   6f528bde (in the order, fill's chain no combo begins first and finish them's combo that sets off no chain first, of two meeting the
+   list alike): finish them 26 on base 581 (run 18544: factory 2 -- 6353, 13519; 0 divergences); 56% met its aim (1549 of 2752), 108
+   cells and 21.6 blocks a minute; 1 wasted three, a save. Fill 28 on base 537 (run 18573: 0 divergences); 55.7% met fill's aim (1005
+   of 1804) -- against ef272222's 60.5% on the same base -- a combo that set off a chain 209 (149); 132 cells and 22.8 blocks a minute;
+   18 wasted threes, 17 of them saves. Both set offense back: taken out, the sources ef272222's again.
+
    ef272222 (in fill, of the extensions that meet an aim alike, the one sending no combo the list does not ask first -- search/extend.c):
    fill 27 on base 537 (run 18518: large_garbage 1 -- 21123; 0 divergences); 60.5% met fill's aim (1047 of 1730) -- fill past 60%; 134
    cells and 23.1 blocks a minute; 11 wasted threes, all saves. A combo that set off a chain 149 (167 before). Next: the same in the
