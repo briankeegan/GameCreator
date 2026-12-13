@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c987884c (ef272222's sources): switching 24 on base 543 (run 18658: factory 2 -- 16409, 16535 --, large_garbage 2 -- 1572, 19417;
+   0 divergences); its fill met its aim on 50% (453 of 900), its finish them 54% (715 of 1330) -- about 52%; 123 cells and 22.7 blocks a
+   minute; 6 wasted threes, all saves. Switching's parts are small (900 and 1,330 attacks): a few points between runs. In finish them's
+   1df46e3d run, 761 decisions played a line over one that lives and throws more -- a level or the hold over a combo, both living, among
+   them: the attack first stood aside wherever a line lived. Next: the attack first where both live (9c069760).
+
    bd509ef2 (a combo aim met by the combo with a 2x at most): finish them 26 on base 581 (run 18636: factory 1 -- 12394 --,
    large_garbage 1 -- 15011; 0 divergences); 51% met its aim (1413 of 2783) -- 2x chains 1026 (834 on 1df46e3d): the searches took the
    combo that sets off a 2x for the list's own. Taken out (ef272222's sources again). Next: switching on them.
