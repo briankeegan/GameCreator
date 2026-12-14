@@ -772,9 +772,9 @@ static int fillExtends(const Judge *J);   // (below: a link on fill's chain fall
 static int overspends(const Judge *J) {
   if (!overHold || J->hold || J->o.dead) return 0;
   // (A LINE BEGUN IS FINISHED WHERE IT OUTLIVES THE HOLD: the rest of the line in progress is never taken out by the floors below where
-  // its board stands half a break's time longer than the hold's -- the swaps it pressed are spent either way, the rest buys the life,
-  // and the life is the window's refill. Beside a hold that lives, it is held to them as any line is)
-  if (J->carried && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave / 2)) { overBegun++; return 0; }
+  // its board stands a break's time longer than the hold's -- the swaps it pressed are spent either way, the rest buys the life, and the
+  // life is the window's refill. Beside a hold that lives, it is held to them as any line is)
+  if (J->carried && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave)) { overBegun++; return 0; }
   // (A BREAK THAT DOES NOT PAY -- the owner: keep enough panels to break the garbage: a break that clears more panels along its length than
   // the cells it converts is held to the material floor as any line is; one that pays its panels back is never held to it)
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
