@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   06ee5ace: switching 26 on base 543 (run 19347: factory 1 -- 6531 --, combo_storm 1 -- 18738 --, large_garbage 8/8; 0 divergences);
+   fill 43%, finish them 51% met their aims; 120 cells and 22.4 blocks a minute; 9 wasted threes. Both lost in fill, 9 s after the
+   switch into it. Factory 7, from 6038: the break search found none on board after board -- the panels 29 to 47, the window 22 to
+   42 -- each landing the board's end; at 6084, with a break of five swaps found, a lineup that breaks nothing went first by the attack
+   first (rank.c attackFirst): both lost at the landing, and its guard for the line that breaks more asked the attack be lost sooner.
+   Next: under garbage, the attack never goes before a line that breaks more of it.
+
    06ee5ace: fill 27 on base 537 (run 19327: combo_storm 1 -- 21099 --, factory 8/8, large_garbage 8/8; 0 divergences); 50% met its
    aim (983 of 1971); 132 cells and 23.2 blocks a minute (be7b245d: 129, 22.2); 9 wasted threes. The loss in combo_storm's last 25 s:
    blocks landing one on another, the panels from 21 to 52 and back to 20 as each converted and was broken. Next: switching on it --
