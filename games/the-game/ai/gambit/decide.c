@@ -725,9 +725,10 @@ static int farForNothing(const Judge *J) { return !J->hold && reachesFar(J); }
 static int32_t undoIdL = -1, undoIdR = -1, undoFresh;
 static int32_t undoCut;   // (lines taken out for swapping them straight back this decision: the log's undo=)
 // (A LINE THAT SWAPS THEM STRAIGHT BACK: its first swap trades the same two panels back where they were -- the owner: no flip and back,
-// and a flip pressed by one decision and taken back by the next is two swaps for nothing)
+// and a flip pressed by one decision and taken back by the next is two swaps for nothing). Never the line in progress: a swap of its own
+// that trades back a pair it swapped was judged with the swaps between, which may still be walking)
 static int undoesLast(const Judge *J) {
-  if (J->hold || !__atomic_load_n(&undoFresh, __ATOMIC_ACQUIRE) || J->k.nseq < 1) return 0;
+  if (J->hold || J->carried || !__atomic_load_n(&undoFresh, __ATOMIC_ACQUIRE) || J->k.nseq < 1) return 0;
   int r = CR(J->k.seq[0]), c = CC(J->k.seq[0]);
   if (r < 0 || r >= decQ.b->nrows || c < 1 || c + 1 > W) return 0;
   int32_t L = decQ.b->p[r][c].f[ID], R = decQ.b->p[r][c + 1].f[ID];
