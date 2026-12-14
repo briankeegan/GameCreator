@@ -805,7 +805,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (threeOwed) { L_s(" owed="); L_i(carryOwed ? (P.line && P.line->carried ? 2 : 1) : 0); }   // (a three owed: 2 the line in progress carried on, 1 it was let go, 0 none offered)
   L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && wastesThree(P.line)) L_s("/w");   // (the line played: its wasted threes as the judge saw them)
   if (P.line && P.line->ideasAsked && P.line->ideas >= 0) { L_s(" ideas="); L_i(P.line->ideas); }
-  if (spareOn) L_s(" spare=1");   // (the ideas counted for both modes: decide.c spareAims)
   if (pairOffered || (P.line && P.line->k.pair)) { L_s(" pair="); L_i(pairOffered); if (P.line && P.line->k.pair) L_s("/played"); }
   if (twinLo > -2) { L_s(" twinLo="); L_i(twinLo); L_s("/"); L_i(twinRows); }
   if (twinTouchOffered) { L_s(" twinT="); L_i(twinTouchOffered); }
@@ -1353,10 +1352,11 @@ static int lapOf(int n, int32_t *lap) {
   for (int i = 0; i < k / 2; i++) { int32_t t = lap[i]; lap[i] = lap[k - 1 - i]; lap[k - 1 - i] = t; }
   return k - 1;   // (the walk ends where it began)
 }
-// THE MODES LIVE PLAY CAN REACH: a rule that is the first whose `when` holds at some enemy height -- one that tests anything else is
-// counted reachable; one every height of which an earlier rule takes is left out: the fill rule leaves big chain, pressure and build so
-static int reachRules(int32_t *rules) {
-  int nr = 0;
+EXPORT(gb_switch_game) void gb_switch_game(uint32_t seed) {
+  nswitch = 0; modeRule = C2.GP.mode;
+  int32_t rules[MAXRULES], nr = 0;
+  // (the modes live play can reach: a rule that is the first whose `when` holds at some enemy height -- one that tests anything else is
+  // counted reachable; one every height of which an earlier rule takes is left out: the fill rule leaves big chain, pressure and build so)
   for (int i = 0; i < theTables.n && nr < MAXRULES; i++) {
     const Rule *r = &theTables.r[i];
     if (r->table != 1 || asksNoEnemy(r)) continue;
@@ -1376,17 +1376,6 @@ static int reachRules(int32_t *rules) {
     }
     if (reach) rules[nr++] = r->name;
   }
-  return nr;
-}
-// THE OTHER MODE (decide.c, the spare): where live play reaches two modes, the one that is not `name`; -1 otherwise
-static int32_t otherModeOf(int32_t name) {
-  int32_t rules[MAXRULES]; int nr = reachRules(rules);
-  if (nr != 2) return -1;
-  return rules[0] == name ? rules[1] : rules[1] == name ? rules[0] : -1;
-}
-EXPORT(gb_switch_game) void gb_switch_game(uint32_t seed) {
-  nswitch = 0; modeRule = C2.GP.mode;
-  int32_t rules[MAXRULES], nr = reachRules(rules);
   if (!switchMin || nr < 2) return;
   static int32_t lap[MAXRULES * MAXRULES + 1];
   int nl = lapOf(nr, lap);

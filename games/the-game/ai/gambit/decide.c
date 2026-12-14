@@ -23,7 +23,7 @@ static int32_t filledRows(const Question *q, int32_t panels) {
 }
 static int32_t openerOver, openerChained, openerThrown, openerSum, openerPaused;   // (the opener played out; the longest link of the chain falling; the chains of OPENER_LEAST or more thrown, and their links added: the log's osum=)
 static int32_t openerAt;     // (and the frame it was played out on: a fight's switching begins there -- answer.c modeAt)
-static int32_t nswitch; static int32_t modeAt(int32_t at), otherModeOf(int32_t name);   // (answer.c)
+static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
@@ -115,10 +115,10 @@ static Keep floorKeep; static int32_t floorKeepOn;
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
-static int32_t fillListOf(List *L) {
+static void fillList(List *L) {
   int at = -1;
   for (int i = 0; i < L->n && at < 0; i++) if (L->aim[i].chain.op == OP_FILL) at = i;
-  if (at < 0) return NOT_ASKED;
+  if (at < 0) { fillN = NOT_ASKED; return; }
   int32_t top = theOpp.has && theOpp.topKnown ? theOpp.top : 0, free = FILL_ROWS - top, stop = theOpp.stopKnown ? imax(0, theOpp.stop) : 0;
   int32_t perRow = decQ.b->speed >= 1 && decQ.b->speed <= 99 ? SPEED_TO_RISE_TIME[decQ.b->speed - 1] : 120, nmax = 0;
   for (int n = MAXCHAIN; n >= 3 && !nmax; n--) { int32_t risen = imax(0, FILL_FLIGHT + FILL_LINK * (n - 1) - stop) / perRow; if (n - 1 <= free - risen - 1) nmax = n; }
@@ -127,22 +127,8 @@ static int32_t fillListOf(List *L) {
   // (the room taking three at most, the entry is any chain of three or more -- the owner: the enemy full, fill extends its chains; the
   // search's break, the rank and the run's summary read it so)
   if (nmax <= 3 && out.n == 1) out.aim[0].chain.op = OP_GE;
-  *L = out; return nmax;
+  *L = out; fillN = nmax;
 }
-static void fillList(List *L) { fillN = fillListOf(L); }
-static void listAsks(List *L) {
-  // (EIGHT AND UP -- the owner: 8x plus, 9s and 10s alike: in a list that asks combos and no chain, an entry of exactly eight asks eight
-  // or more -- a two-column eight of 11 or 12 panels is the attack asked, never a combo outside the list taken out as a wasted three;
-  // set 86 combo_storm 1, 261 of 277 eights taken out so)
-  { int chain = 0; for (int i = 0; i < L->n; i++) if (L->aim[i].chain.op) chain = 1;
-    if (!chain) for (int i = 0; i < L->n; i++) { Test *c = &L->aim[i].combo; if (c->op == OP_EQ && c->n == 8) c->op = OP_GE; }
-    // (ANY COMBO BEFORE A THREE -- the owner: in finish them a three is the last resort, and every combo beats it: in a list that asks combos
-    // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
-    if (!chain) for (int i = 0; i < L->n; i++) { Test *c = &L->aim[i].combo; if (c->op == OP_EQ && c->n == 4) c->op = OP_GE; } }
-}
-// (READY FOR EITHER MODE: where the game's mode changes -- switching's schedule, a fight's enemy -- the other mode's list, and this
-// mode's with it, the ideas a board keeps ready are counted against: rank.c ideasOf)
-static List spareAims; static int spareOn;
 static int decisionFloor(const Board *b) { return floorKeepOn ? keepsFloor(&floorKeep, b, 0) : -1; }
 // (TIME ATTACK'S RAISE, ON THE ENGINE'S CLOCK: the rows the board, raised, still stands `stand` frames through left alone -- the rise never
 // stops, and a raise brings the top nearer by every row it lifts: a board raised into its last frames has no time left to build on)
@@ -245,7 +231,6 @@ static int readBoard_(Read *R) {
     if (steady < 0 || ri == steady || (theOpp.has && theOpp.out)) { steady = ri; cand = -1; }
     else { if (cand != ri) { cand = ri; candAt = now; } if (now - candAt >= MODE_DEBOUNCE) { steady = ri; cand = -1; } else ri = steady; }
   }
-  spareOn = 0;
   if (ri < 0 && !theOpp.has && theTables.n > 0) ri = 0;
   if (ri < 0) return 0;
   const Rule *rule = &theTables.r[ri];
@@ -259,7 +244,14 @@ static int readBoard_(Read *R) {
   R->keep = rule->keep.on ? rule->keep : theTables.keep; R->keepOn = R->keep.on && garbageGame;
   floorKeep = R->keep; floorKeepOn = R->keepOn; floorOf = decisionFloor;
   R->list = rule->list; R->end = rule->end;
-  listAsks(&R->list);
+  // (EIGHT AND UP -- the owner: 8x plus, 9s and 10s alike: in a list that asks combos and no chain, an entry of exactly eight asks eight
+  // or more -- a two-column eight of 11 or 12 panels is the attack asked, never a combo outside the list taken out as a wasted three;
+  // set 86 combo_storm 1, 261 of 277 eights taken out so)
+  { int chain = 0; for (int i = 0; i < R->list.n; i++) if (R->list.aim[i].chain.op) chain = 1;
+    if (!chain) for (int i = 0; i < R->list.n; i++) { Test *c = &R->list.aim[i].combo; if (c->op == OP_EQ && c->n == 8) c->op = OP_GE; }
+    // (ANY COMBO BEFORE A THREE -- the owner: in finish them a three is the last resort, and every combo beats it: in a list that asks combos
+    // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
+    if (!chain) for (int i = 0; i < R->list.n; i++) { Test *c = &R->list.aim[i].combo; if (c->op == OP_EQ && c->n == 4) c->op = OP_GE; } }
   // (WHAT THE OPENER STILL NEEDS IS ASKED -- the owner: a 6 and a 3 are the eight: with chains thrown, the opener's list asks a chain of
   // what is still needed in its place among its own entries, where none of them asks it)
   // (and under tall garbage, a chain of two that breaks it after the rest of the eight: its link breaks the slab chaining, the chain lives
@@ -282,18 +274,6 @@ static int readBoard_(Read *R) {
   }
   fillList(&R->list);
   R->guides = R->list;
-  // (READY FOR EITHER MODE -- the owner: switching ready for either direction: where the mode changes in the game, an attack one swap
-  // from fired for the other mode is an idea kept as one for this mode is -- the set-up that makes it beats the hold, and of two lines
-  // alike the one that keeps more ready goes first (rank.c beatsHold, 8c, 9a))
-  if (openerOver && !openerPaused && ri != oi && (nswitch || modeRule < 0)) {
-    int32_t on = otherModeOf(rule->name); int si = on >= 0 ? namedRule(on) : -1;
-    if (si >= 0 && si != ri) {
-      List sp = theTables.r[si].list; listAsks(&sp); fillListOf(&sp);
-      spareAims = R->list;
-      for (int i = 0; i < sp.n && spareAims.n < MAXAIMS; i++) spareAims.aim[spareAims.n++] = sp.aim[i];
-      spareOn = 1;
-    }
-  }
   R->by = deadlineOf(F, rule);
   // (THE OPENER BEFORE THE GARBAGE: an opening chain fires before the next block lands, or it is not begun -- a chain the block lands on
   // spends the panels the board digs out with; one already begun is the line in progress, never dropped for the frame: rank.c judgeCand)
@@ -1002,7 +982,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
   forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
-  ideaAims = spareOn ? &spareAims : &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
+  ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
   double t1 = nowMs();
