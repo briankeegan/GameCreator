@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   66ccf490 again: switching 26 on base 543 (run 19102: combo_storm 2 -- 9914, 17739; 0 divergences); its fill met its aim on 44% (400
+   of 914), its finish them 51% (702 of 1376); 117 cells and 21.6 blocks a minute; 4 wasted threes, all saves. Switching on 66ccf490
+   25 and 26 with its fill at 47% and 44%, against 27 and 27 at 52% and 49% on c21b9756's decisions: taken out (be7b245d, 0dece926's
+   decisions, main's). Switching's nine losses of the last five runs: six in fill, three in finish them, of as many decisions each.
+
    66ccf490: switching 25 on base 543 (run 19075: combo_storm 1 -- 4934 --, factory 1 -- 18262 --, large_garbage 1 -- 16765; 0
    divergences; all three on 6975P-C); its fill met its aim on 47% (431 of 908), its finish them 50% (641 of 1291) -- 67% without the
    garbage's own chains; 117 cells and 21.5 blocks a minute; 6 wasted threes, all saves. All three buried slowly, each lost on its
