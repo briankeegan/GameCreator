@@ -206,7 +206,11 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // on the board a combo that breaks none spends what the next break is made of: below the floor it is a spend like any other clear; the
   // owner, r3821: six of seventeen panels cleared under nine rows, nothing broken, nothing left to break with)
   int finishEight = finishAsked() && m.combo >= 4 && m.chain <= 2 && !R->under;   // (in finish them every combo is the attack: none is a spend -- the owner: any combo before a three)
-  if (R->belowFloor && (m.combo > 0 || m.chain > 0) && !(m.broke > 0) && !openerChain && !finishEight) J->outside = J->spends = 1;
+  // (A RESERVE BEFORE THE GARBAGE LANDS -- the owner: keep enough panels to break the garbage: with garbage on its way and none on the
+  // board, a clear that breaks nothing and leaves the board below the floor spends what the block's first break is made of, as one on a
+  // board already below it does)
+  int reserveSpent = !R->under && decQ.narr > 0 && R->keepOn && R->keep.t[KEEP_MATERIAL].op && oc.matLeft >= 0 && !test(oc.matLeft, R->keep.t[KEEP_MATERIAL]);
+  if ((R->belowFloor || reserveSpent) && (m.combo > 0 || m.chain > 0) && !(m.broke > 0) && !openerChain && !finishEight) J->outside = J->spends = 1;
   // (THE ENTRY A LINE MEETS, the one the list's key and the tier's keys read: of the list as the board asks it (R->asked) -- its
   // entries, then the one rule's three that breaks)
   // (read off what the board ends up making, the chain already under way included: a swap that cuts it short meets what is left of it,
