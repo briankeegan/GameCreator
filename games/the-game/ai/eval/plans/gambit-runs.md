@@ -10,7 +10,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    lost at 348), asked at 340 once the line before was keyed to press 3,4 at 363, swaps 3,4 back to break -- the judge lets a swap back
    that breaks garbage (rules.c swapBack) -- and the frame loop refused it as keyed blind (GAMBITSX: asked before the swap went down),
    so the line went on without it and the board was lost at 389. 3e083ca3: refused as keyed blind only for a question posted before the
-   swap was keyed. The saves, logged: 10 of 12 a three of a break line (b6 to b24, 1 to 3 threes before its break) let through as the
+   swap was keyed (from 330, affd0724 and 3e083ca3 both live at 1000 to 1550: on work the line before is keyed after the question, and
+   the replay never meets it -- the 28 games are its test). The saves, logged: 10 of 12 a three of a break line (b6 to b24, 1 to 3 threes before its break) let through as the
    board's save (guard 2) and put down before the break it was pressed for.
 
    e4426134 (the line in progress is never a flip and back): finish them 28 on base 591 (run 18860; 0 divergences); 56% met its aim (1610
