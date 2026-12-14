@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2c471963 (main's decisions, the reserve's cuts of the line in progress logged): switching 26 on base 543 (run 19132: combo_storm 1 --
+   7469 --, large_garbage 1 -- 14776; 0 divergences); its fill and its finish them each met their aim on 50% (454 of 901, 664 of 1326);
+   119 cells and 21.9 blocks a minute; 11 wasted threes, all saves. The reserve (decide.c overspends) took out the line in progress 207
+   times: 111 of them lost no later than the hold at the landing, 96 lived longer -- 53 by 50 to 99 frames, under the break's time a
+   line begun is kept for (fill 27 of run 19117, factory 4: at 19981 the line in progress, lost at 208, so taken out for the hold lost
+   at 114). 3b99d72f: the line in progress outliving the hold by half a break's time is finished whatever the reserve.
+
    be7b245d (main's decisions): fill 27 on base 537 (run 19117: factory 1 -- 20453, on an 8370C; 0 divergences); 54% met its aim (1018
    of 1879), 61% without the garbage's own chains; 133 cells and 23.0 blocks a minute; 5 wasted threes, all saves. Fill on main's
    decisions: 27, 26, 24, 27 -- 26 a run, a loss every 11 games; switching 27, 27; finish them 28, 28, 28.
