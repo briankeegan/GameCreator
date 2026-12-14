@@ -860,10 +860,8 @@ static int spendsLanding(const Judge *J) {
   if (finishAsked() && landHold && J->apCombo >= 4 && J->apChainAll <= 2 && !J->o.lives &&
       allowLeftAt(landNext, lineWalk(J)) < BREAK_WALK + OVER_MARGIN && diesAt(J) < diesAt(landHold) + rankSave) return 1;   // (its own board, not the policy's guess past it: the guess is pressed out of the window the combo spends)
   if (J->apBroke > 0 || keepsLanding(J)) return 0;
-  // (a link on fill's chain falling, into its list: the chain under way whatever the line does -- decide.c fillExtends -- held to the
-  // window as the finish's combo is: beside a hold not dead, one that leaves the input allowance less than a break's walk at the next
-  // landing is taken out unless it outlives the hold by a break's time)
-  if (fillExtends(J)) return landHold && !J->o.lives && allowLeftAt(landNext, lineWalk(J)) < BREAK_WALK + OVER_MARGIN && diesAt(J) < diesAt(landHold) + rankSave;
+  // (a link on fill's chain falling, into its list: the chain under way whatever the line does -- decide.c fillExtends)
+  if (fillExtends(J)) return 0;
   double lj = landLife(J);
   for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
   return 0;
