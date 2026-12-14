@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cb756d3d: finish them 28 on base 591 (run 19198; 0 divergences); 54% met its aim (1497 of 2791), 72% without the 700 chains the
+   garbage made falling on its own; 106 cells and 21.2 blocks a minute; 5 wasted threes, all saves.
+
    Fill's factory 4 of run 19117 (main's decisions): from 19606 the break search found none, the clock cutting it each time, and the
    report's search again with 3000 ms found none on 27 boards from 20174 -- buried. Between, at 19644 and 19665 the hold (lost at 197,
    176) went before an extension (a 4-chain and a 7, lost at 270, 249) by THE HOLD COLLECTS THE MOVES, the window short of a break's

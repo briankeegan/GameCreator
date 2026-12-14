@@ -11,7 +11,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 591 | 28/28, 4 wasted (saves), aim 55%, 72% without (c21b9756, run 18979) | to 0 wasted |
+| finish them | 591 | 28/28, 5 wasted (saves), aim 54%, 72% without (cb756d3d, run 19198) | to 0 wasted |
 | fill | 537 | 27/28, 5 wasted (saves), aim 54%, 61% without (be7b245d, run 19117) | to 28 |
 | switching | 543 | 26/28, 11 wasted (saves), aim 50% and 50%, 67% without (2c471963, run 19132) | to 28: first |
 
