@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   416343ff, a diagnostic (fill plays as finish them while garbage is on the board): fill 27 on base 537 (run 19290: combo_storm 1 --
+   10887 --, factory 8/8, large_garbage 8/8; 0 divergences); fill 62% met its aim (299 of 483, all made with no garbage on the board),
+   finish them 54%; 114 cells and 21.6 blocks a minute; 3 wasted threes. Factory, where fill's losses are, lost none. The one loss: an
+   extension and a 4-chain played in the 3 s before a block landed took the panels from 49 to 37 and the window from 36 to 25; the
+   block landed with the window at 7. Under garbage fill's list asks its chains that break, then the three: a combo that breaks is
+   outside it -- not searched for, ranked outside the list -- where finish them breaks with it; fill found a break on 53% of its
+   decisions under garbage, finish them on 59% (runs 19132, 19247, 19281). Taken out (9c99f0b8). Next: the combo that breaks in
+   fill's list under garbage, after its own chains (f5ff9157).
+
    e6d869cc: switching 26 on base 543 (run 19281: combo_storm 1 -- 14818 --, factory 1 -- 1765 --, large_garbage 8/8; 0
    divergences); 49% met its aim (1076 of 2207: fill 47%, finish them 50%); 119 cells and 22.0 blocks a minute; 8 wasted threes. The
    other mode's lines were offered in 116 decisions, all in endless -- the only games with no garbage on the board -- and played in
