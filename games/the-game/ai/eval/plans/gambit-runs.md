@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c21b9756: fill 27 on base 537 (run 18962: combo_storm 1 -- 2849; factory 8/8, large_garbage 8/8; 0 divergences); 55% met its aim
+   (949 of 1737), 61% without the garbage's own chains; 130 cells and 22.6 blocks a minute; 10 wasted threes, 9 of them saves. Combo_storm
+   7: the decision of 2555 answered a break (breaks 6, lost at 457) over the line in progress (breaks none, lost at 174); the frame loop
+   pressed the line in progress on (2,4 at 2560, 2,3 at 2574, the line of question 2497, its three made at 2542) and the board was lost
+   on its count -- the answer neither late, unasked nor refused, and no commitment voided: passed over for the commitment, which the
+   rules for its save (answer.c) say should have been voided. 607b31cc logs each answer passed over so (GAMBITCP).
+
    c21b9756 (under garbage, the attack first lost sooner only where its board stands two breaks' time): switching 27 on base 543 (run
    18944: factory 1 -- 796; combo_storm 8/8, large_garbage 8/8; 0 divergences); its fill met its aim on 52% (457 of 872), its finish
    them 51% (678 of 1339) -- 70% without the garbage's own chains; 121 cells and 22.3 blocks a minute; 6 wasted threes, all saves.
