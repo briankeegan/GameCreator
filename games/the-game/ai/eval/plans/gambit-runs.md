@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Fill's losses of run 18871 found (affd0724, 1000 to 1550): large_garbage 6 lost from 19771, lived from 19749; factory 7 lost from 4761
+   (4624 at 1200), lived from 4756; combo_storm 4 lost from 5783 at 1000, 5819 at 1465 and 1550, from no takeover at 1200. Large_garbage
+   6 and factory 7: every line lost from the turn on, each lost on the frame its line was judged lost at (19771 + 278, 4761 + 295); from
+   4756 the replay's decisions found an 8-swap break (4811) the game's never did. Combo_storm 4 at 5783 and fill's saves: the line in
+   progress offered at 5783 was 4,3;5,5 with 4,3 pressed at 5770 -- cut at its first swap, no swap there (carryDrop=2 c0n), and the
+   hold the only line left; 115 lines in progress dropped so in run 18871. The answers of 5751 and 5763 were not taken (their swaps
+   already keyed as the line in hand's): the frame loop was still on the line of 5657 and said that line's swaps pressed, while the
+   decision's line in progress was the last answer's -- its own pressed swaps never skipped. e75ac54c: the last eight answers' lines in
+   progress are kept, and the one the frame loop names is carried on (with 3e083ca3's swap back).
+
    affd0724 (e4426134 and each save logged): fill 24 on base 537 (run 18871: combo_storm 2 -- 389, 5887 --, factory 1 -- 5055 --,
    large_garbage 1 -- 20048; 0 divergences; all four on 6975P-C); 60% met its aim (930 of 1562); 131 cells and 22.7 blocks a minute; 12
    wasted threes, all saves. Combo_storm 2 at 389, as finish's combo_storm 7 of run 18831: the line of 364 (break_search, breaks 16,
