@@ -7,7 +7,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    e4426134 (the line in progress is never a flip and back): finish them 28 on base 591 (run 18860; 0 divergences); 56% met its aim (1610
    of 2871), 73% without the 652 chains the garbage made falling on its own; 106 cells and 21.3 blocks a minute; 5 wasted threes, 4 of
    them saves and 1 still waiting for its line at the end. Runners: 6975P-C 24 games, EPYC 4, none lost. Combo_storm 2 of run 18831
-   found on 2fbdf162: lost from 15990 at 1000 to 1550 (the decision that took the line in progress out), lived from 15978.
+   found on 2fbdf162: lost from 15990 at 1000 to 1550, lived from 15978; e4426134 from 15990 lost on the same frames -- at 15990 the game
+   already pressed the level the cut decision answered (taken at 15982), so the takeover carries it, and from 15978 both live: the cut
+   falls between two takeovers, and the 28 games are its test.
 
    Finish them's losses of run 18831 found (2fbdf162, at 1000 to 1550): all three survived from 60 frames before the loss at every rate --
    the deaths are the live frame loop's, a decision asked while the line before it is still being keyed. Combo_storm 2 (16063): the line
