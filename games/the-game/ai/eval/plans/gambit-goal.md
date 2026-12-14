@@ -129,6 +129,12 @@ where it meets the new mode's first entry or breaks garbage.
   answer happened to arrive -- then a game is the same game on every runner, and every death replays as it happened. The replay's
   build (breakpoint_tell.py) cannot be dropped into the real client: the client runs frames it does not ask the bot on (run 16996:
   2 to 4 bot frames in games of 23893 to 49209), so the game has to be driven frame by frame as lua/breakpoint.lua drives it.
+- **Switching: each mode ready for the other.** A switch lands mid-plan: the old mode's set-ups fire under the new one (the 5 s
+  after a switch: 15 more 3- to 6-chains per 100 attacks under finish, 12 more combos and 2x under fill) and the new mode starts
+  from nothing (its first attack on aim about 2 s later than otherwise). The infra: the spare -- the other mode's attack kept one
+  swap away, no line spending it, as the board's own chain is kept; the switch seen coming in a fight -- fill to finish is our own
+  garbage landing, known from what is in flight; and the switch bench -- each switch of a run replayed from just before it, two
+  builds on the same boards.
 - **Gambit is its own program, in C**, in `games/the-game/ai/gambit/` (its layout: `gambit/README.md`). One judge (`judge.c`,
   `outcome.c`), one ranking (`rank.c`), one set of rules handed to every search (`rules.c`), one clock (`core/clock.h`).
 - **When something fails, find where two things measure the same fact differently, and make them one.**
@@ -139,8 +145,9 @@ where it meets the new mode's first entry or breaks garbage.
 - **The runners: skip by model, never by vendor.** A slower CPU model searches less in the same time. Each game job reads its model
   (`cpu.txt`); on a model listed in `gambit-24.yml` it dispatches the game again before it starts, until it lands on one that plays.
 - **The default bot still survives its 24**: it shares the engine and the searches.
-- **Main deploys the bots**: a change reaches main once its run shows survived no worse and the measure no worse. A change that only
-  logs or reports goes to main at once. Bot fights and deploys are the owner's.
+- **Main deploys the bots, and only a build at 28/28 in every mode reaches it (the owner)**: fill, finish them and switching each
+  play 28/28 on the same build before it is merged; until then every change stays on the branch. A change that only logs or reports
+  waits with them. Bot fights and deploys are the owner's.
 
 ## Open questions for the owner
 
