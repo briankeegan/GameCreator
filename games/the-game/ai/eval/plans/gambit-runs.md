@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   15d9183a: fill 23 on base 537 (run 19233: combo_storm 2 -- 5443, 9447 --, factory 1 -- 11312 --, large_garbage 2 -- 9343, 20221;
+   0 divergences); 54% met its aim (893 of 1665); 129 cells and 22.2 blocks a minute; 7 wasted threes, all saves. Taken out (main's
+   decisions again). Of the rules around the window -- fill's extension near the loss (66ccf490), the line in progress over the reserve
+   (3b99d72f), the hold collecting the moves (cb756d3d), fill's extension at the landing (15d9183a) -- each moved one way lost games
+   another: main's balance of them stands.
+
    Fill's factory losses on main's decisions (runs 18962 to 19117), the swaps of their last 900 frames under garbage: carry 50%, break
    search 15%, survive 13%, toward 12% -- in the factory games survived 46%, 30%, 6%, 1%. The finish's combo is held to the window at
    the next landing (decide.c spendsLanding: a break's walk left, or a break's time outliving the hold); fill's extension was let past
