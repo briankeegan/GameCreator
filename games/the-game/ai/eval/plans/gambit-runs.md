@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0dece926: fill 24 on base 537 (run 19018: combo_storm 1 -- 5747 --, factory 3 -- 2441, 8258, 11616; large_garbage 8/8; 0
+   divergences; all four on 6975P-C); 56% met its aim (890 of 1602); 131 cells and 22.6 blocks a minute; 6 wasted threes, all saves.
+   Commitments voided 311 (333 on 607b31cc), none near three of the losses: fill on c21b9756's decisions has made 27, 26 and 24 -- three
+   games apart, the spread of the same build. Combo_storm 2 at 5197: an extension (lost at 255) over the line in progress lost at 470
+   alone and 254 played on, by THE ATTACK FIRST on the played-on loss.
+
    607b31cc (c21b9756's decisions, the answers passed over for a commitment logged): fill 26 on base 537 (run 19003: factory 1 -- 4610 --,
    large_garbage 1 -- 21305; combo_storm 8/8; 0 divergences); 56% met its aim (991 of 1771); 132 cells and 22.8 blocks a minute; 5
    wasted threes, all saves. 3369 answers passed over for the line committed to: 2128 the line itself carried on, the rest another
