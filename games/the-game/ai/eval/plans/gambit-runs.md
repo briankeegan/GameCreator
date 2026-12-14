@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cfa4e95d: finish them 26 on base 611 (run 19549: combo_storm 1 -- 19148 --, factory 1 -- 20276; 0 divergences); 54% met its aim
+   (1499 of 2784); 106 cells and 21.1 blocks a minute; 4 wasted threes. Both lost their panels to combos that broke: combo_storm 4 from
+   41 to 20 on sixes breaking four cells, factory 6 from 22 to 4 -- a three breaks as much for three. Next: below the floor, the attack
+   does not go first over a line that breaks as much and leaves more panels.
+
    cfa4e95d: switching 28 on base 573 (run 19539; 0 divergences) -- a base it had not played; fill 46%, finish them 52% met their
    aims; 120 cells and 22.4 blocks a minute; 5 wasted threes. cfa4e95d: fill 28 (557), switching 28 (573), finish them 27 (601). Next:
    finish them on it (611).
