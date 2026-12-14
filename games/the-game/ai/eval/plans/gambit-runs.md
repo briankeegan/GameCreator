@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   3b99d72f: finish them 26 on base 591 (run 19170: combo_storm 1 -- 1236 --, factory 1 -- 11149; 0 divergences); 55% met its aim (1477
+   of 2697), 71% without the garbage's own chains; 105 cells and 21.2 blocks a minute; 1 wasted three, a save. Main's decisions made 28
+   three runs running: finish them on 3b99d72f again, to tell the spread from a setback.
+
    3b99d72f: switching 27 on base 543 (run 19154: combo_storm 1 -- 6837; factory 8/8, large_garbage 8/8; 0 divergences); its fill met
    its aim on 49% (448 of 907), its finish them 52% (690 of 1329) -- 71% without the garbage's own chains; 120 cells and 22.2 blocks a
    minute; 6 wasted threes, all saves. The reserve took out the line in progress 163 times in fill's run 19142, none of them a line
