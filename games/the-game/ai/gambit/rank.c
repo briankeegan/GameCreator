@@ -15,6 +15,7 @@ typedef struct {
   int32_t route;   // two lines on columns apart made one, in walking order (decide.c routeJudged)
   int32_t pair;    // a line that fires two ideas, one after the other (search/plan.c pair; decide.c routeJudged)
   int32_t twin;    // two columns sorted row by row, then one swap that clears both (propose.c twinLines): 1 the line, 2 the set-up alone
+  int32_t spare;   // a line toward the other mode's attack, one swap short of firing it (propose.c, the spare)
   int32_t readyGain;   // a swap that brings the break nearer on the board the garbage on its way lands on: the swaps it saves (propose.c readyBuild)
   int32_t aimC, aimLeft;   // a set-up's combo when it is fired, and the swaps from the line's end to it (propose.c twinLines: the log's aim)
   Xs x; int32_t xFire, xDone, xNats, xAts[MAXLINE];   // xFire/xDone: -1 not said
@@ -490,6 +491,9 @@ static int clears(const Judge *J) { return J->apCombo > 0 || J->apChain > 0 || J
 // and IDEAS_ASKS lines a decision at most: each is a judging and a settle of every swap, taken from the decision's own time)
 #define IDEAS_ASKS 8
 static const List *ideaAims;   // (the list they meet: the rank's, decide.c ranked)
+// (READY FOR EITHER MODE: where the game's mode changes -- switching's schedule, a fight's enemy -- the other mode's list alone and
+// with this mode's: the ideas a board keeps ready are counted against both, and the planner looks for the other's attacks (decide.c)
+static List spareAims, spareOther; static int spareOn;
 static int32_t ideasAsks;      // (asked this decision)
 static int ideasOf(const Judge *J0) {
   Judge *J = (Judge *)J0;
