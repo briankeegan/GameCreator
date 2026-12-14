@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   affd0724 (e4426134 and each save logged): fill 24 on base 537 (run 18871: combo_storm 2 -- 389, 5887 --, factory 1 -- 5055 --,
+   large_garbage 1 -- 20048; 0 divergences; all four on 6975P-C); 60% met its aim (930 of 1562); 131 cells and 22.7 blocks a minute; 12
+   wasted threes, all saves. Combo_storm 2 at 389, as finish's combo_storm 7 of run 18831: the line of 364 (break_search, breaks 16,
+   lost at 348), asked at 340 once the line before was keyed to press 3,4 at 363, swaps 3,4 back to break -- the judge lets a swap back
+   that breaks garbage (rules.c swapBack) -- and the frame loop refused it as keyed blind (GAMBITSX: asked before the swap went down),
+   so the line went on without it and the board was lost at 389. 3e083ca3: refused as keyed blind only for a question posted before the
+   swap was keyed. The saves, logged: 10 of 12 a three of a break line (b6 to b24, 1 to 3 threes before its break) let through as the
+   board's save (guard 2) and put down before the break it was pressed for.
+
    e4426134 (the line in progress is never a flip and back): finish them 28 on base 591 (run 18860; 0 divergences); 56% met its aim (1610
    of 2871), 73% without the 652 chains the garbage made falling on its own; 106 cells and 21.3 blocks a minute; 5 wasted threes, 4 of
    them saves and 1 still waiting for its line at the end. Runners: 6975P-C 24 games, EPYC 4, none lost. Combo_storm 2 of run 18831
