@@ -16,6 +16,7 @@ var RULES = (RULESFILE.attack || []).concat(RULESFILE.opener || []);   // (the o
 var aims = {};   // by the mode a game played throughout: { met, all }
 var carrySkip = { n: 0, by: {}, c16n: 0, c16: {} };   // (the lines of two swaps or more played, and why each was not handed on to the next decision: answer.c cof=)
 var sentIn = {};    // (THE GARBAGE SENT: each mode's attacks by kind and size -- chain n as 2x..13x, combo n -- their count, the rows each sends and whether the mode asked it)
+var switchAim = {};   // (THE SWITCH'S AIM: each mode's attacks in the 300 frames after a switch into it and after them -- n and met -- and the frames from each switch to the mode's first attack on aim)
 var wrongIn = {};   // (THE WRONG ATTACKS: each mode's attacks that met none of its aims, by what they were and what made them -- the swap pressed within 120 frames before, or the board alone)
 var collapse = { followed: 0, n: 0, nearLoss: 0, losses: 0, lossesWith: 0, low: 0, lowN: 0 };   // (PLANS THAT COLLAPSE: a line played whose predicted loss frame, at the next decision within 60 frames that plays a line too, falls more than COLLAPSE_BY sooner)
 var heapMost = { mb: -1, game: '', over: 0 };   // (GAMBITD heapMB=: the most memory a game's instance held; GAMBITHEAP: an instance stopped at the cap)
@@ -259,6 +260,7 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
     // (THE MODE'S AIM, IN THE MODE IT WAS MADE IN: each attack (GAMBITA) read against the aims of the mode of the decision before it --
     // a game switched at the top-out is read for each mode it played; and the decisions that passed the mode over)
     var inMode = null, lastSwapAt = -1, lastSwapPlay = '', lastPopAt = -1e9;
+    var modeSince = null, sinceFor = null, firstDue = false;   // (the frame the mode in force began, after a switch from another mode; its first attack on aim still owed)
     var comboOpen = null;   // (a wrong combo whose cascade is still falling: the chain it sets off, if one is sent before the stack is still, notes it apart)
     // (THE WALK DOWN AND BACK: a swap 4 or more rows under the swaps pressed either side of it, all three within 240 frames, and what it came to)
     var mv = lines.map(function (l) { var m = /^GAMBITM (\d+) (\d+),\d+ .*? ([csbn]) \d+\/\d+/.exec(l); return m && { at: +m[1], r: +m[2], o: m[3] }; }).filter(Boolean).sort(function (a, b) { return a.at - b.at; });
@@ -298,6 +300,8 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
     lines.forEach(function (l) {
       var d = /^GAMBITD \d+ (.*?) play=/.exec(l);
       if (d) { var pu = / purpose=(\S+)/.exec(l); if (pu) { var pv = pu[1].split(','); purp.lines++; pv.forEach(function (v, i) { if (v === '?') return; purp.swaps++; if (v === 'n') { purp.none++; if (!i) purp.firstNone++; } if (!i) purp.asked++; }); }
+        var dAt = /^GAMBITD (\d+)/.exec(l); if (dAt && inMode && inMode !== 'opener' && d[1] !== 'opener' && d[1] !== inMode) { modeSince = +dAt[1]; sinceFor = d[1]; firstDue = true; }
+        else if (d[1] !== inMode) { modeSince = null; firstDue = false; }
         inMode = d[1]; goalMiss.dec++; var flm = / fill=(\d+)/.exec(l); lastFill = flm ? +flm[1] : null; var pp = / pop=(\d+)/.exec(l), pf = /^GAMBITD (\d+)/.exec(l); if (pp && +pp[1] > 0 && pf) lastPopAt = +pf[1]; var gm = / goalMiss=(k\d+:[a-z_]+)/.exec(l); if (gm) { goalMiss.n++; goalMiss.keys[gm[1]] = (goalMiss.keys[gm[1]] || 0) + 1; }
         var om = / outMiss=(k\d+:[a-z_]+:[a-z_]+)/.exec(l); if (om) { outMiss.n++; outMiss.keys[om[1]] = (outMiss.keys[om[1]] || 0) + 1; }
         var bo = / brkOver=(k\d+:[a-z_]+:[a-z_]+)/.exec(l); if (bo) { brkOver.n++; brkOver.keys[bo[1]] = (brkOver.keys[bo[1]] || 0) + 1; }
@@ -313,6 +317,9 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
       var before = (aimsIn[inMode] || { met: 0 }).met;
       aimOf(inMode, o, aimsIn);
       var asked = !(aimsIn[inMode] && aimsIn[inMode].met === before), sk = a[2] === 'c' ? 'combo ' + a[3] : a[3] + 'x';
+      if (modeSince !== null && sinceFor === inMode) { var sa = switchAim[inMode] || (switchAim[inMode] = { early: 0, earlyMet: 0, late: 0, lateMet: 0, first: [], never: 0 });
+        if (+a[1] - modeSince < 300) { sa.early++; if (asked) sa.earlyMet++; } else { sa.late++; if (asked) sa.lateMet++; }
+        if (asked && firstDue) { sa.first.push(+a[1] - modeSince); firstDue = false; } }
       var sm = sentIn[inMode] || (sentIn[inMode] = { n: 0, rows: 0, k: {} }), se = sm.k[sk] || (sm.k[sk] = { n: 0, asked: 0, rows: 0 });
       // (rows sent: a chain of n is one block n - 1 rows high; a combo of 8 to 10 two pieces, 11 and 12 two, 13 three, else one -- checkMatches.lua COMBO_GARBAGE)
       var rowsOf = a[2] === 'c' ? (+a[3] >= 13 ? 3 : +a[3] >= 8 ? 2 : 1) : +a[3] - 1;
@@ -553,6 +560,9 @@ Object.keys(sentIn).sort().forEach(function (k) { var m = sentIn[k];
   var ks = Object.keys(m.k).sort(function (a, b) { return m.k[b].n - m.k[a].n; });
   console.log('the garbage sent, ' + k + ': ' + m.n + ' attacks, ' + m.rows + ' rows -- ' + ks.map(function (z) { var e = m.k[z];
     return z + ' x' + e.n + ' (' + Math.round(100 * e.n / m.n) + '%, ' + e.rows + ' rows, ' + (e.asked === e.n ? 'asked' : e.asked ? e.asked + ' asked' : 'extra') + ')'; }).join(', ')); });
+Object.keys(switchAim).sort().forEach(function (k) { var w = switchAim[k], f = w.first.slice().sort(function (a, b) { return a - b; }), pc = function (m, n) { return n ? Math.round(100 * m / n) + '%' : '-'; };
+  console.log('the switch, ' + k + ': its aim met by ' + pc(w.earlyMet, w.early) + ' of the ' + w.early + ' attacks in the 300 frames after a switch into it, ' + pc(w.lateMet, w.late) + ' of the ' + w.late + ' after; its first attack on aim ' +
+    (f.length ? f[f.length >> 1] + ' frames after the switch (median of ' + f.length + ')' : 'none') ); });
 Object.keys(wrongIn).sort().forEach(function (k) { var w = wrongIn[k], t = aimsIn[k] || { all: 0 }, top = function (o) { return Object.keys(o).sort(function (a, b) { return o[b] - o[a]; }).map(function (z) { return z + ' x' + o[z]; }).join(', '); };
   console.log('the wrong attacks, ' + k + ': ' + w.n + ' of ' + t.all + (t.all ? ' (' + Math.round(100 * w.n / t.all) + '%)' : '') + ' -- ' + top(w.what) + '; made by ' + top(w.by));
   console.log('the extra, ' + k + ': ' + w.n + ' of ' + t.all + (t.all ? ' (' + Math.round(100 * w.n / t.all) + '%)' : '') + ' (target 0%) -- of them ' + (w.garbage || 0) + ' the garbage made falling on its own, ' + (w.chainStart || 0) + ' a combo that set off a chain sent after it'); });
