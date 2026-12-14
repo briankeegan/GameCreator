@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   94ed9c76: switching 25 on base 543 (run 19247: combo_storm 3 -- 417, 6661, 14862 --, factory 8/8, large_garbage 8/8; 0 divergences);
+   52% met its aim (1124 of 2181: fill 49%, finish them 53%); 117 cells and 21.8 blocks a minute; 2 wasted threes, saves. In the 300
+   frames after a switch into it fill met its aim 41%, finish them 45% (2c471963, run 19132: 40%, 42%), its first attack on aim 304
+   and 271 frames after the switch (333, 265). The ideas counted for both modes were asked of 424 lines played in 27215 decisions --
+   too few to move the play. The loss at 417 is the opener's game: its decisions part from 2c471963's at 210, before the opener
+   ended at 366 and the spare was on. Next: the planner looks for the other mode's attacks (e6d869cc).
+
    15d9183a: fill 23 on base 537 (run 19233: combo_storm 2 -- 5443, 9447 --, factory 1 -- 11312 --, large_garbage 2 -- 9343, 20221;
    0 divergences); 54% met its aim (893 of 1665); 129 cells and 22.2 blocks a minute; 7 wasted threes, all saves. Taken out (main's
    decisions again). Of the rules around the window -- fill's extension near the loss (66ccf490), the line in progress over the reserve
