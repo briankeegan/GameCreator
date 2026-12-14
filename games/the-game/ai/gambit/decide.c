@@ -27,6 +27,7 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
+static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
 // (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
 static int32_t carryUnpaid;
@@ -993,7 +994,7 @@ static int ranked(const Read *R, const Found *S) {
   // has its time -- judged after them it was let go unread hundreds of times a run, the move's own frame reached before its judge pressed
   // a swap. Its judging runs to the host's hard stop (clockFrameOut) all the same)
   static Judge carryPre; Cand ckPre; int ccPre = 0, cwaitPre = 0, carryPreOk = 0;
-  carryNone = 21; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0; carryWasted = 0; carryDanger = 0;
+  carryNone = 21; carryHistUsed = 0; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0; carryWasted = 0; carryDanger = 0;
   rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; } }
@@ -2862,6 +2863,17 @@ static int32_t carrySkipLog[4];   // (the line in progress carried on: its swaps
 // -- judged on the board as it is, as any carried line: a break begun is pressed while the board still allows it.
 static Carry theCarryOff;
 static int32_t hostMoveOff, carryMoveOff;
+// THE LINES THE FRAME LOOP MAY STILL BE PRESSING: the line in progress each of the last CARRY_HIST answers left, by its answer. An answer
+// the frame loop does not take -- its swap already keyed as the line in hand's -- leaves the frame loop on an earlier answer's line, and
+// the swaps it says it pressed are that line's: the line in progress is that answer's, its pressed swaps skipped
+#define CARRY_HIST 8
+static Carry carryHist[CARRY_HIST];
+static void carryHistKeep(void) {
+  if (!theCarry.set || theCarry.id < 0) return;
+  for (int i = 0; i < CARRY_HIST; i++) if (carryHist[i].set && carryHist[i].id == theCarry.id) { carryHist[i] = theCarry; return; }
+  for (int i = CARRY_HIST - 1; i > 0; i--) carryHist[i] = carryHist[i - 1];
+  carryHist[0] = theCarry;
+}
 static Judged carryJ;   // (the line in progress as its own judging found it: the log's cj=)
 // THE ANCHOR a line in progress is found again by: the first panel of the bottom row (its ids, row1) that no swap of the line touches,
 // into theCarry; 0 when every one is touched. carryOf and carryReady ask it.
@@ -3160,6 +3172,8 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
+  carryHistUsed = 0;
+  if (C->set && C->id != carryFrom) for (int i = 0; i < CARRY_HIST; i++) if (carryHist[i].set && carryHist[i].id == carryFrom) { *C = carryHist[i]; carryHistUsed = 1; break; }
   carryNone = !C->set ? 16 : C->id != carryFrom ? 17 : 0;
   int skip = C->id == carryFrom ? carryPressed : 0;
   carrySkipLog[0] = skip; carrySkipLog[1] = C->set ? C->nrest : -1; carrySkipLog[2] = C->id == carryFrom; carrySkipLog[3] = carryPressed;
