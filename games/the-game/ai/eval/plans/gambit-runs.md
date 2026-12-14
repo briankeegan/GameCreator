@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Fill's factory 4 of run 19117 (main's decisions): from 19606 the break search found none, the clock cutting it each time, and the
+   report's search again with 3000 ms found none on 27 boards from 20174 -- buried. Between, at 19644 and 19665 the hold (lost at 197,
+   176) went before an extension (a 4-chain and a 7, lost at 270, 249) by THE HOLD COLLECTS THE MOVES, the window short of a break's
+   walk at the landing -- with no break in reach to collect them for. In factory's losses the window is at 6 actions or fewer 30% of
+   the last 600 frames, 12% in the games survived. cb756d3d: the hold collects the moves only where its board is not known to have no
+   break in reach at the next landing.
+
    3b99d72f again: finish them 26 on base 591 (run 19178: factory 1 -- 5280 --, large_garbage 1 -- 13496; 0 divergences); 54% met its
    aim (1461 of 2697); 107 cells and 21.4 blocks a minute; 2 wasted threes, saves. Finish them on 3b99d72f: 4 lost of 56, against 0 of
    84 on main's decisions, its wasted threes 1 and 2 against 4 to 8: taken out (ea4a9e09, 2c471963's decisions, main's).
