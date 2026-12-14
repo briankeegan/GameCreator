@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2fbdf162: finish them 25 on base 591 (run 18831: combo_storm 2 -- 16063, 18086 --, large_garbage 1 -- 8625; 0 divergences); 56%
+   met its aim (1597 of 2827), 643 of the rest the garbage's own chains; 107 cells and 21.6 blocks a minute; 10 wasted threes, all
+   saves. Its runners: 6975P-C 16 games, 3 lost; EPYC 8, none lost; 8370C 3, none lost. The three made cases (run18831_*).
+   Switching's three losses of run 18783 replayed whole from 400 at 1465 all lived (344-442 s each): those deaths were the clock's.
+
    2fbdf162: fill 26 on base 537 (run 18801: combo_storm 1 -- 21297 --, large_garbage 1 -- 20534; 0 divergences); 59.4% met fill's aim
    (1050 of 1767), 135 cells and 23.1 blocks a minute; 14 wasted threes, all saves. Switching's losses of run 18783 found: combo_storm 4
    from 14135-14228 (every line offered lost within 86-90 frames at 14200 -- the board buried), combo_storm 7 from 14871-14890 (the live

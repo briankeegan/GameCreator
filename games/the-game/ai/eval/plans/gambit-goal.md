@@ -11,8 +11,8 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 591 | 27/27, 6 wasted (saves), aim 57%, 73% without the garbage's own chains (ef272222's sources, run 18704) | to 28 |
-| fill | 537 | 27/28, 11 wasted (saves), aim 60.5%, 68% without (ef272222, run 18518) | to 28 |
+| finish them | 591 | 25/28, 10 wasted (saves), aim 56% (2fbdf162, run 18831) | to 28 |
+| fill | 537 | 26/28, 14 wasted (saves), aim 59.4% (2fbdf162, run 18801) | to 28 |
 | switching | 543 | 25/28, 9 wasted (saves), aim 54%, 70% without (2fbdf162, run 18783) | to 28: first |
 
 Gambit on `main` is 9c090a4f's sources. Every run is recorded in `gambit-runs.md`.
