@@ -2855,6 +2855,7 @@ static int carriedFromReady(void) { return theCarry.ready; }
 #define CARRY_WAITS 2
 static int carryWaitsOut(void) { return theCarry.waits >= CARRY_WAITS; }
 static int32_t carryFrom = -1, carryPressed;
+static int32_t carrySkipLog[4];   // (the line in progress carried on: its swaps skipped as pressed, the carry's swaps, whether the frame loop's line is the carry's, the swaps it says it pressed -- the log's cskip=)
 // THE LINE WHOSE FIRST SWAP WAS NEVER PRESSED: the frame loop drops its plan when the board is not the one it was made for, and the
 // swap an answer played can go with it, unpressed. The line played is kept whole beside the line in progress, and where the next
 // question says the swap never went down (carryMoveOff: native.c, the question's moveOff) the whole line is the line in progress
@@ -3161,6 +3162,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   }
   carryNone = !C->set ? 16 : C->id != carryFrom ? 17 : 0;
   int skip = C->id == carryFrom ? carryPressed : 0;
+  carrySkipLog[0] = skip; carrySkipLog[1] = C->set ? C->nrest : -1; carrySkipLog[2] = C->id == carryFrom; carrySkipLog[3] = carryPressed;
   if (C->set && C->nrest <= skip && theCarryNext.set) {
     // (the line's own swaps all pressed: the break it lived by is the line in progress now, popping or not as the board is now)
     *C = theCarryNext; memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; C->popping = popLeft(decQ.b) > 0; skip = 0;
