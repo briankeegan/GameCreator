@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c21b9756 (under garbage, the attack first lost sooner only where its board stands two breaks' time): switching 27 on base 543 (run
+   18944: factory 1 -- 796; combo_storm 8/8, large_garbage 8/8; 0 divergences); its fill met its aim on 52% (457 of 872), its finish
+   them 51% (678 of 1339) -- 70% without the garbage's own chains; 121 cells and 22.3 blocks a minute; 6 wasted threes, all saves.
+   Factory 7 under garbage from 356, every line lost from 395 on; the same game lived on c27bc7ce (run 18923), the two parting at their
+   first decisions (214 and 218).
+
    48dd586e (c27bc7ce's decisions): finish them 28 on base 591 (run 18933; 0 divergences); 56% met its aim (1598 of 2871), 73% without
    the 670 chains the garbage made falling on its own; 106 cells and 21.4 blocks a minute; 8 wasted threes, all saves.
 
