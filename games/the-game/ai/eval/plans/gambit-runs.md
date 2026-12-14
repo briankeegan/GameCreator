@@ -12,7 +12,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    hold the only line left; 115 lines in progress dropped so in run 18871. The answers of 5751 and 5763 were not taken (their swaps
    already keyed as the line in hand's): the frame loop was still on the line of 5657 and said that line's swaps pressed, while the
    decision's line in progress was the last answer's -- its own pressed swaps never skipped. e75ac54c: the last eight answers' lines in
-   progress are kept, and the one the frame loop names is carried on (with 3e083ca3's swap back).
+   progress are kept, and the one the frame loop names is carried on (with 3e083ca3's swap back). From 5783 affd0724 and e75ac54c play
+   the same game at every rate (lost at 1000, 1465 and 1550, lived at 1200): the takeover tells the line the game was pressing, so the
+   answers' lines in progress are never asked for; from 5768 affd0724 lives. The 28 games are its test.
 
    affd0724 (e4426134 and each save logged): fill 24 on base 537 (run 18871: combo_storm 2 -- 389, 5887 --, factory 1 -- 5055 --,
    large_garbage 1 -- 20048; 0 divergences; all four on 6975P-C); 60% met its aim (930 of 1562); 131 cells and 22.7 blocks a minute; 12
