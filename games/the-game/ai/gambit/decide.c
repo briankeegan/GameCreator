@@ -27,6 +27,7 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
+static int32_t carryCut31[2];   // (the line in progress the reserve took out: its board's life and the hold's, at the landing -- the log's cut31=)
 static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
 // (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
@@ -1455,7 +1456,9 @@ static int ranked(const Read *R, const Found *S) {
     overHold = 0;
     if ((decF.under || garbageComing()) && !ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
       overHold = H; overMat = R->keepOn && R->keep.t[KEEP_MATERIAL].op; overFloor = R->keep.t[KEEP_MATERIAL];
-      n = cutAlways(order, n, overspends, &overCut, 31);
+      { const Judge *cj0 = carriedJ; double cl = cj0 ? landLife(cj0) : -1;
+        n = cutAlways(order, n, overspends, &overCut, 31);
+        if (cj0 && !carriedJ && carryNone == 31) { carryCut31[0] = (int32_t)(cl < 1e9 ? cl : 99999); carryCut31[1] = (int32_t)(landLife(H) < 1e9 ? landLife(H) : 99999); } }
     } else if (decF.under && !ruleNoEnemy && H && !H->o.dead) {
       {
         overHold = H;
