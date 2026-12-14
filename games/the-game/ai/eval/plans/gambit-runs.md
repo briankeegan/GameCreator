@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Live, since Dec 12 (ranmaru-stats): Gambit 153 won, 3 lost, 1 unfinished against people, every one on main's 9c090a4f. The three
+   losses made cases: r5472 (Dyalon, lost at 7670), r5484 (Dyalon, 25995), r5541 (Yyza, 3115). r5484 and r5541 survive from a second
+   out at 1000 to 1550 -- the live clock's deaths. r5472 lost from 7550 at 1000 and from 7610 at 1200, lived at 1465 and 1550; main's
+   be7b245d plays it the same as 9c090a4f at every rate from both takeovers -- a death of the work a decision gets.
+
    66ccf490 again: switching 26 on base 543 (run 19102: combo_storm 2 -- 9914, 17739; 0 divergences); its fill met its aim on 44% (400
    of 914), its finish them 51% (702 of 1376); 117 cells and 21.6 blocks a minute; 4 wasted threes, all saves. Switching on 66ccf490
    25 and 26 with its fill at 47% and 44%, against 27 and 27 at 52% and 49% on c21b9756's decisions: taken out (be7b245d, 0dece926's
