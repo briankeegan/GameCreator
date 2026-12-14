@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   607b31cc (c21b9756's decisions, the answers passed over for a commitment logged): fill 26 on base 537 (run 19003: factory 1 -- 4610 --,
+   large_garbage 1 -- 21305; combo_storm 8/8; 0 divergences); 56% met its aim (991 of 1771); 132 cells and 22.8 blocks a minute; 5
+   wasted threes, all saves. 3369 answers passed over for the line committed to: 2128 the line itself carried on, the rest another
+   line -- 1457 said nothing of the commitment and its three was not yet made. The commitment is voided (answer.c THE BOARD'S SAVE OVER
+   THE COMMITMENT) only for a top line not dead -- and a line the clock stopped the judge on is ranked dead, alive to the frame it was
+   judged to: combo_storm 7 of run 18962 at 2555, a break so judged (lost at 457 at the least) over the line in progress lost at 174
+   breaking none, under garbage, passed over. 0dece926: such a top line voids on the frame it was judged alive to, at the least.
+
    c21b9756: finish them 28 on base 591 (run 18979; 0 divergences); 55% met its aim (1546 of 2815), 72% without the 669 chains the
    garbage made falling on its own; 107 cells and 21.3 blocks a minute; 4 wasted threes, all saves.
 
