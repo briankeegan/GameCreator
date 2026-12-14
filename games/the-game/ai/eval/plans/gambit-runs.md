@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2fbdf162: fill 26 on base 537 (run 18801: combo_storm 1 -- 21297 --, large_garbage 1 -- 20534; 0 divergences); 59.4% met fill's aim
+   (1050 of 1767), 135 cells and 23.1 blocks a minute; 14 wasted threes, all saves. Switching's losses of run 18783 found: combo_storm 4
+   from 14135-14228 (every line offered lost within 86-90 frames at 14200 -- the board buried), combo_storm 7 from 14871-14890 (the live
+   decision judged 8 of its lines, the replay 9: the ninth, a line toward a break, lived), large_garbage 5 from 8967-9225 (12 panels
+   under a slab, no break for 110 frames). Every lost game is now replayed whole -- from frame 400, on work at a runner's rate (1465):
+   the same moves on any machine every run, so a death the replay keeps is the death to fix, and one it does not is the clock's.
+
    2fbdf162 (0e3ad894's sources: a let-down is no set-up over the hold while a block on the board is still coming down): switching 25 on
    base 543 (run 18783: combo_storm 2 -- 14322, 14991 --, large_garbage 1 -- 9884; 0 divergences); its fill met its aim on 54% (478 of
    889), its finish them 54% (727 of 1345) -- 70% and 71% without the garbage's own chains; 124 cells and 22.8 blocks a minute; 9 wasted
