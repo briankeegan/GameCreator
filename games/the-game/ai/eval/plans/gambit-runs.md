@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   66ccf490: switching 25 on base 543 (run 19075: combo_storm 1 -- 4934 --, factory 1 -- 18262 --, large_garbage 1 -- 16765; 0
+   divergences; all three on 6975P-C); its fill met its aim on 47% (431 of 908), its finish them 50% (641 of 1291) -- 67% without the
+   garbage's own chains; 117 cells and 21.5 blocks a minute; 6 wasted threes, all saves. All three buried slowly, each lost on its
+   line's count. Run again on the same build to tell the spread from a setback.
+
    66ccf490 (fill's extension keeps no exemption under garbage within two breaks' time of the hold's loss): fill 27 on base 537 (run
    19056: combo_storm 1 -- 4864; factory 8/8, large_garbage 8/8; 0 divergences); 53% met its aim (934 of 1767), 61% without the
    garbage's own chains; 128 cells and 22.1 blocks a minute; 4 wasted threes, all saves. Combo_storm 4 buried slowly, lost on its line's
