@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0dece926: switching 27 on base 543 (run 19036: factory 1 -- 18092; 0 divergences); its fill met its aim on 49% (457 of 933), its
+   finish them 51% (712 of 1391) -- 68% without the garbage's own chains; 120 cells and 22.2 blocks a minute; 12 wasted threes, all
+   saves. Merged to main (92a3a377): against main's 9c090a4f (finish them 28, 47%; switching 27, fill 40% and finish them 44%; fill 25,
+   48%) every mode's aim is up 6 to 10 points -- finish them 28 three runs running at 55-56%, switching 27 twice at 49-52% and 51-52%,
+   fill 24 to 27 at 55-57% -- and survival held.
+
    0dece926: fill 24 on base 537 (run 19018: combo_storm 1 -- 5747 --, factory 3 -- 2441, 8258, 11616; large_garbage 8/8; 0
    divergences; all four on 6975P-C); 56% met its aim (890 of 1602); 131 cells and 22.6 blocks a minute; 6 wasted threes, all saves.
    Commitments voided 311 (333 on 607b31cc), none near three of the losses: fill on c21b9756's decisions has made 27, 26 and 24 -- three
