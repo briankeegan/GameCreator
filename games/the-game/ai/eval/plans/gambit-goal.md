@@ -12,8 +12,8 @@ own rise). They are the real client's Training mode on the server's engine at le
 | mode | base | last result | going |
 | --- | --- | --- | --- |
 | finish them | 591 | 28/28, 5 wasted (saves), aim 54%, 72% without (cb756d3d, run 19198) | to 0 wasted |
-| fill | 537 | 25/28, 8 wasted, aim 48%; factory and combo_storm 16/16 (f5ff9157, run 19313) | the combo break on 30+ panels |
-| switching | 543 | 26/28, 8 wasted, aim 47% and 50% (e6d869cc, run 19281) | to 28: first |
+| fill | 537 | 27/28, 9 wasted, aim 50%, factory and large_garbage 16/16 (06ee5ace, run 19327) | to 28 |
+| switching | 543 | 26/28, 8 wasted, aim 47% and 50% (e6d869cc, run 19281) | 06ee5ace |
 
 Gambit on `main` is 9c090a4f's sources. Every run is recorded in `gambit-runs.md`.
 
