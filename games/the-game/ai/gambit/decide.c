@@ -140,6 +140,9 @@ static void listAsks(List *L) {
     // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
     if (!chain) for (int i = 0; i < L->n; i++) { Test *c = &L->aim[i].combo; if (c->op == OP_EQ && c->n == 4) c->op = OP_GE; } }
 }
+// (READY FOR EITHER MODE: where the game's mode changes -- switching's schedule, a fight's enemy -- the other mode's list, and this
+// mode's with it, the ideas a board keeps ready are counted against: rank.c ideasOf)
+static List spareAims; static int spareOn;
 static int decisionFloor(const Board *b) { return floorKeepOn ? keepsFloor(&floorKeep, b, 0) : -1; }
 // (TIME ATTACK'S RAISE, ON THE ENGINE'S CLOCK: the rows the board, raised, still stands `stand` frames through left alone -- the rise never
 // stops, and a raise brings the top nearer by every row it lifts: a board raised into its last frames has no time left to build on)
@@ -281,12 +284,11 @@ static int readBoard_(Read *R) {
   R->guides = R->list;
   // (READY FOR EITHER MODE -- the owner: switching ready for either direction: where the mode changes in the game, an attack one swap
   // from fired for the other mode is an idea kept as one for this mode is -- the set-up that makes it beats the hold, and of two lines
-  // alike the one that keeps more ready goes first (rank.c beatsHold, 8c, 9a); the planner looks for the other mode's attacks too
-  // (propose.c, the spare))
+  // alike the one that keeps more ready goes first (rank.c beatsHold, 8c, 9a))
   if (openerOver && !openerPaused && ri != oi && (nswitch || modeRule < 0)) {
     int32_t on = otherModeOf(rule->name); int si = on >= 0 ? namedRule(on) : -1;
     if (si >= 0 && si != ri) {
-      List sp = theTables.r[si].list; listAsks(&sp); fillListOf(&sp); spareOther = sp;
+      List sp = theTables.r[si].list; listAsks(&sp); fillListOf(&sp);
       spareAims = R->list;
       for (int i = 0; i < sp.n && spareAims.n < MAXAIMS; i++) spareAims.aim[spareAims.n++] = sp.aim[i];
       spareOn = 1;

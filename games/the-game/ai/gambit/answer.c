@@ -805,7 +805,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (threeOwed) { L_s(" owed="); L_i(carryOwed ? (P.line && P.line->carried ? 2 : 1) : 0); }   // (a three owed: 2 the line in progress carried on, 1 it was let go, 0 none offered)
   L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && wastesThree(P.line)) L_s("/w");   // (the line played: its wasted threes as the judge saw them)
   if (P.line && P.line->ideasAsked && P.line->ideas >= 0) { L_s(" ideas="); L_i(P.line->ideas); }
-  if (spareOn) { L_s(" spare="); L_i(spareOffered); if (P.line && P.line->k.spare) L_s("/played"); }   // (ready for either mode: the other mode's lines offered, propose.c)
+  if (spareOn) L_s(" spare=1");   // (the ideas counted for both modes: decide.c spareAims)
   if (pairOffered || (P.line && P.line->k.pair)) { L_s(" pair="); L_i(pairOffered); if (P.line && P.line->k.pair) L_s("/played"); }
   if (twinLo > -2) { L_s(" twinLo="); L_i(twinLo); L_s("/"); L_i(twinRows); }
   if (twinTouchOffered) { L_s(" twinT="); L_i(twinTouchOffered); }

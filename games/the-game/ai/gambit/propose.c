@@ -41,7 +41,6 @@ static int32_t popLeft(const Board *b) {
 // THE SEARCHES, run once a decision: the planner, the extension of a chain falling or a slab popping, readiness, levelling
 typedef struct {
   int32_t haveAp; Plan ap;
-  int32_t haveSp; Plan sp;   // (the spare: the planner's lines toward the other mode's attacks)
   int32_t haveEx; Ext ex; List xAims;
   int32_t haveRd; Readied rd;
   int32_t lvU, lvG;                       // a level swap (0: none)
@@ -200,7 +199,6 @@ static void searchMerge(const Read *R, Found *S) {
 #define OP_FALL_EXT 0.8   // (the share of the decision's time the extension of the opener's falling chain takes)
 #define CD_PLAN_MS 120   // (the planner's time in the countdown's decision: the opening's plan has the rest)
 #define PLAN_URGENT AT_LEVEL(240)   // (frames to the board's loss inside which the planner gives the judging its time: about two breaks' worth)
-#define SPARE_MS 40   // (the most of a decision the planner spends on the other mode's attacks: the spare)
 static void searchAll(const Read *R, Found *S) {
   if (!R->guides.n) return;
   // (EVERY SEARCH TAKES A SHARE OF THE TIME THE DECISION HAS: half of what is left when it begins -- leftMs already keeps back the
@@ -247,18 +245,6 @@ static void searchAll(const Read *R, Found *S) {
       for (int i = 0; i < 5; i++) if (ls[i]->set && ls[i]->nseq > S->planLong) S->planLong = ls[i]->nseq;
       for (int i = 0; i < MAXAIMS; i++) if (S->ap.perAim[i].set && S->ap.perAim[i].nseq > S->planLong) S->planLong = S->ap.perAim[i].nseq; }
     if (extra > 0) { double v = S->ap.ms - (usual > 0 ? usual : 0); S->idleMs = v < extra ? v : extra; if (S->idleMs < 0) S->idleMs = 0; }
-  }
-  // (THE SPARE -- the owner: switching ready for either direction: where the mode changes in the game, with no garbage on the board and
-  // the board left alone living, the planner looks for the other mode's attacks too, in a share of what is left (SPARE_MS at most); the
-  // plan kept for the next decision stays this mode's)
-  if (spareOn && spareOther.n && !R->under && leftAlone().lives && !clockOut()) {
-    double sm = leftMs() / 4; if (sm > SPARE_MS) sm = SPARE_MS;
-    if (sm >= 10) {
-      static LOCAL Paths keep; keep = planOut; int32_t seeded = planSeeded;
-      PlanOpts so = planOptsOf(R, &spareOther, sm); so.seeds = 0;
-      plan(&decQ, &so, &S->sp); S->haveSp = 1;
-      planOut = keep; planSeeded = seeded;
-    }
   }
   int32_t nl = R->F.known[FACT_US_NEXTLANDS] ? (int32_t)R->F.v[FACT_US_NEXTLANDS] : 0;
   S->lvU = R->dying ? level(&decQ, nl > 0 ? nl : (R->by ? R->by : NOT_ASKED)) : 0;
@@ -836,7 +822,6 @@ static int convertLines(const Read *R, Cand *out, int n, int cap) {
 #define WAY_LINES 6   // the lines whose way is searched, in the order offered
 static int32_t readyBuilt, readyBuildWhy;   // (swaps offered for the slab on its way, and why none: 1 none coming, 2 the clock, 3 lost before it lands, 4 a break a swap away already, 5 no swap brings one nearer -- the log's)
 static int32_t wayOffered, wayPlayed;   // (the lines on the way this decision offered, and whether one was played: the log's)
-static int32_t spareOffered;             // (the spare's lines offered this decision: the log's)
 static int32_t pairOffered;              // (the lines firing two ideas this decision offered: the log's)
 static int waySharesCell(int32_t a, int32_t b) { return CR(a) == CR(b) && iabs(CC(a) - CC(b)) <= 1; }
 static int onWay(int r0, int c0, int32_t s, int32_t first, int d) {
@@ -1183,11 +1168,6 @@ static int proposeAll(const Read *R, const Found *S, Cand *out, int cap) {
   n = readyBuild(R, out, n, cap);
   // AN ENTRY: the planner's line for each entry of the list it found one for
   if (S->haveAp) for (int i = 0; i < R->guides.n; i++) if (S->ap.perAim[i].set) { int m0 = n; ADD(PLAY_ENTRY, S->ap.perAim[i].seq, S->ap.perAim[i].nseq, i, 0); if (n > m0) xFromPlan(&out[m0], &S->ap.perAim[i]); }
-  // THE SPARE: the planner's line toward each of the other mode's attacks, played to one swap short of firing it -- the attack kept
-  // ready for the mode to come, never fired by this one (searchAll)
-  spareOffered = 0;
-  if (S->haveSp) for (int i = 0; i < spareOther.n; i++) { const PLine *p = &S->sp.perAim[i];
-    if (p->set && p->nseq >= 2) { int m0 = n; ADD(PLAY_SETUP, p->seq, p->nseq - 1, -1, 0); if (n > m0) { out[m0].settled = 1; out[m0].spare = 1; spareOffered++; } } }
   // TWO IDEAS FIRED (search/plan.c pair): the planner's line that fires two entries of the list, each step once the board settles -- and
   // the same swaps pressed at once, the second while the first still clears: both attacks out in the time of one, if the engine says
   // the second is still there to press
