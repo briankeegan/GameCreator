@@ -1088,7 +1088,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // swap pressed, 19 the judging dropped it (the drop's letter, rank.c DROP_CODE), 20 a wasted three, 25 the window, 28 past the reach,
   // 29 a flip back -- none carried, or
   // the list asking nothing, is not said)
-  if (!carriedJ && !carryDrop && carryNone && carryNone != 16 && carryNone != 21) {
+  if (!carriedJ && (!carryDrop || carryDrop == 5) && carryNone && carryNone != 16 && carryNone != 21) {
     L_s(" carryNone="); L_i(carryNone);
     if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } L_s(" cw3="); L_i(carryWaste[5]); L_s(":"); L_i(carryWaste[6]); L_s(":"); L_i(carryWaste[7]); L_s(":"); L_i(carryWaste[8]); }
     if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); }
