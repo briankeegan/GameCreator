@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cfa4e95d: finish them 27 on base 601 (run 19475: large_garbage 1 -- 20700 --; 0 divergences); 55% met its aim (1549 of 2811); 106
+   cells and 21.1 blocks a minute; 1 wasted three (06ee5ace on the same base: 24, 5 wasted). The loss: a large_garbage board of 13 to 28
+   panels in the game's last 15 s, the break search finding none -- as fill's on base 547. Next: switching on it (563).
+
    06ee5ace: finish them 24 on base 601 (run 19450: factory 2 -- 13367, 19025 --, large_garbage 1 -- 13824 --, combo_storm 1 -- 596;
    0 divergences); 55% met its aim (1451 of 2629); 107 cells and 21.4 blocks a minute; 5 wasted threes. 06ee5ace leaves finish them as
    it was: base 591's four 28s were its seeds. large_garbage 5 and factory 1 lost the window: combos of four to six that broke the slab
