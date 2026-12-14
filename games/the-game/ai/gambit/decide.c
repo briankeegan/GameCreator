@@ -927,13 +927,8 @@ static int fillKeepsWindow(const Judge *J) { return fillChainLine(J) && pressAll
 static int32_t aheadCut;   // (lines so taken out this decision: the log's ahead=)
 static int spendsAhead(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && J->o.j.clearedPanels > 0 && J->readyNext == 0; }
 // (FILL'S CHAIN FALLING, EXTENDED INTO ITS LIST: a line of the extension's search, the board's own chain under way, that makes it a chain
-// fill's list asks -- a link or two on a chain already falling: the mode's attack, never a stall, and keeping no window reserve. Not
-// under garbage with the hold's board lost within two breaks' time: there it is a line as any, its spends cut as any line's)
-static int fillExtends(const Judge *J) {
-  if (!(rankFill && !J->hold && J->met >= 0 && (J->k.play == PLAY_LINEUP || (J->k.play == PLAY_EXTEND && cascadeLive(decQ.b))))) return 0;
-  const Judge *H = flatHold;
-  return !(decF.under && H && !H->o.lives && H->o.lostAt != NOT_ASKED && lostAtOf(H->o.lostAt, 1) < 2 * rankSave);
-}
+// fill's list asks -- a link or two on a chain already falling: the mode's attack, never a stall, and keeping no window reserve)
+static int fillExtends(const Judge *J) { return rankFill && !J->hold && J->met >= 0 && (J->k.play == PLAY_LINEUP || (J->k.play == PLAY_EXTEND && cascadeLive(decQ.b))); }
 static int stallSpends(const Judge *J) { return pressAllowance < 0 || allowAtLanding(lineWalk(J)) < BREAK_WALK; }
 static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && !fillExtends(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J) && stallSpends(J); }
 static int32_t needlessTrimmed;   // (swaps taken out of the line played that it lost nothing without: the log's)
