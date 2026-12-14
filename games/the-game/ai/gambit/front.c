@@ -741,6 +741,8 @@ static void take(void) {
     int voids = a.commitVoid == 2 || (a.commitVoid && !owesMade);
     if (committedOn && lineToCome() && !voids) {
       F.committed++;
+      // (each passed over, the first few hundred: the answer's frame, what it said of the commitment, whether the line's three is made)
+      if (F.committed <= 200) { char l[112]; snprintf(l, sizeof l, "GAMBITCP %d at=%d cv=%d made=%d line=%d", F.now, at, a.commitVoid, owesMade, F.commitLine + 1); flog(l); }
       continue;
     }
     if (committedOn && voids) {
