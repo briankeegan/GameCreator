@@ -451,6 +451,8 @@ static int reserveKeptOver(const Judge *o, const Judge *t);
 static int allowAtLanding(int walk);
 static int finishEightBy(const Judge *e, const Judge *o) {
   if (!finishAsked() || e->hold || e->o.dead || e->apCombo < 8 || e->apChain >= 2 || (o->apCombo >= 8 && o->apChain < 2)) return 0;
+  // (under garbage, never over a line that breaks more of it -- the owner: under garbage, the break first)
+  if (decF.under && imax(0, o->apBroke) > imax(0, e->apBroke)) return 0;
   // (an eight may walk WALK_EARN actions more than the other where it still leaves a break's walk at the next landing)
   if (!reserveKeptOver(e, o) && !(pressAllowance >= 0 && lineWalk(e) - (o->hold ? 0 : lineWalk(o)) <= 6 && allowAtLanding(lineWalk(e)) >= 20)) return 0;   // (WALK_EARN and BREAK_WALK: defined below)
   if (e->o.lives) return 1;

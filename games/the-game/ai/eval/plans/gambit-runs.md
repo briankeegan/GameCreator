@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   fc42178d: finish them 26 on base 611 (run 19564: combo_storm 1 -- 6354 --, factory 1 -- 16921; 0 divergences); 53% met its aim
+   (1427 of 2687); 105 cells and 21.0 blocks a minute; 2 wasted threes. Taken out (47291e98): no game more. Factory 3 at 16526: an
+   eight that broke nothing went first under garbage by the eight's key (rank.c finishEightBy), the window from 14 to 5, the board
+   lost on 56 panels with the window at 3. Next: under garbage the eight never goes first over a line that breaks more.
+
    cfa4e95d: switching 28 on base 573 (run 19539; 0 divergences) -- a base it had not played; fill 46%, finish them 52% met their
    aims; 120 cells and 22.4 blocks a minute; 5 wasted threes. cfa4e95d: fill 28 (557), switching 28 (573), finish them 27 (601). Next:
    finish them on it (611).
