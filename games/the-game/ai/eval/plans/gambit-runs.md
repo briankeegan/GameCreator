@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cb756d3d: fill 25 on base 537 (run 19211: factory 3 -- 7123, 10719, 20694; combo_storm 8/8, large_garbage 8/8; 0 divergences); 56%
+   met its aim (943 of 1696); 131 cells and 22.7 blocks a minute; 9 wasted threes, all saves. In the three factory losses the window
+   at 6 actions or fewer 62% of the last 600 frames, against 30% on main's decisions: the hold left the window to the lines with no
+   break in reach, and the window was empty when one came. Taken out (main's decisions again): the hold collects the moves whatever
+   the readiness says.
+
    cb756d3d: finish them 28 on base 591 (run 19198; 0 divergences); 54% met its aim (1497 of 2791), 72% without the 700 chains the
    garbage made falling on its own; 106 cells and 21.2 blocks a minute; 5 wasted threes, all saves.
 
