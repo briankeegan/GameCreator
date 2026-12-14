@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   be7b245d (main's decisions): fill 27 on base 537 (run 19117: factory 1 -- 20453, on an 8370C; 0 divergences); 54% met its aim (1018
+   of 1879), 61% without the garbage's own chains; 133 cells and 23.0 blocks a minute; 5 wasted threes, all saves. Fill on main's
+   decisions: 27, 26, 24, 27 -- 26 a run, a loss every 11 games; switching 27, 27; finish them 28, 28, 28.
+
    Live, since Dec 12 (ranmaru-stats): Gambit 153 won, 3 lost, 1 unfinished against people, every one on main's 9c090a4f. The three
    losses made cases: r5472 (Dyalon, lost at 7670), r5484 (Dyalon, 25995), r5541 (Yyza, 3115). r5484 and r5541 survive from a second
    out at 1000 to 1550 -- the live clock's deaths. r5472 lost from 7550 at 1000 and from 7610 at 1200, lived at 1465 and 1550; main's
