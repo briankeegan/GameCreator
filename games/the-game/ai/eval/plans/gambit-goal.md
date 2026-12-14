@@ -12,7 +12,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 | mode | base | last result | going |
 | --- | --- | --- | --- |
 | finish them | 591 | 28/28, 5 wasted (4 saves), aim 56%, 73% without (e4426134, run 18860) | to 0 wasted |
-| fill | 537 | 25/28, 6 wasted (saves), aim 57% (e75ac54c, run 18892) | to 28 |
+| fill | 537 | 25/28, 13 wasted (saves), aim 56% (c27bc7ce, run 18910) | to 28 |
 | switching | 543 | 25/28, 9 wasted (saves), aim 54%, 70% without (2fbdf162, run 18783) | to 28: first |
 
 Gambit on `main` is 9c090a4f's sources. Every run is recorded in `gambit-runs.md`.

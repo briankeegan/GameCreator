@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c27bc7ce (under garbage the attack first never before a line that breaks more and is lost later): fill 25 on base 537 (run 18910:
+   factory 1 -- 14177 --, large_garbage 2 -- 14500, 16882; combo_storm 8/8; 0 divergences); 56% met its aim (981 of 1756); 132 cells
+   and 22.8 blocks a minute; 13 wasted threes, all saves. Large_garbage 3: at 13864 a break of 18 swaps (breaks 6, lost at 594) begun;
+   at 13891, two swaps pressed and a block landing, its rest judged whole made none of its entry and no longer broke (carryDrop=5),
+   and it was not among the lines offered; the hold, lost at 365, held on over the survival search's line, lost as soon, to the end.
+
    e75ac54c (3e083ca3's swap back, and the line in progress the frame loop's): fill 25 on base 537 (run 18892: combo_storm 1 -- 8212 --,
    factory 1 -- 15448 --, large_garbage 1 -- 15948; 0 divergences); 57% met its aim (979 of 1713); 133 cells and 23.0 blocks a minute; 6
    wasted threes, all saves (12 on affd0724). Lines in progress cut at their first swap with no swap there 13 (115 on affd0724); the
