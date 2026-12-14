@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f5ff9157: fill 25 on base 537 (run 19313: large_garbage 3 -- 3322, 3819, 21386 --, combo_storm 8/8, factory 8/8; 0 divergences);
+   48% met its aim (944 of 1958); 135 cells and 24.0 blocks a minute (be7b245d: 129, 22.2); 8 wasted threes. Factory and combo_storm,
+   where fill's losses were, lost none. In large_garbage fill's combos of four or more went from 1.0-1.2 to 2.6 a minute and its panels
+   under garbage from 24.0-26.7 to 22.9; the losses died on 11 to 19 panels -- a slab breaks whole to any clear touching it, a three
+   for the fewest. Next: the combo that breaks only on a board of 30 panels or more.
+
    416343ff, a diagnostic (fill plays as finish them while garbage is on the board): fill 27 on base 537 (run 19290: combo_storm 1 --
    10887 --, factory 8/8, large_garbage 8/8; 0 divergences); fill 62% met its aim (299 of 483, all made with no garbage on the board),
    finish them 54%; 114 cells and 21.6 blocks a minute; 3 wasted threes. Factory, where fill's losses are, lost none. The one loss: an
