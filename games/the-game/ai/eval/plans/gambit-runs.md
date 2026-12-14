@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e6d869cc: switching 26 on base 543 (run 19281: combo_storm 1 -- 14818 --, factory 1 -- 1765 --, large_garbage 8/8; 0
+   divergences); 49% met its aim (1076 of 2207: fill 47%, finish them 50%); 119 cells and 22.0 blocks a minute; 8 wasted threes. The
+   other mode's lines were offered in 116 decisions, all in endless -- the only games with no garbage on the board -- and played in
+   none. In the 300 frames after a switch fill 32%, finish them 38%: the planner never ran in the games those attacks came from, so the
+   window's share moves by 5 points or more from run to run. Both taken out (4acd69d2, 6ecc6f6e: main's decisions again). Under
+   garbage -- 81% to 99% of decisions in the garbage games -- the break comes first, and a set-up for the mode to come has no place.
+
    94ed9c76: switching 25 on base 543 (run 19247: combo_storm 3 -- 417, 6661, 14862 --, factory 8/8, large_garbage 8/8; 0 divergences);
    52% met its aim (1124 of 2181: fill 49%, finish them 53%); 117 cells and 21.8 blocks a minute; 2 wasted threes, saves. In the 300
    frames after a switch into it fill met its aim 41%, finish them 45% (2c471963, run 19132: 40%, 42%), its first attack on aim 304
