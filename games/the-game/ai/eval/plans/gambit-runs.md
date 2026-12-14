@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   06ee5ace: finish them 24 on base 601 (run 19450: factory 2 -- 13367, 19025 --, large_garbage 1 -- 13824 --, combo_storm 1 -- 596;
+   0 divergences); 55% met its aim (1451 of 2629); 107 cells and 21.4 blocks a minute; 5 wasted threes. 06ee5ace leaves finish them as
+   it was: base 591's four 28s were its seeds. large_garbage 5 and factory 1 lost the window: combos of four to six that broke the slab
+   pressed it from 12 to 4 and from 13 to 1, where a three broke as much -- the reserve's key gives way to a combo finish them asks
+   (rank.c finishAsks). Factory 2: the break search found none for 600 frames. combo_storm 7: lost at 596, the opener ended at 424.
+   Next: under garbage the combo gives way to the reserve beside a line that breaks as much.
+
    06ee5ace: switching 28 on base 553 (run 19421; 0 divergences) -- a base it had not played; fill 47%, finish them 51% met their
    aims; 120 cells and 22.3 blocks a minute; 1 wasted three. 06ee5ace: fill 27 and 27 (bases 537, 547), switching 26 and 28 (543, 553).
    Next: finish them on it, on its next base (601).

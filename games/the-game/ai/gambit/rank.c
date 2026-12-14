@@ -1073,8 +1073,11 @@ static int fillAsks(const Judge *sp, const Judge *kp) {
 static int finishAsks(const Judge *sp, const Judge *kp) {
   // (its chain held against the other's: the board's own chain falling is sent by both -- set 86 combo_storm 1, run 4086, 7187-7241: an 8
   // lost at 408 that left the board's 3x falling put after a 4 lost at 366 that sent the same 3x, for the reserve)
+  // (and under garbage, not over a line that breaks as much of it: of two breaks alike the window is kept -- the next break is pressed
+  // out of it)
   return finishAsked() && !sp->hold && !sp->outside && sp->apCombo >= 4 && sp->apChainAll <= imax(2, kp->hold ? 0 : kp->apChainAll) &&
          !(!kp->hold && !kp->outside && kp->apCombo >= sp->apCombo && kp->apChainAll <= sp->apChainAll) &&
+         !(decF.under && !kp->hold && kp->apBroke > 0 && kp->apBroke >= sp->apBroke) &&
          (sp->o.lives || (!kp->o.lives && diesAt(sp) >= diesAt(kp)));
 }
 static int finishBigger(const Judge *a, const Judge *b) {
