@@ -1218,7 +1218,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
-// G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
+// G under garbage, beside a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
 // garbage, lost sooner with its board standing less than two breaks' time: survival first)
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
 // in finish them a chain)
@@ -1240,7 +1240,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
     else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
     else if (oa < ob - rankSave) w = 'S';
-    else if (decF.under && oa < ob && imax(0, b->apBroke) > imax(0, a->apBroke)) w = 'G';
+    else if (decF.under && imax(0, b->apBroke) > imax(0, a->apBroke)) w = 'G';
     else if (decF.under && oa < ob && oa < 2 * rankSave) w = 'T';
     else if (spendsReserve(a) && !spendsReserve(b)) w = 'R';
     else if (windowDead(a)) w = 'W';
