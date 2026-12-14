@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cfa4e95d: fill 28 on base 557 (run 19509; 0 divergences) -- a base it had not played; 50% met its aim (989 of 1975); 135 cells
+   and 23.7 blocks a minute; 7 wasted threes. cfa4e95d: fill 28 (557), finish them 27 (601), switching 26 (563). Next: switching on
+   it (573).
+
    cfa4e95d: switching 26 on base 563 (run 19499: factory 2 -- 1261, 11089 --; 0 divergences); fill 46%, finish them 50% met their
    aims; 121 cells and 22.5 blocks a minute; 3 wasted threes. Factory 4 in fill: a lineup of three that broke nothing, carried, walked
    the window from 24 to 7, and the board died at 1261 on 44 panels with the window at 1 to 3. Factory 7 in finish them: the break
