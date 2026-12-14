@@ -1017,9 +1017,9 @@ static void threesDue(int32_t now) {
   int k = 0;
   for (int i = 0; i < F.nw3; i++) {
     if (F.w3[i].open || now < F.w3[i].until) { F.w3[k++] = F.w3[i]; continue; }
-    // (a three the board needed not to die, its line paying nothing after it: counted a save, never a three wasted -- the owner: threes
-    // that save are let through)
-    if (F.w3[i].save) { F.st.saved++; continue; }
+    // (a three the board needed not to die, its line paying nothing after it: counted a save, apart from the others -- the summary counts
+    // it a wasted three all the same (the owner: not even saves) -- and logged as they are)
+    if (F.w3[i].save) { F.st.saved++; if (F.w3[i].log[0] && F.loggedWasted < 400) { flog(F.w3[i].log); F.loggedWasted++; } continue; }
     F.st.wasted++;
     if (F.w3[i].log[0] && F.loggedWasted < 400) { flog(F.w3[i].log); F.loggedWasted++; }
   }
