@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Finish them's losses of run 18831 found (2fbdf162, at 1000 to 1550): all three survived from 60 frames before the loss at every rate --
+   the deaths are the live frame loop's, a decision asked while the line before it is still being keyed. Combo_storm 2 (16063): the line
+   in progress 5,5;6,5;5,5 (breaks 20, lost at 235) with 6,5 keyed and not yet pressed, the next decision (15990) took it out as a flip
+   and back -- its last swap trades back the pair its first pressed (carryNone=29) -- and every line left was lost within 17 frames.
+   Large_garbage 2 (8626): the line in progress of 8594 (ready, lives) taken out the same way at 8598, with 11 others (undo=12); played,
+   a level lost at 29. Combo_storm 7 (18087): the decision of 18061, asked at 18033 before the line pressing 5,2 at 18059 was keyed,
+   planned 5,2 again; the frame loop refused it as a swap straight back (GAMBITSX) and the line went on on its judged frames, lost at
+   18087; the replay's decision, asked on the board with 5,2 made, began at 6,2 and lived. e4426134: the line in progress is never a flip
+   and back (decide.c undoesLast) -- a swap of its own that trades back a pair it swapped was judged with the swaps between.
+
    2fbdf162: finish them 25 on base 591 (run 18831: combo_storm 2 -- 16063, 18086 --, large_garbage 1 -- 8625; 0 divergences); 56%
    met its aim (1597 of 2827), 643 of the rest the garbage's own chains; 107 cells and 21.6 blocks a minute; 10 wasted threes, all
    saves. Its runners: 6975P-C 16 games, 3 lost; EPYC 8, none lost; 8370C 3, none lost. The three made cases (run18831_*).
