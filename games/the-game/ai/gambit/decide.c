@@ -112,6 +112,9 @@ static Keep floorKeep; static int32_t floorKeepOn;
 // (a link: its three flashing, faced and popped, the panels above hovering and falling a row -- FILL_FALL, the engine's -- read off the
 // board, so every level's own: 66 at level 11)
 #define FILL_FALL 15
+// (the panels fill keeps a combo that breaks for: under garbage fill's boards hold 35 to 36 panels in factory, 30 in combo_storm and 23
+// to 27 in large_garbage -- runs 19117, 19211, 19313)
+#define FILL_COMBO_MAT 30
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
@@ -305,8 +308,9 @@ static int readBoard_(Read *R) {
   // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
   rankFill = fillN != NOT_ASKED; rankFillN = fillN; askedThree = askedAttack0 = -1;
   // (FILL'S BREAK UNDER GARBAGE -- the owner: survival first; under garbage, the break first: after fill's own chains that break, a combo
-  // of four or more that breaks it, before the chains that leave it and the three)
-  if (R->under && rankFill) { withComboBreak(&R->guides); withComboBreak(&R->asked); }
+  // of four or more that breaks it, before the chains that leave it and the three -- where the board has FILL_COMBO_MAT panels or more:
+  // short of them, a three breaks the same block for fewer, and the panels are the next break's)
+  if (R->under && rankFill && F->v[FACT_US_MATERIAL] >= FILL_COMBO_MAT) { withComboBreak(&R->guides); withComboBreak(&R->asked); }
   if (R->under && (finishAsked() || rankFill)) {
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
