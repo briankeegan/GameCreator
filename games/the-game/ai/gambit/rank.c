@@ -1273,10 +1273,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
     // (and THE HOLD COLLECTS THE MOVES -- the owner: holding only makes sense when you're trying to collect enough moves: a line that
     // breaks nothing and leaves the window less than a break's walk at the next landing, its own board lost less than a break's time
-    // after the hold's, goes after the hold wherever the hold's own board stands a break's time and is not known to have no break in
-    // reach at that landing -- the actions it would spend are that break's, and the window comes back only as its oldest presses leave
-    // it. With no break in reach there are no moves to collect for)
-    if (!h->o.lives && !h->o.dead && !l->o.lives && h->readyNext != 0 && dh >= rankSave && dh < 1e299 && dl >= 0 && dl < 1e299 && dl - dh < rankSave &&
+    // after the hold's, goes after the hold wherever the hold's own board stands a break's time -- the actions it would spend are the
+    // next break's, and the window comes back only as its oldest presses leave it)
+    if (!h->o.lives && !h->o.dead && !l->o.lives && dh >= rankSave && dh < 1e299 && dl >= 0 && dl < 1e299 && dl - dh < rankSave &&
         !(l->apBroke > 0) && pressAllowance >= 0 && !ruleNoEnemy && allowAtLanding(lineWalk(l)) < BREAK_WALK)
       return (cmpKey = __LINE__, (h == x ? -1 : 1));
   }
