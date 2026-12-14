@@ -7,7 +7,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    2fbdf162: finish them 25 on base 591 (run 18831: combo_storm 2 -- 16063, 18086 --, large_garbage 1 -- 8625; 0 divergences); 56%
    met its aim (1597 of 2827), 643 of the rest the garbage's own chains; 107 cells and 21.6 blocks a minute; 10 wasted threes, all
    saves. Its runners: 6975P-C 16 games, 3 lost; EPYC 8, none lost; 8370C 3, none lost. The three made cases (run18831_*).
-   Switching's three losses of run 18783 replayed whole from 400 at 1465 all lived (344-442 s each): those deaths were the clock's.
+   Lost games replayed whole from 400 on work: switching's three of run 18783 at 1465 and two of them at 1000, fill's two of run 18801
+   at 1465 -- all seven lived past the frame the game died at. A whole replay parts from the game at its first decision (fill combo_storm
+   3: 410, the game's entry against the replay's nearest), so it is another game on the same attacks, not the game again: at the
+   kinds' loss rate (the last nine runs: large_garbage 7 of 56, combo_storm 5 of 56, factory 3 of 56, endless 0 of 28; by runner, 6975P-C
+   36 of 416, EPYC 12 of 147 -- the slower runner no likelier to lose) seven of seven is what a build that lost them plays, and a whole
+   replay separates no two builds. The breakpoint -- the latest takeover the losing build dies from at every rate -- does.
 
    2fbdf162: fill 26 on base 537 (run 18801: combo_storm 1 -- 21297 --, large_garbage 1 -- 20534; 0 divergences); 59.4% met fill's aim
    (1050 of 1767), 135 cells and 23.1 blocks a minute; 14 wasted threes, all saves. Switching's losses of run 18783 found: combo_storm 4
