@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c27bc7ce: switching 26 on base 543 (run 18923: combo_storm 1 -- 2927 --, large_garbage 1 -- 14257; 0 divergences); its fill met its
+   aim on 52% (463 of 895), its finish them 52% (712 of 1362) -- 69% without the garbage's own chains; 119 cells and 21.9 blocks a
+   minute; 5 wasted threes, all saves (9 on 2fbdf162). Combo_storm 3: at 2670, in fill, an extension (a 3-chain, lost at 229) went
+   before the line in progress (a 2-chain, as much garbage, lost at 296) by THE ATTACK FIRST; the board was lost on its count. Under
+   garbage 45% of the attack first's trades are made by a line lost within 300 frames. c21b9756: under garbage, the attack first lost
+   sooner only where its own board stands two breaks' time.
+
    c27bc7ce (under garbage the attack first never before a line that breaks more and is lost later): fill 25 on base 537 (run 18910:
    factory 1 -- 14177 --, large_garbage 2 -- 14500, 16882; combo_storm 8/8; 0 divergences); 56% met its aim (981 of 1756); 132 cells
    and 22.8 blocks a minute; 13 wasted threes, all saves. Large_garbage 3: at 13864 a break of 18 swaps (breaks 6, lost at 594) begun;
