@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e75ac54c (3e083ca3's swap back, and the line in progress the frame loop's): fill 25 on base 537 (run 18892: combo_storm 1 -- 8212 --,
+   factory 1 -- 15448 --, large_garbage 1 -- 15948; 0 divergences); 57% met its aim (979 of 1713); 133 cells and 23.0 blocks a minute; 6
+   wasted threes, all saves (12 on affd0724). Lines in progress cut at their first swap with no swap there 13 (115 on affd0724); the
+   line found again among the last answers' 2589 times; no swap refused as keyed blind. All three losses buried slowly, each lost on
+   its line's own count. Combo_storm 8: at 7882 the line in progress (breaks 7, lost at 368) put down for an extension (a 3-chain and a
+   4, breaks none, lost at 251) by THE ATTACK FIRST, which goes up to a break's time sooner for an entry of the list -- under garbage 127
+   to 171 decisions a run it goes before a line that breaks more. c27bc7ce: under garbage the attack first never goes before a line that
+   breaks more of it and is lost later (the owner's first rule: under garbage, the break first).
+
    Fill's losses of run 18871 found (affd0724, 1000 to 1550): large_garbage 6 lost from 19771, lived from 19749; factory 7 lost from 4761
    (4624 at 1200), lived from 4756; combo_storm 4 lost from 5783 at 1000, 5819 at 1465 and 1550, from no takeover at 1200. Large_garbage
    6 and factory 7: every line lost from the turn on, each lost on the frame its line was judged lost at (19771 + 278, 4761 + 295); from
