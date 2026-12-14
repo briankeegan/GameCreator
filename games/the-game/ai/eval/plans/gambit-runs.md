@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   48dd586e (c27bc7ce's decisions): finish them 28 on base 591 (run 18933; 0 divergences); 56% met its aim (1598 of 2871), 73% without
+   the 670 chains the garbage made falling on its own; 106 cells and 21.4 blocks a minute; 8 wasted threes, all saves.
+
    c27bc7ce: switching 26 on base 543 (run 18923: combo_storm 1 -- 2927 --, large_garbage 1 -- 14257; 0 divergences); its fill met its
    aim on 52% (463 of 895), its finish them 52% (712 of 1362) -- 69% without the garbage's own chains; 119 cells and 21.9 blocks a
    minute; 5 wasted threes, all saves (9 on 2fbdf162). Combo_storm 3: at 2670, in fill, an extension (a 3-chain, lost at 229) went
