@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2fbdf162 (0e3ad894's sources: a let-down is no set-up over the hold while a block on the board is still coming down): switching 25 on
+   base 543 (run 18783: combo_storm 2 -- 14322, 14991 --, large_garbage 1 -- 9884; 0 divergences); its fill met its aim on 54% (478 of
+   889), its finish them 54% (727 of 1345) -- 70% and 71% without the garbage's own chains; 124 cells and 22.8 blocks a minute; 9 wasted
+   threes, all saves. The three made cases (run18783_*), their breakpoints found next.
+
    b3bf9ff9 (under garbage, the survival search's line judged first) on switching's cases against c987884c, at 1000 to 1550: factory 8
    from 16230 lost by both at every rate; from 16159 lost at 1000 where c987884c lived; large_garbage 6 from 1177 lived at every rate
    (0e3ad894's); large_garbage 5 from 19298 and factory 1 from 16476 as before. Taken out (2fbdf162, 0e3ad894's sources). Switching on
