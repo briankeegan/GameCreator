@@ -232,6 +232,13 @@ static int readBoard_(Read *R) {
     else { if (cand != ri) { cand = ri; candAt = now; } if (now - candAt >= MODE_DEBOUNCE) { steady = ri; cand = -1; } else ri = steady; }
   }
   if (ri < 0 && !theOpp.has && theTables.n > 0) ri = 0;
+  // (DIAGNOSTIC: with garbage on the board, fill plays as finish them -- the first table-1 rule whose list asks combos and no chain)
+  if (ri >= 0 && oi < 0 && !theTables.underIgnore && F->known[FACT_US_CONTACT]) {
+    int fill = 0; for (int i = 0; i < theTables.r[ri].list.n; i++) if (theTables.r[ri].list.aim[i].chain.op == OP_FILL) fill = 1;
+    if (fill) for (int j = 0; j < theTables.n; j++) { const Rule *q = &theTables.r[j]; if (q->table != 1 || asksNoEnemy(q) || !q->list.n) continue;
+      int ch = 0, co = 0; for (int i = 0; i < q->list.n; i++) { if (q->list.aim[i].chain.op) ch = 1; if (q->list.aim[i].combo.op) co = 1; }
+      if (co && !ch) { ri = j; break; } }
+  }
   if (ri < 0) return 0;
   const Rule *rule = &theTables.r[ri];
   R->rule = ri;
