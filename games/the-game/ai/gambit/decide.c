@@ -304,6 +304,9 @@ static int readBoard_(Read *R) {
   // necessary; fill always extends and lines up its chains: there every entry the mode asks, breaking garbage or not, comes before the
   // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
   rankFill = fillN != NOT_ASKED; rankFillN = fillN; askedThree = askedAttack0 = -1;
+  // (FILL'S BREAK UNDER GARBAGE -- the owner: survival first; under garbage, the break first: after fill's own chains that break, a combo
+  // of four or more that breaks it, before the chains that leave it and the three)
+  if (R->under && rankFill) { withComboBreak(&R->guides); withComboBreak(&R->asked); }
   if (R->under && (finishAsked() || rankFill)) {
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
