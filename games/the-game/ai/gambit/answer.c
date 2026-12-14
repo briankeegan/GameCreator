@@ -659,13 +659,15 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // and the keys the frame loop has made for its next swap are put down for it)
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     const Judge *T = R.up ? 0 : P.top, *base = carriedJ && !carriedJ->hold ? carriedJ : (T && T->hold ? 0 : H);
-    if (T && base && T != base && !T->carried && !T->o.dead &&
+    // (a top line the clock stopped the judge on is alive to the frame it was judged to, at least: on that it voids as any line does)
+    int topKnown = T && (!T->o.dead || (T->o.lostAt != NOT_ASKED && T->o.lostAt > 0));
+    if (T && base && T != base && !T->carried && topKnown &&
         ((base->o.dead && (T->o.lives || diesAt(T) > (base->o.lostAt == NOT_ASKED ? 0 : diesAt(base)))) ||
          (!base->o.dead && !base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
       A->commitVoid = 2;
     // (and UNDER GARBAGE THE BREAK FIRST -- the owner's first rule: a line that breaks garbage, its board lost no sooner, over the line in
     // progress that breaks none (rank.c THE THREE OWED))
-    if (T && base && T != base && !T->carried && !T->o.dead && !base->hold && decF.under && T->apBroke > 0 && !(base->apBroke > 0) &&
+    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 && !(base->apBroke > 0) &&
         (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0)))
       A->commitVoid = 2; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
@@ -694,6 +696,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (A->empty) ;
   else if (d.kind == 0 && P.top && P.top->hold) carryReady(P.top, qid);
   else if (d.kind == 1 && P.line && P.line->k.nseq == 1 && !theCarry.set) carryReady(P.line, qid);
+  carryHistKeep();
   // (no swap back: the pair the last swap swapped is kept out for a second when it is swapped three times running)
   int32_t pa = NUL, pb = NUL;
   if (d.kind == 1) { pa = decQ.b->p[CR(d.move)][CC(d.move)].f[ID]; pb = decQ.b->p[CR(d.move)][CC(d.move) + 1].f[ID]; }
@@ -955,6 +958,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     for (int i = 1; i < n && !g; i++) { const Judge *j = order[i]; if (!j->hold && (j->met == 0 || j->modeFirst) && (j->o.lives || (!order[0]->o.lives && diesAt(j) >= diesAt(order[0])))) g = j; }
     if (g) { int32_t keep = cmpKey; compareJudged(order[0], g);
       L_s(" goalMiss=k"); L_i(cmpKey); L_s(":"); L_s(PLAY_NAME[order[0]->k.play]); L_s(":"); L_i(order[0]->o.lives ? -1 : (int32_t)diesAt(order[0])); L_s("/"); L_i(g->o.lives ? -1 : (int32_t)diesAt(g));
+      { char aw = '-'; attackFirst(order[0], g, &aw); char as[2] = { aw, 0 }; L_s(":af"); L_s(as); }   // (why THE ATTACK FIRST did not put it first)
       cmpKey = keep; }
   }
   // (THE DIG THE MODE ASKS, OFFERED: under garbage, the lines offered that break and meet the mode's list with a combo of four or more --
@@ -970,6 +974,16 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (g) { int32_t keep = cmpKey; compareJudged(order[0], g);
       L_s(" outKey=k"); L_i(cmpKey); L_s(":"); L_s(PLAY_NAME[order[0]->k.play]); L_s(":"); L_s(PLAY_NAME[g->k.play]); L_s(":"); L_i(order[0]->o.lives ? -1 : (int32_t)diesAt(order[0])); L_s("/"); L_i(g->o.lives ? -1 : (int32_t)diesAt(g));
       cmpKey = keep; }
+  }
+  // (AN ATTACK THE MODE DOES NOT ASK, PLAYED OVER A LINE SENDING NONE: the line played sends an attack outside the list, and a line
+  // offered alike by the list sends none -- why THE ATTACK FIRST did not put that one first, the two's losses and its play:
+  // xtra=WHY:lost/lost:play)
+  if (n && order[0] && extraAttack(order[0])) {
+    const Judge *g = 0;
+    for (int i = 1; i < n && !g; i++) { const Judge *j = order[i]; if (!j->hold && j->met == order[0]->met && !extraAttack(j)) g = j; }
+    if (g) { char aw = '-'; attackFirst(g, order[0], &aw); char as[2] = { aw, 0 };
+      L_s(" xtra="); L_s(as); L_s(":"); L_i(order[0]->o.lives ? -1 : (int32_t)diesAt(order[0])); L_s("/"); L_i(g->o.lives ? -1 : (int32_t)diesAt(g)); L_s(":"); L_s(PLAY_NAME[g->k.play]); }
+    else L_s(" xtra=0");
   }
   // (a two-column eight offered and not played: the key the line played was ranked first by, before the best of them, and the two's losses)
   if (n && order[0] && !order[0]->k.twin) for (int i = 1; i < n; i++) if (order[i]->k.twin == 1) {
@@ -1004,7 +1018,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   L_s(" waits="); L_i(R.breakWaits); L_s(" tight="); L_i(decQ.tight); L_s(" allow="); L_i(pressAllowance); if (decQ.b) { L_s(" cur="); L_i(decQ.b->curRow); L_s(","); L_i(decQ.b->curCol); } if (decTap) L_s(" tap=1"); if (onLogSlices) { L_s(" on="); L_i(onLogSlices); L_s("/"); L_i(onLogFound); L_s(" onDeep="); L_i(onLogDeep); if (onLogKept) L_s("/kept"); }
   L_s(" br=");
   if (ran) { L_i(theBr.depth); L_s("/"); if (theBr.pathLen) L_i(theBr.pathLen); else if (theBr.towardLen) { L_s("t"); L_i(theBr.towardLen); } else L_s("0");
-             if (brCut) L_s("/cut"); if (brResumed) { L_s("/r"); L_i(brResumed); } if (theBr.wide) { L_s("/w"); L_i(theBr.wide); } if (theBr.carried) L_s("/carried"); if (theBr.built) L_s("/built"); if (theBr.fresh) L_s("/fresh"); }
+             if (brCut) L_s("/cut"); if (brResumed) { L_s("/r"); L_i(brResumed); } if (theBr.wide) { L_s("/w"); L_i(theBr.wide); } if (theBr.carried) L_s("/carried"); if (theBr.built) L_s("/built"); if (theBr.fresh) L_s("/fresh");
+             if (theBr.listLen) { L_s("/L"); L_i(theBr.listLen); if (P.line && P.line->k.nseq == theBr.listLen && !memcmp(P.line->k.seq, theBr.listPath, sizeof(int32_t) * theBr.listLen)) L_s("p"); } }   // (the list's break one swap on: its swaps, p played)
   else L_s("none");
   // (the deepest line the frontier carries to the next decision: how far the touch beam has grown across decisions)
   if (ran) { int deep = 0; for (int i = 0; i < theBr.keepOut.n; i++) deep = imax(deep, theBr.keepOut.len[i]); L_s(" brDeep="); L_i(deep); }
@@ -1062,10 +1077,12 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (pvKind) { L_s(" pv="); L_i(pvKind); if (pvKind >= 3) { L_s(":"); L_i(pvV[0]); } if (pvKind >= 5) { L_s("/"); L_i(pvV[1]); } if (pvKind == 9) { L_s(":f"); L_i(pvV[2]); L_s(":"); L_i(pvV[3]); L_s("/"); L_i(pvV[4]); } if (pvKind == 10) { L_s(":"); L_i(pvV[2]); } }
   if (carryShort) { L_s(" carryShort="); L_i(carryShort); }
   if (carryHeldWait) L_s(" cwait=1"); if (carryLandWait) L_s(" cland=1");
+  if (carryHistUsed) L_s(" chist=1");
   if (carryDrop) {
     L_s(" carryDrop="); L_i(carryDrop);
     if (carryDrop == 2) { L_s(":d"); L_i(carryDropDead); L_s(":c"); L_i(carryDropCut); if (carryDropWhy) L_s(carryDropWhy == 1 ? "a" : carryDropWhy == 2 ? "n" : "w"); L_s(":n"); L_i(carryDropNats); }
     if (carryDrop >= 2) { L_s(" carryRest="); for (int i = 0; i < carryDropN; i++) { if (i) L_s(";"); L_mv(carryDropRest[i]); } }
+    if (carryDrop >= 2) { L_s(" cskip="); for (int i = 0; i < 4; i++) { if (i) L_s("/"); L_i(carrySkipLog[i]); } }
     if (carryDrop >= 2) { L_s(" cj="); L_i(carryJ.made.chain); L_s("/"); L_i(carryJ.chainAll); L_s("/w"); L_i(carryJ.whole.chain); L_s("/d"); L_i(carryJ.done); L_s("/s"); L_i(theCarry.settled); L_s("/t"); L_i(carryJ.tightBits); L_s("/c"); L_i(carryJ.clearStep); L_s("/f"); L_i(carryJ.fire); L_s("/ats");
       for (int i = 0; i < carryJ.nats; i++) { L_s(i ? "," : ":"); L_i(carryJ.ats[i]); L_s("r"); L_i(carryJ.risen[i]); } }
   }
@@ -1073,7 +1090,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // swap pressed, 19 the judging dropped it (the drop's letter, rank.c DROP_CODE), 20 a wasted three, 25 the window, 28 past the reach,
   // 29 a flip back -- none carried, or
   // the list asking nothing, is not said)
-  if (!carriedJ && !carryDrop && carryNone && carryNone != 16 && carryNone != 21) {
+  if (!carriedJ && (!carryDrop || carryDrop == 5) && carryNone && carryNone != 16 && carryNone != 21) {
     L_s(" carryNone="); L_i(carryNone);
     if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } L_s(" cw3="); L_i(carryWaste[5]); L_s(":"); L_i(carryWaste[6]); L_s(":"); L_i(carryWaste[7]); L_s(":"); L_i(carryWaste[8]); }
     if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); }
@@ -1096,6 +1113,12 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (opReadyNow) L_s(" opReady=1");
   if (holdLast) L_s(" holdLast=1");
   if (svAltUsed) { L_s(" svAlt="); L_i(svAltUsed); }
+  if (P.line && fillExtends(P.line)) L_s(" fx=1");
+  if (xdN) { L_s(" xd="); for (int i = 0; i < xdN; i++) { if (i) L_s(",");
+      if (!xdJ[i]) { char c[2] = { xdDrop[i] >= 0 && xdDrop[i] < NDROPS ? DROP_CHAR[xdDrop[i]] : '?', 0 }; L_s("j"); L_s(c); continue; }
+      int in = -1; for (int q = 0; q < n && in < 0; q++) if (order[q] == xdJ[i]) in = q;
+      if (xdCut[i]) { L_s("c"); L_i(xdCut[i]); } else if (in < 0) L_s("x"); else if (P.line == xdJ[i]) L_s("p"); else { L_s("k"); L_i(in); }
+      L_s(":"); L_i(xdChain[i]); L_s("/"); L_i(xdMet[i]); } }   // (fill's extensions, what became of each: rank.c xdN)   // (the line played extends fill's chain falling into its list: decide.c fillExtends)
   if (svWaste[0]) { L_s(" svw="); L_i(svWaste[0]); L_s(":"); L_i(svWaste[1]); L_s(":"); L_i(svWaste[2]); }
   if (forgone[0]) { L_s(" forgone="); L_play(forgone[1]); L_s(":"); L_i(forgone[2]); L_s(":"); L_i(forgone[3]); L_s(":f"); L_i(forgone[4]);
     L_s(":w"); L_i(forgone[5]); L_s(":"); L_i(forgone[6]); L_s("/"); L_i(forgone[7]); L_s(":@"); L_i(forgone[8]); L_s(":p"); L_i(forgone[9]); L_s("/"); L_i(forgone[10]); L_s(":n"); L_i(forgone[11]); }
@@ -1298,7 +1321,7 @@ EXPORT(gb_profile) void gb_profile(int mode, int ms, int extendMs, int width, in
 // for the old mode's list), the dig, the line toward a break.
 static void modeLeft(void) {
   lifeLived = 0;
-  memset(&theKept, 0, sizeof theKept); memset(&theCarry, 0, sizeof theCarry); memset(&theCarryNext, 0, sizeof theCarryNext); memset(&theCarryOff, 0, sizeof theCarryOff); carryClr = 7;
+  memset(&theKept, 0, sizeof theKept); memset(&theCarry, 0, sizeof theCarry); memset(&theCarryNext, 0, sizeof theCarryNext); memset(&theCarryOff, 0, sizeof theCarryOff); memset(carryHist, 0, sizeof carryHist); carryClr = 7;
   digOn = 0; digN = 0; digGid = NUL; towardPlayedN = 0; towardRestLen = 0; carriedSunk = -1;
 }
 // A new game: nothing of the last one is carried on.

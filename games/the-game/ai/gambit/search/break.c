@@ -23,6 +23,7 @@
 #define TRIM_MS 5        // the ms a found line is trimmed in, past the search's share (trimPath)
 // (the touch beam from its wider beam on, its narrower left to another thread searching the same board: answer.c's wide job)
 static LOCAL int32_t touchFrom;
+#define LIST_PAST 3   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
 #define LINEUP_DEPTH 8
 #define LINEUP_BEAM 12
 #define PAIR 5
@@ -42,6 +43,7 @@ typedef struct {
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
   int32_t pathLen, path[MAXPATH];
+  int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
   int32_t pairs[MAXROWS * W][2];                    // lines, beside moves (lineup 2 and 4)
   int32_t towardLen, toward[MAXPATH];
   Paths towards;                                    // keepOut's lines, then toward
@@ -487,8 +489,14 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     // searched too -- one more swap near the cursor can cost fewer actions than one far from it; the better of the two by the level's
     // own key, actions before the material)
     int64_t heldB = -1; int foundTd = -1;
+    // (THE LIST'S BREAK A FEW SWAPS ON: the level's best break one the mode's list does not ask -- a three, a chain or a combo outside
+    // it -- the LIST_PAST levels after are searched too, from every line of the level that broke nothing; a break there the list asks is offered beside
+    // the first (listPath), never in its place)
+    int listTd = -1, cheapDue = 0; int64_t shallowB = -1; int32_t shallowLen = 0, shallowAt = 0, shallowPath[MAXPATH];
+    static LOCAL Line *tx[LINEPOOL]; int ntx = 0;
     for (int i = 0; i < n0; i++) tl[i] = tl0[i];
     for (int td = 2; td <= TOUCH_DEPTH && ntl && !tpath && !SEARCH_OUT(); td++) {
+      ntx = 0;
       // (how near a break each line's board is, read on the board once what the line cleared has fallen -- settled a batch at a
       // time while the clock allows: past it the rest are scored as they stand)
       // (the settles stepped on every thread first, then taken in this order: core/nodes.h stepBatch)
@@ -605,15 +613,29 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
             continue;
           }
           if (bestB < 0 && within(s, t3)) tn[ntn++] = nl;
+          else if (within(s, t3) && ntx < LINEPOOL) tx[ntx++] = nl;
         }
       }
       batchDone();
       if (diveB > bestB) { bestB = diveB; bestKey = diveKey; bestCarried = diveCarried; bestLen = diveLen; bestAt = diveAt; for (int k = 0; k < diveLen; k++) bestPath[k] = divePath[k]; }
       if (bestB >= 0 && bestB > heldB) { found(o, bestKey); setPath(o, bestPath, bestLen); o->at = bestAt; heldB = bestB; o->fresh = s->resume && s->resume->n && !bestCarried; }
       if (bestB >= 0 && foundTd < 0) foundTd = td;
-      if (foundTd >= 0 && (!starved || td > foundTd || 255 - ((heldB >> 24) & 255) <= CHEAP_BREAK || td == TOUCH_DEPTH)) tpath = 1;
+      int listGo = 0;
+      if (listTd > 0 && td >= listTd) {
+        int listed = heldB > shallowB && ((heldB >> 32) & 255) == 2;
+        if (listed) { o->listLen = o->pathLen; for (int k = 0; k < o->pathLen; k++) o->listPath[k] = o->path[k]; o->listAt = o->at; }
+        // (the first break stays the answer -- unless the level was owed anyway, a cheaper break one swap on, and found one: that one is
+        // the answer then, and the level after it searched for the list's own)
+        if (!listed && cheapDue && heldB > shallowB) { shallowB = heldB; shallowLen = o->pathLen; shallowAt = o->at; for (int k = 0; k < o->pathLen; k++) shallowPath[k] = o->path[k]; cheapDue = 0; }
+        if (listed || !cheapDue) { setPath(o, shallowPath, shallowLen); o->at = shallowAt; heldB = shallowB; }
+        if (listed || td >= listTd + LIST_PAST - 1 || td == TOUCH_DEPTH) tpath = 1; else listGo = 1;
+      }
+      int listMore = listTd < 0 && td == foundTd && td < TOUCH_DEPTH && heldB >= 0 && ((heldB >> 32) & 255) < 2 && theList.n > 0 && o->pathLen > 0;
+      if (listMore) { listTd = td + 1; cheapDue = starved && 255 - ((heldB >> 24) & 255) > CHEAP_BREAK; shallowB = heldB; shallowLen = o->pathLen; shallowAt = o->at; for (int k = 0; k < o->pathLen; k++) shallowPath[k] = o->path[k]; }
+      if (!listMore && !listGo && !tpath && foundTd >= 0 && (!starved || td > foundTd || 255 - ((heldB >> 24) & 255) <= CHEAP_BREAK || td == TOUCH_DEPTH)) tpath = 1;
       // (and the level expanded: its boards are its children's now -- the frontier the next decision carries on, in its parents' order)
       if (ntn) keepPaths(&o->keepOut, tn, ntn < KEEPN ? ntn : KEEPN);
+      if (listMore || listGo) for (int i = 0; i < ntx && ntn < LINEPOOL; i++) tn[ntn++] = tx[i];
       for (int i = 0; i < ntn; i++) tl[i] = tn[i];
       ntl = ntn;
     }

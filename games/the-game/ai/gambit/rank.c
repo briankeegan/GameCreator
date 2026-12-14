@@ -100,7 +100,23 @@ static void tierInsert(Tier *t, int pos, double v) {
   if (pos <= t->nlist) t->nlist++;
 }
 static void breakSeen(const Judge *J);
+// (FILL'S EXTENSIONS, WHAT BECAME OF EACH -- the log's xd=: judged out (j, the drop's letter), cut by the order's cut (c, its number),
+// gone from the order otherwise (x), in it (k, its place), played (p); its chain and the entry it meets. The cuts below 28 are the
+// order's filters: 1 a wasted three, 2 the window kept for a break, 3 endless's window, 4 a 2x not taken to three, 5 amid the slabs,
+// 6 a clear for blocks not landed)
+#define XDN 8
+static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
+static void xdCutBy(const Judge *J, int why) { for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
+static int judgeCandIn(const Read *R, const Cand *k0, Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
+  int32_t d0 = lastDrop; lastDrop = -1;
+  int ok = judgeCandIn(R, k0, J);
+  if (rankFill && !xdSkip && xdN < XDN && (k0->play == PLAY_LINEUP || k0->play == PLAY_EXTEND)) {
+    xdJ[xdN] = ok ? J : 0; xdCut[xdN] = 0; xdChain[xdN] = ok ? J->apChain : 0; xdMet[xdN] = ok ? J->met : -9; xdDrop[xdN] = ok ? -1 : lastDrop; xdN++; }
+  if (lastDrop < 0) lastDrop = d0;
+  return ok;
+}
+static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   memset(J, 0, sizeof *J);
   J->readyNext = NOT_ASKED; J->extLost = NOT_ASKED; J->played = NOT_ASKED; J->landHollow = -1;
   J->k = *k0;
@@ -908,6 +924,9 @@ static int waitSpends(const Judge *J) { return pressAllowance >= 0 && waitOf() >
 static int letsDown(const Judge *J) {
   const Judge *H = rankHold;
   if (!decF.under || breakOffered || !H || J->hold || J->o.dead || H->o.dead || clears(J) || J->o.j.clearedPanels > 0) return 0;
+  // (never while a block on the board is still coming down (facts.c FACT_US_NEXTLANDS, decF.next): the last let-down has not landed, and
+  // the break it lets the garbage down onto is not on the board until it has)
+  if (decF.next != NOT_ASKED && decF.next > 1) return 0;
   if (lostAtOf(J->o.lostAt, 0) < lostAtOf(H->o.lostAt, 1)) return 0;
   if (cutsShort(J) || J->o.j.chainAll < H->o.j.chainAll) return 0;
   if (restOn(H) < 0 || !H->restCan || restOn(J) < 0 || restOn(J) >= restOn(H)) return 0;
@@ -1046,6 +1065,11 @@ static int finishComboBy(const Judge *c, const Judge *o) { return !c->hold && !c
 // after it for the reserve or the cursor's place: set 86 combo_storm 1, 1219-1282, a 6 lost later passed over three times for a 4)
 // (A COMBO THE FINISH ASKS, OVER THE ALLOWANCE'S RESERVE: sp a combo of four or more within the list with at most a 2x, beside kp that
 // makes no combo as big with as short a chain, lost no sooner (or living) -- the owner: any combo beats a 3; the combo is the break itself)
+// (A CHAIN FILL ASKS, OVER THE ALLOWANCE'S RESERVE, as finish them's combo: sp a line meeting fill's list -- a chain the room takes --
+// beside kp that meets none, lost no sooner (or living) -- the owner: fill always extends and lines up its chains)
+static int fillAsks(const Judge *sp, const Judge *kp) {
+  return rankFill && !sp->hold && sp->met >= 0 && (kp->hold || kp->met < 0) && (sp->o.lives || (!kp->o.lives && diesAt(sp) >= diesAt(kp)));
+}
 static int finishAsks(const Judge *sp, const Judge *kp) {
   // (its chain held against the other's: the board's own chain falling is sent by both -- set 86 combo_storm 1, run 4086, 7187-7241: an 8
   // lost at 408 that left the board's 3x falling put after a 4 lost at 366 that sent the same 3x, for the reserve)
@@ -1192,6 +1216,39 @@ static int carriedKept(const Judge *c, const Judge *n) {
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
          !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
 }
+// (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
+// board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
+// G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
+// garbage, lost sooner with its board standing less than two breaks' time: survival first)
+// (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
+// in finish them a chain)
+static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->apCombo >= 4 || J->apChain >= 2); }
+static int attackFirst(const Judge *x, const Judge *y, char *why) {
+  char w = '-';
+  int r = 0;
+  // (and of two alike by the list, the one that sends nothing the mode does not ask, no hold, before the one that does -- the owner: the
+  // attacks the mode asks, 60% and on)
+  int byExtra = x->met == y->met && extraAttack(x) != extraAttack(y) && !(extraAttack(x) ? y : x)->hold;
+  if (x->o.lives || y->o.lives) w = 'L';
+  else if (!byExtra && (!(x->met >= 0 || y->met >= 0) || x->met == y->met)) w = 'M';
+  else {
+    int ex = x->met >= 0 ? x->met : MAXAIMS, ey = y->met >= 0 ? y->met : MAXAIMS;
+    const Judge *a = byExtra ? (extraAttack(x) ? y : x) : ex < ey ? x : y, *b = a == x ? y : x;
+    double oa = lostOf(a), ob = lostOf(b);   // (each with its walk charged, as every loss the order weighs)
+    if (a->hold) w = 'H';
+    else if (a->o.dead) w = 'D';
+    else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
+    else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
+    else if (oa < ob - rankSave) w = 'S';
+    else if (decF.under && oa < ob && imax(0, b->apBroke) > imax(0, a->apBroke)) w = 'G';
+    else if (decF.under && oa < ob && oa < 2 * rankSave) w = 'T';
+    else if (spendsReserve(a) && !spendsReserve(b)) w = 'R';
+    else if (windowDead(a)) w = 'W';
+    else r = a == x ? -1 : 1;
+  }
+  if (why) *why = w;
+  return r;
+}
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
   // THE LAST CHANCE: the hold lost inside a break's time, beside a line lost no sooner whose next moves promise a break's time more (the
@@ -1222,6 +1279,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
         !(l->apBroke > 0) && pressAllowance >= 0 && !ruleNoEnemy && allowAtLanding(lineWalk(l)) < BREAK_WALK)
       return (cmpKey = __LINE__, (h == x ? -1 : 1));
   }
+  // THE ATTACK FIRST (the owner: attack first, then every mode to 28): of two whose boards do not live, neither lost within a break's
+  // time, the one meeting an earlier entry of the mode's list goes first where its board is lost no more than a break's time sooner --
+  // keeping the window's reserve as the other does: the next break is pressed out of it (attackFirst)
+  if (!lx) { int a = attackFirst(x, y, 0); if (a) return (cmpKey = __LINE__, a); }
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
   // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
@@ -1918,7 +1979,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int rises = !lx && !decF.under && !garbageComing() && !sp->o.dead && diesAt(sp) >= diesAt(kp) + WALK_FRAMES;
     // (nor, in finish them, against a combo the list asks: a combo of four or more with at most a 2x, beside a line that makes no such
     // combo, is played over the reserve where it is lost no sooner -- the owner: any combo beats a 3; the combo is the break itself)
-    int asks = finishAsks(sp, kp);
+    int asks = finishAsks(sp, kp) || fillAsks(sp, kp);
     // (nor against a flatten the window has room for, beside the hold or a line that is none: rank.c flattenFree -- the set-up key below
     // decides between them)
     int flat = flattenFree(sp) && !flattenFree(kp);
@@ -1988,7 +2049,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
         // the set-up first only within WALK_EARN actions of the other, or lost NEAR_GAIN frames later; run 4119, 849: a toward walked 20
         // actions over a hold lost on the same frame)
         int nearEnough = lineWalk(m) - lineWalk(h) <= WALK_EARN || (diesAt(m) - diesAt(h) >= NEAR_GAIN && !m->o.dead);
-        if (m->k.nseq && nearEnough && !wastesThree(m) && (!spendsReserve(m) || flattenFree(m)) && (!chaining || (chainReach(m) >= chainReach(h) && !cutsShort(m))))
+        // (nor a let-down while a block on the board is still coming down: the last one has not landed, and the board it lets the
+        // garbage onto is not there yet -- letsDown)
+        int dropEarly = m->k.drop && decF.next != NOT_ASKED && decF.next > 1;
+        if (m->k.nseq && nearEnough && !dropEarly && !wastesThree(m) && (!spendsReserve(m) || flattenFree(m)) && (!chaining || (chainReach(m) >= chainReach(h) && !cutsShort(m))))
           return (cmpKey = __LINE__, (sx ? -1 : 1));
       }
       // (of two set-ups: the one that lands the board flatter (landShape), then the zip among them, then the more zipped)
@@ -2316,7 +2380,7 @@ static int walkTried(const Read *R, const Cand *k, Judge *J, int ok, int most) {
     int32_t keepDrops[NPLAYS][NDROPS], keepCut[4], keepCutBr[4]; memcpy(keepDrops, dropped, sizeof dropped); memcpy(keepCut, cutWhy, sizeof cutWhy); memcpy(keepCutBr, cutWhyBreak, sizeof cutWhyBreak);
     int keepUnbroken = unbroken.set;
     lastCut = -1;
-    int wok = judgeCand(R, &w, &JW);
+    xdSkip = 1; int wok = judgeCand(R, &w, &JW); xdSkip = 0;   // (the walk's other order: the log's xd= is the line's own judging)
     memcpy(dropped, keepDrops, sizeof dropped); memcpy(cutWhy, keepCut, sizeof cutWhy); memcpy(cutWhyBreak, keepCutBr, sizeof cutWhyBreak); unbroken.set = keepUnbroken;
     if (wok && !(ok && compareJudged(&JW, J) > 0)) { *J = JW; return 1; }
     if (!wok && (lastCut < 0 || lastCutWhy != 2 || lastCut >= k->nseq)) break;

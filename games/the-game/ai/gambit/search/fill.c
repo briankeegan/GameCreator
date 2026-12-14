@@ -30,6 +30,22 @@ static int runOf(const Land *L, int r, int c, int dr, int dc, int32_t k, int *er
 // and a column where one more
 // panel makes the match at least three; the panel brought along that row of the board played from (bring), over cells that
 // hold it up, from none of the run's own cells. Nearest first; one walk a cell.
+// (A WALK THAT CLEARS ON ITS WAY: its swaps made on a copy of the cells of the board played from, nothing let fall -- a panel brought that
+// lines up three there, at any swap, clears as a three of its own before the land it is for comes: no walk; break.c walkClean's copy)
+static int walkStands(const Bits *B, const int32_t *seq, int n) {
+  static LOCAL int32_t g[MAXROWS + 2][W + 2];
+  int top = B->top;
+  for (int r = 0; r <= top + 1 && r < MAXROWS + 2; r++) for (int c = 0; c <= W + 1; c++) g[r][c] = B->code[r][c];
+  for (int i = 0; i < n; i++) {
+    int r = CR(seq[i]), c = CC(seq[i]);
+    if (r < 1 || r > top || c < 1 || c >= W) return 0;
+    int32_t a = g[r][c], b = g[r][c + 1];
+    if (a < 0 || b < 0) return 0;
+    g[r][c] = b; g[r][c + 1] = a;
+    for (int x = c; x <= c + 1; x++) if (runAt(g, top, r, x, 0, 1) >= 3 || runAt(g, top, r, x, 1, 0) >= 3) return 0;
+  }
+  return 1;
+}
 static void fillWalks(const Board *B, const Land *L, int minRun, Fills *F) {
   F->n = 0;
   static LOCAL Bits BB;
@@ -60,7 +76,7 @@ static void fillWalks(const Board *B, const Land *L, int minRun, Fills *F) {
         if (dist <= 0 || F->n >= FILLMAX) continue;
         done[tr][tc] = 1;
         F->len[F->n] = walkTo(q, from, tc, F->seq[F->n], 0);
-        if (F->len[F->n] > 0) F->n++;
+        if (F->len[F->n] > 0 && walkStands(&BB, F->seq[F->n], F->len[F->n])) F->n++;
       }
     }
   }

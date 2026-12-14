@@ -88,6 +88,10 @@ static void extendIn(const Question *q, const ExtOpts *o, Ext *E) {
   E->best.cells = base.ok ? base.cells : 0; E->best.chain = base.ok ? base.chain : 0; E->best.base = E->best.cells; E->best.aimIndex = -1;
   int32_t baseCells = E->best.cells; E->baseChain = base.ok ? base.chain : 0;
   int na = o->aims ? o->aims->n : 0;
+  // (A COMBO THE LIST DOES NOT ASK: of two lines that meet an aim alike, the one whose clears are no combo of four or more goes first where
+  // the list asks none -- fill's chains are chains, a combo the first link sends is an attack it does not ask; cells only then)
+  int comboAsked = 0; for (int i = 0; i < na; i++) if (o->aims->aim[i].combo.op) comboAsked = 1;
+  #define XCLEAN(cb) ((cb) <= 3 || comboAsked)
   XLine per[MAXAIMS]; memset(per, 0, sizeof per);
   static LOCAL PItem poolA[PLAN_POOL], poolB[PLAN_POOL];
   static LOCAL int32_t idx[PLAN_POOL], tmpI[PLAN_POOL], keyH[PLAN_POOL], keyS[PLAN_POOL], ms[MAXROWS * W];
@@ -147,10 +151,11 @@ static void extendIn(const Question *q, const ExtOpts *o, Ext *E) {
         double xn = nearList(o->aims, made);
         if (xn > 0 && (!E->nearest.set || xn > E->nearest.near || (xn == E->nearest.near && g.cells > E->nearest.cells)) && lineFits(kseq, k->nseq, 0)) { XFILL(E->nearest, -1); E->nearest.near = xn; }
         for (int ai = 0; ai < na; ai++)
-          if (meets(&o->aims->aim[ai], made) && (!per[ai].set || (ruleNoEnemy && g.chain != per[ai].chain ? g.chain > per[ai].chain : g.cells > per[ai].cells)) && lineFits(kseq, k->nseq, 0)) XFILL(per[ai], ai);
+          if (meets(&o->aims->aim[ai], made) && (!per[ai].set || (ruleNoEnemy && g.chain != per[ai].chain ? g.chain > per[ai].chain :
+              XCLEAN(g.combo) != XCLEAN(per[ai].combo) ? XCLEAN(g.combo) : g.cells > per[ai].cells)) && lineFits(kseq, k->nseq, 0)) XFILL(per[ai], ai);
         // (A 2x GOING TAKEN TO THREE -- the owner: at least a 3x over a 2x: the line that makes the chain three or more and breaks the most
         // garbage, whatever the list asks)
-        if (g.chain >= 3 && (!E->three.set || g.broke > E->three.broke || (g.broke == E->three.broke && g.cells > E->three.cells)) && lineLives(kseq, k->nseq, 0)) XFILL(E->three, -1);
+        if (g.chain >= 3 && (!E->three.set || (XCLEAN(g.combo) != XCLEAN(E->three.combo) ? XCLEAN(g.combo) : g.broke > E->three.broke || (g.broke == E->three.broke && g.cells > E->three.cells))) && lineLives(kseq, k->nseq, 0)) XFILL(E->three, -1);
         // (THE CHAIN MADE LONGEST, a link at a time -- the owner: in time attack a chain is all there is; whatever the list asks, the
         // longest the cascade is taken to, up to 13 (CB_TOP), in the fewest swaps)
         // (and the opener's chain falling: the longest it is taken to, a line that lives -- the list and the floor are the chain's own then)
@@ -190,6 +195,7 @@ static void extendIn(const Question *q, const ExtOpts *o, Ext *E) {
     for (int i = 0; i < keepN; i++) pool[i] = next[idx[i]];
     npool = keepN;
   }
+  #undef XCLEAN
   for (int ai = 0; ai < na; ai++) if (per[ai].set) { E->best = per[ai]; break; }
   E->ms = nowMs() - t0;
   clockShareEnd(shareOld);

@@ -4,6 +4,110 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0dece926: fill 24 on base 537 (run 19018: combo_storm 1 -- 5747 --, factory 3 -- 2441, 8258, 11616; large_garbage 8/8; 0
+   divergences; all four on 6975P-C); 56% met its aim (890 of 1602); 131 cells and 22.6 blocks a minute; 6 wasted threes, all saves.
+   Commitments voided 311 (333 on 607b31cc), none near three of the losses: fill on c21b9756's decisions has made 27, 26 and 24 -- three
+   games apart, the spread of the same build. Combo_storm 2 at 5197: an extension (lost at 255) over the line in progress lost at 470
+   alone and 254 played on, by THE ATTACK FIRST on the played-on loss.
+
+   607b31cc (c21b9756's decisions, the answers passed over for a commitment logged): fill 26 on base 537 (run 19003: factory 1 -- 4610 --,
+   large_garbage 1 -- 21305; combo_storm 8/8; 0 divergences); 56% met its aim (991 of 1771); 132 cells and 22.8 blocks a minute; 5
+   wasted threes, all saves. 3369 answers passed over for the line committed to: 2128 the line itself carried on, the rest another
+   line -- 1457 said nothing of the commitment and its three was not yet made. The commitment is voided (answer.c THE BOARD'S SAVE OVER
+   THE COMMITMENT) only for a top line not dead -- and a line the clock stopped the judge on is ranked dead, alive to the frame it was
+   judged to -- of the rules, the one left that passes over combo_storm 7 of run 18962 at 2555 (a break lost at 457 over the line in
+   progress lost at 174 breaking none, under garbage). 0dece926: such a top line voids on the frame it was judged alive to.
+
+   c21b9756: finish them 28 on base 591 (run 18979; 0 divergences); 55% met its aim (1546 of 2815), 72% without the 669 chains the
+   garbage made falling on its own; 107 cells and 21.3 blocks a minute; 4 wasted threes, all saves.
+
+   c21b9756: fill 27 on base 537 (run 18962: combo_storm 1 -- 2849; factory 8/8, large_garbage 8/8; 0 divergences); 55% met its aim
+   (949 of 1737), 61% without the garbage's own chains; 130 cells and 22.6 blocks a minute; 10 wasted threes, 9 of them saves. Combo_storm
+   7: the decision of 2555 answered a break (breaks 6, lost at 457) over the line in progress (breaks none, lost at 174); the frame loop
+   pressed the line in progress on (2,4 at 2560, 2,3 at 2574, the line of question 2497, its three made at 2542) and the board was lost
+   on its count -- the answer neither late, unasked nor refused, and no commitment voided: passed over for the commitment, which the
+   rules for its save (answer.c) say should have been voided. 607b31cc logs each answer passed over so (GAMBITCP).
+
+   c21b9756 (under garbage, the attack first lost sooner only where its board stands two breaks' time): switching 27 on base 543 (run
+   18944: factory 1 -- 796; combo_storm 8/8, large_garbage 8/8; 0 divergences); its fill met its aim on 52% (457 of 872), its finish
+   them 51% (678 of 1339) -- 70% without the garbage's own chains; 121 cells and 22.3 blocks a minute; 6 wasted threes, all saves.
+   Factory 7 under garbage from 356, every line lost from 395 on; the same game lived on c27bc7ce (run 18923), the two parting at their
+   first decisions (214 and 218).
+
+   48dd586e (c27bc7ce's decisions): finish them 28 on base 591 (run 18933; 0 divergences); 56% met its aim (1598 of 2871), 73% without
+   the 670 chains the garbage made falling on its own; 106 cells and 21.4 blocks a minute; 8 wasted threes, all saves.
+
+   c27bc7ce: switching 26 on base 543 (run 18923: combo_storm 1 -- 2927 --, large_garbage 1 -- 14257; 0 divergences); its fill met its
+   aim on 52% (463 of 895), its finish them 52% (712 of 1362) -- 69% without the garbage's own chains; 119 cells and 21.9 blocks a
+   minute; 5 wasted threes, all saves (9 on 2fbdf162). Combo_storm 3: at 2670, in fill, an extension (a 3-chain, lost at 229) went
+   before the line in progress (a 2-chain, as much garbage, lost at 296) by THE ATTACK FIRST; the board was lost on its count. Under
+   garbage 45% of the attack first's trades are made by a line lost within 300 frames. c21b9756: under garbage, the attack first lost
+   sooner only where its own board stands two breaks' time.
+
+   c27bc7ce (under garbage the attack first never before a line that breaks more and is lost later): fill 25 on base 537 (run 18910:
+   factory 1 -- 14177 --, large_garbage 2 -- 14500, 16882; combo_storm 8/8; 0 divergences); 56% met its aim (981 of 1756); 132 cells
+   and 22.8 blocks a minute; 13 wasted threes, all saves. Large_garbage 3: at 13864 a break of 18 swaps (breaks 6, lost at 594) begun;
+   at 13891, two swaps pressed and a block landing, its rest judged whole made none of its entry and no longer broke (carryDrop=5),
+   and it was not among the lines offered; the hold, lost at 365, held on over the survival search's line, lost as soon, to the end.
+
+   e75ac54c (3e083ca3's swap back, and the line in progress the frame loop's): fill 25 on base 537 (run 18892: combo_storm 1 -- 8212 --,
+   factory 1 -- 15448 --, large_garbage 1 -- 15948; 0 divergences); 57% met its aim (979 of 1713); 133 cells and 23.0 blocks a minute; 6
+   wasted threes, all saves (12 on affd0724). Lines in progress cut at their first swap with no swap there 13 (115 on affd0724); the
+   line found again among the last answers' 2589 times; no swap refused as keyed blind. All three losses buried slowly, each lost on
+   its line's own count. Combo_storm 8: at 7882 the line in progress (breaks 7, lost at 368) put down for an extension (a 3-chain and a
+   4, breaks none, lost at 251) by THE ATTACK FIRST, which goes up to a break's time sooner for an entry of the list -- under garbage 127
+   to 171 decisions a run it goes before a line that breaks more. c27bc7ce: under garbage the attack first never goes before a line that
+   breaks more of it and is lost later (the owner's first rule: under garbage, the break first).
+
+   Fill's losses of run 18871 found (affd0724, 1000 to 1550): large_garbage 6 lost from 19771, lived from 19749; factory 7 lost from 4761
+   (4624 at 1200), lived from 4756; combo_storm 4 lost from 5783 at 1000, 5819 at 1465 and 1550, from no takeover at 1200. Large_garbage
+   6 and factory 7: every line lost from the turn on, each lost on the frame its line was judged lost at (19771 + 278, 4761 + 295); from
+   4756 the replay's decisions found an 8-swap break (4811) the game's never did. Combo_storm 4 at 5783 and fill's saves: the line in
+   progress offered at 5783 was 4,3;5,5 with 4,3 pressed at 5770 -- cut at its first swap, no swap there (carryDrop=2 c0n), and the
+   hold the only line left; 115 lines in progress dropped so in run 18871. The answers of 5751 and 5763 were not taken (their swaps
+   already keyed as the line in hand's): the frame loop was still on the line of 5657 and said that line's swaps pressed, while the
+   decision's line in progress was the last answer's -- its own pressed swaps never skipped. e75ac54c: the last eight answers' lines in
+   progress are kept, and the one the frame loop names is carried on (with 3e083ca3's swap back). From 5783 affd0724 and e75ac54c play
+   the same game at every rate (lost at 1000, 1465 and 1550, lived at 1200): the takeover tells the line the game was pressing, so the
+   answers' lines in progress are never asked for; from 5768 affd0724 lives. The 28 games are its test.
+
+   affd0724 (e4426134 and each save logged): fill 24 on base 537 (run 18871: combo_storm 2 -- 389, 5887 --, factory 1 -- 5055 --,
+   large_garbage 1 -- 20048; 0 divergences; all four on 6975P-C); 60% met its aim (930 of 1562); 131 cells and 22.7 blocks a minute; 12
+   wasted threes, all saves. Combo_storm 2 at 389, as finish's combo_storm 7 of run 18831: the line of 364 (break_search, breaks 16,
+   lost at 348), asked at 340 once the line before was keyed to press 3,4 at 363, swaps 3,4 back to break -- the judge lets a swap back
+   that breaks garbage (rules.c swapBack) -- and the frame loop refused it as keyed blind (GAMBITSX: asked before the swap went down),
+   so the line went on without it and the board was lost at 389. 3e083ca3: refused as keyed blind only for a question posted before the
+   swap was keyed (from 330, affd0724 and 3e083ca3 both live at 1000 to 1550: the replay's timing never crosses the two lines so, and
+   the 28 games are its test). The saves, logged: 10 of 12 a three of a break line (b6 to b24, 1 to 3 threes before its break) let through as the
+   board's save (guard 2) and put down before the break it was pressed for.
+
+   e4426134 (the line in progress is never a flip and back): finish them 28 on base 591 (run 18860; 0 divergences); 56% met its aim (1610
+   of 2871), 73% without the 652 chains the garbage made falling on its own; 106 cells and 21.3 blocks a minute; 5 wasted threes, 4 of
+   them saves and 1 still waiting for its line at the end. Runners: 6975P-C 24 games, EPYC 4, none lost. Combo_storm 2 of run 18831
+   found on 2fbdf162: lost from 15990 at 1000 to 1550, lived from 15978; e4426134 from 15990 lost on the same frames -- at 15990 the game
+   already pressed the level the cut decision answered (taken at 15982), so the takeover carries it, and from 15978 both live: the cut
+   falls between two takeovers, and the 28 games are its test.
+
+   Finish them's losses of run 18831 found (2fbdf162, at 1000 to 1550): all three survived from 60 frames before the loss at every rate --
+   the deaths are the live frame loop's, a decision asked while the line before it is still being keyed. Combo_storm 2 (16063): the line
+   in progress 5,5;6,5;5,5 (breaks 20, lost at 235) with 6,5 keyed and not yet pressed, the next decision (15990) took it out as a flip
+   and back -- its last swap trades back the pair its first pressed (carryNone=29) -- and every line left was lost within 17 frames.
+   Large_garbage 2 (8626): the line in progress of 8594 (ready, lives) taken out the same way at 8598, with 11 others (undo=12); played,
+   a level lost at 29. Combo_storm 7 (18087): the decision of 18061, asked at 18033 before the line pressing 5,2 at 18059 was keyed,
+   planned 5,2 again; the frame loop refused it as a swap straight back (GAMBITSX) and the line went on on its judged frames, lost at
+   18087; the replay's decision, asked on the board with 5,2 made, began at 6,2 and lived. e4426134: the line in progress is never a flip
+   and back (decide.c undoesLast) -- a swap of its own that trades back a pair it swapped was judged with the swaps between.
+
+   2fbdf162: finish them 25 on base 591 (run 18831: combo_storm 2 -- 16063, 18086 --, large_garbage 1 -- 8625; 0 divergences); 56%
+   met its aim (1597 of 2827), 643 of the rest the garbage's own chains; 107 cells and 21.6 blocks a minute; 10 wasted threes, all
+   saves. Its runners: 6975P-C 16 games, 3 lost; EPYC 8, none lost; 8370C 3, none lost. The three made cases (run18831_*).
+   Lost games replayed whole from 400 on work: switching's three of run 18783 at 1465 and two of them at 1000, fill's two of run 18801
+   at 1465 -- all seven lived past the frame the game died at. A whole replay parts from the game at its first decision (fill combo_storm
+   3: 410, the game's entry against the replay's nearest), so it is another game on the same attacks, not the game again: at the
+   kinds' loss rate (the last nine runs: large_garbage 7 of 56, combo_storm 5 of 56, factory 3 of 56, endless 0 of 28; by runner, 6975P-C
+   36 of 416, EPYC 12 of 147 -- the slower runner no likelier to lose) seven of seven is what a build that lost them plays, and a whole
+   replay separates no two builds. The breakpoint -- the latest takeover the losing build dies from at every rate -- does.
+
    2fbdf162: fill 26 on base 537 (run 18801: combo_storm 1 -- 21297 --, large_garbage 1 -- 20534; 0 divergences); 59.4% met fill's aim
    (1050 of 1767), 135 cells and 23.1 blocks a minute; 14 wasted threes, all saves. Switching's losses of run 18783 found: combo_storm 4
    from 14135-14228 (every line offered lost within 86-90 frames at 14200 -- the board buried), combo_storm 7 from 14871-14890 (the live
