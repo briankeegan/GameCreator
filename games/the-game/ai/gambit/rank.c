@@ -1232,8 +1232,9 @@ static int carriedKept(const Judge *c, const Judge *n) {
 // G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
 // garbage, lost sooner with its board standing less than two breaks' time: survival first)
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
-// in finish them a chain)
-static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->apCombo >= 4 || J->apChain >= 2); }
+// in finish them a chain; and in fill a combo of four or more that starts the chain the line meets the list by: it goes out as an attack
+// of its own)
+static int extraAttack(const Judge *J) { return !J->hold && ((J->outside && (J->apCombo >= 4 || J->apChain >= 2)) || (rankFill && J->apCombo >= 4 && J->apChain >= 3)); }
 static int attackFirst(const Judge *x, const Judge *y, char *why) {
   char w = '-';
   int r = 0;
