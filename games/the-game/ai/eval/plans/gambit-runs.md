@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ad5ff9ed: switching 26 on base 603 (run 19700: combo_storm 1 -- 8450 --, factory 1 -- 8826; 0 divergences); fill 44%, finish them
+   51% met their aims; 119 cells and 22.1 blocks a minute; 3 wasted threes. Switching on ad5ff9ed: 26, 26, 26 (6 lost of 84); on
+   cfa4e95d 26, 28 and on 06ee5ace 26, 28 (2 of 56 each). cfa4e95d has fill 28 (557) and switching 28 (573): finish them on it next,
+   on a base it has not played (631).
+
    75165812: finish them 26 on base 621 (run 19679: combo_storm 1 -- 9380 --, factory 1 -- 9490; 0 divergences); 54% met its aim; 105
    cells and 21.0 blocks a minute; 8 wasted threes. large_garbage 8/8, a game fewer survived: taken out (ad5ff9ed's decisions again).
    ad5ff9ed is played on bases not yet played until each mode has its 28 on it: fill's decisions are cfa4e95d's (28 on 557).
