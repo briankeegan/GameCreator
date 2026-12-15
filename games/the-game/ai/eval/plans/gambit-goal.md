@@ -135,11 +135,14 @@ where it meets the new mode's first entry or breaks garbage.
   swap away, no line spending it, as the board's own chain is kept; the switch seen coming in a fight -- fill to finish is our own
   garbage landing, known from what is in flight; and the switch bench -- each switch of a run replayed from just before it, two
   builds on the same boards.
-- **The 28 played headless, on work: the step that is ready.** A whole game rebuilt from its saved replay to frame 200 and played by a
-  build to 21600 on work (gambit-breakpoint `t1`) takes about 12 minutes on a runner -- a run's 28 in parallel take what the client's
-  do. Every game of a run saves its replay, so any run's 28 can be played again this way by any build: the same moves every time,
-  every loss replayed as it happened. Still to build: the run's 28 cases made on the runner from its artifacts, a job a game, and the
-  report.
+- **The 28 played headless, on work** (gambit-breakpoint `whole_run`: a gambit-24 run's number): each of the run's games rebuilt from
+  its saved replay, Gambit taking over at frame 2 before any key is pressed and playing to 21600 on work, a job a game, then one report
+  (`gambit_summary.js`). The same moves every run on any runner, so two builds play the same 28 games; about 23 minutes. A run saves its
+  survived games' replays only with `panel_ref` 0fddef19 (the client keeping the replay at the cap): fill's set is run 19983,
+  switching's 20031. The board the game makes is the one predicted in every game (0 divergences), survival and aim run as the live
+  run's (fill 19983: 26/28 and 54% against 24/28 and 50%), but a line is put down with its three made two to three times as often, so
+  it shows wasted threes ten times as often (26 against 2) -- the same mechanism, more of it. A change's verdict on survival is still the
+  live 28.
 - **Gambit is its own program, in C**, in `games/the-game/ai/gambit/` (its layout: `gambit/README.md`). One judge (`judge.c`,
   `outcome.c`), one ranking (`rank.c`), one set of rules handed to every search (`rules.c`), one clock (`core/clock.h`).
 - **When something fails, find where two things measure the same fact differently, and make them one.**
