@@ -127,6 +127,26 @@ where it meets the new mode's first entry or breaks garbage.
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
 | pressure | the enemy's stack 9 rows or more | keep it high with quick 4-chains, no combos | 4-chain | 3-chain |
 
+## Which test answers which question
+
+Pick the test by the question; each answers one kind fast and the others slowly or not at all.
+
+| question | test | how long | decides it |
+| --- | --- | --- | --- |
+| offense: aim share, cells, blocks, combos | the headless 28 (gambit-breakpoint `whole_run`: fill 19983, switching 20031) of the change against its baseline there | ~25 min | the same 28 games both times: any difference is the change |
+| wasted threes, wasted moves | the headless 28, its logs read first (GAMBITW, GAMBITCV, GAMBITE: what ended each line) | ~25 min | it shows the waste ten times as often as live; count by cause before changing anything |
+| survival | gambit-24 on a new base, beside the build it replaces on the same base (a paired control) | 15 min a run, 2-4 runs | the headless 28 does not predict it (28/28 there, 26 live); one run is +-2 games |
+| a lost game, live or gambit-24 | one gambit-breakpoint job: the case from the game's start and from 25 s before, rates 900 to 1700 | ~15 min | the loss comes back: `find`, then the fix on that case. It does not: recorded and dropped |
+| a game still playing past its time | the case alone, `t1` FRAME:SECONDS | ~15 min | it finishes alone: the runner's stall, not Gambit's |
+| a mode short of 28 for a merge | new bases, one run each | 15 min a run | four runs two or more short is a survival problem: back to the survival row |
+
+- **Measure before changing.** A change starts from a count in the logs that names the mechanism (b0739981: the threes let through
+  on a line judged unpaid a decision later); a guess at a key is the slowest way there (the combo break moved, the window wait capped,
+  the extra attack: each a run or three, each taken out).
+- **Dispatch on commit.** The local checks (`./build.sh test`, the workers, `tsan`) run beside the run on Actions; a check that fails
+  takes the commit out.
+- **Runners: the headless 28 (30 jobs) and gambit-24 (29) never together; a gambit-breakpoint job (one) beside either.**
+
 ## How -- infra, not patches
 
 - **Next infra: the games as the replays play them.** The games think on the wall clock, the replays on work (breakpoint_tell.py
