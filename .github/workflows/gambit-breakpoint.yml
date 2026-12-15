@@ -104,8 +104,8 @@ jobs:
             gc/games/the-game/ai/eval/breakpoints/out/${{ inputs.case }}/
           retention-days: 14
 
-  # THE 28 PLAYED HEADLESS, ON WORK: a gambit-24 run's games, each rebuilt from its saved replay to frame 200 and played to 21600 by the
-  # first build at the first rate -- the same moves every time on any runner, and every loss replayed as it happened
+  # THE 28 PLAYED HEADLESS, ON WORK: a gambit-24 run's games, each rebuilt from its saved replay and played from frame 2 -- before a key
+  # is pressed, the countdown Gambit's own -- to 21600 by the first build at the first rate -- the same moves every time on any runner, and every loss replayed as it happened
   games:
     if: ${{ inputs.whole_run != '' }}
     runs-on: ubuntu-24.04
@@ -193,7 +193,7 @@ jobs:
           [ -f "$W/art/replay-1.json.gz" ] || { echo "::warning title=whole::$NAME: no replay kept"; exit 0; }
           pat=$(echo "$NAME" | sed -E 's/^gambit-([a-z_]+)-[0-9]+.*/\1/')
           id=whole_$(echo "${NAME#gambit-}" | tr '-' '_')
-          (cd gc/games/the-game/ai/eval/breakpoints && python3 make_case.py --saved "$W/art/replay-1.json.gz" "$id" 200 "$build" > /dev/null)
+          (cd gc/games/the-game/ai/eval/breakpoints && python3 make_case.py --saved "$W/art/replay-1.json.gz" "$id" 2 "$build" > /dev/null)
           cd gc/games/the-game/ai/gambit
           sudo renice -n -10 -p $$ > /dev/null || true
           ./breakpoint.sh -n 1 -f "$rate" "$id" "$build" 2>&1 | grep -v '^GAMBIT rules' | tee "$W/whole/$NAME/breakpoint.txt"
