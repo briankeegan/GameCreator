@@ -22,7 +22,7 @@ on:
         description: "The frame Gambit takes over at (empty: the case's t0)"
         default: ''
       t1:
-        description: "The frame the window ends at (empty: the case's loss and three seconds) -- the game's end, 21600, plays it whole"
+        description: "The frame the window ends at (empty: the case's loss and three seconds) -- the game's end, 21600, plays it whole; FRAME:SECONDS stops a replay still playing after SECONDS"
         default: ''
       fixed:
         description: "Rates, space-separated: every thread thinking on its work at that many units a ms (a runner's: 1465; 0: the clock)"
@@ -80,11 +80,13 @@ jobs:
           BUILDS: ${{ inputs.builds }}
           RUNS: ${{ inputs.runs }}
           T0: ${{ inputs.t0 }}
-          BP_T1: ${{ inputs.t1 }}
-          BP_HANG: ${{ inputs.t1 != '' && '9000' || '' }}
+          T1_IN: ${{ inputs.t1 }}
           FIXED: ${{ inputs.fixed }}
           FIND: ${{ inputs.find }}
         run: |
+          # (t1 is FRAME or FRAME:SECONDS -- a replay still playing after SECONDS is stopped and ends "HUNG", its log kept; with a frame
+          # alone, 9000)
+          export BP_T1=${T1_IN%%:*}; [ -n "$T1_IN" ] && export BP_HANG=9000; case "$T1_IN" in *:*) export BP_HANG=${T1_IN##*:} ;; esac
           cd gc/games/the-game/ai/gambit
           sudo renice -n -10 -p $$ > /dev/null || true
           for f in ${FIXED:-0}; do
