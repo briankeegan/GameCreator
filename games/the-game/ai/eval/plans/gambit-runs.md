@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cfa4e95d: finish them 27 on base 641 (run 19740: factory 1 -- 10536; 0 divergences); 55% met its aim (1528 of 2784); 107 cells and
+   21.3 blocks a minute; 4 wasted threes. The loss: fours carried to break (cb 4/0/6) walked the window from 20 to 14, 5 and 0, the board
+   lost on 29 panels. The break search ranks the kind the list asks (finish them's combo) before the actions a break costs. Next: with
+   the window short (40 actions or fewer), every break is the kind the list asks -- the fewest actions decide.
+
    cfa4e95d: finish them on base 631 (run 19724, cancelled): 26 of the 27 games that ended (large_garbage 4 lost at 14941); 53% met
    its aim (1454 of 2724); 110 cells and 21.8 blocks a minute; 8 wasted threes. large_garbage 2 was still playing after 51 minutes
    (a game ends at 21600 frames, about 6): the run was cancelled with the loss already in it. A game that does not end is a hang to

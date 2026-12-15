@@ -11,7 +11,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 631 | 26 of 27, 8 wasted, one game hung (cfa4e95d, run 19724); ad5ff9ed: 28 (611), 27 (621) | cfa4e95d on 641 |
+| finish them | 641 | 27/28, 4 wasted, aim 55% (cfa4e95d, run 19740) | the cheapest break, window short |
 | fill | 557 | 28/28, 7 wasted, aim 50% (cfa4e95d, run 19509) | to 0 wasted |
 | switching | 573 | 28/28, 5 wasted (cfa4e95d, run 19539); ad5ff9ed: 26, 26, 26 | — |
 

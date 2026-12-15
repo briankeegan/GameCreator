@@ -387,7 +387,11 @@ static int breaksAt(BS *s, int n, const int32_t *path, int len) {
 static int32_t materialOn(const Board *b);   // (facts.c)
 // (THE ONE RULE, OF A BREAK: what the swap that breaks clears, its settle with it -- 2 an entry of the mode's list, 1 a three that makes
 // no chain, 0 a chain or a combo the list does not ask for, the last resort: judge.c the one rule)
+// (and with the window short -- WINDOW_SHORT actions or fewer left -- every break is the kind the list asks: the fewest actions decide,
+// the next break is pressed out of what is left, and no level is searched further for a dearer kind)
+#define WINDOW_SHORT 40
 static int breakCat(Ctx *x, int n) {
+  if (pressAllowance >= 0 && pressAllowance <= WINDOW_SHORT) return 2;
   Stats a; int32_t combo = 0, chain = 0;
   if (statsOf(x, n, &a)) { combo = biggestOf(&a); chain = chainOfStats(&a); }
   int z = settleOf(x, n);
