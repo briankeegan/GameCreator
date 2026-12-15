@@ -1344,9 +1344,6 @@ static int threeSaves(const Board *t, int32_t bits, int planned) {
   if (without >= GUARD_DIE) return 0;
   return planned == 1 || livesFor(t, bits, 1) > without;
 }
-// (A BOARD IN DANGER: left alone, lost within GUARD_DIE frames -- a three let through there on its line's word is one the next decision
-// puts the line down for the board's save, its three unpaid: there a three goes through only as the save (threeSaves))
-static int boardInDanger(const Board *t, int32_t bits) { if (!dieBoard) dieBoard = nb_new(); return dieBoard && livesFor(t, bits, 0) < GUARD_DIE; }
 // THE THREE MOVED ASIDE, AT THE PRESS (the owner: a swap the guard refuses, put one row up or down or one column over, lines up no three):
 // the swaps the cursor reaches this frame -- where it is, or one cell on with a key the engine moves it on -- on a pair beside the refused
 // one, each played on a copy as the engine plays it, the garbage on its way landing, REPAIR_LOOK frames or till the board is lost, beside
@@ -1573,7 +1570,7 @@ static int frontFrame(void) {
     int follows = 0;
     // (a swap cutting short a chain a three of another line began is never let through: that three's own line is no longer the one
     // pressed, and the count pays a three only by its own line's break -- spoilOwn)
-    if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid))) && !boardInDanger(t, bits)) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
+    if (wasted && (!F.guardSpoil || spoilOwn(lid)) && ((save == 2 && lineGoesOn(lid)) || (follows = planFollows(t, bits, lid)))) { wasted = 0; guard = 2; F.st.guardLet++; int32_t pl = payerOf(lid); if (pl > 0) { F.commitLine = pl - 1; F.commitUntil = now + COMMIT_FOR; F.commitLet = 1; } }
     // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: one of a line the decision kept as the board's save (save
     // 1: decide.c isSave, judged past the guard's look), or one the board is lost without within GUARD_DIE frames and lives longer with
     // (threeSaves). Pressed, it is counted a save where its line pays nothing after it)
