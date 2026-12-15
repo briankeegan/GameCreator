@@ -30,6 +30,9 @@ on:
       find:
         description: 'true: walk the first build back from the loss to the earliest takeover it loses from'
         default: 'false'
+      whole_run:
+        description: 'A gambit-24 run number: its 28 games rebuilt from their replays and played whole on work by the first build, a job a game (the case inputs unused)'
+        default: ''
       ref:
         description: 'The GameCreator ref holding the case and breakpoint.sh'
         default: 'claude/newsey-game-ask-qa8u5e'
@@ -39,9 +42,11 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   play:
+    if: ${{ inputs.whole_run == '' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -97,4 +102,138 @@ jobs:
           path: |
             breakpoint-report.txt
             gc/games/the-game/ai/eval/breakpoints/out/${{ inputs.case }}/
+          retention-days: 14
+
+  # THE 28 PLAYED HEADLESS, ON WORK: a gambit-24 run's games, each rebuilt from its saved replay to frame 200 and played to 21600 by the
+  # first build at the first rate -- the same moves every time on any runner, and every loss replayed as it happened
+  games:
+    if: ${{ inputs.whole_run != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      list: ${{ steps.list.outputs.list }}
+    steps:
+      - id: list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN: ${{ inputs.whole_run }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os, urllib.request
+          def get(u):
+              r = urllib.request.Request(u, headers={'Authorization': 'Bearer ' + os.environ['GH_TOKEN'], 'Accept': 'application/vnd.github+json'})
+              return json.load(urllib.request.urlopen(r))
+          api = 'https://api.github.com/repos/%s/actions' % os.environ['REPO']
+          num, pid, runs = int(os.environ['RUN']), None, []
+          for page in range(1, 31):
+              w = get('%s/workflows/gambit-24.yml/runs?per_page=100&page=%d' % (api, page)).get('workflow_runs', [])
+              if not w: break
+              runs += w
+              for r in w:
+                  if pid is None and r['run_number'] == num and r['display_title'] == 'Gambit 28': pid = r['id']
+              if pid and w[-1]['run_number'] < num - 200: break
+          assert pid, 'no gambit-24 run #%d' % num
+          ids = [pid] + [r['id'] for r in runs if r['display_title'] == 'Gambit 28, a game for %d' % pid]
+          arts = {}
+          for i in ids:
+              for a in get('%s/runs/%d/artifacts?per_page=100' % (api, i))['artifacts']:
+                  if a['name'].startswith('gambit-') and a['name'] != 'gambit-report' and not a['expired']: arts[a['name']] = a['id']
+          print('list=' + json.dumps([{'name': n, 'id': arts[n]} for n in sorted(arts)]))
+          PY
+  whole:
+    needs: games
+    if: ${{ inputs.whole_run != '' }}
+    strategy:
+      fail-fast: false
+      max-parallel: 28
+      matrix:
+        game: ${{ fromJSON(needs.games.outputs.list) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: gc
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: briankeegan/panel-game
+          ref: ${{ inputs.panel_ref }}
+          path: panel-game
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: luajit, luarocks and clang
+        timeout-minutes: 15
+        run: |
+          APT="-o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o DPkg::Lock::Timeout=120"
+          for i in 1 2 3; do timeout 240 sudo apt-get $APT update || true; timeout 300 sudo apt-get $APT install -y luajit luarocks liblua5.1-0-dev clang zlib1g-dev && break; sleep 10; done
+          for r in luasocket luafilesystem luautf8; do for i in 1 2 3; do timeout 180 luarocks install --local $r --lua-version 5.1 && break; sleep 10; done; done
+      - name: The game, whole
+        timeout-minutes: 100
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ART: ${{ matrix.game.id }}
+          NAME: ${{ matrix.game.name }}
+          BUILDS: ${{ inputs.builds }}
+          FIXED: ${{ inputs.fixed }}
+          PANEL_GAME: ${{ github.workspace }}/panel-game
+          GC_MARCH: x86-64-v2
+          BP_JOBS: '1'
+          BP_T1: '21600'
+          BP_HANG: '9000'
+        run: |
+          W=$GITHUB_WORKSPACE; build=${BUILDS%% *}; rate=${FIXED%% *}
+          mkdir -p "$W/art" "$W/whole/$NAME"
+          curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -o "$W/art/a.zip" "https://api.github.com/repos/$REPO/actions/artifacts/$ART/zip" && (cd "$W/art" && unzip -oq a.zip)
+          [ -f "$W/art/replay-1.json.gz" ] || { echo "::warning title=whole::$NAME: no replay kept"; exit 0; }
+          pat=$(echo "$NAME" | sed -E 's/^gambit-([a-z_]+)-[0-9]+.*/\1/')
+          id=whole_$(echo "${NAME#gambit-}" | tr '-' '_')
+          (cd gc/games/the-game/ai/eval/breakpoints && python3 make_case.py --saved "$W/art/replay-1.json.gz" "$id" 200 "$build" > /dev/null)
+          cd gc/games/the-game/ai/gambit
+          sudo renice -n -10 -p $$ > /dev/null || true
+          ./breakpoint.sh -n 1 -f "$rate" "$id" "$build" 2>&1 | grep -v '^GAMBIT rules' | tee "$W/whole/$NAME/breakpoint.txt"
+          last=$(cat ../eval/breakpoints/out/$id/${build//\//_}-1.txt 2>/dev/null | tail -1)
+          fr=$(echo "$last" | grep -o 'at frame [0-9]*' | awk '{print $3}')
+          if echo "$last" | grep -q LOST; then res=lost; else res=survived; fr=21600; fi
+          echo "game 1 $pat training $res frames=${fr:-0} thinkOver=0 thinkWorstMs=0 inputDropped=0 botFrames=0" > "$W/whole/$NAME/results.txt"
+          cp ../eval/breakpoints/out/$id/${build//\//_}-1.log "$W/whole/$NAME/survivor.log" 2>/dev/null || true
+          echo "::notice title=whole::$NAME $res${fr:+ at $fr}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: whole-${{ matrix.game.name }}
+          path: whole/
+          retention-days: 14
+  whole-report:
+    needs: whole
+    if: ${{ always() && inputs.whole_run != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          path: gc
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: whole-*
+          path: arts
+          merge-multiple: true
+      - name: The 28, summed
+        run: |
+          node gc/games/the-game/ai/eval/gambit_summary.js arts > summary.txt 2>&1 || true
+          grep -h 'SURVIVED\|^[a-z_]*: survived' summary.txt | sed 's/^/::notice title=whole::/'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: whole-report
+          path: summary.txt
           retention-days: 14
