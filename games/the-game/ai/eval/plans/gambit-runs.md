@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b0739981: fill 24 on base 687 (run 20229, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 9738 --, factory 2 -- 943, 10452
+   --, large_garbage 1 -- 15098); 52% met its aim (895 of 1737); 132 cells and 23.1 blocks a minute; 8 wasted threes, all saves. Three
+   of the four lost with the window at 0 to 2. Fill on b0739981: 26, 26, 26, 25, 25, 26, 27, 24.
+
    b0739981: fill 27 on base 677 (run 20208, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 8640, the window at 0); 50% met its
    aim (928 of 1861); 131 cells and 23.1 blocks a minute; 6 wasted threes, 5 of them saves. Fill on b0739981: 26, 26, 26, 25, 25, 26,
    27.
