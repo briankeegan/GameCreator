@@ -1293,13 +1293,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // THE ATTACK FIRST (the owner: attack first, then every mode to 28): of two whose boards do not live, neither lost within a break's
   // time, the one meeting an earlier entry of the mode's list goes first where its board is lost no more than a break's time sooner --
   // keeping the window's reserve as the other does: the next break is pressed out of it (attackFirst)
-  // (but NOTHING NEW TOLD, THE PLAN KEPT -- the owner: no wasted moves: the garbage the same as when the line in progress was played
-  // (toldNow) and that line still as good (carriedSame), the order that played it does not put it down for a fresh line of an earlier
-  // entry -- the swaps pressed on it would be the window spent for nothing; the keys after it decide, survival among them)
-  if (!lx) { int a = attackFirst(x, y, 0);
-    const Judge *cj = x->carried != y->carried ? (x->carried ? x : y) : 0, *won = a < 0 ? x : y;
-    int kept = a && cj && !cj->hold && won != cj && carriedTold >= 0 && carriedTold == toldNow() && carriedSame(cj);
-    if (a && !kept) return (cmpKey = __LINE__, a); }
+  if (!lx) { int a = attackFirst(x, y, 0); if (a) return (cmpKey = __LINE__, a); }
   // A LINE IN PROGRESS IS PUT DOWN ONLY FOR A BREAK'S TIME (the owner: no abandoned lines -- its swaps pressed are the window spent, and
   // a plan changed for a few frames is the window spent twice): of the line in progress and another line or the hold, neither living
   // by its own judging, the other goes first only where its own board is lost a break's time (rankSave) later -- or it breaks more
