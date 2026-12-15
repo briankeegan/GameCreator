@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f6b5a1df: fill 25 on base 697 (run 20250, panel_ref 0fddef19; 0 divergences: combo_storm 2 -- 16680, 19432 --, factory 1 --
+   1338); 52% met its aim (924 of 1766); 131 cells and 22.9 blocks a minute; 5 wasted threes, all saves. A swap's walk waited at most
+   60 frames for the window, a line paced further cut there: fill's level, a window loss still among its three. Taken out
+   (b0739981's decisions again). Combo_storm 5, 16680: at 16194, the hold lost at 126 when the block landed, the only line living past
+   it a break search of 16 swaps breaking 24 (lost at 494) -- 20 others judged breaking nothing; carried, it was 448, 280, 232, 221,
+   193, 165, its break 24 then 8, the window 36 to 2. Lines played under garbage whose loss fell more than a break's time by the next
+   decision (runs 20188, 20250), by their swaps: 1-2 1.0% of 3589, 3-5 3.7% of 3754, 6-8 7.1% of 1651, 9-11 4.4% of 747, 12 and
+   more 9.6% of 374 -- a long line is judged on the garbage already sent, and more is sent while it is pressed.
+
    b0739981: fill 24 on base 687 (run 20229, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 9738 --, factory 2 -- 943, 10452
    --, large_garbage 1 -- 15098); 52% met its aim (895 of 1737); 132 cells and 23.1 blocks a minute; 8 wasted threes, all saves. Three
    of the four lost with the window at 0 to 2. Fill on b0739981: 26, 26, 26, 25, 25, 26, 27, 24.
