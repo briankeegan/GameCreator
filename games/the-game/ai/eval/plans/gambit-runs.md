@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f77961de: fill 24 on base 747 (run 20383, panel_ref 0fddef19; 0 divergences: factory 3 -- 3881, 15499, 19535 --, large_garbage 1
+   -- 14841); 53% met its aim (945 of 1784); 133 cells and 23.2 blocks a minute; 5 wasted threes, all saves. f77961de on fill: 24, 27,
+   25, 24, factory losing 3, 0, 2, 3 (8 in four runs; b0739981's factory 8 in nine): factory's boards hold 35-36 panels, and the combo
+   that breaks is its way out. Next: the combo break from 35 panels (90a18a14).
+
    f77961de: switching 27 on base 683 (run 20364, panel_ref 0fddef19; 0 divergences: large_garbage 1 -- 16004, the window at 2); fill
    46% met its aim, finish them 48%; 120 cells and 22.1 blocks a minute; 7 wasted threes, all saves.
 
