@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   75165812: finish them 26 on base 621 (run 19679: combo_storm 1 -- 9380 --, factory 1 -- 9490; 0 divergences); 54% met its aim; 105
+   cells and 21.0 blocks a minute; 8 wasted threes. large_garbage 8/8, a game fewer survived: taken out (ad5ff9ed's decisions again).
+   ad5ff9ed is played on bases not yet played until each mode has its 28 on it: fill's decisions are cfa4e95d's (28 on 557).
+
    Run 19647's two losses replayed from 25 s before them on ad5ff9ed (gambit-breakpoint, fixed 1465, 2930, 5860): run19647_large_garbage_8
    from 4877 and run19647_large_garbage_7 from 18998 survived at every rate, the runner's own among them -- taken over, the board the
    game died from 25 s on is one the build lives from. The search's time is not what lost them.
