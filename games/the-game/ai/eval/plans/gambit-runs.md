@@ -4,6 +4,22 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The headless 28 at half the workers' rate (fixed 1465:0.5, build 299e3876, run 49485486438): survived 25 (combo_storm 16194,
+   19533, factory 7776); 50% met its aim (968 of 1918); 136 cells and 24.0 blocks a minute; 19 wasted threes, all saves; 0
+   divergences. Lines voided with their three made stay 2 to 3 times the live run's (combo_storm 3: 28 against 6; factory 2: 38
+   against 6) and the opener is the live one's in 11 of 16 games: less search does not bring the headless games to the live run's
+   voids. What the headless 28 is for: the same 28 games every run, and the wasted-three mechanism seen ten times as often.
+
+   The headless 28 (gambit-breakpoint whole_run 19983, build 299e3876, fixed 1465, run 49480977603): run 19983's 28 games rebuilt
+   from their saved replays, Gambit taking over at frame 2 -- before any key is pressed -- and playing each to 21600 on work. 0 boards
+   predicted otherwise than the game made them, in 0 of 28 games. Survived 26 (factory lost at 14565 and 16924); 54% met its aim (972
+   of 1806); 137 cells and 23.8 blocks a minute; 26 wasted threes (23 let through on their line's word, 3 saves) against the live
+   run's 2. The headless games void a line whose three is made 2.5 times as often as the live ones (need=2 made=1: combo_storm 1, 23
+   against 10; combo_storm 7, 29 against 7): from the first decision on (frame 192, the same board) the headless search finds the
+   longer opener (combo_storm 1: chain 6 against 4) -- every thread at the full rate is more search than a runner's workers get beside
+   the game. Of the wasted threes whose voiding decision is logged, 8 of 13 were lines judged unpaid there (cvoid=1): their payoff
+   came on or after the frame their board was lost, a test the line in progress gets and a fresh line did not (b0739981).
+
    299e3876: fill 24 on base 607 (run 19983, panel_ref 0fddef19 -- the client keeping a survived game's replay; 0 divergences:
    combo_storm 2 -- 15377, 18754 --, factory 1 -- 20545 --, large_garbage 1 -- 3850); 50% met its aim; 134 cells and 23.5 blocks a
    minute; 2 wasted threes. Every loss before the cap the client's change acts at. Fill on 299e3876's decisions: 27, 27, 28, 26, 25,
