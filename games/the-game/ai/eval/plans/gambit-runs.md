@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f77961de: headless 28 of fill (run 19983's games, fixed 1465, run 49543616593): fill breaks garbage with a combo of four or more on
+   40 panels or more, its floor, where it was 30. Survived 25 (b0739981 26 there); 57% met its aim (941 of 1662) against 55%; combos
+   of four 221 against 258, of six 84 against 103; 135 cells and 23.4 blocks a minute (135 and 23.5); 16 wasted threes, all saves (19).
+   Live next: fill on base 717.
+
    b0739981: fill 28 on base 707 (run 20270, panel_ref 0fddef19; 0 divergences) -- a base it had not played; 52% met its aim (970 of
    1879); 132 cells and 23.2 blocks a minute; 7 wasted threes, all saves. b0739981 is 28/28 in every mode, each on a base it had not
    played: fill 707 (run 20270), switching 663 (20143), finish them 661 (20046). Merged to main. What it carries over 299e3876: a fresh
