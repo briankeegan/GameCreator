@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The wasted threes on 299e3876 (runs 19823, 19851, 19876, 19899, 19951): 26 -- 15 let through by the press guard on their line's
+   word (guard 2) and unpaid, every one of them its commitment voided by a later answer; 7 saves (guard 4); 3 the board's own; 1 the
+   guard did not see. Next: on a board in danger -- left alone, lost within GUARD_DIE frames -- a three goes through only as the save.
+
    299e3876: fill 28 on base 587 (run 19951; 0 divergences) -- a base it had not played; 54% met its aim (1010 of 1858); 134 cells and
    23.4 blocks a minute; 5 wasted threes. 299e3876 is 28/28 in every mode, each on a base it had not played: fill 587 (run 19951),
    switching 623 (19823), finish them 651 (19851). Merged to main. What it carries over main's 9c090a4f-era decisions: fill breaks
