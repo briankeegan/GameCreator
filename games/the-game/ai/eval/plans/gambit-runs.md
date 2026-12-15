@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c02ff856: headless 28 of fill (run 49583659469): fill under garbage, its board not lost within PLAN_URGENT, plans with 65% of the
+   time left where it was half. Survived 28 (b0739981 26 there); 55% met its aim (1027 of 1857); 1857 attacks against 1743; 139 cells
+   and 24.2 blocks a minute (135 and 23.5); 16 wasted threes, all saves (19). Under garbage the planner had found a line meeting fill's
+   first entry in 5% of decisions (1070 of 20979, run 20188), on a median 91 ms. Live next: fill on base 767.
+
    a4217cf0: headless 28 of fill (run 49576125651): under garbage the planner kept, for each entry, a line that breaks garbage before
    one that breaks none. Survived 26; 55% met its aim (968 of 1764); combos of four 262; 135 cells and 23.6 blocks a minute; 20 wasted
    threes, all saves -- b0739981's own numbers there (26, 55%, 258, 135, 19). Taken out (b0739981's decisions again). Switching's
