@@ -114,7 +114,7 @@ static Keep floorKeep; static int32_t floorKeepOn;
 #define FILL_FALL 15
 // (the panels fill keeps a combo that breaks for: under garbage fill's boards hold 35 to 36 panels in factory, 30 in combo_storm and 23
 // to 27 in large_garbage -- runs 19117, 19211, 19313)
-#define FILL_COMBO_MAT 40
+#define FILL_COMBO_MAT 35
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
