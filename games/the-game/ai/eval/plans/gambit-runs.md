@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cfa4e95d: finish them on base 631 (run 19724, cancelled): 26 of the 27 games that ended (large_garbage 4 lost at 14941); 53% met
+   its aim (1454 of 2724); 110 cells and 21.8 blocks a minute; 8 wasted threes. large_garbage 2 was still playing after 51 minutes
+   (a game ends at 21600 frames, about 6): the run was cancelled with the loss already in it. A game that does not end is a hang to
+   find. cfa4e95d's finish them: 27 (601), 26 (611), 26 of 27 (631).
+
    ad5ff9ed: switching 26 on base 603 (run 19700: combo_storm 1 -- 8450 --, factory 1 -- 8826; 0 divergences); fill 44%, finish them
    51% met their aims; 119 cells and 22.1 blocks a minute; 3 wasted threes. Switching on ad5ff9ed: 26, 26, 26 (6 lost of 84); on
    cfa4e95d 26, 28 and on 06ee5ace 26, 28 (2 of 56 each). cfa4e95d has fill 28 (557) and switching 28 (573): finish them on it next,
