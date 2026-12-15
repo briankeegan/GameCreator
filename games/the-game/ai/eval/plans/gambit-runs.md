@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b0739981: finish them 28 on base 661 (run 20046, panel_ref 0fddef19; 0 divergences) -- a base it had not played; 53% met its aim
+   (1467 of 2777); 107 cells and 21.2 blocks a minute; 8 wasted threes, all let through on their line's word. Finish them is done on
+   b0739981.
+
+   b0739981: switching 25 on base 633 (run 20031, panel_ref 0fddef19: every game's replay kept, the switching headless set; 0
+   divergences: combo_storm 1 -- 1770 --, factory 1 -- 19317 --, large_garbage 1 -- 3643); fill 47% met its aim, finish them 49%; 122
+   cells and 22.5 blocks a minute; 3 wasted threes, all saves. Factory 5's loss: the line played at 19292 judged its board lost at 503
+   frames, on a question asked at 19254; at 19297 the board was lost.
+
    b0739981: fill 26 on base 617 (run 20008: combo_storm 1 -- 12107 --, factory 1 -- 2773; 0 divergences); 52% met its aim (952 of
    1818); 133 cells and 23.2 blocks a minute; 1 wasted three, a save. A fresh line whose own payoff comes on or after the frame its
    board is lost wastes its threes, as the line in progress already did. Its headless 28 (run 49488535924, fixed 1465): survived 26
