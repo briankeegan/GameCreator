@@ -387,13 +387,12 @@ static int breaksAt(BS *s, int n, const int32_t *path, int len) {
 static int32_t materialOn(const Board *b);   // (facts.c)
 // (THE ONE RULE, OF A BREAK: what the swap that breaks clears, its settle with it -- 2 an entry of the mode's list, 1 a three that makes
 // no chain, 0 a chain or a combo the list does not ask for, the last resort: judge.c the one rule)
-// (and with the window short -- WINDOW_SHORT actions or fewer left in a list that asks no chain (finish them: its combos cost the
-// actions), WINDOW_SHORT_CHAIN in one that asks chains (fill: a break's walk) -- every break is the kind the list asks: the fewest
-// actions decide, the next break is pressed out of what is left, and no level is searched further for a dearer kind)
+// (and with the window short -- WINDOW_SHORT actions or fewer left -- in a list that asks no chain (finish them: its combos cost the
+// actions), every break is the kind the list asks: the fewest actions decide, the next break is pressed out of what is left, and no
+// level is searched further for a dearer kind)
 #define WINDOW_SHORT 40
-#define WINDOW_SHORT_CHAIN 20
 static int breakCat(Ctx *x, int n) {
-  if (pressAllowance >= 0 && pressAllowance <= WINDOW_SHORT) { int ch = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) ch = 1; if (!ch || pressAllowance <= WINDOW_SHORT_CHAIN) return 2; }
+  if (pressAllowance >= 0 && pressAllowance <= WINDOW_SHORT) { int ch = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) ch = 1; if (!ch) return 2; }
   Stats a; int32_t combo = 0, chain = 0;
   if (statsOf(x, n, &a)) { combo = biggestOf(&a); chain = chainOfStats(&a); }
   int z = settleOf(x, n);

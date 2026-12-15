@@ -4,11 +4,6 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
-   299e3876: fill 25 on base 577 (run 19899: factory 3 -- 1691, 19541, 21512; 0 divergences); 50% met its aim (939 of 1861); 130 cells
-   and 23.0 blocks a minute; 10 wasted threes. Factory 3 and 6 lost the window -- 33 to 0, and 4 to 9 for the last 25 s -- carrying
-   fill's lines; factory 2 at 1691 lost its panels, 30 to 9, no break found in 100 of 105 decisions. Next: fill's breaks ranked by
-   the actions they cost once the window is at a break's walk (20).
-
    299e3876: fill 26 on base 567 (run 19876: combo_storm 1 -- 19779 --, large_garbage 1 -- 6933; 0 divergences); 51% met its aim (982
    of 1907); 133 cells and 23.5 blocks a minute; 5 wasted threes. Fill plays on it as on 06ee5ace: 27 (537), 27 (547), 28 (557), 26
    (567). Next: fill on 577.
