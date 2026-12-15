@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c02ff856: fill 26 on base 767 (run 20417, panel_ref 0fddef19; 0 divergences: factory 1 -- 2162 --, large_garbage 1 -- 8777); 53%
+   met its aim (933 of 1762); 132 cells and 23.1 blocks a minute; 12 wasted threes, all saves -- fill's level live, the headless 28
+   not carried over. Its headless 28's moves wasted (the owner: too many wasted moves): 20.4% of actions (11147 of 54691) on lines
+   not played out; 888 of 2688 lines in progress put down with nothing new told, by the later loss (k1365) 433 and the attack first
+   (k1296) 249. Next: 1293fbc1, the attack first putting down no line in progress still as good with nothing new told -- the
+   Ranmaru game r5766 (GM vs Bowser, lost at 5036 in fill) put three lines down by it in its last three seconds, two after one swap
+   of three, and died with 4 actions in the window.
+
    c02ff856: headless 28 of fill (run 49583659469): fill under garbage, its board not lost within PLAN_URGENT, plans with 65% of the
    time left where it was half. Survived 28 (b0739981 26 there); 55% met its aim (1027 of 1857); 1857 attacks against 1743; 139 cells
    and 24.2 blocks a minute (135 and 23.5); 16 wasted threes, all saves (19). Under garbage the planner had found a line meeting fill's
