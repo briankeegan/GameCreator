@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ad5ff9ed: switching 26 on base 583 (run 19600: combo_storm 1 -- 17652 --, factory 1 -- 7642; 0 divergences); fill 47%, finish
+   them 52% met their aims; 121 cells and 22.4 blocks a minute; 6 wasted threes. Combo_storm 3 in fill: an extension of fill's chain
+   at 17369 walked the window from 13 to 0, the board lost on 30 panels -- the third switching loss in fill on a chain line that
+   emptied the window (runs 19347, 19499). Factory 8 in finish them, 357 frames after the switch: 10 to 25 panels. Next: fill's
+   extension held to the window at the next landing as the finish's combo is (15d9183a's rule, on the combo that breaks).
+
    ad5ff9ed: finish them 28 on base 611 (run 19587; 0 divergences) -- the base cfa4e95d and fc42178d lost two on; 55% met its aim
    (1535 of 2796); 107 cells and 21.3 blocks a minute; 8 wasted threes. Its change is finish them's alone: fill plays as on cfa4e95d.
    Next: switching on it (583), then finish them on a base it has not played (621).
