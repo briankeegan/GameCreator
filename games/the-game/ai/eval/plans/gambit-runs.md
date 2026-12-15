@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b0739981: fill 26 on base 627 (run 20056, panel_ref 0fddef19; 0 divergences: combo_storm 2 -- 988, 12787); 51% met its aim (920 of
+   1789); 131 cells and 22.9 blocks a minute; 3 wasted threes, all saves. Both losses played the hold over a break lost no sooner
+   (combo_storm 5 three times from 799, combo_storm 8 once), as did switching 633's two and the headless factory 4: at 799 the hold,
+   lost at 190, over an extend lost at 221 that needed 12 actions with 6 left in the window -- charged its walk, lost at 125. The
+   window was spent: 12% of every action goes on lines put down before they are played out.
+
    b0739981: finish them 28 on base 661 (run 20046, panel_ref 0fddef19; 0 divergences) -- a base it had not played; 53% met its aim
    (1467 of 2777); 107 cells and 21.2 blocks a minute; 8 wasted threes, all let through on their line's word. Finish them is done on
    b0739981.
