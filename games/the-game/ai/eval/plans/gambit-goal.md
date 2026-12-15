@@ -11,11 +11,11 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 651 | 28/28, 2 wasted, aim 52% (299e3876, run 19851) | to 0 wasted |
-| fill | 587 | 28/28, 5 wasted, aim 54% (299e3876, run 19951) | to 0 wasted |
-| switching | 623 | 28/28, 1 wasted, aim 46% and 50% (299e3876, run 19823) | to 0 wasted |
+| finish them | 661 | 28/28, 8 wasted, aim 53% (b0739981, run 20046) | to 0 wasted, aim to 60% |
+| fill | 707 | 28/28, 7 wasted, aim 52% (b0739981, run 20270) | to 0 wasted, aim to 60% |
+| switching | 663 | 28/28, 4 wasted, aim 44% and 52% (b0739981, run 20143) | to 0 wasted, aim to 60% |
 
-Gambit on `main` is 299e3876's sources: 28/28 in every mode, each on a base it had not played (fill 587, switching 623, finish them 651).
+Gambit on `main` is b0739981's sources: 28/28 in every mode, each on a base it had not played (fill 707, switching 663, finish them 661).
 
 ## The order of work (the owner)
 
@@ -135,6 +135,14 @@ where it meets the new mode's first entry or breaks garbage.
   swap away, no line spending it, as the board's own chain is kept; the switch seen coming in a fight -- fill to finish is our own
   garbage landing, known from what is in flight; and the switch bench -- each switch of a run replayed from just before it, two
   builds on the same boards.
+- **The 28 played headless, on work** (gambit-breakpoint `whole_run`: a gambit-24 run's number): each of the run's games rebuilt from
+  its saved replay, Gambit taking over at frame 2 before any key is pressed and playing to 21600 on work, a job a game, then one report
+  (`gambit_summary.js`). The same moves every run on any runner, so two builds play the same 28 games; about 23 minutes. A run saves its
+  survived games' replays only with `panel_ref` 0fddef19 (the client keeping the replay at the cap): fill's set is run 19983,
+  switching's 20031. The board the game makes is the one predicted in every game (0 divergences), survival and aim run as the live
+  run's (fill 19983: 26/28 and 54% against 24/28 and 50%), but a line is put down with its three made two to three times as often, so
+  it shows wasted threes ten times as often (26 against 2) -- the same mechanism, more of it. A change's verdict on survival is still the
+  live 28.
 - **Gambit is its own program, in C**, in `games/the-game/ai/gambit/` (its layout: `gambit/README.md`). One judge (`judge.c`,
   `outcome.c`), one ranking (`rank.c`), one set of rules handed to every search (`rules.c`), one clock (`core/clock.h`).
 - **When something fails, find where two things measure the same fact differently, and make them one.**

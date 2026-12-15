@@ -635,6 +635,12 @@ static int zipOver(const Judge *x, const Judge *y) {
 }
 static int breaksFirst(const Judge *J, int lx) { return J->apBroke > 0 && !(lx && !decF.topped && threeBreakOnly(J)); }
 static int32_t wasteWhy;   // (the test that called the last line a wasted three: 1 its threes, 2 a combo outside, 3 a chain cut short, 4 a lone clear)
+// (A PAYOFF AFTER THE LOSS: the line makes threes and its own first break, chain or combo of four comes on or after the frame its board is
+// lost -- its threes are followed through on a board that is no longer there, as the line in progress is judged (paysInTime, decide.c
+// carryUnpaid))
+static int paysLate(const Judge *J) {
+  return J->o.j.threes > 0 && !J->o.lives && !J->o.dead && J->o.lostAt != NOT_ASKED && J->o.lostAt != FOREVER && J->o.j.payFirst >= 0 && J->o.j.payFirst >= J->o.lostAt;
+}
 static int wastesThree(const Judge *J) {
   if (J->hold) return 0;
   // (NO THREE FOR NOTHING, IN ANY MODE -- the owner: zero wasted threes: a clear of three that breaks nothing and is no link (judge.c
@@ -643,7 +649,7 @@ static int wastesThree(const Judge *J) {
   int chains = J->o.j.whole.chain >= 2 && J->o.j.whole.chain > aloneChain;
   // (but a three the line itself follows through -- a later step of its own breaks garbage or makes a chain within the count's time,
   // judge.c threesThrough -- is no three for nothing: the owner, a three that continues the line)
-  if (J->o.j.threes > J->o.j.threesThrough) { wasteWhy = 1; return 1; }
+  if (J->o.j.threes > J->o.j.threesThrough || paysLate(J)) { wasteWhy = 1; return 1; }
   // (and a first swap that sets up a three the rise makes, which the press guard refuses: front.c wastedSwap -- the owner: even on the raise
   // it is preventable)
   if (J->o.j.riseMade) { wasteWhy = 5; return 1; }
