@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b0739981: fill 28 on base 707 (run 20270, panel_ref 0fddef19; 0 divergences) -- a base it had not played; 52% met its aim (970 of
+   1879); 132 cells and 23.2 blocks a minute; 7 wasted threes, all saves. b0739981 is 28/28 in every mode, each on a base it had not
+   played: fill 707 (run 20270), switching 663 (20143), finish them 661 (20046). Merged to main. What it carries over 299e3876: a fresh
+   line whose own payoff comes on or after the frame its board is lost wastes its threes, as the line in progress already did (rank.c
+   paysLate) -- on fill's base 657 it wasted 3 threes where 299e3876 wasted 17, both 25/28.
+
    f6b5a1df: fill 25 on base 697 (run 20250, panel_ref 0fddef19; 0 divergences: combo_storm 2 -- 16680, 19432 --, factory 1 --
    1338); 52% met its aim (924 of 1766); 131 cells and 22.9 blocks a minute; 5 wasted threes, all saves. A swap's walk waited at most
    60 frames for the window, a line paced further cut there: fill's level, a window loss still among its three. Taken out
