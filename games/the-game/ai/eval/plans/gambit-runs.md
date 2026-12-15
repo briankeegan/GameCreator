@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   18a426da: fill 22 on base 807 (run 20493; 0 divergences: combo_storm 5 -- 10837, 15201, 17036, 18051, 20607 (three on the window)
+   --, factory 1 -- 8063); 52% met its aim; 130 cells and 23.0 blocks a minute; 7 wasted threes, all saves; the runners as every run
+   before it. 18a426da on fill: 27, 22; cad3ff17 27, 26; c02ff856 26 -- none above fill's 25-26. All three taken out (b0739981's
+   decisions, main's). Fill's aim by build since ef272222's 60.5% (base 537): affd0724 60%, e75ac54c 57% (the line in progress the one
+   pressed), c27bc7ce 56% (under garbage the attack first never before a line breaking more and lost later), 53-56% on, f5ff9157 48%
+   (fill's combo that breaks in its list), 06ee5ace 50% (from 30 panels), 50-53% since -- each a survival rule of the ones that brought
+   fill to 28.
+
    18a426da: fill 27 on base 797 (run 20477; 0 divergences: combo_storm 1 -- 13812); 53% met its aim; 133 cells and 23.4 blocks a
    minute; 7 wasted threes, all saves. The attack first puts down no line in progress for a line lost sooner with the board inside two
    breaks' time, garbage on the board or not (r5766's last three seconds). cad3ff17 before it: fill 27 (777) and 26 (787, run 20463).
