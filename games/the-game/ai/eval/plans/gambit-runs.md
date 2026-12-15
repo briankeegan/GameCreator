@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Fill's aim, where it is lost (b0739981, run 20188's 28): on a calm board 75% of its attacks meet its aim (388 of 514); under
+   garbage 43% (544 of 1277). Under garbage the attacks off its aim come from its breaks: combos of four or more by a line played as a
+   break (about 190 -- the combo that breaks, which survival leans on: moved off 30 panels it costs a game a run), 2x chains a three's
+   break makes as the garbage falls (about 90), chains begun by a combo (44). The break search takes the shallowest level that breaks,
+   and searches LIST_PAST (3) levels past it for a break the list asks -- a chain of three or more: of 21003 decisions under garbage it
+   found one in 602 (2.9%), played 121. Fill's aim under garbage waits on finding chain breaks, which the touch beam does not set up:
+   the chain planner's (search/plan.c, the lineup break) to find.
+
    90a18a14: fill 22 on base 757 (run 20403, panel_ref 0fddef19; 0 divergences: combo_storm 3 -- 2811, 3304, 5360 --, factory 2 --
    3312, 13885 --, large_garbage 1 -- 15594); 53% met its aim (852 of 1615); 130 cells and 22.8 blocks a minute; 5 wasted threes, all
    saves. Fill's combo that breaks from 35 panels. The combo break moved off 30 -- 40: 24, 27, 25, 24, 35: 22 -- buys about 3 points of
