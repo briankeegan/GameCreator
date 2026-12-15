@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   04b6ac5c: fill 22 on base 577 (run 19923: combo_storm 2 -- 3844, 21509 --, factory 2 -- 3713, 12722 --, large_garbage 2 -- 17097,
+   19822; 0 divergences); 50% met its aim; 131 cells and 23.0 blocks a minute; 2 wasted threes. Taken out (299e3876's decisions again):
+   fill's breaks ranked by the actions they cost lose games at 20 as at 40 (a16dfd84, switching 23) -- the kind fill's list asks first
+   keeps its boards; finish them's at 40 is kept.
+
    299e3876: fill 26 on base 567 (run 19876: combo_storm 1 -- 19779 --, large_garbage 1 -- 6933; 0 divergences); 51% met its aim (982
    of 1907); 133 cells and 23.5 blocks a minute; 5 wasted threes. Fill plays on it as on 06ee5ace: 27 (537), 27 (547), 28 (557), 26
    (567). Next: fill on 577.
