@@ -1,0 +1,127 @@
+{
+ "game": "r5541",
+ "note": "a live loss to a human, 2026-12-14",
+ "replay": "r5541.replay.json.gz",
+ "live": "9c090a4f79d7a47c6441313b71bf1e55e31c1767",
+ "level": 10,
+ "t0": 3055,
+ "t1": 3655,
+ "lost": 3115,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 464,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 464,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 696,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 696,
+    "metal": false
+   },
+   {
+    "chain": [
+     1003,
+     1194
+    ],
+    "chainEndTime": 1285
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1313,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1313,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1437,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1437,
+    "metal": false
+   },
+   {
+    "chain": [
+     1534,
+     1549
+    ],
+    "chainEndTime": 1640
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1974,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2294,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2397,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2464,
+    "metal": false
+   },
+   {
+    "chain": [
+     2541,
+     2575
+    ],
+    "chainEndTime": 2666
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2913,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2913,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3086,
+    "metal": false
+   }
+  ]
+ }
+}

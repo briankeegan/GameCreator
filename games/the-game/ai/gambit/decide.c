@@ -27,6 +27,7 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
+static int32_t carryCut31[2];   // (the line in progress the reserve took out: its board's life and the hold's, at the landing -- the log's cut31=)
 static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
 // (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
@@ -111,6 +112,9 @@ static Keep floorKeep; static int32_t floorKeepOn;
 // (a link: its three flashing, faced and popped, the panels above hovering and falling a row -- FILL_FALL, the engine's -- read off the
 // board, so every level's own: 66 at level 11)
 #define FILL_FALL 15
+// (the panels fill keeps a combo that breaks for: under garbage fill's boards hold 35 to 36 panels in factory, 30 in combo_storm and 23
+// to 27 in large_garbage -- runs 19117, 19211, 19313)
+#define FILL_COMBO_MAT 30
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
@@ -303,6 +307,10 @@ static int readBoard_(Read *R) {
   // necessary; fill always extends and lines up its chains: there every entry the mode asks, breaking garbage or not, comes before the
   // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
   rankFill = fillN != NOT_ASKED; rankFillN = fillN; askedThree = askedAttack0 = -1;
+  // (FILL'S BREAK UNDER GARBAGE -- the owner: survival first; under garbage, the break first: after fill's own chains that break, a combo
+  // of four or more that breaks it, before the chains that leave it and the three -- where the board has FILL_COMBO_MAT panels or more:
+  // short of them, a three breaks the same block for fewer, and the panels are the next break's)
+  if (R->under && rankFill && F->v[FACT_US_MATERIAL] >= FILL_COMBO_MAT) { withComboBreak(&R->guides); withComboBreak(&R->asked); }
   if (R->under && (finishAsked() || rankFill)) {
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
@@ -1455,7 +1463,9 @@ static int ranked(const Read *R, const Found *S) {
     overHold = 0;
     if ((decF.under || garbageComing()) && !ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {
       overHold = H; overMat = R->keepOn && R->keep.t[KEEP_MATERIAL].op; overFloor = R->keep.t[KEEP_MATERIAL];
-      n = cutAlways(order, n, overspends, &overCut, 31);
+      { const Judge *cj0 = carriedJ; double cl = cj0 ? landLife(cj0) : -1;
+        n = cutAlways(order, n, overspends, &overCut, 31);
+        if (cj0 && !carriedJ && carryNone == 31) { carryCut31[0] = (int32_t)(cl < 1e9 ? cl : 99999); carryCut31[1] = (int32_t)(landLife(H) < 1e9 ? landLife(H) : 99999); } }
     } else if (decF.under && !ruleNoEnemy && H && !H->o.dead) {
       {
         overHold = H;

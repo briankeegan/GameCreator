@@ -451,6 +451,8 @@ static int reserveKeptOver(const Judge *o, const Judge *t);
 static int allowAtLanding(int walk);
 static int finishEightBy(const Judge *e, const Judge *o) {
   if (!finishAsked() || e->hold || e->o.dead || e->apCombo < 8 || e->apChain >= 2 || (o->apCombo >= 8 && o->apChain < 2)) return 0;
+  // (under garbage, never over a line that breaks more of it -- the owner: under garbage, the break first)
+  if (decF.under && imax(0, o->apBroke) > imax(0, e->apBroke)) return 0;
   // (an eight may walk WALK_EARN actions more than the other where it still leaves a break's walk at the next landing)
   if (!reserveKeptOver(e, o) && !(pressAllowance >= 0 && lineWalk(e) - (o->hold ? 0 : lineWalk(o)) <= 6 && allowAtLanding(lineWalk(e)) >= 20)) return 0;   // (WALK_EARN and BREAK_WALK: defined below)
   if (e->o.lives) return 1;
@@ -1073,8 +1075,11 @@ static int fillAsks(const Judge *sp, const Judge *kp) {
 static int finishAsks(const Judge *sp, const Judge *kp) {
   // (its chain held against the other's: the board's own chain falling is sent by both -- set 86 combo_storm 1, run 4086, 7187-7241: an 8
   // lost at 408 that left the board's 3x falling put after a 4 lost at 366 that sent the same 3x, for the reserve)
+  // (and under garbage, not over a line that breaks as much of it: of two breaks alike the window is kept -- the next break is pressed
+  // out of it)
   return finishAsked() && !sp->hold && !sp->outside && sp->apCombo >= 4 && sp->apChainAll <= imax(2, kp->hold ? 0 : kp->apChainAll) &&
          !(!kp->hold && !kp->outside && kp->apCombo >= sp->apCombo && kp->apChainAll <= sp->apChainAll) &&
+         !(decF.under && !kp->hold && kp->apBroke > 0 && kp->apBroke >= sp->apBroke) &&
          (sp->o.lives || (!kp->o.lives && diesAt(sp) >= diesAt(kp)));
 }
 static int finishBigger(const Judge *a, const Judge *b) {
