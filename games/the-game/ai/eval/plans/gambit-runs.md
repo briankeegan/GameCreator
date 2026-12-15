@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a16dfd84: switching 23 on base 613 (run 19790: large_garbage 3 -- 12600, 13537, 15943 --, combo_storm 1 -- 18456 --, factory 1 --
+   13580; 0 divergences); fill 43%, finish them 51% met their aims; 122 cells and 22.9 blocks a minute; 8 wasted threes. All five lost
+   in fill, buried -- no break found in 62 to 100 of each game's last 97 to 125 decisions. The window's cheapest break is held to the
+   list that asks no chain (finish them's): fill's breaks ranked as before.
+
    a16dfd84: finish them 28 on base 641 (run 19774; 0 divergences) -- cfa4e95d's 27 there; 52% met its aim (1440 of 2779); 107 cells
    and 21.0 blocks a minute; 2 wasted threes. Its break search is every mode's: switching (613), fill (567) and finish them (651) on
    bases they have not played.
