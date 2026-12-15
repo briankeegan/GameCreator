@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   299e3876: fill 26 on base 567 (run 19876: combo_storm 1 -- 19779 --, large_garbage 1 -- 6933; 0 divergences); 51% met its aim (982
+   of 1907); 133 cells and 23.5 blocks a minute; 5 wasted threes. Fill plays on it as on 06ee5ace: 27 (537), 27 (547), 28 (557), 26
+   (567). Next: fill on 577.
+
    299e3876: finish them 28 on base 651 (run 19851; 0 divergences) -- a base it had not played; 52% met its aim (1425 of 2765); 105
    cells and 20.8 blocks a minute; 2 wasted threes. 299e3876: switching 28 (623), finish them 28 (651). Next: fill on it (567).
 
