@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   1293fbc1: headless 28 of fill (run 49592079681, cancelled at 45 minutes: combo_storm 7 still playing, the other 27 done in about 20
+   -- the same game played whole on b0739981 and c02ff856): the attack first put down no line in progress still as good with nothing
+   new told. The 27: survived 27; 54% met its aim; 137 cells and 23.8 blocks a minute; 18 wasted threes, all saves; actions on lines not
+   played out 20.4% (10851 of 53125), as c02ff856's; put down with nothing new told 776 of 2456 (the attack first 168, from 249). Taken
+   out (c02ff856's decisions again). The actions spent on lines not played out, by what ended them: the later loss (THE BOARD PLAYED
+   ON) 2235, a step no longer legal on the board (GAMBITE 5) 1967, the waste cut 1005, the attack first 794, held 780, dropped by the
+   judging 638 -- survival's own switches and plans the board changes under.
+   r5766 (Ranmaru, GM vs Bowser, lost at 5036 in fill; case committed): b0739981 lives from every takeover (find: from 4976), and from
+   4436 b0739981 and 1293fbc1 both live at 900, 1100, 1300, 1465 and 1700 -- the death does not come back on work. Its decisions were
+   given time to the end but the last 19 (5017-5035, the board lost); resident memory 6.6-7.0 GB the whole game.
+
    c02ff856: fill 26 on base 767 (run 20417, panel_ref 0fddef19; 0 divergences: factory 1 -- 2162 --, large_garbage 1 -- 8777); 53%
    met its aim (933 of 1762); 132 cells and 23.1 blocks a minute; 12 wasted threes, all saves -- fill's level live, the headless 28
    not carried over. Its headless 28's moves wasted (the owner: too many wasted moves): 20.4% of actions (11147 of 54691) on lines
