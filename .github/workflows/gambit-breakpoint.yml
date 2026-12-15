@@ -21,6 +21,9 @@ on:
       t0:
         description: "The frame Gambit takes over at (empty: the case's t0)"
         default: ''
+      t1:
+        description: "The frame the window ends at (empty: the case's loss and three seconds) -- the game's end, 21600, plays it whole"
+        default: ''
       fixed:
         description: "Rates, space-separated: every thread thinking on its work at that many units a ms (a runner's: 1465; 0: the clock)"
         default: '1465'
@@ -72,6 +75,8 @@ jobs:
           BUILDS: ${{ inputs.builds }}
           RUNS: ${{ inputs.runs }}
           T0: ${{ inputs.t0 }}
+          BP_T1: ${{ inputs.t1 }}
+          BP_HANG: ${{ inputs.t1 != '' && '9000' || '' }}
           FIXED: ${{ inputs.fixed }}
           FIND: ${{ inputs.find }}
         run: |
