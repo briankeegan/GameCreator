@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   18a426da: fill 27 on base 797 (run 20477; 0 divergences: combo_storm 1 -- 13812); 53% met its aim; 133 cells and 23.4 blocks a
+   minute; 7 wasted threes, all saves. The attack first puts down no line in progress for a line lost sooner with the board inside two
+   breaks' time, garbage on the board or not (r5766's last three seconds). cad3ff17 before it: fill 27 (777) and 26 (787, run 20463).
+
    cad3ff17: fill 27 on base 777 (run 20441; 0 divergences: large_garbage 1 -- 16971); 51% met its aim; 131 cells and 23.0 blocks a
    minute; 3 wasted threes, all saves. On a fill board under 24 panels a break is ranked by the panels it leaves first.
 
