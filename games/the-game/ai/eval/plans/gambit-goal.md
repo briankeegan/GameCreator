@@ -135,6 +135,11 @@ where it meets the new mode's first entry or breaks garbage.
   swap away, no line spending it, as the board's own chain is kept; the switch seen coming in a fight -- fill to finish is our own
   garbage landing, known from what is in flight; and the switch bench -- each switch of a run replayed from just before it, two
   builds on the same boards.
+- **The 28 played headless, on work: the step that is ready.** A whole game rebuilt from its saved replay to frame 200 and played by a
+  build to 21600 on work (gambit-breakpoint `t1`) takes about 12 minutes on a runner -- a run's 28 in parallel take what the client's
+  do. Every game of a run saves its replay, so any run's 28 can be played again this way by any build: the same moves every time,
+  every loss replayed as it happened. Still to build: the run's 28 cases made on the runner from its artifacts, a job a game, and the
+  report.
 - **Gambit is its own program, in C**, in `games/the-game/ai/gambit/` (its layout: `gambit/README.md`). One judge (`judge.c`,
   `outcome.c`), one ranking (`rank.c`), one set of rules handed to every search (`rules.c`), one clock (`core/clock.h`).
 - **When something fails, find where two things measure the same fact differently, and make them one.**

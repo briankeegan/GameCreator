@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   A whole game headless on work (gambit-breakpoint, t1 21600, fixed 1465): run19647_large_garbage_8 rebuilt to frame 200 and played
+   by 299e3876 to 21600 -- survived, 702 s on one runner with the build (run 49472349812). The game the client played from the same
+   start was lost at 6377: from its first decision on, a different game.
+
    80a1c855: fill 26 on base 597 (run 19955: combo_storm 1 -- 1029 --, factory 1 -- 11880; 0 divergences); 52% met its aim; 132 cells
    and 23.3 blocks a minute; 9 wasted threes -- 7 saves, 2 let through on their line's word. The threes the guard held back on a board
    in danger went through as saves, and saves are wasted threes: none fewer. Taken out (299e3876's decisions again). A save is the
