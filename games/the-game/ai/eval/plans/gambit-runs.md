@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   299e3876: fill 28 on base 587 (run 19951; 0 divergences) -- a base it had not played; 54% met its aim (1010 of 1858); 134 cells and
+   23.4 blocks a minute; 5 wasted threes. 299e3876 is 28/28 in every mode, each on a base it had not played: fill 587 (run 19951),
+   switching 623 (19823), finish them 651 (19851). Merged to main. What it carries over main's 9c090a4f-era decisions: fill breaks
+   under garbage with a combo of four or more on 30 panels or more (06ee5ace); finish them's combo gives way to the window's reserve
+   beside a break as big (cfa4e95d); its eight never goes first under garbage over a line that breaks more (ad5ff9ed); with the
+   window at 40 or less finish them's breaks are ranked by the actions they cost (299e3876).
+
    04b6ac5c: fill 22 on base 577 (run 19923: combo_storm 2 -- 3844, 21509 --, factory 2 -- 3713, 12722 --, large_garbage 2 -- 17097,
    19822; 0 divergences); 50% met its aim; 131 cells and 23.0 blocks a minute; 2 wasted threes. Taken out (299e3876's decisions again):
    fill's breaks ranked by the actions they cost lose games at 20 as at 40 (a16dfd84, switching 23) -- the kind fill's list asks first
