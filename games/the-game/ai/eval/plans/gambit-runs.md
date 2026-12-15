@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b0739981: fill 26 on base 667 (run 20188, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 5655 --, large_garbage 1 -- 6843),
+   both lost on the window; 52% met its aim (927 of 1779); 132 cells and 23.1 blocks a minute; 8 wasted threes, all saves. Fill's window
+   losses on b0739981 and main (six): the window falls from 25-38 actions to 2-15 in the last 600 frames, spent on lines in progress.
+   Combo_storm 7: at 5344, allowance 10, an entry of nine swaps breaking 32 judged lost at 813 -- pressed on the window coming back as
+   its oldest presses leave it; at 5373, one swap pressed, its next step no longer legal on the board (GAMBITE why 5), and at 5378 its
+   rest could be pressed six swaps of eight (carryDrop 2): put down for a break lost at 280, then 228, 207, 181 -- each plan worth less,
+   the window spent on each. A line paced on the window's return is a plan the board changes under.
+
    299e3876 (main), the control: fill 25 on base 657 (run 20176, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 14413 --,
    large_garbage 2 -- 11085, 17588); 50% met its aim (942 of 1875); 132 cells and 23.2 blocks a minute; 17 wasted threes, all saves --
    against b0739981's 3 on the same base and the same 25. b0739981 costs fill nothing and wastes fewer threes. Large_garbage's two were
