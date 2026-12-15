@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   run19983_combo_storm_7 (the game 1293fbc1's headless 28 was still playing at 45 minutes), replayed alone on 1293fbc1 to 21600 at
+   1465 (gambit-breakpoint run 49599623215, t1 21600:2100): survived, 635 s. The same moves played in a third of the time: the stall
+   was the runner's, not Gambit's. gambit-breakpoint's t1 now takes FRAME:SECONDS, a replay still playing after SECONDS stopped as
+   HUNG with its log kept.
+   Live since b0739981 reached main (Ranmaru, GM): 11 games, 10 won, 1 lost -- r5766, which does not come back on work at any rate.
+
    1293fbc1: headless 28 of fill (run 49592079681, cancelled at 45 minutes: combo_storm 7 still playing, the other 27 done in about 20
    -- the same game played whole on b0739981 and c02ff856): the attack first put down no line in progress still as good with nothing
    new told. The 27: survived 27; 54% met its aim; 137 cells and 23.8 blocks a minute; 18 wasted threes, all saves; actions on lines not
