@@ -198,6 +198,7 @@ static void searchMerge(const Read *R, Found *S) {
 #define OP_FALL_EXT_DRY 0.5   // (and where the last found nothing longer: half -- the chain changes as each link lands, and the next chain's designs search on from their last)
 #define OP_FALL_EXT 0.8   // (the share of the decision's time the extension of the opener's falling chain takes)
 #define CD_PLAN_MS 120   // (the planner's time in the countdown's decision: the opening's plan has the rest)
+#define PLAN_FILL_UNDER 0.65   // (the share of what is left the planner takes in fill under garbage, the board not lost within PLAN_URGENT)
 #define PLAN_URGENT AT_LEVEL(240)   // (frames to the board's loss inside which the planner gives the judging its time: about two breaks' worth)
 static void searchAll(const Read *R, Found *S) {
   if (!R->guides.n) return;
@@ -210,7 +211,9 @@ static void searchAll(const Read *R, Found *S) {
   // (idle time is planning time -- while the board left alone lives; a board the hold loses keeps the time for the survival search)
   // (garbage on the board, or the board lost soon: the lines found must be judged to be played -- the planner takes half, never the most)
   int urgent = R->under || (R->F.v[FACT_US_DIES] > 0 && R->F.v[FACT_US_DIES] < PLAN_URGENT);
-  double usual = searchBeside && !urgent ? leftMs() * 0.8 : leftMs() / 2;
+  // (and fill under garbage, its board not lost soon, plans with PLAN_FILL_UNDER of it: its chains are what break the garbage on its aim)
+  int fillUnder = rankFill && R->under && !(R->F.v[FACT_US_DIES] > 0 && R->F.v[FACT_US_DIES] < PLAN_URGENT);
+  double usual = searchBeside && !urgent ? leftMs() * 0.8 : fillUnder ? leftMs() * PLAN_FILL_UNDER : leftMs() / 2;
   int idle = C2.idle && leftAlone().lives;
   double ms = idle ? (usual > leftMs() ? usual : leftMs()) : usual;
   // (the countdown's question: the opening's plan is the move, and takes the time -- the planner a slice of it)
