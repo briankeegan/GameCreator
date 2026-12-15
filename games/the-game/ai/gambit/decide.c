@@ -115,6 +115,9 @@ static Keep floorKeep; static int32_t floorKeepOn;
 // (the panels fill keeps a combo that breaks for: under garbage fill's boards hold 35 to 36 panels in factory, 30 in combo_storm and 23
 // to 27 in large_garbage -- runs 19117, 19211, 19313)
 #define FILL_COMBO_MAT 30
+// (the panels under which the three that breaks goes first: large_garbage's losses broke with combos of five to eight on 7 to 16
+// panels -- run 19659 -- where its boards hold 23 to 27 under garbage)
+#define THREE_FIRST_MAT 20
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
@@ -321,6 +324,17 @@ static int readBoard_(Read *R) {
     if (askedThree >= R->asked.n) askedThree = -1;
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
+  }
+  // (THE THREE FIRST ON A BOARD SHORT OF PANELS -- the owner: keep enough panels to break the garbage: under garbage with fewer than
+  // THREE_FIRST_MAT panels, the three that breaks is the list's first entry and the break search's first kind, before every combo and
+  // chain that breaks -- each spends more of what the next break is made of)
+  threeFirst = 0;
+  if (R->under && askedThree > 0 && askedThree < R->guides.n && F->v[FACT_US_MATERIAL] < THREE_FIRST_MAT) {
+    Aim t = R->asked.aim[askedThree], tg = R->guides.aim[askedThree];
+    for (int i = askedThree; i > 0; i--) { R->asked.aim[i] = R->asked.aim[i - 1]; R->guides.aim[i] = R->guides.aim[i - 1]; }
+    R->asked.aim[0] = t; R->guides.aim[0] = tg;
+    if (askedAttack0 >= 0 && askedAttack0 < askedThree) askedAttack0++;
+    askedThree = 0; threeFirst = 1;
   }
   // (A LIST ENDED BY "default" -- every list under garbage -- falls back to the default's own move when none of it can be made: the
   // break search looks off it when it finds no break within it (breakSearch), the searches that aim keep to it, and the order takes a

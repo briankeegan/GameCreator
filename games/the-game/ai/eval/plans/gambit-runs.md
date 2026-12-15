@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ad5ff9ed: finish them 27 on base 621 (run 19659: large_garbage 1 -- 17011; 0 divergences); 53% met its aim (1528 of 2865); 108
+   cells and 21.5 blocks a minute; 2 wasted threes. The loss: combos of five to eight breaking a slab on 7 to 16 panels, then no break
+   found in 82 of the last 116 decisions. Next: under garbage on fewer than 20 panels, the three that breaks goes first -- the list's
+   first entry and the break search's first kind -- in every mode.
+
    Run 19647's two losses replayed from 25 s before them on ad5ff9ed (gambit-breakpoint, fixed 1465, 2930, 5860): run19647_large_garbage_8
    from 4877 and run19647_large_garbage_7 from 18998 survived at every rate, the runner's own among them -- taken over, the board the
    game died from 25 s on is one the build lives from. The search's time is not what lost them.

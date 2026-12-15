@@ -69,6 +69,9 @@ static void withComboBreak(List *L) {
   for (int i = 0; i < L->n; i++) if (!memcmp(&L->aim[i], &t, sizeof t)) return;
   if (L->n < MAXAIMS) L->aim[L->n++] = t;
 }
+// (THE THREE FIRST, under garbage on a board short of panels -- decide.c read: the break search's category (search/break.c breakCat)
+// puts a three before the list's entries)
+static int threeFirst;
 static void withRule(List *L) {
   Aim t; memset(&t, 0, sizeof t);
   t.combo.op = OP_LE; t.combo.n = 3; t.chain.op = OP_EQ; t.chain.n = 1; t.brk = 1;
