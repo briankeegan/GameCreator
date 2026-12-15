@@ -393,8 +393,7 @@ static int breakCat(Ctx *x, int n) {
   int z = settleOf(x, n);
   if (z != n && liveNode(x, z) && statsOf(x, z, &a)) { combo = imax(combo, biggestOf(&a)); chain = imax(chain, chainOfStats(&a)); }
   Made m = { combo, chain, 1, 0 };
-  if (threeFirst && combo <= 3 && chain <= 1) return 2;
-  for (int i = 0; i < theList.n; i++) if (meets(&theList.aim[i], m)) return threeFirst ? 1 : 2;
+  for (int i = 0; i < theList.n; i++) if (meets(&theList.aim[i], m)) return 2;
   return combo <= 3 && chain <= 1 ? 1 : 0;
 }
 static int32_t brokeSettled(Ctx *x, int n, int32_t *mat) {
