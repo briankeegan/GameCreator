@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   299e3876: fill 24 on base 607 (run 19983, panel_ref 0fddef19 -- the client keeping a survived game's replay; 0 divergences:
+   combo_storm 2 -- 15377, 18754 --, factory 1 -- 20545 --, large_garbage 1 -- 3850); 50% met its aim; 134 cells and 23.5 blocks a
+   minute; 2 wasted threes. Every loss before the cap the client's change acts at. Fill on 299e3876's decisions: 27, 27, 28, 26, 25,
+   28, 24. Every game kept its replay: the headless 28 of this run next.
+
    A whole game headless on work (gambit-breakpoint, t1 21600, fixed 1465): run19647_large_garbage_8 rebuilt to frame 200 and played
    by 299e3876 to 21600 -- survived, 702 s on one runner with the build (run 49472349812). The game the client played from the same
    start was lost at 6377: from its first decision on, a different game.
