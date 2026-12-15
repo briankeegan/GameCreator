@@ -196,6 +196,10 @@ ways: a tool not listed, or a path listed that doesn't exist.
 
 - **Pick the test by the question** -- offense, waste, survival, a lost game, a stall, a merge: the table in
   `plans/gambit-goal.md`, "Which test answers which question". Measure the mechanism in the logs before changing code.
+- **Every live death is worked, unprompted.** `eval/breakpoints/deaths.py` lists GM's losses on Ranmaru with no line in
+  `eval/breakpoints/deaths.tsv` (its verdict: `replays` and the fix, or `no-replay` and the rates it lived at); the Stop hook
+  `deaths-worked.sh` sends a turn back while any is left. A run of main's own Gambit is refused (`gambit/dispatch28.sh`): every
+  run carries a change.
 - **Read state, never recall it: `status.sh`.** It prints what is training,
   the genome from the run's own log, the last snapshot's score and chains
   fired, the chip count, and the git/origin gap. Run it before answering any

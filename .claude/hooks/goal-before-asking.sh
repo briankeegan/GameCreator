@@ -2,7 +2,7 @@
 # THE GOAL BEFORE A QUESTION (the owner: when you ask me a question, first check the goal): a turn that ends on a question to the owner,
 # a turn that ends waiting for a go-ahead, or a call to AskUserQuestion, is sent back once with the goal file to read -- where the goal or CLAUDE.md already answers it, the answer
 # is acted on instead of asked; a question it does not answer is asked, and the work goes on meanwhile.
-#   Stop: the last reply's closing lines hold a question -> block once (stop_hook_active lets the second stop through).
+#   Stop: the last reply holds a question, anywhere in it -> block once (stop_hook_active lets the second stop through).
 #   PreToolUse AskUserQuestion: refused, every time (the owner: never stop for a question) -- a question the goal does not answer is
 #   written in the reply, and the work goes on.
 GOAL="games/the-game/ai/eval/plans/gambit-goal.md"
@@ -33,8 +33,9 @@ if not text:
             parts = [c.get("text", "") for c in (e.get("message", {}).get("content") or []) if isinstance(c, dict) and c.get("type") == "text"]
             if any(parts): text = "\n".join(parts)
     except Exception: sys.exit(0)
-lines = [l.strip() for l in text.strip().splitlines() if l.strip() and not l.strip().startswith("[v0.")]
-tail = " ".join(lines[-3:])
+# (the whole reply, its tables and its version line aside: a question above the run table is a question all the same)
+lines = [l.strip() for l in text.strip().splitlines() if l.strip() and not l.strip().startswith("[v0.") and not l.strip().startswith("|")]
+tail = " ".join(lines)
 # (and a turn that ends waiting for a go-ahead without a question mark -- "say go", "holding", "waiting for your", "let me know":
 # the owner: when you stop to ask, a hook stops you and says read the goal)
 import re
