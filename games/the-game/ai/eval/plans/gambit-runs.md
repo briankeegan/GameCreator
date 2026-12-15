@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a4217cf0: headless 28 of fill (run 49576125651): under garbage the planner kept, for each entry, a line that breaks garbage before
+   one that breaks none. Survived 26; 55% met its aim (968 of 1764); combos of four 262; 135 cells and 23.6 blocks a minute; 20 wasted
+   threes, all saves -- b0739981's own numbers there (26, 55%, 258, 135, 19). Taken out (b0739981's decisions again). Switching's
+   headless baseline, the switch: fill meets its aim with 37% of the 278 attacks in the 300 frames after a switch into it and 51% of
+   the 635 after, its first on aim 319 frames in; finish them 45% of 339 and 51% of 874. 512 switches in 28 games: a third of fill's
+   attacks in switching are in the switch's first 300 frames.
+
    b0739981: headless 28 of switching (run 20031's games, fixed 1465, run 49568575188) -- the switching set's baseline: survived 25;
    fill 47% met its aim, finish them 50%; 124 cells and 22.9 blocks a minute; 14 wasted threes, all saves; 0 divergences.
 
