@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a16dfd84: finish them 28 on base 641 (run 19774; 0 divergences) -- cfa4e95d's 27 there; 52% met its aim (1440 of 2779); 107 cells
+   and 21.0 blocks a minute; 2 wasted threes. Its break search is every mode's: switching (613), fill (567) and finish them (651) on
+   bases they have not played.
+
    cfa4e95d: finish them 27 on base 641 (run 19740: factory 1 -- 10536; 0 divergences); 55% met its aim (1528 of 2784); 107 cells and
    21.3 blocks a minute; 4 wasted threes. The loss: fours carried to break (cb 4/0/6) walked the window from 20 to 14, 5 and 0, the board
    lost on 29 panels. The break search ranks the kind the list asks (finish them's combo) before the actions a break costs. Next: with
