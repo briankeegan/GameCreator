@@ -1,0 +1,139 @@
+{
+ "game": "r5753",
+ "note": "GM vs KillGore, lost at the end in finish them: the hold over a break search lost later",
+ "replay": "r5753.replay.json.gz",
+ "live": "299e3876f94471ec438ed2c9332218c9f3cbac5e",
+ "level": 10,
+ "t0": 5183,
+ "t1": 6143,
+ "lost": 6083,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 788,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 897,
+    "metal": false
+   },
+   {
+    "chain": [
+     897
+    ],
+    "chainEndTime": 998
+   },
+   {
+    "chain": [
+     1216,
+     1298,
+     1382
+    ],
+    "chainEndTime": 1473
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1382,
+    "metal": false
+   },
+   {
+    "chain": [
+     1799
+    ],
+    "chainEndTime": 1890
+   },
+   {
+    "chain": [
+     2541,
+     2543,
+     2729
+    ],
+    "chainEndTime": 2870
+   },
+   {
+    "width": 6,
+    "height": 1,
+    "startTime": 2962,
+    "metal": false
+   },
+   {
+    "chain": [
+     2962,
+     3077,
+     3167,
+     3507,
+     3694,
+     3834
+    ],
+    "chainEndTime": 3932
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3077,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3167,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 3834,
+    "metal": false
+   },
+   {
+    "chain": [
+     4404,
+     4488
+    ],
+    "chainEndTime": 4579
+   },
+   {
+    "chain": [
+     4656,
+     4738
+    ],
+    "chainEndTime": 4846
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 4738,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 4988,
+    "metal": false
+   },
+   {
+    "chain": [
+     5550
+    ],
+    "chainEndTime": 5641
+   },
+   {
+    "chain": [
+     5662,
+     5744,
+     5826,
+     5910,
+     5992
+    ],
+    "chainEndTime": 6083
+   }
+  ]
+ }
+}
