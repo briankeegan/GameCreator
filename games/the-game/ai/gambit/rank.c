@@ -2276,17 +2276,21 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // 8. THE LIST: the earlier entry the judged line meets, its break as the entry asks it (rules.c metOf) -- before the kind of line, so a
   // line that keeps a topped board held is ordered by the list like every other
   { int ax = x->met >= 0 ? x->met : MAXAIMS, ay = y->met >= 0 ? y->met : MAXAIMS; if (ax != ay) return (cmpKey = __LINE__, (ax - ay));
-    // 8a. MORE THROWN (several ideas at once): of two that live and meet the same entry, the one that throws more blocks, every attack
+    // 8a. NO COMBO BESIDE FILL'S CHAIN (the owner: the attacks the mode asks, 60% and on): in fill, of two that live and meet the same
+    // entry, the one that sends no combo of four or more first -- fill asks chains, and a combo that starts the chain is an attack of its
+    // own the mode does not ask
+    if (ax < MAXAIMS && lx && rankFill) { int cx = x->apCombo >= 4, cy = y->apCombo >= 4; if (cx != cy) return (cmpKey = __LINE__, (cx ? 1 : -1)); }
+    // 8b. MORE THROWN (several ideas at once): of two that live and meet the same entry, the one that throws more blocks, every attack
     // its own -- two ideas fired before one. (Not of two that die: there the panels a line spends are the next break's material.)
     if (ax < MAXAIMS && lx) { int tx = thrownOf(x), ty = thrownOf(y); if (tx != ty) return (cmpKey = __LINE__, (ty - tx)); }
-    // 8b. MORE DONE ON THE WAY: of two that meet the same entry, one that presses every swap of the other and more that helps -- work
+    // 8c. MORE DONE ON THE WAY: of two that meet the same entry, one that presses every swap of the other and more that helps -- work
     // on its way (propose.c wayLines), a second line made one with it (decide.c routeJudged), a second idea fired (search/plan.c pair)
     // -- first: the keys above found it no worse, and every step the cursor takes does something rather than only going there
     if (ax < MAXAIMS) { int cx = holdsLine(x, y), cy = holdsLine(y, x); if (cx != cy) return (cmpKey = __LINE__, (cx ? -1 : 1)); }
-    // 8c. THE IDEAS KEPT: of two that live, meet the same entry and throw alike, the one whose board holds more ideas ready -- one
+    // 8d. THE IDEAS KEPT: of two that live, meet the same entry and throw alike, the one whose board holds more ideas ready -- one
     // fired, the others kept, each to be fired on its own
     if (ax < MAXAIMS && lx) { if (moreIdeas(x, y)) return (cmpKey = __LINE__, (-1)); if (moreIdeas(y, x)) return (cmpKey = __LINE__, (1)); }
-    // 8d. THE NEARER LINE: of two that meet the same entry, the one the cursor walks less -- a far line has to earn its walk
+    // 8e. THE NEARER LINE: of two that meet the same entry, the one the cursor walks less -- a far line has to earn its walk
     if (ax < MAXAIMS) { int wx = lineWalk(x), wy = lineWalk(y); if (wx != wy) return (cmpKey = __LINE__, (wx - wy)); } }
   // 9. the tier, then its keys in turn (facts.c tierOf; the life its panels leave and the nearest break after the list's own keys)
   // (two that do not live and survive alike: the later loss, before the kind of line)
