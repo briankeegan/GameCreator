@@ -29,6 +29,13 @@ Gambit on `main` is b0739981's sources: 28/28 in every mode, each on a base it h
    switching; fill's share from run 16616): fill 29% of attacks meet its aim (612 of 2086; of the rest, 2x chains 678, 4-combos
    298, chains longer than the room 293 -- 555 of them made by the board alone), finish them 44% (its eights 3%), the opener 44-67%
    (its 8+ chain 0%); 119 and 114 garbage cells a minute, 21 blocks a minute.
+   Where it stands (b0739981): fill meets its aim with 75% of its attacks on a calm board and 43% under garbage, where its breaks are
+   made: combos of four or more that break (the combo break from 30 panels -- moved to 35 or 40 it costs a game a run), 2x chains a
+   three's break makes as the garbage falls, chains begun by a combo. The break search finds a break the list asks (a chain of three
+   or more) in 2.9% of decisions under garbage; the planner's lines that meet an entry rarely break. After a switch into fill the same
+   breaks make the same extras (37% met in its first 300 frames, a third of its attacks). The lever left: finding chains that break
+   resting garbage -- a chain set up so a link of three or more lands beside the slab -- which neither the touch beam nor the planner
+   sets out to build. Re-ranking what is found has been tried every way and moves nothing.
 1. **The worst mode, each time.** The next change is for the mode with the fewest survived in its latest run. That mode is worked on
    until it is at about 27, then the next worst, until all three are at 27. Then all three go to 28, each change run on all three and
    checked for a mode it set back.
