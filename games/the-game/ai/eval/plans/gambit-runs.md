@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b0739981: headless 28 of switching (run 20031's games, fixed 1465, run 49568575188) -- the switching set's baseline: survived 25;
+   fill 47% met its aim, finish them 50%; 124 cells and 22.9 blocks a minute; 14 wasted threes, all saves; 0 divergences.
+
    Fill's aim, where it is lost (b0739981, run 20188's 28): on a calm board 75% of its attacks meet its aim (388 of 514); under
    garbage 43% (544 of 1277). Under garbage the attacks off its aim come from its breaks: combos of four or more by a line played as a
    break (about 190 -- the combo that breaks, which survival leans on: moved off 30 panels it costs a game a run), 2x chains a three's
