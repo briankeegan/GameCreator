@@ -1456,7 +1456,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *w = px > py ? x : y, *o = w == x ? y : x;
     double ow = lostAtOf(w->o.lostAt, w->hold), oo = lostAtOf(o->o.lostAt, o->hold);
     int lifeAhead = !w->o.dead && !o->o.dead && ow >= 0 && oo >= 0 && ow < 1e299 && oo < 1e299 && oo - ow >= rankSave;
-    if ((px > py ? px - py : py - px) >= rankSave / PLAYED_MARGIN && !keeps && !lifeAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
+    // (nor, under garbage, the guess over a break: the other breaking a row or more more and its own board lost later -- the owner's first
+    // rule, the break first; r5753, 5949: a break of one cell, lost sooner, put first on its board played on over a break of six, its
+    // promise waiting on the window, the board lost at 6083 -- the break of six lives)
+    int breakAhead = decF.under && !o->o.dead && imax(0, o->apBroke) >= imax(0, w->apBroke) + W && oo >= 0 && ow >= 0 && oo < 1e299 && oo > ow;
+    if ((px > py ? px - py : py - px) >= rankSave / PLAYED_MARGIN && !keeps && !lifeAhead && !breakAhead) return (cmpKey = __LINE__, (px > py ? -1 : 1));
   }
   #undef WINDOW_KEPT
   #undef PLAYED_MARGIN
