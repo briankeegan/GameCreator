@@ -1,7 +1,7 @@
 // THE PLANNER (as Gambit asks it: a list of aims): a beam over swaps, each step played to the
 // board's settle, ranked by how near the list the lines one swap on come (o.near: GAMBIT.lead) and then by how connected the board is.
 // It keeps, of the lines in time (their last swap begun by `by`) whose board keeps the floor:
-//   perAim    for each entry of the list, the line that meets it sending the most garbage (the fewer swaps between equals)
+//   perAim    for each entry of the list, the line that meets it sending the most garbage (under garbage one that breaks first; the fewer swaps between equals)
 //   nearest   the line nearest the list
 //   quick     the line that breaks the most garbage (the sooner between equals) -- and with breakAtSwap, a line the engine settles
 //             dead, played again only to its swap, that breaks by then
@@ -269,7 +269,10 @@ static void planIn(const Question *q, const PlanOpts *o, Plan *P) {
           for (int ai = 0; ai < na; ai++) {
             if (!meets(&o->aims->aim[ai], made)) continue;
             PLine *pa = &P->perAim[ai];
-            if ((!pa->set || made.cells > pa->cells || (made.cells == pa->cells && LESS(*pa))) && OKE()) FILL(*pa, ai);
+            // (UNDER GARBAGE A CHAIN THAT BREAKS: of two lines meeting the entry, the one that breaks garbage first -- the owner's first
+            // rule, under garbage the break first, made by the attack the mode asks -- then the more garbage sent)
+            int bm = o->under && made.broke > 0, bp = pa->set && o->under && pa->broke > 0;
+            if ((!pa->set || bm > bp || (bm == bp && (made.cells > pa->cells || (made.cells == pa->cells && LESS(*pa))))) && OKE()) FILL(*pa, ai);
           }
         }
         #undef FILL
