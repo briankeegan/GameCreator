@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ad5ff9ed: switching 26 on base 593 (run 19647: large_garbage 2 -- 6376, 20497; 0 divergences); fill 47%, finish them 51% met their
+   aims; 121 cells and 22.6 blocks a minute; 1 wasted three. Both in finish them, buried: in their last 25 s the break search found
+   none in 109 of 141 and 74 of 112 decisions, cut by the clock in 27 and 34; the panels 19 to 6 and 32 to 26. Switching on the builds
+   since 06ee5ace: 26, 28, 26, 28, 26, 26, 26.
+
    b094e02f: switching 26 on base 583 (run 19619: factory 2 -- 11611, 21011; 0 divergences); fill 47%, finish them 53% met their aims;
    122 cells and 22.5 blocks a minute; 3 wasted threes. Taken out (ad5ff9ed's decisions again): no game more. Factory 2 in fill: an
    extension that broke garbage with the board 5 frames from lost, the window to 0. Factory 7 in finish them: an eight lost at 292
