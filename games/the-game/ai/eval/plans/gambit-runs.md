@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cad3ff17: fill 27 on base 777 (run 20441; 0 divergences: large_garbage 1 -- 16971); 51% met its aim; 131 cells and 23.0 blocks a
+   minute; 3 wasted threes, all saves. On a fill board under 24 panels a break is ranked by the panels it leaves first.
+
    run19983_combo_storm_7 (the game 1293fbc1's headless 28 was still playing at 45 minutes), replayed alone on 1293fbc1 to 21600 at
    1465 (gambit-breakpoint run 49599623215, t1 21600:2100): survived, 635 s. The same moves played in a third of the time: the stall
    was the runner's, not Gambit's. gambit-breakpoint's t1 now takes FRAME:SECONDS, a replay still playing after SECONDS stopped as
