@@ -401,17 +401,6 @@ static int breakCat(Ctx *x, int n) {
   for (int i = 0; i < theList.n; i++) if (meets(&theList.aim[i], m)) return 2;
   return combo <= 3 && chain <= 1 ? 1 : 0;
 }
-// (A BREAK'S RANK on the level it is found on: one that keeps the board's own chain, then the kind (breakCat), then the fewer actions,
-// then the material it leaves, then the more broken -- but on a fill board short of panels (under LOW_MAT, its list asking chains), the
-// material it leaves before the kind and the actions: a slab is broken by the panels under it, and the next one needs them)
-#define LOW_MAT 24
-static LOCAL int32_t breakLowMat;
-static int keepsOwnChain(Ctx *x, int n);
-static int64_t breakKey(Ctx *x, int n, int acts, int32_t mat, int32_t br) {
-  int64_t own = (int64_t)keepsOwnChain(x, n) << 40, m = imin(mat, 4095), a = 255 - imin(acts, 255), c = breakCat(x, n);
-  if (breakLowMat) return own + (m << 28) + (c << 24) + (a << 16) + imin(br, 255);
-  return own + (c << 32) + (a << 24) + (m << 8) + imin(br, 255);
-}
 static int32_t brokeSettled(Ctx *x, int n, int32_t *mat) {
   int z = settleOf(x, n), w = liveNode(x, z) ? z : n;
   Board *b = ensureBoard(x, w);
@@ -582,7 +571,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         int32_t mat, br = brokeSettled(x, node, &mat);
         int acts = 0;
         { const Board *rb0 = ensureBoard(x, s->root); if (pressAllowance >= 0 && rb0) { int r = rb0->curRow, c = rb0->curCol; for (int k = 0; k < len; k++) { acts += actionsFor(r, c, CR(path[k]), CC(path[k]), pressAllowance - acts); r = CR(path[k]); c = CC(path[k]); } } }
-        int64_t bk = breakKey(x, node, acts, mat, br);
+        int64_t bk = ((int64_t)keepsOwnChain(x, node) << 40) + ((int64_t)breakCat(x, node) << 32) + ((int64_t)(255 - imin(acts, 255)) << 24) + ((int64_t)imin(mat, 4095) << 8) + imin(br, 255);
         if (bk > diveB) { diveB = bk; diveKey = l->key; diveCarried = l->carried; diveLen = len; diveAt = NODE(x, node)->t; for (int k = 0; k < len; k++) divePath[k] = path[k]; }
       }
       int ntn = 0, ar = td & 1;
@@ -624,7 +613,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
             int32_t mat, br = brokeSettled(x, t3, &mat);
             int acts = 0;
             if (starved) { int r = rb->curRow, c = rb->curCol; for (int k = 0; k < nl->len; k++) { acts += actionsFor(r, c, CR(nl->path[k]), CC(nl->path[k]), pressAllowance - acts); r = CR(nl->path[k]); c = CC(nl->path[k]); } }
-            int64_t bk = breakKey(x, t3, acts, mat, br);
+            int64_t bk = ((int64_t)keepsOwnChain(x, t3) << 40) + ((int64_t)breakCat(x, t3) << 32) + ((int64_t)(255 - imin(acts, 255)) << 24) + ((int64_t)imin(mat, 4095) << 8) + imin(br, 255);
             if (bk > bestB) { bestB = bk; bestKey = tl[i]->key; bestCarried = tl[i]->carried; bestLen = nl->len; bestAt = NODE(x, t3)->t; for (int k = 0; k < nl->len; k++) bestPath[k] = nl->path[k]; }
             continue;
           }
@@ -814,7 +803,6 @@ static void breakMovesIn(const Question *q, int32_t wait, const Paths *resume, B
   s.x = x; s.out = out; s.wait = wait; s.resume = resume; s.outside = outsideBuf;
   s.root = rootOf(x, q);
   if (s.root < 0) return;
-  { int ch = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) ch = 1; breakLowMat = ch && materialOn(q->b) < LOW_MAT; }
   static LOCAL int32_t ms[MAXROWS * W];
   static LOCAL Line *firsts[MAXROWS * W];
   int nf = swapsOfNode(x, s.root, ms), nfirsts = 0, at1 = -1;
