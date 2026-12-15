@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   299e3876: switching 28 on base 623 (run 19823; 0 divergences) -- a base it had not played; fill 46%, finish them 50% met their aims;
+   122 cells and 22.6 blocks a minute; 1 wasted three. Next: finish them (651) and fill (567) on it.
+
    299e3876: switching 26 on base 613 (run 19803: combo_storm 1 -- 18927 --, factory 1 -- 15781; 0 divergences) -- a16dfd84's 23 there;
    fill 45%, finish them 51% met their aims; 121 cells and 22.4 blocks a minute; 4 wasted threes; large_garbage 8/8. Both lost in fill,
    517 and 1083 frames after the switch into it. Fill in switching, the last ten runs: about 13 lost in some 770 minutes of fill, against
