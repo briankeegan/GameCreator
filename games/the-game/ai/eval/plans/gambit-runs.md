@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   299e3876 (main), the control: fill 25 on base 657 (run 20176, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 14413 --,
+   large_garbage 2 -- 11085, 17588); 50% met its aim (942 of 1875); 132 cells and 23.2 blocks a minute; 17 wasted threes, all saves --
+   against b0739981's 3 on the same base and the same 25. b0739981 costs fill nothing and wastes fewer threes. Large_garbage's two were
+   lost on 5 to 17 panels: the floor's raise was asked in 3183 decisions and the engine took no raise within 120 frames in 3173 (the
+   rise locked 970 frames, panels moving 754, topped 505, the shake 172).
+
    b0739981: fill 25 on base 657 (run 20166, panel_ref 0fddef19; 0 divergences: factory 2 -- 3337, 16601 --, large_garbage 1 --
    21557); 50% met its aim (922 of 1843); 133 cells and 23.4 blocks a minute; 3 wasted threes, all saves. Fill on b0739981: 26, 26,
    26, 25, 25. Seven of its twelve losses had 8 to 22 panels at the end, under a floor of 40. Next: 299e3876 on the same base, the
