@@ -206,10 +206,7 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // on the board a combo that breaks none spends what the next break is made of: below the floor it is a spend like any other clear; the
   // owner, r3821: six of seventeen panels cleared under nine rows, nothing broken, nothing left to break with)
   int finishEight = finishAsked() && m.combo >= 4 && m.chain <= 2 && !R->under;   // (in finish them every combo is the attack: none is a spend -- the owner: any combo before a three)
-  // (and in fill the floor kept by the line, not only met before it: a clear that breaks nothing and leaves the board under the floor
-  // spends the next break's panels as one made under it does)
-  int leavesBelow = rankFill && R->keepOn && R->keep.t[KEEP_MATERIAL].op && oc.matLeft >= 0 && !test(oc.matLeft, R->keep.t[KEEP_MATERIAL]);
-  if ((R->belowFloor || leavesBelow) && (m.combo > 0 || m.chain > 0) && !(m.broke > 0) && !openerChain && !finishEight) J->outside = J->spends = 1;
+  if (R->belowFloor && (m.combo > 0 || m.chain > 0) && !(m.broke > 0) && !openerChain && !finishEight) J->outside = J->spends = 1;
   // (THE ENTRY A LINE MEETS, the one the list's key and the tier's keys read: of the list as the board asks it (R->asked) -- its
   // entries, then the one rule's three that breaks)
   // (read off what the board ends up making, the chain already under way included: a swap that cuts it short meets what is left of it,
