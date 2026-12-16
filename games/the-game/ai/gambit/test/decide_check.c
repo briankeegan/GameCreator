@@ -713,4 +713,12 @@ EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *s
   return no / 2;
 }
 // (the key the order puts its first line before its second by, after a replay -- rank.c cmpKey; -1 fewer than two lines)
+// (the line the last replay put first: what it sends -- its combo, its own chain, the board's whole chain, the garbage cells it breaks, the
+// list's entry it meets (-1 none), the hold, outside the list, its board lives -- for test DIR aim)
+EXPORT(gb_replay_top) int gb_replay_top(int32_t *v) {
+  if (orderN < 1 || !order[0]) return -1;
+  const Judge *J = order[0];
+  v[0] = J->apCombo; v[1] = J->apChain; v[2] = J->apChainAll; v[3] = J->apBroke; v[4] = J->met; v[5] = J->hold; v[6] = J->outside; v[7] = J->o.lives;
+  return 0;
+}
 EXPORT(gb_order_key) int gb_order_key(void) { if (orderN < 2) return -1; compareJudged(order[0], order[1]); return cmpKey; }

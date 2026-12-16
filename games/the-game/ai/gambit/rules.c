@@ -61,14 +61,6 @@ static void guideShort(List *L) {
     Test *t = &L->aim[i].chain; if (t->op && t->n + (t->op == OP_GT) > 5 && (t->op == OP_GE || t->op == OP_GT || t->op == OP_EQ)) { t->op = OP_GE; t->n = 5; }
   }
 }
-// A COMBO THAT BREAKS (decide.c read, fill under garbage): a combo of four or more that breaks the garbage, after the entries already in
-// the list -- the break first, and of the clears that throw, a combo spends the fewest panels
-static void withComboBreak(List *L) {
-  Aim t; memset(&t, 0, sizeof t);
-  t.combo.op = OP_GE; t.combo.n = 4; t.brk = 1;
-  for (int i = 0; i < L->n; i++) if (!memcmp(&L->aim[i], &t, sizeof t)) return;
-  if (L->n < MAXAIMS) L->aim[L->n++] = t;
-}
 static void withRule(List *L) {
   Aim t; memset(&t, 0, sizeof t);
   t.combo.op = OP_LE; t.combo.n = 3; t.chain.op = OP_EQ; t.chain.n = 1; t.brk = 1;
