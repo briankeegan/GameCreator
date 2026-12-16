@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   148de6e4 (the list's break searched 5 levels past one it does not ask, LIST_PAST 3 to 5): headless 28 of fill (run 19983's games,
+   fixed 1465, run 49723895825): survived 27; 53% met its aim (984 of 1845) against 301e60e3's 53% (969 of 1818); 3x 475 (457), 2x
+   421 (406), combos of four 267 (275); 135 cells and 23.6 blocks a minute (137, 23.8); 16 wasted threes, all saves (14). No gain:
+   taken out, with 301e60e3's three offered beside a combo (41fb53a3: d3669f04 and the G guard).
+
    b26b6699 (d3669f04, 301e60e3, and attackFirst's G guard on a tie): fill 24 on base 887 (run 20724; 0 divergences: combo_storm 1 --
    18623 --, factory 1 -- 921 --, large_garbage 2 -- 7533, 20949); 50% met its aim (915 of 1837); 133 cells and 23.4 blocks a minute;
    7 wasted threes, all saves. Finds (fixed 1465): combo_storm 2 lives from 18553, lost from 18564; factory 8 from 834 / 854 (a slab
