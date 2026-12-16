@@ -850,8 +850,11 @@ static int fillNoComboOver(const Judge *o, const Judge *t) {
   return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
-  return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
-         reserveKeptOver(o, t);
+  // (each line's own board, no promise credited to either -- a promise is no life: the next moves of a three are no reason to put a
+  // chain of four after it)
+  double ow = lostAtOf(o->o.lostAt, 0), tw = lostAtOf(t->o.lostAt, t->hold);
+  return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave) ||
+         (!t->o.lives && ow >= rankSave && ow < 1e299 && tw >= 0 && ow >= tw - rankSave)) && reserveKeptOver(o, t);
 }
 // (with no break offered under garbage, a line that digs toward one -- or lets a perched block down onto the stack, the way to the break
 // the perch holds off -- may spend the reserve only where the hold loses the board within a
@@ -1272,6 +1275,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
   if (why) *why = w;
   return r;
 }
+static int floorNoSooner(const Judge *f, const Judge *t) { return lostAlike(f, t) || (lostOf(f) >= lostOf(t) && lostAtOf(f->o.lostAt, f->hold) >= lostAtOf(t->o.lostAt, t->hold)); }
 static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
   // THE LAST CHANCE: the hold lost inside a break's time, beside a line lost no sooner whose next moves promise a break's time more (the
@@ -1505,6 +1509,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
         imax(0, brokeSeen(o)) < imax(1, brokeSeen(c)) && !o->o.lives && !finishEightBy(o, c) && !playedShort)
       return (cmpKey = __LINE__, (x->carried ? -1 : 1));
   }
+  // (THE FLOORS' "LOST NO SOONER" -- floorNoSooner: the two lost alike, or the floor's line lost no sooner both as the order reads it and
+  // on its own board -- a promise is no life: run 19983 combo_storm 2 headless, 21233, a three lost at 139 on its board and credited 337
+  // for its next moves put the extend in progress down, lost at 221 and judged a chain of four; the chain was sent as a two)
   // (AND NEVER THE LINE IN PROGRESS PUT DOWN FOR A FLATTER ONE IT OUTLIVES: of the floors below, none puts the line in progress after
   // another where its own board stands a break's time longer -- the walk's charge left out, as a preference and not a loss: the hold lost
   // at 128 put over a survive line in progress lost at 304, its swaps pressed for nothing and the board lost 130 frames on)
@@ -1523,7 +1530,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int differ = (tx >= TOWER_ROWS) != (ty >= TOWER_ROWS) || (tx >= TOWER_ROWS && ty >= TOWER_ROWS && iabs(tx - ty) >= (tall ? 1 : TOWER_STEP));
     if (differ) {
       const Judge *f = tx < ty ? x : y, *t = tx < ty ? y : x;
-      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f) &&
+      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && floorNoSooner(f, t) && !keptOverFloor(t, f) &&
           (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
           (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
         return (cmpKey = __LINE__, (f == x ? -1 : 1));
@@ -1538,7 +1545,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.perch >= 0 && y->o.j.perch >= 0 && x->o.j.perch != y->o.j.perch && imax(x->o.j.perch, y->o.j.perch) >= PERCH_HIGH &&
       (decF.under || garbageComing())) {
     const Judge *f = x->o.j.perch < y->o.j.perch ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && floorNoSooner(f, t) && !keptOverFloor(t, f))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
   }
@@ -1551,7 +1558,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.edgeMid >= 0 && y->o.j.edgeMid >= 0 && iabs(x->o.j.edgeMid - y->o.j.edgeMid) >= 4 &&
       imax(x->o.j.edgeMid, y->o.j.edgeMid) >= 4 * EDGE_MID && (decF.under || garbageComing())) {
     const Judge *f = x->o.j.edgeMid < y->o.j.edgeMid ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && floorNoSooner(f, t) && !keptOverFloor(t, f))) &&
         (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK / 2))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
@@ -1564,7 +1571,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.hollow >= 0 && y->o.j.hollow >= 0 && iabs(x->o.j.hollow - y->o.j.hollow) >= HOLLOW_STEP &&
       imax(x->o.j.hollow, y->o.j.hollow) >= HOLLOW_HIGH && (decF.under || garbageComing())) {
     const Judge *f = x->o.j.hollow < y->o.j.hollow ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) && !digsForBreak(t) &&
+    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && floorNoSooner(f, t) && !keptOverFloor(t, f))) && !digsForBreak(t) &&
         (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));

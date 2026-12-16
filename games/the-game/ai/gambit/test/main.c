@@ -164,7 +164,7 @@ static int replayLoss(const char *dir, const char *log, int mode) {
     for (int m = 0; m < 4; m++) {
       int narr, n = loadLine(b, &narr);
       if (n < 0 || gb_replay(n, narr, mode, (int64_t)REPLAY_WORK * mult[m] / 2, rec, sizeof rec) < 0) { printf("%d x%.1f: does not load\n", at, mult[m] / 2.0); break; }
-      printf("%d x%.1f: %s\n", at, mult[m] / 2.0, rec);
+      { int gb_order_key(void); printf("%d x%.1f: key %d | %s\n", at, mult[m] / 2.0, gb_order_key(), rec); }
     }
   }
   fclose(f);
@@ -469,6 +469,19 @@ int main(int argc, char **argv) {
   const char *dir = argc > 1 ? argv[1] : "test";
   if (argc > 4 && !strcmp(argv[2], "board")) return drawBoard(argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "replay")) return replayLoss(dir, argv[3], atoi(argv[4]));
+  if (argc > 6 && !strcmp(argv[2], "chaintrace")) {   // test DIR chaintrace LOG FRAME SEQ ATS [FRAMES]: the chains the engine sends for a line
+    int gb_chain_trace(int, int, const int32_t *, const int32_t *, int, int, int32_t *, int);
+    FILE *f = fopen(argv[3], "r"); static char line[1 << 17]; int want = atoi(argv[4]), got = 0;
+    while (f && fgets(line, sizeof line, f)) { const char *b = strstr(line, "GAMBITL "); if (b && atoi(b + 8) == want) { got = 1; break; } }
+    if (f) fclose(f);
+    if (!got) { printf("no board %d\n", want); return 1; }
+    int32_t seq[64], ats[64], n = 0; const char *s = argv[5], *a = argv[6];
+    while (*s && n < 64) { int r = atoi(s); const char *c = strchr(s, ','); if (!c) break; seq[n] = r * 8 + atoi(c + 1); ats[n] = atoi(a); n++; s = strchr(c, ';'); a = strchr(a, '/'); if (!s || !a) break; s++; a++; }
+    int narr, nb = loadLine(strstr(line, "GAMBITL "), &narr); int32_t out[64];
+    int k = gb_chain_trace(nb, narr, seq, ats, n, argc > 7 ? atoi(argv[7]) : 600, out, 64);
+    printf("%d swaps; chains sent: %d\n", n, k); for (int i = 0; i < k; i++) printf("  at +%d: x%d\n", out[2 * i], out[2 * i + 1]);
+    return 0;
+  }
   if (argc > 4 && !strcmp(argv[2], "enginebench")) return engineBench(argv[3], atoi(argv[4]));
   if (argc > 2 && !strcmp(argv[2], "speed")) return speed(dir);
   if (argc > 2 && !strcmp(argv[2], "opening")) return opening(dir);

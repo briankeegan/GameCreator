@@ -690,3 +690,27 @@ EXPORT(gb_engine_bench) int gb_engine_bench(int frames, int32_t *out) {
   out[0] = i; out[1] = (int32_t)(h >> 32); out[2] = (int32_t)h;
   return i;
 }
+// THE CHAIN AS THE ENGINE SENDS IT (gb_chain_trace, test DIR chaintrace): the question's board with the line's swaps queued at their
+// frames (no walk), the garbage shown landing as the game lands it, run `frames` frames; each chain sent as the frame loop counts one
+// (front.c GAMBITA: the chain counter's highest before it falls to 0) into out as frame, chain pairs -- their count returned
+EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *seq, const int32_t *ats, int n, int frames, int32_t *out, int cap) {
+  if (gb_question_bytes(nbytes, narr) != 0) return -1;
+  static Board *b; if (!b) b = nb_new();
+  cloneBoard(b, hostBoard);
+  Arr pend[MAXARR]; int np = 0; for (int i = 0; i < hostQ.narr; i++) pend[np++] = hostQ.arr[i];
+  int k = 0, chainMax = 0, no = 0;
+  for (int t = 0; t < frames && b->gameOverClock <= 0; t++) {
+    while (k < n && ats[k] <= t) { b->curRow = CR(seq[k]); b->curCol = CC(seq[k]); int ok = tryQueueSwap(b, CR(seq[k]), CC(seq[k])); if (no + 1 < cap) { out[no++] = -1000 - t; out[no++] = ok; } k++; }
+    b->input = 0; run(b);
+    int q = 0;
+    for (int a = 0; a < np; a++) { if (pend[a].at <= t + 1) { Incoming g = { pend[a].width, pend[a].height, pend[a].isChain, pend[a].isMetal & 1, b->stopWatch, 1 }; receiveGarbage(b, &g); } else pend[q++] = pend[a]; }
+    np = q;
+    int cc = b->chainCounter;
+    if (cc > chainMax) chainMax = cc;
+    if (cc == 0 && chainMax >= 2) { if (no + 1 < cap) { out[no++] = t; out[no++] = chainMax; } chainMax = 0; }
+    if (cc == 0) chainMax = 0;
+  }
+  return no / 2;
+}
+// (the key the order puts its first line before its second by, after a replay -- rank.c cmpKey; -1 fewer than two lines)
+EXPORT(gb_order_key) int gb_order_key(void) { if (orderN < 2) return -1; compareJudged(order[0], order[1]); return cmpKey; }
