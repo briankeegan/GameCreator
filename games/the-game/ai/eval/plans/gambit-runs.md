@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b898a4b7 (11063f53, the frame loop's stale swap back guard on the question's frame): fill 26 on base 917 (run 20797; 0 divergences:
+   large_garbage 2 -- 6352, 15309); 51% met its aim (960 of 1877); 133 cells and 23.4 blocks a minute; 9 wasted threes, all saves;
+   input spent on lines not played out 11.5%. Fill's wrong attacks (run 20775): chain 2 392, combo 4 316, combo 6+ 125, combo 5 30 of
+   1842 -- 239 a combo that set off a chain; lines judged a chain of three or more go on to send one 82% of the time (the next chain
+   after the frame the line fires). Next: cb4cd8dd's headless 28 (fill: no combo over a combo inside as long a chain).
+
    11063f53: fill 26 on base 907 (run 20775; 0 divergences: factory 2 -- 8834, 18992); 53% met its aim (979 of 1842); 131 cells and
    23.0 blocks a minute; 7 wasted threes, all saves; input spent on lines not played out 11.3% (5970 of 52651 actions; ae341c57 on
    897 and the runs before it, 21-24%). Next: b898a4b7 (the frame loop's stale swap back guard on the question's frame) on fill 917.
