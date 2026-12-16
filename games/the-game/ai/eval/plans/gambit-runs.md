@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   904655cb (41fb53a3, the attack first's S guard only where the attack's board is lost within NEAR_LOSS breaks' time): headless 28
+   of fill (run 19983's games, fixed 1465, run 49729431419): survived 25 (148de6e4 27); 53% met its aim (944 of 1773); 3x 421, 2x
+   401, combos of four 271; 139 cells and 24.3 blocks a minute. Taken out. Of 148de6e4's 424 chains of two, 152 came after a line
+   judged a chain of three or more: 91 of those lines were never put down, 145 were followed by no chain of three, and in 115 the two
+   fired before the frame the line's chain was judged to fire -- the line's chain as judged is not the chain the game sends.
+
    41fb53a3 (d3669f04 and the G guard): switching 26 on base 693 (run 20744; 0 divergences: combo_storm 1 -- 20806 --, factory 1 --
    4458); fill 47% met its aim, finish them 49%; 120 cells and 22.2 blocks a minute; 6 wasted threes, all saves.
 
