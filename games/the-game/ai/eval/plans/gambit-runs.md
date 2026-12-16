@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b26b6699 (d3669f04, 301e60e3, and attackFirst's G guard on a tie): fill 24 on base 887 (run 20724; 0 divergences: combo_storm 1 --
+   18623 --, factory 1 -- 921 --, large_garbage 2 -- 7533, 20949); 50% met its aim (915 of 1837); 133 cells and 23.4 blocks a minute;
+   7 wasted threes, all saves. Finds (fixed 1465): combo_storm 2 lives from 18553, lost from 18564; factory 8 from 834 / 854 (a slab
+   popping 200 frames at 18 panels); large_garbage 4 from 7252 / 7270; large_garbage 5 from 20530 / 20558 (the game's own line, six
+   swaps for a break of six cells pressed over 140 frames, kept over a survive line of three for the same 6 cells, k1316).
+   d3669f04's fill 877 losses, finds: combo_storm 8 lives from 4697, lost from 4711 (a survive line of four chosen at 4711 or 4713 --
+   1,1 or 2,4 first, both lost at 230 -- the second voided after its first swap, cvoid); factory 3 from 18665 / 18683 (9-swap breaks
+   of 6 cells from 18383, the window 29 to 3); combo_storm 3 from 21130 / 21158 (no break found for 220 frames, panels 26 to 17).
+   b26b6699 from 4580 on combo_storm 8: lives at all six rates, as d3669f04 does (49719679464) -- the G guard's 4600 is not where it
+   is decided.
+
    301e60e3 (a three's break a few swaps on, offered beside a combo's): headless 28 of fill (run 19983's games, fixed 1465, run
    49704739540): survived 27 (b0739981 26); 53% met its aim (969 of 1818) against 55%; combos of four 275 against 258, of six 108
    against 103; 137 cells and 23.8 blocks a minute (135, 23.5); 14 wasted threes, all saves (19). No fewer combos sent: the three
