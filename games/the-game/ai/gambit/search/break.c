@@ -390,7 +390,7 @@ static int32_t materialOn(const Board *b);   // (facts.c)
 // (and with the window short -- WINDOW_SHORT actions or fewer left -- in a list that asks no chain (finish them: its combos cost the
 // actions), every break is the kind the list asks: the fewest actions decide, the next break is pressed out of what is left, and no
 // level is searched further for a dearer kind)
-#define WINDOW_SHORT 40
+#define WINDOW_SHORT 10   // (of a finish them game's decisions, one in ten has 10 actions or fewer left, nine in ten 40 or fewer)
 static int breakCat(Ctx *x, int n) {
   if (pressAllowance >= 0 && pressAllowance <= WINDOW_SHORT) { int ch = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) ch = 1; if (!ch) return 2; }
   Stats a; int32_t combo = 0, chain = 0;
