@@ -11,7 +11,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    49700752322) -- survives at 900, 1100, 1300, 1465, 1550 and 1700; e1116bbf loses at 1465, 1550 and 1700 (13067-13068). The find
    had it decided at 12891-12872: from 12891 e1116bbf levels at 12931 (17 actions, lost at 92 over the hold at 87) and never breaks.
    run20679_large_garbage_8_fill: decided at 9263-9277 (lives from 9263, lost from 9277: the game's survive line of 9277, a 3x, then
-   the window at 1 to 5 and no break for 120 frames).
+   the window at 1 to 5 and no break for 120 frames); from 9277 e1116bbf and d3669f04 both lose at all six rates, 9580-9587
+   (49702855850).
 
    e1116bbf: fill 26 on base 867 (run 20679; 0 divergences: combo_storm 1 -- 13072, large_garbage 1 -- 9582); 53% met its aim; 132
    cells and 23.3 blocks a minute; 8 wasted threes, all saves. e1116bbf on fill: 25, 25, 26, 26.
