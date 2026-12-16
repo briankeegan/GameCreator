@@ -393,6 +393,14 @@ static int waitSpent(const Judge *l, const Judge *s) {
 }
 static int windowDead(const Judge *J);
 static int setupKind(const Judge *J), landingAt(void);
+// (THE HOLD NOT PUT DOWN FOR A FEW FRAMES: a line lost later than the hold by less than a third of a break's time and less than its walk
+// costs (WALK_FRAMES an action), the hold's board standing a third of a break's time or more -- the two losses are one guess, and the
+// walk is the next break's actions: run 20679 combo_storm 2, 12931, a level of 17 actions lost at 92 over the hold lost at 87, the
+// board levelled past the survival line the hold finds at 12960, and lost at 13073)
+static int lineWalk(const Judge *J);
+static int fewOverHold(const Judge *later, const Judge *sooner, double soonAt, double d) {
+  return sooner->hold && !later->hold && d >= 0 && d < rankSave / 3 && d <= (double)WALK_FRAMES * lineWalk(later) && soonAt >= rankSave / 3;
+}
 static int walkTurns(const Judge *x, const Judge *y) {
   if (x->o.lives || y->o.lives) return 0;
   double dx = diesAt(x), dy = diesAt(y);
@@ -437,6 +445,8 @@ static int walkTurns(const Judge *x, const Judge *y) {
   { const Judge *l = dx > dy ? x : y, *s = dx > dy ? y : x;
     if (decF.under && (dx < dy ? dx : dy) >= rankSave && !(l->apBroke > 0) && spendsReserve(l) && !spendsReserve(s)) return 0; }
   if ((dx > dy ? dx - dy : dy - dx) < rankSave && (dx < dy ? dx : dy) >= rankSave) return 0;
+  // (nor the hold put down for a few frames -- fewOverHold: the walk's charge decides between the two)
+  if (fewOverHold(dx > dy ? x : y, dx > dy ? y : x, dx < dy ? dx : dy, dx > dy ? dx - dy : dy - dx)) return 0;
   // (nor where the later one buys less than a break's time with the window the next breaks are pressed from: the actions it spends come
   // back only a window later, and a board kept a few frames on them is a board left with none when it needs them)
   { const Judge *l = dx > dy ? x : y, *s = dx > dy ? y : x;
@@ -1360,8 +1370,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
       // changed on it is the window spent twice) -- the line begun whose board outlives its own end by a reaction (endsAlive)
       const Judge *later = oy > ox ? y : x, *sooner = later == x ? y : x;
       double d = ox > oy ? ox - oy : oy - ox;
+      // (and the hold not put down for a few frames either -- fewOverHold)
       if (!(sooner->carried && !sooner->hold && !later->carried && d < rankSave && (d <= (double)WALK_FRAMES * lineWalk(later) || d < rankSave / 3) &&
-            endsAlive(sooner, ox < oy ? ox : oy)))
+            endsAlive(sooner, ox < oy ? ox : oy)) && !fewOverHold(later, sooner, ox < oy ? ox : oy, d))
         return (cmpKey = __LINE__, (oy > ox ? 1 : -1));
     }
   }
