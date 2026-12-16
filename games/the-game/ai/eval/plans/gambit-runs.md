@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   run20744's losses, finds on 41fb53a3 (fixed 1465): combo_storm 3 lives from 20465, lost from 20474; factory 6 from 4219 / 4236.
+   In both the living and the losing takeovers make the same decisions (holds, at 13 and 26 panels, the window at 3 to 9): the
+   outcome turns on frame timing, not on a decision.
+   ea5b7051's case, run 19983 combo_storm 2 headless, 21233 (fill, no garbage, 49 panels): the extend in progress (3,3 pressed, 8,4
+   left, a chain of four as the engine sends it -- test chaintrace: x4 at +165) cut as overspending the next block's reserve
+   (carryNone 31), and a three lost at 139 on its board, credited 337 for its next moves, put over the fresh extends lost at 221 by the
+   flatness floor (k1529); the chain was sent as a two at 21273.
+
    904655cb (41fb53a3, the attack first's S guard only where the attack's board is lost within NEAR_LOSS breaks' time): headless 28
    of fill (run 19983's games, fixed 1465, run 49729431419): survived 25 (148de6e4 27); 53% met its aim (944 of 1773); 3x 421, 2x
    401, combos of four 271; 139 cells and 24.3 blocks a minute. Taken out. Of 148de6e4's 424 chains of two, 152 came after a line
