@@ -804,6 +804,11 @@ static int overspends(const Judge *J) {
   // (a dig toward a break, or a perch let down, with none offered: on the dig's own terms -- rank.c digPaid)
   // (the window left counted now as well as at the next landing: a line that breaks nothing leaves a break's walk in hand, not one
   // the refill promises -- the block lands on a board that may need more than one break, and the refill is spent on the first)
+  // (FILL'S CHAIN IN PROGRESS -- the owner: fill always extends its chains; every mode's aim share to 60% first: a chain of three or more
+  // already begun is held to half a break's walk, not a break's walk and its margin -- its pressed swaps are spent either way, and the
+  // chain is the attack the mode asks: headless fill 28 of 148de6e4, 239 of 314 lines in progress cut here were judged a chain of three
+  // or four)
+  if (J->carried && fillChainLine(J)) return pressAllowance >= 0 && !digPaid(J) && (allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK / 2 || pressAllowance - lineWalk(J) < BREAK_WALK / 2);
   return pressAllowance >= 0 && !digPaid(J) && (allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK + OVER_MARGIN || pressAllowance - lineWalk(J) < BREAK_WALK + OVER_MARGIN);
 }
 // THE RESERVE UNDER STACKED GARBAGE (the owner: keep enough panels to break the garbage): under tall garbage (OP_TALL rows) or RESERVE_ROWS
