@@ -123,6 +123,11 @@ local function toldAt(t0)
     for _, w in ipairs(swapsAt) do
       if w[1] > frame and w[1] <= t0 then made[#made + 1] = { w[2] - (risesBy(w[1]) - risesBy(frame)), w[3] } end
     end
+    -- (and A SWAP QUEUED AT THE TAKEOVER: its key pressed, the engine to make it the frame after (Stack.queuedSwapRow) -- made: the board
+    -- the bot takes over has it coming, and told still to press it, the bot presses it again, a swap straight back on its first move)
+    if a and (a.queuedSwapRow or 0) ~= 0 and (a.queuedSwapColumn or 0) ~= 0 and a.clock == t0 then
+      made[#made + 1] = { a.queuedSwapRow - (risesBy(t0) - risesBy(frame)), a.queuedSwapColumn }
+    end
     if play == "hold" then fits = fits and #made == 0 else
       fits = fits and #made <= #line
       for i = 1, #made do if not fits then break end; fits = made[i][1] == line[i][1] and made[i][2] == line[i][2] end
