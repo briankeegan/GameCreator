@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Every death worked so far, on the current head (cb4cd8dd) beside the build that lost it, from the takeover the losing build first
+   dies from, rates 900-1700 (gambit-breakpoint, 18:0x): saved at every rate -- none. Better: switching factory 6 (41fb53a3 lives at
+   1100, 1300; cb4cd8dd at 1100, 1300, 1700), fill 887 combo_storm 2 (1300; 1100, 1300, 1465), r5607 (900, 1700; 900, 1300, 1700). The
+   same: switching combo_storm 3 (1300, 1700), fill 877 combo_storm 8 (900, 1100). Lost at every rate on both: fill 877 combo_storm 3
+   and factory 3, fill 887 factory 8, large_garbage 4 and 5, fill 867 large_garbage 8, r5753, r5850. Fill 897's finds (ae341c57):
+   combo_storm 2 lives from 15430, lost from 15448; factory 3 from 19484 / 19491; large_garbage 7 from 8553 / 8575.
+   cb4cd8dd (fill: no combo over a combo inside as long a chain): headless 28 of fill (run 49843592802, large_garbage 2 still playing
+   at 1.5 hours, cancelled; the other 27 summed) against 37419d03 on the same 27: survived 23 (27); 54.3% met its aim (944 of 1740;
+   53.5%, 977 of 1825); a combo that set off a chain 242 (257); 138 cells a minute (140). The hung game replayed alone on both builds.
+
    b898a4b7 (11063f53, the frame loop's stale swap back guard on the question's frame): fill 26 on base 917 (run 20797; 0 divergences:
    large_garbage 2 -- 6352, 15309); 51% met its aim (960 of 1877); 133 cells and 23.4 blocks a minute; 9 wasted threes, all saves;
    input spent on lines not played out 11.5%. Fill's wrong attacks (run 20775): chain 2 392, combo 4 316, combo 6+ 125, combo 5 30 of
