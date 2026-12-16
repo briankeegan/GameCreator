@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   23f1c248 live: fill 26 on base 927 (run 20826: factory 15473, large_garbage 8814), 56% met its aim (992 of 1783), 8 wasted threes,
+   all saves; finish them 26 on base 671 (run 20867: factory 2015, large_garbage 14149), 52% (1391 of 2667), 5 wasted, all saves;
+   switching 25 on base 703 (run 20895: factory 17825, 21439, large_garbage 7388), fill 51% (466 of 915), finish them 52% (691 of
+   1335), 6 wasted, all saves. 0 divergences in each. Every loss a case (run20826_*, run20867_*, run20895_*). The runs' checks job
+   (old cases r5207, r5484, r5541 rebuild otherwise) and the report's "line pressed as judged" step were red before these runs too.
+   Next: 98a64696 (finish them's break the kind its list asks with more than 10 actions left) on finish them 681 (run 20922).
+
    23f1c248 (fill's break under garbage a chain of its list or a three, never a combo the list counts): headless 28 of fill (run
    49875798551) 27 of 28 (large_garbage 7 at 4994; cb4cd8dd 24); 58% met its aim (1017 of 1749; cb4cd8dd 54%, 965 of 1777); 139 cells
    and 24.1 blocks a minute; 23 wasted threes, all saves (10); 0 divergences. c7a02d19 (an answer playing another line voids a
