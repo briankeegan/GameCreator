@@ -1094,7 +1094,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     L_s(" carryNone="); L_i(carryNone);
     if (carryNone == 31) { L_s(" cut31="); L_i(carryCut31[0]); L_s("/"); L_i(carryCut31[1]); }
     if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } L_s(" cw3="); L_i(carryWaste[5]); L_s(":"); L_i(carryWaste[6]); L_s(":"); L_i(carryWaste[7]); L_s(":"); L_i(carryWaste[8]); }
-    if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); }
+    if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); if (carryJudgeDrop == DROP_BACK) { L_s(":"); L_i(carryBackWhy); L_s(":"); L_i(carryPressed); L_s(":"); L_i(carryFrom); } }
   }
   // (A LATER LOSS PASSED OVER: where nothing lives, the line offered that is lost latest, where that is a break's time (rankSave) or more
   // after the line played -- its play, the frames to its loss, the garbage cells it breaks, and the order's key that put the line played

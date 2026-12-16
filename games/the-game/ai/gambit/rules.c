@@ -154,14 +154,16 @@ static int samePair(int32_t a, int32_t b, int32_t x, int32_t y) { return (a == x
 // (and a pair the press guard refused as a wasted three, kept out until a frame whatever the line makes: front.c wastedSwap)
 static int32_t refusedA, refusedB;
 EXPORT(gb_refused) void gb_refused(int a, int b) { refusedA = a; refusedB = b; }
+static int32_t swapBackWhy;   // (which of the three said so, the last time one did: 1 the pair the press guard refused, 2 a pair blocked, 3 the pair swapped last -- the log's)
 static int swapBack(int r, int c, int clears) {
   if (!backBoard || r < 0 || r >= backBoard->nrows || c < 1 || c + 1 > W) return 0;
   int32_t a = backBoard->p[r][c].f[ID], b = backBoard->p[r][c + 1].f[ID];
   if (a == NUL || b == NUL) return 0;
-  if (refusedA && samePair(a, b, refusedA, refusedB)) return 1;
+  if (refusedA && samePair(a, b, refusedA, refusedB)) return (swapBackWhy = 1);
   if (clears == 2) return 0;
-  if (theBack.blockA && samePair(a, b, theBack.blockA, theBack.blockB) && theBack.at < theBack.blockUntil) return 1;
-  return theBack.lastA && samePair(a, b, theBack.lastA, theBack.lastB) && (!clears || theBack.runs >= 2);
+  if (theBack.blockA && samePair(a, b, theBack.blockA, theBack.blockB) && theBack.at < theBack.blockUntil) { swapBackWhy = 2; return 1; }
+  if (theBack.lastA && samePair(a, b, theBack.lastA, theBack.lastB) && (!clears || theBack.runs >= 2)) { swapBackWhy = 3; return 1; }
+  return 0;
 }
 // (the swap back, whatever the line makes: the pair the last swap pressed swapped -- rank.c 1'u)
 static int swappedBack(int r, int c) {
