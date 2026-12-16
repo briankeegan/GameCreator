@@ -2,7 +2,7 @@
  "game": "run20775_factory_6_fill",
  "note": "a gambit-24 game, lost at 8835",
  "replay": "run20775_factory_6_fill.replay.json.gz",
- "live": "11063f53b5da5e9be3dd9f0ba67ba2b1b9fbb46e",
+ "live": "11063f536e538555b8c30533e07ce26cf38b4d47",
  "profile": "gambit.json",
  "env": {
   "GC_GAMBIT_THEN": "fill",
