@@ -844,7 +844,9 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
 // lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
 static int fillNoComboOver(const Judge *o, const Judge *t) {
-  if (!rankFill || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || t->apChain >= 2) return 0;
+  // (and a combo inside a chain, beside a line that ends in as long a chain with no combo: the combo is sent as an attack of its own --
+  // fill's extra -- whatever the chain it sets off or joins: run 20775, fill, 980 breaks under garbage sent a combo or a chain of two)
+  if (!rankFill || t->hold || o->o.dead || t->o.dead || t->apCombo < 4 || (t->apChain >= 2 && (o->hold || o->apChainAll < t->apChainAll))) return 0;
   if (!o->hold && o->apCombo >= 4) return 0;
   if (t->apBroke > 0 && !(o->apBroke > 0)) return 0;   // (a combo that breaks gives way to a line that breaks too, however many cells: the life below weighs them)
   return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
