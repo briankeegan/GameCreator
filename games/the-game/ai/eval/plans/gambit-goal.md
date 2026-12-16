@@ -11,8 +11,8 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 671 | 28/28, 8 wasted, aim 53% (b0739981, run 20046, base 661); 23f1c248 26, 5 wasted, aim 52% (run 20867) | 98a64696 on 681 (run 20922) |
-| fill | 927 | 28/28, 7 wasted, aim 52% (b0739981, run 20270, base 707); 23f1c248 26, 8 wasted, aim 56% (run 20826) | aim to 60%, 28 |
+| finish them | 681 | 98a64696 28/28, 3 wasted (saves), aim 54% (run 20922) | a0cec4bc on 691 (run 20956) |
+| fill | 927 | 28/28, 7 wasted, aim 52% (b0739981, run 20270, base 707); 23f1c248 26, 8 wasted, aim 56% (run 20826) | 1bfd7339 on 937 |
 | switching | 703 | 28/28, 4 wasted, aim 44% and 52% (b0739981, run 20143, base 663); 23f1c248 25, 6 wasted, aim 51% and 52% (run 20895) | aim to 60%, 28 |
 
 Gambit on `main` is b0739981's sources: 28/28 in every mode, each on a base it had not played (fill 707, switching 663, finish them 661).
@@ -122,7 +122,7 @@ where it meets the new mode's first entry or breaks garbage.
 | opener | a fight's start, until either board tops out (its top row reached by panels or landed garbage, as the engine has it -- garbage queued or falling does not count) | pressure from the start: big chains only | 8+ chain | chain 6+, 4+ |
 | time attack | no enemy | score alone: set up the biggest chain there is | 8+ chain | none: nothing under 8 |
 | fill | the enemy's stack under 11 rows, not topped | fill the enemy to the top with chains (the owner: fill goes for chains) | the chain that fills it | none: chains only -- combos are finish them's |
-| finish them | the enemy 2 rows from the top or topped out (its tallest column, garbage or panels, as the engine has it) -- whatever its stop time | small pieces it cannot absorb: each landing's shake under the stop it burns | combo 8, 9, 10 (two small pieces each) | combo 5, combo 6, then combo 4 (allowed, the least of them); chains last |
+| finish them | 681 | 98a64696 28/28, 3 wasted (saves), aim 54% (run 20922) | a0cec4bc on 691 (run 20956) |
 | big chain | the enemy's stack under 5 rows | it has room: one huge block, no combos | 8+ chain | chain 4+, carried on as far as it goes |
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
 | pressure | the enemy's stack 9 rows or more | keep it high with quick 4-chains, no combos | 4-chain | 3-chain |

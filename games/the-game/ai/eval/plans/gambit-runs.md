@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   98a64696 (finish them's break the kind its list asks with more than 10 actions left): finish them 28 on base 681 (run 20922; 0
+   divergences) -- 54% met its aim (1522 of 2816); 107 cells and 21.4 blocks a minute; 3 wasted threes, all saves. Next: a0cec4bc
+   (finish them's combo before a line that sets off a chain) on 691 (run 20956); 1bfd7339 (a resumed break search that found nothing
+   searches fresh next) on fill 937.
+
    23f1c248 live: fill 26 on base 927 (run 20826: factory 15473, large_garbage 8814), 56% met its aim (992 of 1783), 8 wasted threes,
    all saves; finish them 26 on base 671 (run 20867: factory 2015, large_garbage 14149), 52% (1391 of 2667), 5 wasted, all saves;
    switching 25 on base 703 (run 20895: factory 17825, 21439, large_garbage 7388), fill 51% (466 of 915), finish them 52% (691 of
