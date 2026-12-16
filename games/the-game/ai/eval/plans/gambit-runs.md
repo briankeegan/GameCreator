@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   d3669f04: fill 25 on base 877 (run 20707; 0 divergences: combo_storm 2 -- 4782, 21217 --, factory 1 -- 18811); 50% met its aim
+   (938 of 1858); 132 cells and 23.2 blocks a minute; 3 wasted threes, all saves.
+
    d3669f04 (the hold not put down for a few frames, rank.c fewOverHold): run20679_combo_storm_2_fill from 12891 (gambit-breakpoint
    49700752322) -- survives at 900, 1100, 1300, 1465, 1550 and 1700; e1116bbf loses at 1465, 1550 and 1700 (13067-13068). The find
    had it decided at 12891-12872: from 12891 e1116bbf levels at 12931 (17 actions, lost at 92 over the hold at 87) and never breaks.
