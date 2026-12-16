@@ -27,6 +27,7 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
+static int32_t carryStale;     // (the line in progress's swaps taken as made, the pair swapped last: carriedCand, the log's)
 static int32_t carryBackWhy;   // (the line in progress the judging dropped as a swap back: rules.c swapBackWhy, the log's)
 static int32_t carryCut31[2];   // (the line in progress the reserve took out: its board's life and the hold's, at the landing -- the log's cut31=)
 static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
@@ -3203,6 +3204,13 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   // (from the row not yet risen: the board a waited-for break was found on may have risen past this one)
   for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) if (decQ.b->p[r][C->anchorCol].f[ID] == C->anchorId) dr = r - C->anchorRow;
   if (dr == NOT_ASKED) { carryDrop = 1; return 0; }
+  // (THE SWAP ALREADY MADE: the line's next swap is the pair swapped last, at its cell -- pressed by the frame loop after the question
+  // the line was handed on from was posted, and not pressed again (front.c staleBack: its other keys go on, on the board with the swap
+  // made) -- taken as pressed, never judged as a swap back: headless fill 28 of 37419d03's endless games, 124 of the 141 lines in
+  // progress dropped as swaps back were dropped for the pair swapped last, none of their swaps counted pressed)
+  carryStale = 0;
+  while (skip < C->nrest && swappedBack(CR(C->rest[skip]) + dr, CC(C->rest[skip]))) { skip++; carryStale++; }
+  if (C->nrest <= skip) { carryNone = 18; return 0; }
   int32_t rest[MAXLINE], nrest = C->nrest - skip;
   // (each swap named on the board as it is now: the rows risen since; the judge presses it where its panels have risen to by the frame
   // it is pressed -- rooted -- and the line is handed on named so, the rows the stack rose while it was pressed put back)

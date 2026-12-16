@@ -1090,6 +1090,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // swap pressed, 19 the judging dropped it (the drop's letter, rank.c DROP_CODE), 20 a wasted three, 25 the window, 28 past the reach,
   // 29 a flip back -- none carried, or
   // the list asking nothing, is not said)
+  if (carryStale) { L_s(" cstale="); L_i(carryStale); }   // (the line in progress's next swaps taken as made: decide.c carriedCand)
   if (!carriedJ && (!carryDrop || carryDrop == 5) && carryNone && carryNone != 16 && carryNone != 21) {
     L_s(" carryNone="); L_i(carryNone);
     if (carryNone == 31) { L_s(" cut31="); L_i(carryCut31[0]); L_s("/"); L_i(carryCut31[1]); }
