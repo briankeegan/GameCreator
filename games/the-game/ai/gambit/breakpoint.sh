@@ -128,7 +128,14 @@ window() {
         *) other="$other [$line]" ;;
       esac
     done
-    printf '  %-12s survived %d/%d%s%s%s\n' "${names[$k]}" "$s" "$N" "${lost:+, lost at$lost}" "$other" "$(rateOf "$f")"
+    # (A SWAP PRESSED STRAIGHT BACK just after the takeover -- GAMBITSB within a second of it -- is the mark of a line told stale: the
+    # board after is one the game never had, and the run says nothing of the game)
+    local back=""
+    for i in $(seq 1 "$N"); do
+      local at; at=$(grep -o '^breakpoint: told at [0-9]*' "$f-$i.txt" 2> /dev/null | awk '{print $4}')
+      [ -n "$at" ] && back="$back$(awk -v t="$at" '$1 == "GAMBITSB" && $2 >= t && $2 <= t + 60 { printf " %d", $2; exit }' "$f-$i.log" 2> /dev/null)"
+    done
+    printf '  %-12s survived %d/%d%s%s%s%s\n' "${names[$k]}" "$s" "$N" "${lost:+, lost at$lost}" "$other" "$(rateOf "$f")" "${back:+; SUSPECT, a swap pressed back just after the takeover at$back}"
     [ "$s" = "$N" ] || bad=1
   done
   return $bad
@@ -153,7 +160,8 @@ findBreak() {
     wait
     for t in "$@"; do
       local k; k=$(cat "$OUT/$c/find/$t"-*.txt | grep -c LOST)
-      echo "  from $t: lost $k/$N" >&2
+      local sb; sb=$(for f in "$OUT/$c/find/$t"-*.log; do awk -v t="$t" '$1 == "GAMBITSB" && $2 >= t && $2 <= t + 60 { printf " %d", $2; exit }' "$f"; done 2> /dev/null)
+      echo "  from $t: lost $k/$N${sb:+ (SUSPECT, a swap pressed back just after the takeover at$sb)}" >&2
       echo "$t $([ "$k" = "$N" ] && echo 1 || echo 0)"
     done
   }
