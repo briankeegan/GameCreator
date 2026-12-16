@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   37419d03 (ae341c57, the log saying why a line in progress was dropped as a swap back): headless 28 of fill (run 49745197287) --
+   the same 28 games as ae341c57's, move for move (28/28, 53%). Of its 972 lines in progress dropped as swaps back, 946 for the pair
+   swapped last (17 a pair blocked, 9 the press guard's refusal), none with a swap of the line counted pressed: the line's next swap
+   pressed by the frame loop after the question was posted (front.c staleBack). 11063f53 takes such a swap as made (carriedCand).
+
    ae341c57: fill 25 on base 897 (run 20762; 0 divergences: combo_storm 1 -- 16139 --, factory 1 -- 19910 --, large_garbage 1 --
    8972); 52% met its aim (974 of 1890); 133 cells and 23.4 blocks a minute; 12 wasted threes, all saves. Of ae341c57's headless lines
    judged a chain of three or more where they began, 1184 of 3384 sent one; of those that did not, the line in progress dropped by
