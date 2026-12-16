@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   11063f53: fill 26 on base 907 (run 20775; 0 divergences: factory 2 -- 8834, 18992); 53% met its aim (979 of 1842); 131 cells and
+   23.0 blocks a minute; 7 wasted threes, all saves; input spent on lines not played out 11.3% (5970 of 52651 actions; ae341c57 on
+   897 and the runs before it, 21-24%). Next: b898a4b7 (the frame loop's stale swap back guard on the question's frame) on fill 917.
+
    11063f53 (37419d03, the line in progress's next swap taken as made where it is the pair swapped last): headless 28 of fill (run
    49748953298; large_garbage 7 still playing at 40 minutes, the other 27 summed) against 37419d03 on the same 27: survived 24 (27 --
    lost combo_storm 1 at 11329, factory 8 at 4688, large_garbage 1 at 10118); 52% met its aim (897 of 1717) against 53% (968 of
