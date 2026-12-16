@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e1116bbf: fill 25 on base 837 (run 20546; 0 divergences: combo_storm 2 -- 1151, 14597 --, large_garbage 1 -- 17752); 51% met its
+   aim; 131 cells and 23.1 blocks a minute; 7 wasted threes, all saves. Under garbage the board played on puts no line before one
+   breaking a row more whose own board is lost later (r5753: at 5949 a break of one cell over breaks of six; the takeover at 5963 broke
+   six and lived). 3fd7bbd1 before it (the floor kept by the line): fill 26, 25 -- taken out.
+
    3fd7bbd1: fill 26 on base 817 (run 20504; 0 divergences: combo_storm 1 -- 1382 --, large_garbage 1 -- 16829); 50% met its aim;
    131 cells and 23.1 blocks a minute; 7 wasted threes, all saves. In fill the material floor kept by the line (the goal's rule): a
    clear that breaks nothing and leaves the board under it spends. Again on base 827.
