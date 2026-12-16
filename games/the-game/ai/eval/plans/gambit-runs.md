@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ae341c57: fill 25 on base 897 (run 20762; 0 divergences: combo_storm 1 -- 16139 --, factory 1 -- 19910 --, large_garbage 1 --
+   8972); 52% met its aim (974 of 1890); 133 cells and 23.4 blocks a minute; 12 wasted threes, all saves. Of ae341c57's headless lines
+   judged a chain of three or more where they began, 1184 of 3384 sent one; of those that did not, the line in progress dropped by
+   its judging as a swap back (carryNone 19:b) is the commonest end -- 972 in the 28 games; 37419d03 logs which swap-back test.
+
    ae341c57 (41fb53a3; fill's chain in progress held to half a break's walk by the next block's reserve, decide.c overspends): headless
    28 of fill (run 49739516477): survived 28 (148de6e4 27); 53% met its aim (992 of 1858; 984 of 1845); 3x 443, 4x 261, 2x 419,
    combos of four 261; 4005 rows (3862), 139 cells and 24.1 blocks a minute (135, 23.6); 17 wasted threes, all saves (16). Live next:
