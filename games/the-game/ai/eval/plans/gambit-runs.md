@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e1116bbf: fill 25 on base 847 (run 20561; 0 divergences: combo_storm 2 -- 2531, 18375, both on the window --, factory 1 -- 19633);
+   53% met its aim; 132 cells and 23.2 blocks a minute; 6 wasted threes, all saves. e1116bbf on fill: 25, 25. r5607 from 1977: b0739981
+   and e1116bbf both lost at 1100, 1300, 1465 (49680416291); the live swaps show the line of 1951 pressed whole (1,5 1956; its three at
+   1970; breaks 1988, 2002, 2016) and the finish entry of 1969 never pressed -- the frame loop's commitment to the line whose three was
+   made, the two judged lost 36 frames apart. Next: near its loss the commitment gives way to any line lost later (4ff0e136).
+
    e1116bbf: fill 25 on base 837 (run 20546; 0 divergences: combo_storm 2 -- 1151, 14597 --, large_garbage 1 -- 17752); 51% met its
    aim; 131 cells and 23.1 blocks a minute; 7 wasted threes, all saves. Under garbage the board played on puts no line before one
    breaking a row more whose own board is lost later (r5753: at 5949 a break of one cell over breaks of six; the takeover at 5963 broke
