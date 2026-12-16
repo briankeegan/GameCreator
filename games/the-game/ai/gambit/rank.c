@@ -840,6 +840,14 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
          (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
+// (FINISH THEM THROWS COMBOS, NO CHAINS -- the owner: in finish them chains are not the mode's: a combo the list asks that sets off no
+// chain goes before a line that sets one off -- its own or the board's after it -- breaking garbage where it does, living as the other
+// does or lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
+static int finishComboOverChain(const Judge *o, const Judge *t) {
+  return finishAsked() && !t->hold && imax(t->apChain, t->apChainAll) >= 2 && !o->hold && !o->o.dead && !o->outside && o->apCombo >= 4 &&
+         o->apChainAll <= 1 && (o->apBroke > 0 || !(t->apBroke > 0)) &&
+         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
+}
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
 // lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
@@ -1406,6 +1414,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
   }
   if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
   if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
+  if (finishComboOverChain(x, y)) return (cmpKey = __LINE__, -1);
+  if (finishComboOverChain(y, x)) return (cmpKey = __LINE__, 1);
   //   finish them: an eight or more -- the list's first, worth far more than a seven -- over a line that makes less, where it lives as
   //   the other does or is lost no more than a break's time sooner (finishEightBy)
   if (finishEightBy(x, y)) return (cmpKey = __LINE__, -1);
