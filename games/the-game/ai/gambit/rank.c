@@ -916,6 +916,11 @@ static int windowDead(const Judge *J) {
   int32_t w = allowWait(0, lineWalk(J), BREAK_WALK);
   return w < 0 || w > diesAt(J);
 }
+// (A LATER LOSS BOUGHT HOLLOW: a line that spends the next break's panels below the floor (spends) and leaves the window no break before
+// its own loss (windowDead), beside one that spends none -- its frames are ones no break is pressed in, and the other keeps the panels
+// and the actions the next decisions break with: r5850, 14483, a 5x cut lost at 169 over the hold lost at 107, the window left at 3
+// actions for two seconds and the board lost at 14695)
+static int boughtHollow(const Judge *late, const Judge *other) { return late->spends && !other->spends && !other->o.dead && windowDead(late); }
 // (THE NEXT BREAK PUT OFF: the frames later the window holds a break's walk again (BREAK_WALK) once the line's actions are spent than it
 // would with none spent -- core/nodes.h allowWait. A window near its end makes every action dear: the owner, efficiency is key. 0 where
 // the window is not said)
@@ -1667,13 +1672,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (the losses as the board has them, no walk charged: the judge pressed the walk on the engine, its time is in the loss already --
     // r1362, 16763: a level lost at 52 over a break lost at 452, the walk's charge leaving the two 30 frames apart, the board lost at 16820)
     // (and its own loss, no credit for moves after it: a promise is no later loss)
+    // (nor a later loss bought hollow -- boughtHollow: frames no break is pressed in, paid with the next break's panels and actions;
     // (nor a later loss bought in the wait with the window the break at rest is pressed from -- waitSpent: the wait is not the end;
     // nor one bought with the panels beside a break that leaves the board a break's time -- boughtWithPanels: the garbage broken is
     // the board kept, and the keys after this one order the two)
     double a = lostAtOf(x->o.lostAt, x->hold), b = lostAtOf(y->o.lostAt, y->hold), lo = a < b ? a : b, hi = a < b ? b : a;
     const Judge *late = a > b ? x : y, *soon = a > b ? y : x;
     if (lo >= 0 && lo < NEAR_LOSS * rankSave && hi - lo >= NEAR_GAIN && !x->o.dead == !y->o.dead && !waitSpent(late, soon) &&
-        !(soon->apBroke > 0 && boughtWithPanels(x, y)))
+        !(soon->apBroke > 0 && boughtWithPanels(x, y)) && !boughtHollow(late, soon))
       return (cmpKey = __LINE__, (a > b ? -1 : 1));
   }
   // 1. NO HOLDING INTO A LOSS: neither living, the hold lost within a break's time and a move lost NEAR_GAIN frames later or more, the move
@@ -1682,7 +1688,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (!lx && x->hold != y->hold) {
     const Judge *h = x->hold ? x : y, *m = x->hold ? y : x;
     double a = diesAt(h), b = diesAt(m);   // (the frames each is lost, no walk charged: the walk's charge is the order's preference, not a loss)
-    if (a >= 0 && a < rankSave && !m->o.dead && b < 1e299 && b - a >= NEAR_GAIN) return (cmpKey = __LINE__, (m == x ? -1 : 1));
+    if (a >= 0 && a < rankSave && !m->o.dead && b < 1e299 && b - a >= NEAR_GAIN && !boughtHollow(m, h)) return (cmpKey = __LINE__, (m == x ? -1 : 1));
   }
   // 1. NO CHANGING MINDS (the owner: efficiency, no mistakes, no changing minds): of two that survive alike -- both live, or lost alike --
   // the line in progress before the other, the hold too, where it breaks as much garbage: every swap pressed of a line put down is the input budget
@@ -1837,7 +1843,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double dc = lostAtOf(c->o.lostAt, 0), dn = lostAtOf(o->o.lostAt, 0);
     if (c->apBroke > 0 && imax(0, o->apBroke) <= c->apBroke && dn >= 0 && dc < 1e299 && dc > dn) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
-  if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
+  if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y) && !boughtHollow(lostOf(x) > lostOf(y) ? x : y, lostOf(x) > lostOf(y) ? y : x))
+    return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
   // or are lost alike, the one whose swaps make fewer threes that are no link and break nothing (judge.c wastedThree, Outcome.j.threes)
   // first, where it makes the other's chain or longer, throws as many blocks and breaks as much garbage -- the mode's own keys below
@@ -2189,6 +2196,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int alike = lostAlike(x, y);
     // (bought with the panels: alike -- boughtWithPanels)
     if (!alike && boughtWithPanels(x, y)) alike = 1;
+    // (and bought hollow -- boughtHollow)
+    if (!alike && lostOf(x) != lostOf(y) && boughtHollow(lostOf(x) > lostOf(y) ? x : y, lostOf(x) > lostOf(y) ? y : x)) alike = 1;
     if (!alike && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
     // (neither lives, lost alike) the board's own chain kept before cut short, as for two that live
     if (cutsShort(x) != cutsShort(y)) return (cmpKey = __LINE__, (cutsShort(x) ? 1 : -1));
