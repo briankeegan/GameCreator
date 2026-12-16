@@ -739,7 +739,10 @@ static void take(void) {
     int owesMade = F.commitLet; for (int i = 0; committedOn && i < F.nw3 && !owesMade; i++) owesMade = sameLine(F.w3[i].lid, F.commitLine + 1);
     // (and where the board needs another line (commitVoid 2: answer.c THE BOARD'S SAVE OVER THE COMMITMENT) the answer is taken though the
     // three is made -- that three, its line put down, counted a save)
-    int voids = a.commitVoid == 2 || (a.commitVoid && !owesMade);
+    // (and an answer playing another line of swaps where no three of the committed line is made: the commitment keeps a three made from
+    // being wasted, and none is -- the decision's line is taken, as one taken over with nothing committed takes it)
+    int elsewhere = !owesMade && a.kind == 1 && a.play != PLAY_CARRY && a.play != PLAY_CARRYWAIT;
+    int voids = a.commitVoid == 2 || (a.commitVoid && !owesMade) || elsewhere;
     if (committedOn && lineToCome() && !voids) {
       F.committed++;
       // (each passed over, the first few hundred: the answer's frame, what it said of the commitment, whether the line's three is made)
