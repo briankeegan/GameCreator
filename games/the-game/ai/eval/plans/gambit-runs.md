@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ae341c57 (41fb53a3; fill's chain in progress held to half a break's walk by the next block's reserve, decide.c overspends): headless
+   28 of fill (run 49739516477): survived 28 (148de6e4 27); 53% met its aim (992 of 1858; 984 of 1845); 3x 443, 4x 261, 2x 419,
+   combos of four 261; 4005 rows (3862), 139 cells and 24.1 blocks a minute (135, 23.6); 17 wasted threes, all saves (16). Live next:
+   fill on base 897.
+
    ea5b7051 (41fb53a3; the floors' lost-no-sooner on the line's own board, floorNoSooner; fill's chain over a plain line on own boards):
    headless 28 of fill (run 49734768244): survived 27; 52% met its aim (963 of 1863); 3x 439, 2x 426, combos of four 294; 136 cells
    and 23.9 blocks a minute; 21 wasted threes, all saves (148de6e4: 16). No aim gained; taken out. Of 148de6e4's lines in progress the
