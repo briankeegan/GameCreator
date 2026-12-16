@@ -56,6 +56,9 @@ static int32_t rescues; static int32_t rescueOn;   // (decisions whose lines wer
 static int32_t raiseRefill;   // (the raise asked is the floor's, not the opening's: answer.c lets nothing go before it)
 static int32_t raiseOpening, raiseTo, raiseRows;   // (the raise asked this decision: the opening's, and the rows it raises to -- the log's raiseFor)
 static int32_t refillAsked, refillReady, refillAlive;   // (the floor's raise: the rows asked, ready, alive -- the log's)
+// (and below the floor with no raise asked, why: 1 topped, 2 the engine takes no raise now (canRaiseNow), 4 a cascade running, 8 the
+// opening's, 16 no row to raise to -- the log's noRaise=)
+static int32_t raiseWhyNot;
 static int32_t raiseWait; static Board *raiseWaitBoard;   // (the floor's raise put off to the frame the stack takes one, and that board)
 static int32_t opLineOn;
 #define TA_LINKS 13        // a design this long is built at once
@@ -371,6 +374,7 @@ static int readBoard_(Read *R) {
   int32_t rowsUp = to - (opening ? fullTop(decQ.b) : panelTop(decQ.b));
   raiseRows = rowsUp;
   R->low = to && (opening || refill || taRaise) && rowsUp > 0; R->up = R->low && !cascadeLive(decQ.b) && canRaiseNow;
+  raiseWhyNot = !R->belowFloor || R->up ? 0 : (R->topped ? 1 : 0) | (!canRaiseNow ? 2 : 0) | (cascadeLive(decQ.b) ? 4 : 0) | (opening ? 8 : 0) | (rowsUp <= 0 ? 16 : 0);
   refillAsked = refillReady = refillAlive = 0; raiseWait = 0; opRaiseLog[4] = 0;
   // (THE FLOOR'S RAISE, TIMED: a board busy now -- a cascade, panels moving, the shake -- is one the engine would not raise; it is run on,
   // left alone with the garbage shown landing as the game lands it, to the first frame it would (search/ready.c raiseOpenIn), and the
