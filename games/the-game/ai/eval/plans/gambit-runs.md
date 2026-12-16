@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   301e60e3 (a three's break a few swaps on, offered beside a combo's): headless 28 of fill (run 19983's games, fixed 1465, run
+   49704739540): survived 27 (b0739981 26); 53% met its aim (969 of 1818) against 55%; combos of four 275 against 258, of six 108
+   against 103; 137 cells and 23.8 blocks a minute (135, 23.5); 14 wasted threes, all saves (19). No fewer combos sent: the three
+   is rarely there to offer.
+
    d3669f04: fill 25 on base 877 (run 20707; 0 divergences: combo_storm 2 -- 4782, 21217 --, factory 1 -- 18811); 50% met its aim
    (938 of 1858); 132 cells and 23.2 blocks a minute; 3 wasted threes, all saves.
 
