@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   23f1c248 (fill's break under garbage a chain of its list or a three, never a combo the list counts): headless 28 of fill (run
+   49875798551) 27 of 28 (large_garbage 7 at 4994; cb4cd8dd 24); 58% met its aim (1017 of 1749; cb4cd8dd 54%, 965 of 1777); 139 cells
+   and 24.1 blocks a minute; 23 wasted threes, all saves (10); 0 divergences. c7a02d19 (an answer playing another line voids a
+   commitment no three of which is made, on 23f1c248): headless 26 of 28 (large_garbage 4994, 10695), 57% (985 of 1734), 9 wasted,
+   all saves -- taken out (41f8cea9). Next: 23f1c248 live, fill 927 (run 20826), then finish them 671 and switching 703.
+
    cb4cd8dd's headless 28 of fill again, every game's replay now kept (run 49870667762): survived 24 of 28 -- the same four lost at the
    same frames as the run before (combo_storm 5 at 21207, factory 8 at 4688, large_garbage 1 at 12366 and 6 at 15663), large_garbage 2
    played whole: the headless 28 is the same game every time. Its four losses are cases (hl_cb4cd8dd_*). 54% met its aim (965 of 1777);
