@@ -391,6 +391,7 @@ static int32_t materialOn(const Board *b);   // (facts.c)
 // actions), every break is the kind the list asks: the fewest actions decide, the next break is pressed out of what is left, and no
 // level is searched further for a dearer kind)
 #define WINDOW_SHORT 40
+static int listAsksChain(void) { for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) return 1; return 0; }
 static int breakCat(Ctx *x, int n) {
   if (pressAllowance >= 0 && pressAllowance <= WINDOW_SHORT) { int ch = 0; for (int i = 0; i < theList.n; i++) if (theList.aim[i].chain.op) ch = 1; if (!ch) return 2; }
   Stats a; int32_t combo = 0, chain = 0;
@@ -628,7 +629,12 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       int listGo = 0;
       if (listTd > 0 && td >= listTd) {
         int listed = heldB > shallowB && ((heldB >> 32) & 255) == 2;
-        if (listed) { o->listLen = o->pathLen; for (int k = 0; k < o->pathLen; k++) o->listPath[k] = o->path[k]; o->listAt = o->at; }
+        // (A THREE'S BREAK A FEW SWAPS ON: in a list that asks chains (fill), the first break a combo or a chain outside it, a break by a
+        // three found on the levels after is offered beside it until one the list asks is -- the three sends nothing the mode does not
+        // ask and spends fewer panels: run 20679, fill, 2177 decisions under garbage played a combo of four or more that broke, 209 of
+        // them with a three's break as good offered)
+        int three = !listed && !o->listLen && heldB > shallowB && ((heldB >> 32) & 255) == 1 && ((shallowB >> 32) & 255) == 0 && listAsksChain();
+        if (listed || three) { o->listLen = o->pathLen; for (int k = 0; k < o->pathLen; k++) o->listPath[k] = o->path[k]; o->listAt = o->at; }
         // (the first break stays the answer -- unless the level was owed anyway, a cheaper break one swap on, and found one: that one is
         // the answer then, and the level after it searched for the list's own)
         if (!listed && cheapDue && heldB > shallowB) { shallowB = heldB; shallowLen = o->pathLen; shallowAt = o->at; for (int k = 0; k < o->pathLen; k++) shallowPath[k] = o->path[k]; cheapDue = 0; }
