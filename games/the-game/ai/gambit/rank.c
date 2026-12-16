@@ -1260,10 +1260,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (a->o.dead) w = 'D';
     else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
     else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
-    // (S: the attack lost a break's time sooner -- where its own board stands within NEAR_LOSS breaks' time: further off, survival is
-    // not what the two decide, and the attack the mode asks goes first -- the owner: every mode's aim share to 60% first. Headless fill
-    // 28, 148de6e4: 152 of 424 chains of two came after a line judged a chain of three or more, put down for a later loss)
-    else if (oa < ob - rankSave && diesAt(a) < NEAR_LOSS * rankSave) w = 'S';
+    else if (oa < ob - rankSave) w = 'S';
     // (G: under garbage, never over a line that breaks more of it and is lost no sooner -- the owner: under garbage, the break first;
     // run 20707 combo_storm 8, 4600: a 3x breaking 4 cells put over the break of 32 in progress, both read lost at 168, the board lost at 4782)
     else if (decF.under && oa <= ob && imax(0, b->apBroke) > imax(0, a->apBroke)) w = 'G';
