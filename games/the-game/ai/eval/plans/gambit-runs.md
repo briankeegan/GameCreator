@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e1116bbf: finish them 28 on base 671 (run 20605; 0 divergences) -- a base it had not played; 53% met its aim (1485 of 2826); 108
+   cells and 21.4 blocks a minute; 8 wasted threes, all saves. Finish them is done on e1116bbf; fill (25, 25) and switching (27) to 28.
+
    e1116bbf: switching 27 on base 673 (run 20581; 0 divergences: large_garbage 1 -- 9597); fill 44% met its aim, finish them 49%; 121
    cells and 22.4 blocks a minute; 2 wasted threes, both saves.
 
