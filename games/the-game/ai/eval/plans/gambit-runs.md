@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   11063f53 (37419d03, the line in progress's next swap taken as made where it is the pair swapped last): headless 28 of fill (run
+   49748953298; large_garbage 7 still playing at 40 minutes, the other 27 summed) against 37419d03 on the same 27: survived 24 (27 --
+   lost combo_storm 1 at 11329, factory 8 at 4688, large_garbage 1 at 10118); 52% met its aim (897 of 1717) against 53% (968 of
+   1815); actions on lines not played out 17.5% (21.2%); 10 wasted threes, all saves (17); 138 cells and 24.2 blocks a minute (140,
+   24.4). Lines in progress dropped as swaps back, an endless game: 1 to 5 (32 to 42). Live next: fill on base 907.
+
    37419d03 (ae341c57, the log saying why a line in progress was dropped as a swap back): headless 28 of fill (run 49745197287) --
    the same 28 games as ae341c57's, move for move (28/28, 53%). Of its 972 lines in progress dropped as swaps back, 946 for the pair
    swapped last (17 a pair blocked, 9 the press guard's refusal), none with a swap of the line counted pressed: the line's next swap
