@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cb4cd8dd's headless 28 of fill again, every game's replay now kept (run 49870667762): survived 24 of 28 -- the same four lost at the
+   same frames as the run before (combo_storm 5 at 21207, factory 8 at 4688, large_garbage 1 at 12366 and 6 at 15663), large_garbage 2
+   played whole: the headless 28 is the same game every time. Its four losses are cases (hl_cb4cd8dd_*). 54% met its aim (965 of 1777);
+   137 cells and 24.0 blocks a minute; 10 wasted threes, all saves; 0 divergences. Fill 907's losses (run 20775, 11063f53): factory 3
+   lost from 18821, lives from 18813 (the line of 18799's second swap pressed at once, during the board's 5x; waited, a survival line
+   was found); factory 6 lives from 8775 at 1465. Run 20762 factory 3 from 19491 on the takeover that tells a queued swap as made:
+   ae341c57 lives at 1465, lost at 900 and 1700.
+
    Every death worked so far, on the current head (cb4cd8dd) beside the build that lost it, from the takeover the losing build first
    dies from, rates 900-1700 (gambit-breakpoint, 18:0x): saved at every rate -- none. Better: switching factory 6 (41fb53a3 lives at
    1100, 1300; cb4cd8dd at 1100, 1300, 1700), fill 887 combo_storm 2 (1300; 1100, 1300, 1465), r5607 (900, 1700; 900, 1300, 1700). The
