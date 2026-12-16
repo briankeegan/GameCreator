@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ea5b7051 (41fb53a3; the floors' lost-no-sooner on the line's own board, floorNoSooner; fill's chain over a plain line on own boards):
+   headless 28 of fill (run 49734768244): survived 27; 52% met its aim (963 of 1863); 3x 439, 2x 426, combos of four 294; 136 cells
+   and 23.9 blocks a minute; 21 wasted threes, all saves (148de6e4: 16). No aim gained; taken out. Of 148de6e4's lines in progress the
+   next block's reserve cut (overspends, carryNone 31), 239 of 314 were judged a chain of three or four.
+
    run20744's losses, finds on 41fb53a3 (fixed 1465): combo_storm 3 lives from 20465, lost from 20474; factory 6 from 4219 / 4236.
    In both the living and the losing takeovers make the same decisions (holds, at 13 and 26 panels, the window at 3 to 9): the
    outcome turns on frame timing, not on a decision.
