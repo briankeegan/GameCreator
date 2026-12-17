@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a3b8e215: fill 26 on base 1297 (run 22992; 0 divergences) -- combo_storm 5 at 8464, large_garbage 2 at 17563, none in the first minute;
+   60% met its aim (1022 of 1713); 10 wasted threes, all saves. From 290 of run 22491's combo_storm 3 both 820e30fa and a3b8e215 live at
+   900-1700 (run 50120859156): a takeover there does not tell them apart. Next: fill 1307 on a3b8e215; ece6ca1a against a3b8e215 from
+   3450 of run 22636's factory 8.
+
    820e30fa: fill 24 on base 1287 (run 22951; 0 divergences) -- combo_storm 3 at 8915, 4 at 16271, factory 3 at 17503, 5 at 14398; 58%
    met its aim (948 of 1645); 1 wasted three, a save.
    The questions short of the garbage told: the frame loop looks two reactions past the frame it asks for (front.c afterFrame), and that
