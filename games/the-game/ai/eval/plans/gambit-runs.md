@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: finish them 28 on base 811 (run 22215; 0 divergences) -- 56% met its aim (1582 of 2827); 1 wasted three, a save; 21.1
+   blocks thrown a minute. 258f0c48 is 28/28 in every mode, each on a base it had not played: fill 1107 (58%), switching 823 (fill 52%,
+   finish them 51%), finish them 811 (56%). Merged to main.
+
    a0624338 (e57160b0 and the frame loop reading the switching schedule from the opener's end): switching 24 on base 833 (run 22179;
    0 divergences) -- factory 2, 3, 5 and large_garbage 4, three of them in finish them; fill 54% (466 of 866), finish them 52% (679 of
    1297); 7 wasted threes, all saves. The e57160b0 line: finish 27, fill 26, switching 24 -- no better than 258f0c48's survival.
