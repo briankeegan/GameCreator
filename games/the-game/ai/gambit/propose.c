@@ -156,7 +156,7 @@ static void searchExt(const Read *R, Found *S, double ms) {
     // as wide and deep as time attack's chain going: the chain puzzles' furthest)
     int ew = GP->width ? GP->width : 40, ed = GP->extendDepth ? GP->extendDepth : 6;
     if (opFall) { ew = imax(ew, OP_FALL_WIDTH); ed = imax(ed, OP_FALL_DEPTH); }
-    ExtOpts eo = { ew, ed, &S->xAims, R->by ? R->by : NOT_ASKED, R->keepOn && !opFall ? &R->keep : 0, ms, opFall };
+    ExtOpts eo = { ew, ed, &S->xAims, R->by ? R->by : NOT_ASKED, R->keepOn && !opFall ? &R->keep : 0, ms, opFall, R->aloneOut && R->aloneChain == 2 };
     extend(&decQ, &eo, &S->ex); S->haveEx = 1; extLog = S->ex; extLogged = 1;
     __atomic_store_n(&extDry, opFall && S->ex.top <= S->ex.baseChain, __ATOMIC_RELAXED);
   } else if (!extLogged) extSkip = GP->extendOff ? 1 : !(cascadeLive(board) || R->pop) ? 2 : 3;
