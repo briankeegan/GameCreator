@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   07aa1e14: finish them 25 on base 721 (run 21515: combo_storm 20112, factory 7914, 17910; 0 divergences), 56% met its aim (1537 of
+   2767), 104 cells and 21.1 blocks a minute, 5 wasted threes, all saves. Finish them on the same play (a0cec4bc, 92a5a3bf, 07aa1e14):
+   28, 28, 28, 25. Next: switching 793 on 07aa1e14 (run 21535).
+
    07aa1e14: fill 28 on base 1007 (run 21489; 0 divergences) -- 57% met its aim (1005 of 1760); 13 wasted threes, all saves. Next:
    finish them 721 (run 21515).
 
