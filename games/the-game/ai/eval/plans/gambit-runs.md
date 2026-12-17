@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   820e30fa: fill 24 on base 1287 (run 22951; 0 divergences) -- combo_storm 3 at 8915, 4 at 16271, factory 3 at 17503, 5 at 14398; 58%
+   met its aim (948 of 1645); 1 wasted three, a save.
+   The questions short of the garbage told: the frame loop looks two reactions past the frame it asks for (front.c afterFrame), and that
+   look left the arrivals handed over with the question as of the frame it looked to -- every block landing inside the look dropped from
+   the question. In the day's fill logs about 4,100 of 8,800 decisions with a landing 2-24 frames on were asked without it; 97 of 192
+   games had such a decision just before their first landing, and 71 raised a row in it. Run 22491's combo_storm 3, lost at 412: the
+   questions for 332 and 350 came with none of the 13 blocks due at 351, raised the stack 36 to 42 and judged a line living. a3b8e215:
+   the board asked on predicted again after the look, so the question carries every block due after its frame (test/asked.txt).
+   Next: fill 1297 on a3b8e215, and 820e30fa against a3b8e215 from 290 of run 22491's combo_storm 3 at 900-1700.
+
    820e30fa: fill 21 on base 1277 (run 22924; 0 divergences) -- combo_storm 2 at 5105, 3 at 19590, 6 at 1333, factory 4 at 15878, 6 at
    7555, large_garbage 1 at 6649, 4 at 18526; 58% met its aim (897 of 1541); 4 wasted threes, all saves. Fill's code is main's on every
    build since 258f0c48: its morning runs (bases 1067-1107) 25, 27, 27, 26, 28, the afternoon's (1127-1277) 26, 27, 26, 25, 26, 26, 25,
