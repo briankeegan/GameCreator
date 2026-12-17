@@ -861,6 +861,9 @@ static int fillNoComboOver(const Judge *o, const Judge *t) {
   return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
+  // (with garbage on the board or on its way, never over a line that breaks more of it and is lost no sooner -- the owner: survival
+  // first; under garbage, the break first: the chain's walk is the window the cells it leaves are broken from)
+  if ((decF.under || garbageComing()) && !o->o.lives && imax(0, t->apBroke) > imax(0, o->apBroke) && (t->o.lives || diesAt(t) >= diesAt(o))) return 0;
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
