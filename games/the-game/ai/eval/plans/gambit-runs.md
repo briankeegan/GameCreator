@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: finish them 26 on base 781 (run 22061; 0 divergences) -- factory 3 at 2416, factory 8 at 8705; 57% met its aim (1521 of
+   2680); 2 wasted threes, 1 of them a save; 21.1 blocks thrown a minute. 258f0c48: fill 28, switching 28, finish them 27, 26. Next:
+   e57160b0 (calmCombo and comesDown) on finish them 791.
+
    258f0c48: finish them 27 on base 771 (run 22048; 0 divergences) -- factory 2 lost at 8856; 54% met its aim (1465 of 2727); 5 wasted
    threes, all saves; 21.4 blocks thrown a minute. Next: finish them 781 on 258f0c48; then the stack of ece6ca1a (calmCombo) and the
    level past the window's floors (comesDown).
