@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: fill 27 on base 1137 (run 22364; 0 divergences) -- factory 8 lost at 2957; 60% met its aim (1029 of 1717); 5 wasted threes,
+   all saves; 23.4 blocks thrown a minute. Next: fill 1147 on ece6ca1a.
+
    ece6ca1a: finish them 28 on base 831 (run 22339; 0 divergences) -- 56% met its aim (1586 of 2825); 6 wasted threes, all saves; 21.6
    blocks thrown a minute. ece6ca1a: finish them 28 (831), fill 26 (1127), switching 27 (843). Next: fill 1137 on ece6ca1a.
 
