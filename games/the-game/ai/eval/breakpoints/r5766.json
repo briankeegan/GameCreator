@@ -1,0 +1,182 @@
+{
+ "game": "r5766",
+ "note": "GM vs Bowser, lost at 5036 in fill: the attack first put three lines down in its last three seconds",
+ "replay": "r5766.replay.json.gz",
+ "live": "b0739981cdbd0c99bc01757a3c4ef31e940f79f6",
+ "level": 10,
+ "t0": 4436,
+ "t1": 5096,
+ "lost": 5036,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 268,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 469,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 469,
+    "metal": false
+   },
+   {
+    "chain": [
+     573,
+     647,
+     717
+    ],
+    "chainEndTime": 808
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 717,
+    "metal": false
+   },
+   {
+    "chain": [
+     1294,
+     1569,
+     1637,
+     1730
+    ],
+    "chainEndTime": 1821
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1528,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1528,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1637,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1730,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1792,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1894,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1963,
+    "metal": false
+   },
+   {
+    "chain": [
+     2078
+    ],
+    "chainEndTime": 2250
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2371,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2371,
+    "metal": false
+   },
+   {
+    "chain": [
+     2473,
+     2546,
+     2613
+    ],
+    "chainEndTime": 2725
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 2900,
+    "metal": false
+   },
+   {
+    "chain": [
+     3028
+    ],
+    "chainEndTime": 3119
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 3287,
+    "metal": false
+   },
+   {
+    "chain": [
+     3287,
+     3368
+    ],
+    "chainEndTime": 3459
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3786,
+    "metal": false
+   },
+   {
+    "chain": [
+     3942,
+     4009,
+     4078,
+     4147,
+     4214,
+     4281,
+     4620,
+     4854,
+     4855
+    ],
+    "chainEndTime": 5036
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 4281,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 4407,
+    "metal": false
+   }
+  ]
+ }
+}

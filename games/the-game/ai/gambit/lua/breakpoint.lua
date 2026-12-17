@@ -32,7 +32,8 @@ local function readJson(p) local f = assert(io.open(p)); local s = f:read("*a");
 local CASE = readJson(assert(arg[1], "breakpoint: no case"))
 local caseDir = arg[1]:match("^(.*)/[^/]*$") or "."
 local R
-do local f = assert(io.popen("gunzip -c '" .. caseDir .. "/" .. CASE.replay .. "'")); R = json.decode(f:read("*a")); f:close() end
+local Rtext
+do local f = assert(io.popen("gunzip -c '" .. caseDir .. "/" .. CASE.replay .. "'")); Rtext = f:read("*a"); R = json.decode(Rtext); f:close() end
 -- (A LIVE GAME'S DECISIONS, as a saved game's log is made (make_case.py): the replay's own -- each decision's GAMBITD line, its frame
 -- (the frame asked on unlogged: its own), mode (the opener while osum= is logged), play, line, ms and ats -- the first of each frame)
 if not CASE.log and type(R.dec) == "table" then
@@ -57,6 +58,17 @@ local UPTO = REBUILD and (CASE.lost or R["end"]) or tonumber(os.getenv("BP_T0") 
 -- each rebuild gives our stack, its match, the keys pressed before t0 on the stack's clock ({ key, clock }), the opponent's view a
 -- frame (nil: none, a training game), and the first difference from the replay (nil: none)
 local a, match, pressedBefore, viewAt, first
+-- (BP_SAVE: the game played, a saved game's replay with our keys the ones pressed -- a case of its own (make_case.py --saved), so a loss
+-- played here is taken over and found as a gambit-24 game's is. Written at the end and every thirty seconds
+-- of play, so a game stopped still playing keeps its record)
+local function saveGame()
+  local out = os.getenv("BP_SAVE")
+  if not out or out == "" or not R.replayVersion or not a then return end
+  local IC = require("common.data.InputCompression")
+  local S = json.decode(Rtext)
+  for _, s in ipairs(S.stacks) do if s.stackType == 1 then s.inputs = IC.compressInputTable(a.confirmedInput); break end end
+  local f = assert(io.popen("gzip -c > '" .. out .. "'", "w")); f:write(json.encode(S)); f:close()
+end
 -- (a live case: the rows our garbage has on its way to the enemy, read off the replay's queue of the enemy's -- our stack's own garbage has
 -- no enemy here to land on, so it would pile up on its way for ever; nil: a saved game's, its stack's own)
 local onWayAt
@@ -122,6 +134,11 @@ local function toldAt(t0)
     q = q or frame
     for _, w in ipairs(swapsAt) do
       if w[1] > frame and w[1] <= t0 then made[#made + 1] = { w[2] - (risesBy(w[1]) - risesBy(frame)), w[3] } end
+    end
+    -- (and A SWAP QUEUED AT THE TAKEOVER: its key pressed, the engine to make it the frame after (Stack.queuedSwapRow) -- made: the board
+    -- the bot takes over has it coming, and told still to press it, the bot presses it again, a swap straight back on its first move)
+    if a and (a.queuedSwapRow or 0) ~= 0 and (a.queuedSwapColumn or 0) ~= 0 and a.clock == t0 then
+      made[#made + 1] = { a.queuedSwapRow - (risesBy(t0) - risesBy(frame)), a.queuedSwapColumn }
     end
     if play == "hold" then fits = fits and #made == 0 else
       fits = fits and #made <= #line
@@ -479,10 +496,12 @@ if T0 and T1 and not first and not REBUILD then
     if ch ~= K.idle then pressed = pressed + 1 end
     a:receiveConfirmedInput(ch)
     match:run()
+    if fr % 1800 == 0 then saveGame() end
     if TRACE and a.clock >= TRACE then io.stderr:write(string.format("BPTRACE clock %d fr %d health %s stop %s pre %s ended %s\n", a.clock, fr,
       tostring(a.health), tostring(a.stop_time), tostring(a.pre_stop_time), tostring(a:game_ended()))) end
   end
   bot:endMatch()
+  saveGame()
   print(string.format("breakpoint %d..%d: %s at frame %d, %d frames with keys", T0, T1, a:game_ended() and "LOST" or "survived", fr, pressed))
   os.exit(a:game_ended() and 1 or 0)
 end

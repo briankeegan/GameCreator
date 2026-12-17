@@ -11,11 +11,11 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 661 | 28/28, 8 wasted, aim 53% (b0739981, run 20046) | to 0 wasted, aim to 60% |
-| fill | 707 | 28/28, 7 wasted, aim 52% (b0739981, run 20270) | to 0 wasted, aim to 60% |
-| switching | 663 | 28/28, 4 wasted, aim 44% and 52% (b0739981, run 20143) | to 0 wasted, aim to 60% |
+| finish them | 731 | 28/28, 7 wasted (saves), aim 54% (07aa1e14, run 21562) | aim to 60% |
+| fill | 1007 | 28/28, 13 wasted (saves), aim 57% (07aa1e14, run 21489) | aim to 60% |
+| switching | 793 | 28/28, 3 wasted (saves), aim 50% and 52% (07aa1e14, run 21535) | aim to 60% |
 
-Gambit on `main` is b0739981's sources: 28/28 in every mode, each on a base it had not played (fill 707, switching 663, finish them 661).
+Gambit on `main` is 07aa1e14's sources: 28/28 in every mode, each on a base it had not played (fill 1007, switching 793, finish them 731).
 
 ## The order of work (the owner)
 
@@ -29,6 +29,13 @@ Gambit on `main` is b0739981's sources: 28/28 in every mode, each on a base it h
    switching; fill's share from run 16616): fill 29% of attacks meet its aim (612 of 2086; of the rest, 2x chains 678, 4-combos
    298, chains longer than the room 293 -- 555 of them made by the board alone), finish them 44% (its eights 3%), the opener 44-67%
    (its 8+ chain 0%); 119 and 114 garbage cells a minute, 21 blocks a minute.
+   Where it stands (b0739981): fill meets its aim with 75% of its attacks on a calm board and 43% under garbage, where its breaks are
+   made: combos of four or more that break (the combo break from 30 panels -- moved to 35 or 40 it costs a game a run), 2x chains a
+   three's break makes as the garbage falls, chains begun by a combo. The break search finds a break the list asks (a chain of three
+   or more) in 2.9% of decisions under garbage; the planner's lines that meet an entry rarely break. After a switch into fill the same
+   breaks make the same extras (37% met in its first 300 frames, a third of its attacks). The lever left: finding chains that break
+   resting garbage -- a chain set up so a link of three or more lands beside the slab -- which neither the touch beam nor the planner
+   sets out to build. Re-ranking what is found has been tried every way and moves nothing.
 1. **The worst mode, each time.** The next change is for the mode with the fewest survived in its latest run. That mode is worked on
    until it is at about 27, then the next worst, until all three are at 27. Then all three go to 28, each change run on all three and
    checked for a mode it set back.
@@ -114,11 +121,31 @@ where it meets the new mode's first entry or breaks garbage.
 | --- | --- | --- | --- | --- |
 | opener | a fight's start, until either board tops out (its top row reached by panels or landed garbage, as the engine has it -- garbage queued or falling does not count) | pressure from the start: big chains only | 8+ chain | chain 6+, 4+ |
 | time attack | no enemy | score alone: set up the biggest chain there is | 8+ chain | none: nothing under 8 |
-| fill | the enemy's stack under 11 rows, not topped | fill the enemy to the top with chains (the owner: fill goes for chains) | the chain that fills it | none: chains only -- combos are finish them's |
-| finish them | the enemy 2 rows from the top or topped out (its tallest column, garbage or panels, as the engine has it) -- whatever its stop time | small pieces it cannot absorb: each landing's shake under the stop it burns | combo 8, 9, 10 (two small pieces each) | combo 5, combo 6, then combo 4 (allowed, the least of them); chains last |
+| fill | 1007 | 28/28, 13 wasted (saves), aim 57% (07aa1e14, run 21489) | aim to 60% |
+| finish them | 731 | 28/28, 7 wasted (saves), aim 54% (07aa1e14, run 21562) | aim to 60% |
 | big chain | the enemy's stack under 5 rows | it has room: one huge block, no combos | 8+ chain | chain 4+, carried on as far as it goes |
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
 | pressure | the enemy's stack 9 rows or more | keep it high with quick 4-chains, no combos | 4-chain | 3-chain |
+
+## Which test answers which question
+
+Pick the test by the question; each answers one kind fast and the others slowly or not at all.
+
+| question | test | how long | decides it |
+| --- | --- | --- | --- |
+| offense: aim share, cells, blocks, combos | the headless 28 (gambit-breakpoint `whole_run`: fill 19983, switching 20031) of the change against its baseline there | ~25 min | the same 28 games both times: any difference is the change |
+| wasted threes, wasted moves | the headless 28, its logs read first (GAMBITW, GAMBITCV, GAMBITE: what ended each line) | ~25 min | it shows the waste ten times as often as live; count by cause before changing anything |
+| survival | gambit-24 on a new base, beside the build it replaces on the same base (a paired control) | 15 min a run, 2-4 runs | the headless 28 does not predict it (28/28 there, 26 live); one run is +-2 games |
+| a lost game, live or gambit-24 | one gambit-breakpoint job: the case from the game's start and from 25 s before, rates 900 to 1700 | ~15 min | the loss comes back: `find`, then the fix on that case. It does not: recorded and dropped |
+| a game still playing past its time | the case alone, `t1` FRAME:SECONDS | ~15 min | it finishes alone: the runner's stall, not Gambit's |
+| a mode short of 28 for a merge | new bases, one run each | 15 min a run | four runs two or more short is a survival problem: back to the survival row |
+
+- **Measure before changing.** A change starts from a count in the logs that names the mechanism (b0739981: the threes let through
+  on a line judged unpaid a decision later); a guess at a key is the slowest way there (the combo break moved, the window wait capped,
+  the extra attack: each a run or three, each taken out).
+- **Dispatch on commit.** The local checks (`./build.sh test`, the workers, `tsan`) run beside the run on Actions; a check that fails
+  takes the commit out.
+- **Runners: the headless 28 (30 jobs) and gambit-24 (29) never together; a gambit-breakpoint job (one) beside either.**
 
 ## How -- infra, not patches
 

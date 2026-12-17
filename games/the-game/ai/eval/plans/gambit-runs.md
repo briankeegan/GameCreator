@@ -4,6 +4,339 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   07aa1e14: finish them 28 on base 731 (run 21562; 0 divergences) -- 54% met its aim (1529 of 2809); 108 cells and 21.4 blocks a minute;
+   7 wasted threes, all saves. 07aa1e14 is 28/28 in every mode, each on a base it had not played: fill 1007 (57%), switching 793 (fill
+   50%, finish them 52%), finish them 731 (54%). Merged to main.
+
+   07aa1e14: switching 28 on base 793 (run 21535; 0 divergences) -- fill 50% (474 of 953), finish them 52% (725 of 1385); 3 wasted
+   threes, all saves. 07aa1e14 has fill 28 (1007) and switching 28 (793). Next: finish them 731.
+
+   07aa1e14: finish them 25 on base 721 (run 21515: combo_storm 20112, factory 7914, 17910; 0 divergences), 56% met its aim (1537 of
+   2767), 104 cells and 21.1 blocks a minute, 5 wasted threes, all saves. Finish them on the same play (a0cec4bc, 92a5a3bf, 07aa1e14):
+   28, 28, 28, 25. Next: switching 793 on 07aa1e14 (run 21535).
+
+   07aa1e14: fill 28 on base 1007 (run 21489; 0 divergences) -- 57% met its aim (1005 of 1760); 13 wasted threes, all saves. Next:
+   finish them 721 (run 21515).
+
+   Switching's eleven losses on 92a5a3bf and 07aa1e14, found at 1465: four live at their takeover a second before the loss
+   (21384 factory 3, 21432 factory 1, 21467 combo_storm 2, factory 1); the rest lost from 60-320 frames before (21384 combo_storm 5
+   from 9154, 21413 factory 3 19261, large_garbage 2 18416, large_garbage 7 3215, 21432 combo_storm 6 1594, factory 3 16128, 21467
+   factory 6 17095). Large_garbage 7: holding under garbage with no break found from 3072; at 3215 the game pressed a line toward a
+   break judged no better than the hold (79), and the survival line found later on the held board (lost at 224, then a 13-swap break)
+   was gone.
+
+   07aa1e14 (the line in progress kept by its board played on in fill only): switching 25 on base 783 (run 21467: combo_storm 5926,
+   factory 16187, 17257 -- two in finish them, one in fill; 0 divergences), fill 48% (426 of 890), finish them 49% (637 of 1301),
+   8 wasted threes, all saves. Finds dispatched for switching's eleven losses on 92a5a3bf and 07aa1e14. Next: 07aa1e14 on fill 1007
+   and finish them 721.
+
+   92a5a3bf: switching 25 on base 773 (run 21432: combo_storm 1824, factory 4451, 16358; 0 divergences), fill 52% (431 of 825), finish
+   them 51% (664 of 1294), 4 wasted threes, all saves -- all eight of switching's losses on 92a5a3bf in finish them. Next: 07aa1e14
+   (the line in progress kept by its board played on in fill only) on switching 783.
+
+   92a5a3bf: switching 25 on base 763 (run 21413: factory 19560, large_garbage 3293, 18621; 0 divergences), fill 50% (452 of 900),
+   finish them 51% (673 of 1322), 5 wasted threes, all saves. Switching's five losses on 92a5a3bf (753, 763) all in finish them, four
+   of them 62-531 frames after the switch into it; large_garbage 7 (3293) holding with no break found from 3072, before the switch.
+   Next: switching 773 on 92a5a3bf (run 21437).
+
+   92a5a3bf: switching 26 on base 753 (run 21384: combo_storm 9473, factory 11046; 0 divergences), fill 49% (460 of 936), finish them 52%
+   (676 of 1293), 6 wasted threes, all saves. Next: switching 763 on 92a5a3bf.
+
+   92a5a3bf: finish them 28 on base 711 (run 21349; 0 divergences) -- 56% met its aim (1597 of 2860); 107 cells and 21.5 blocks a minute;
+   9 wasted threes, all saves. Next: switching 753 (run 21384).
+
+   92a5a3bf (a0cec4bc, the noRaise= log, the line in progress kept by its board played on): fill 28 on base 997 (run 21323; 0
+   divergences) -- 58% met its aim (1047 of 1809); 3 wasted threes, all saves. Next: finish them 711 (run 21349), switching 753.
+
+   e9661174 (42310a25 and the line in progress kept by its board played on): fill 24 on base 987 (run 21302: factory 7890, 11465, 11604,
+   19401; 0 divergences), 56% met its aim (929 of 1658), 10 wasted threes, all saves. Next: 92a5a3bf on fill 997 (run 21323).
+
+   42310a25: switching 25 on base 743 (run 21272: combo_storm 2666, large_garbage 4100, 5877; 0 divergences), fill 53% (459 of 874),
+   finish them 51% (643 of 1264), 3 wasted threes, all saves. 42310a25 taken out (92a5a3bf: a0cec4bc, the noRaise= log and e9661174,
+   the line in progress kept by its board played on). Next: e9661174 on fill 987 (run 21302), then 92a5a3bf on fill 997, finish them
+   711 and switching 753.
+
+   42310a25: finish them 26 on base 701 (run 21246: factory 18592, large_garbage 16956; 0 divergences), 54% met its aim (1497 of 2769),
+   109 cells and 21.7 blocks a minute, 8 wasted threes, all saves. Next: switching 743 on 42310a25 (run 21272).
+
+   2807fe48: fill 25 on base 977 (run 21198: large_garbage 4155, 6762, 16137; factory 8 of 8; 0 divergences), 50% met its aim (951 of
+   1896), 1 wasted three, a save. The topped-out combo break taken out (fill's aim 50% with it, 56% without). Next: 42310a25 on finish
+   them 701.
+
+   e9bd4376: switching 27 on base 733 (run 21162: factory 7900; 0 divergences), fill 44% (432 of 986), finish them 51% (694 of 1369),
+   3 wasted threes, all saves. Next: 2807fe48 (fill's combo that breaks in its list only with its stop under a break's time) on fill
+   977 (run 21198).
+
+   e9bd4376 (fill topped out with its stop under two breaks' time has a combo that breaks in its list, on 42310a25): fill 26 on base 967
+   (run 21143: large_garbage 6787, 12979; factory 8 of 8; 0 divergences), 50% met its aim (960 of 1938), 4 wasted threes, all saves.
+   Next: switching 733 on e9bd4376 (run 21162).
+
+   42310a25 (a resumed break search has half its share, the board's own first swaps the rest where it finds none): fill 25 on base 957
+   (run 21101: factory 1335, 16584, large_garbage 15945; 0 divergences), 56% met its aim (962 of 1730), 7 wasted threes, all saves.
+   Next: e9bd4376 (fill topped out with its stop under two breaks' time has a combo that breaks in its list) on fill 967.
+
+   6a48f3b1: switching 26 on base 723 (run 21077: combo_storm 19595, large_garbage 6460; 0 divergences), fill 49% (444 of 904), finish
+   them 52% (710 of 1364), 12 wasted threes, all saves.
+
+   6a48f3b1 (a0cec4bc and the raise's noRaise= log; fill plays as 23f1c248): fill 22 on base 947 (run 21048: combo_storm 5212, 7824,
+   factory 805, 2788, 6103, 16522; 0 divergences), 58% met its aim (844 of 1444), 1 wasted three, a save. Fill's survival on 23f1c248's
+   play: 26, 22. Every loss a case (run21048_*). Next: switching 723 (run 21077) on 6a48f3b1; 42310a25 (a resumed break search has
+   half its share, the board's own first swaps the rest where it finds none) on fill 957.
+
+   a0cec4bc (finish them's combo before a line that sets off a chain, on 98a64696): finish them 28 on base 691 (run 20956; 0
+   divergences), 55% met its aim (1562 of 2850), 104 cells and 21.0 blocks a minute, 7 wasted threes, all saves; switching 27 on base
+   713 (run 21021: factory 4599), fill 48% (432 of 893), finish them 50% (683 of 1357), 4 wasted, all saves. 1bfd7339 (a resumed
+   break search that found nothing searches fresh next): fill 24 on base 937 (run 20982: combo_storm 2137, 13098, large_garbage 11562,
+   20390), 54% (920 of 1706), 7 wasted, all saves -- taken out (199c6f79). Every loss of the four runs (20826, 20867, 20895, 20982):
+   the last 1,500 frames under 40 panels on nearly every decision, most in stop time; a raise asked on 0-41 of them, never taken.
+
+   98a64696 (finish them's break the kind its list asks with more than 10 actions left): finish them 28 on base 681 (run 20922; 0
+   divergences) -- 54% met its aim (1522 of 2816); 107 cells and 21.4 blocks a minute; 3 wasted threes, all saves. Next: a0cec4bc
+   (finish them's combo before a line that sets off a chain) on 691 (run 20956); 1bfd7339 (a resumed break search that found nothing
+   searches fresh next) on fill 937.
+
+   23f1c248 live: fill 26 on base 927 (run 20826: factory 15473, large_garbage 8814), 56% met its aim (992 of 1783), 8 wasted threes,
+   all saves; finish them 26 on base 671 (run 20867: factory 2015, large_garbage 14149), 52% (1391 of 2667), 5 wasted, all saves;
+   switching 25 on base 703 (run 20895: factory 17825, 21439, large_garbage 7388), fill 51% (466 of 915), finish them 52% (691 of
+   1335), 6 wasted, all saves. 0 divergences in each. Every loss a case (run20826_*, run20867_*, run20895_*). The runs' checks job
+   (old cases r5207, r5484, r5541 rebuild otherwise) and the report's "line pressed as judged" step were red before these runs too.
+   Next: 98a64696 (finish them's break the kind its list asks with more than 10 actions left) on finish them 681 (run 20922).
+
+   23f1c248 (fill's break under garbage a chain of its list or a three, never a combo the list counts): headless 28 of fill (run
+   49875798551) 27 of 28 (large_garbage 7 at 4994; cb4cd8dd 24); 58% met its aim (1017 of 1749; cb4cd8dd 54%, 965 of 1777); 139 cells
+   and 24.1 blocks a minute; 23 wasted threes, all saves (10); 0 divergences. c7a02d19 (an answer playing another line voids a
+   commitment no three of which is made, on 23f1c248): headless 26 of 28 (large_garbage 4994, 10695), 57% (985 of 1734), 9 wasted,
+   all saves -- taken out (41f8cea9). Next: 23f1c248 live, fill 927 (run 20826), then finish them 671 and switching 703.
+
+   cb4cd8dd's headless 28 of fill again, every game's replay now kept (run 49870667762): survived 24 of 28 -- the same four lost at the
+   same frames as the run before (combo_storm 5 at 21207, factory 8 at 4688, large_garbage 1 at 12366 and 6 at 15663), large_garbage 2
+   played whole: the headless 28 is the same game every time. Its four losses are cases (hl_cb4cd8dd_*). 54% met its aim (965 of 1777);
+   137 cells and 24.0 blocks a minute; 10 wasted threes, all saves; 0 divergences. Fill 907's losses (run 20775, 11063f53): factory 3
+   lost from 18821, lives from 18813 (the line of 18799's second swap pressed at once, during the board's 5x; waited, a survival line
+   was found); factory 6 lives from 8775 at 1465. Run 20762 factory 3 from 19491 on the takeover that tells a queued swap as made:
+   ae341c57 lives at 1465, lost at 900 and 1700.
+
+   Every death worked so far, on the current head (cb4cd8dd) beside the build that lost it, from the takeover the losing build first
+   dies from, rates 900-1700 (gambit-breakpoint, 18:0x): saved at every rate -- none. Better: switching factory 6 (41fb53a3 lives at
+   1100, 1300; cb4cd8dd at 1100, 1300, 1700), fill 887 combo_storm 2 (1300; 1100, 1300, 1465), r5607 (900, 1700; 900, 1300, 1700). The
+   same: switching combo_storm 3 (1300, 1700), fill 877 combo_storm 8 (900, 1100). Lost at every rate on both: fill 877 combo_storm 3
+   and factory 3, fill 887 factory 8, large_garbage 4 and 5, fill 867 large_garbage 8, r5753, r5850. Fill 897's finds (ae341c57):
+   combo_storm 2 lives from 15430, lost from 15448; factory 3 from 19484 / 19491; large_garbage 7 from 8553 / 8575.
+   cb4cd8dd (fill: no combo over a combo inside as long a chain): headless 28 of fill (run 49843592802, large_garbage 2 still playing
+   at 1.5 hours, cancelled; the other 27 summed) against 37419d03 on the same 27: survived 23 (27); 54.3% met its aim (944 of 1740;
+   53.5%, 977 of 1825); a combo that set off a chain 242 (257); 138 cells a minute (140). The hung game replayed alone on both builds.
+
+   b898a4b7 (11063f53, the frame loop's stale swap back guard on the question's frame): fill 26 on base 917 (run 20797; 0 divergences:
+   large_garbage 2 -- 6352, 15309); 51% met its aim (960 of 1877); 133 cells and 23.4 blocks a minute; 9 wasted threes, all saves;
+   input spent on lines not played out 11.5%. Fill's wrong attacks (run 20775): chain 2 392, combo 4 316, combo 6+ 125, combo 5 30 of
+   1842 -- 239 a combo that set off a chain; lines judged a chain of three or more go on to send one 82% of the time (the next chain
+   after the frame the line fires). Next: cb4cd8dd's headless 28 (fill: no combo over a combo inside as long a chain).
+
+   11063f53: fill 26 on base 907 (run 20775; 0 divergences: factory 2 -- 8834, 18992); 53% met its aim (979 of 1842); 131 cells and
+   23.0 blocks a minute; 7 wasted threes, all saves; input spent on lines not played out 11.3% (5970 of 52651 actions; ae341c57 on
+   897 and the runs before it, 21-24%). Next: b898a4b7 (the frame loop's stale swap back guard on the question's frame) on fill 917.
+
+   11063f53 (37419d03, the line in progress's next swap taken as made where it is the pair swapped last): headless 28 of fill (run
+   49748953298; large_garbage 7 still playing at 40 minutes, the other 27 summed) against 37419d03 on the same 27: survived 24 (27 --
+   lost combo_storm 1 at 11329, factory 8 at 4688, large_garbage 1 at 10118); 52% met its aim (897 of 1717) against 53% (968 of
+   1815); actions on lines not played out 17.5% (21.2%); 10 wasted threes, all saves (17); 138 cells and 24.2 blocks a minute (140,
+   24.4). Lines in progress dropped as swaps back, an endless game: 1 to 5 (32 to 42). Live next: fill on base 907.
+
+   37419d03 (ae341c57, the log saying why a line in progress was dropped as a swap back): headless 28 of fill (run 49745197287) --
+   the same 28 games as ae341c57's, move for move (28/28, 53%). Of its 972 lines in progress dropped as swaps back, 946 for the pair
+   swapped last (17 a pair blocked, 9 the press guard's refusal), none with a swap of the line counted pressed: the line's next swap
+   pressed by the frame loop after the question was posted (front.c staleBack). 11063f53 takes such a swap as made (carriedCand).
+
+   ae341c57: fill 25 on base 897 (run 20762; 0 divergences: combo_storm 1 -- 16139 --, factory 1 -- 19910 --, large_garbage 1 --
+   8972); 52% met its aim (974 of 1890); 133 cells and 23.4 blocks a minute; 12 wasted threes, all saves. Of ae341c57's headless lines
+   judged a chain of three or more where they began, 1184 of 3384 sent one; of those that did not, the line in progress dropped by
+   its judging as a swap back (carryNone 19:b) is the commonest end -- 972 in the 28 games; 37419d03 logs which swap-back test.
+
+   ae341c57 (41fb53a3; fill's chain in progress held to half a break's walk by the next block's reserve, decide.c overspends): headless
+   28 of fill (run 49739516477): survived 28 (148de6e4 27); 53% met its aim (992 of 1858; 984 of 1845); 3x 443, 4x 261, 2x 419,
+   combos of four 261; 4005 rows (3862), 139 cells and 24.1 blocks a minute (135, 23.6); 17 wasted threes, all saves (16). Live next:
+   fill on base 897.
+
+   ea5b7051 (41fb53a3; the floors' lost-no-sooner on the line's own board, floorNoSooner; fill's chain over a plain line on own boards):
+   headless 28 of fill (run 49734768244): survived 27; 52% met its aim (963 of 1863); 3x 439, 2x 426, combos of four 294; 136 cells
+   and 23.9 blocks a minute; 21 wasted threes, all saves (148de6e4: 16). No aim gained; taken out. Of 148de6e4's lines in progress the
+   next block's reserve cut (overspends, carryNone 31), 239 of 314 were judged a chain of three or four.
+
+   run20744's losses, finds on 41fb53a3 (fixed 1465): combo_storm 3 lives from 20465, lost from 20474; factory 6 from 4219 / 4236.
+   In both the living and the losing takeovers make the same decisions (holds, at 13 and 26 panels, the window at 3 to 9): the
+   outcome turns on frame timing, not on a decision.
+   ea5b7051's case, run 19983 combo_storm 2 headless, 21233 (fill, no garbage, 49 panels): the extend in progress (3,3 pressed, 8,4
+   left, a chain of four as the engine sends it -- test chaintrace: x4 at +165) cut as overspending the next block's reserve
+   (carryNone 31), and a three lost at 139 on its board, credited 337 for its next moves, put over the fresh extends lost at 221 by the
+   flatness floor (k1529); the chain was sent as a two at 21273.
+
+   904655cb (41fb53a3, the attack first's S guard only where the attack's board is lost within NEAR_LOSS breaks' time): headless 28
+   of fill (run 19983's games, fixed 1465, run 49729431419): survived 25 (148de6e4 27); 53% met its aim (944 of 1773); 3x 421, 2x
+   401, combos of four 271; 139 cells and 24.3 blocks a minute. Taken out. Of 148de6e4's 424 chains of two, 152 came after a line
+   judged a chain of three or more: 91 of those lines were never put down, 145 were followed by no chain of three, and in 115 the two
+   fired before the frame the line's chain was judged to fire -- the line's chain as judged is not the chain the game sends.
+
+   41fb53a3 (d3669f04 and the G guard): switching 26 on base 693 (run 20744; 0 divergences: combo_storm 1 -- 20806 --, factory 1 --
+   4458); fill 47% met its aim, finish them 49%; 120 cells and 22.2 blocks a minute; 6 wasted threes, all saves.
+
+   148de6e4 (the list's break searched 5 levels past one it does not ask, LIST_PAST 3 to 5): headless 28 of fill (run 19983's games,
+   fixed 1465, run 49723895825): survived 27; 53% met its aim (984 of 1845) against 301e60e3's 53% (969 of 1818); 3x 475 (457), 2x
+   421 (406), combos of four 267 (275); 135 cells and 23.6 blocks a minute (137, 23.8); 16 wasted threes, all saves (14). No gain:
+   taken out, with 301e60e3's three offered beside a combo (41fb53a3: d3669f04 and the G guard).
+
+   b26b6699 (d3669f04, 301e60e3, and attackFirst's G guard on a tie): fill 24 on base 887 (run 20724; 0 divergences: combo_storm 1 --
+   18623 --, factory 1 -- 921 --, large_garbage 2 -- 7533, 20949); 50% met its aim (915 of 1837); 133 cells and 23.4 blocks a minute;
+   7 wasted threes, all saves. Finds (fixed 1465): combo_storm 2 lives from 18553, lost from 18564; factory 8 from 834 / 854 (a slab
+   popping 200 frames at 18 panels); large_garbage 4 from 7252 / 7270; large_garbage 5 from 20530 / 20558 (the game's own line, six
+   swaps for a break of six cells pressed over 140 frames, kept over a survive line of three for the same 6 cells, k1316).
+   d3669f04's fill 877 losses, finds: combo_storm 8 lives from 4697, lost from 4711 (a survive line of four chosen at 4711 or 4713 --
+   1,1 or 2,4 first, both lost at 230 -- the second voided after its first swap, cvoid); factory 3 from 18665 / 18683 (9-swap breaks
+   of 6 cells from 18383, the window 29 to 3); combo_storm 3 from 21130 / 21158 (no break found for 220 frames, panels 26 to 17).
+   b26b6699 from 4580 on combo_storm 8: lives at all six rates, as d3669f04 does (49719679464) -- the G guard's 4600 is not where it
+   is decided.
+
+   301e60e3 (a three's break a few swaps on, offered beside a combo's): headless 28 of fill (run 19983's games, fixed 1465, run
+   49704739540): survived 27 (b0739981 26); 53% met its aim (969 of 1818) against 55%; combos of four 275 against 258, of six 108
+   against 103; 137 cells and 23.8 blocks a minute (135, 23.5); 14 wasted threes, all saves (19). No fewer combos sent: the three
+   is rarely there to offer.
+
+   d3669f04: fill 25 on base 877 (run 20707; 0 divergences: combo_storm 2 -- 4782, 21217 --, factory 1 -- 18811); 50% met its aim
+   (938 of 1858); 132 cells and 23.2 blocks a minute; 3 wasted threes, all saves.
+
+   d3669f04 (the hold not put down for a few frames, rank.c fewOverHold): run20679_combo_storm_2_fill from 12891 (gambit-breakpoint
+   49700752322) -- survives at 900, 1100, 1300, 1465, 1550 and 1700; e1116bbf loses at 1465, 1550 and 1700 (13067-13068). The find
+   had it decided at 12891-12872: from 12891 e1116bbf levels at 12931 (17 actions, lost at 92 over the hold at 87) and never breaks.
+   run20679_large_garbage_8_fill: decided at 9263-9277 (lives from 9263, lost from 9277: the game's survive line of 9277, a 3x, then
+   the window at 1 to 5 and no break for 120 frames); from 9277 e1116bbf and d3669f04 both lose at all six rates, 9580-9587
+   (49702855850).
+
+   e1116bbf: fill 26 on base 867 (run 20679; 0 divergences: combo_storm 1 -- 13072, large_garbage 1 -- 9582); 53% met its aim; 132
+   cells and 23.3 blocks a minute; 8 wasted threes, all saves. e1116bbf on fill: 25, 25, 26, 26.
+
+   e1116bbf: switching 26 on base 683 (run 20656; 0 divergences: large_garbage 2 -- 7360, 18614); fill 46% met its aim, finish them
+   50%; 122 cells and 22.7 blocks a minute; 2 wasted threes, both saves. e1116bbf on switching: 27, 26.
+
+   e1116bbf: fill 26 on base 857 (run 20640; 0 divergences: combo_storm 1 -- 9137, the window at 1 --, large_garbage 1 -- 5946); 51%
+   met its aim; 135 cells and 23.8 blocks a minute; 5 wasted threes, all saves. e1116bbf on fill: 25, 25, 26.
+
+   e1116bbf: finish them 28 on base 671 (run 20605; 0 divergences) -- a base it had not played; 53% met its aim (1485 of 2826); 108
+   cells and 21.4 blocks a minute; 8 wasted threes, all saves. Finish them is done on e1116bbf; fill (25, 25) and switching (27) to 28.
+
+   e1116bbf: switching 27 on base 673 (run 20581; 0 divergences: large_garbage 1 -- 9597); fill 44% met its aim, finish them 49%; 121
+   cells and 22.4 blocks a minute; 2 wasted threes, both saves.
+
+   e1116bbf: fill 25 on base 847 (run 20561; 0 divergences: combo_storm 2 -- 2531, 18375, both on the window --, factory 1 -- 19633);
+   53% met its aim; 132 cells and 23.2 blocks a minute; 6 wasted threes, all saves. e1116bbf on fill: 25, 25. r5607 from 1977: b0739981
+   and e1116bbf both lost at 1100, 1300, 1465 (49680416291); the live swaps show the line of 1951 pressed whole (1,5 1956; its three at
+   1970; breaks 1988, 2002, 2016) and the finish entry of 1969 never pressed -- the frame loop's commitment to the line whose three was
+   made, the two judged lost 36 frames apart. Next: near its loss the commitment gives way to any line lost later (4ff0e136).
+
+   e1116bbf: fill 25 on base 837 (run 20546; 0 divergences: combo_storm 2 -- 1151, 14597 --, large_garbage 1 -- 17752); 51% met its
+   aim; 131 cells and 23.1 blocks a minute; 7 wasted threes, all saves. Under garbage the board played on puts no line before one
+   breaking a row more whose own board is lost later (r5753: at 5949 a break of one cell over breaks of six; the takeover at 5963 broke
+   six and lived). 3fd7bbd1 before it (the floor kept by the line): fill 26, 25 -- taken out.
+
+   3fd7bbd1: fill 26 on base 817 (run 20504; 0 divergences: combo_storm 1 -- 1382 --, large_garbage 1 -- 16829); 50% met its aim;
+   131 cells and 23.1 blocks a minute; 7 wasted threes, all saves. In fill the material floor kept by the line (the goal's rule): a
+   clear that breaks nothing and leaves the board under it spends. Again on base 827.
+
+   18a426da: fill 22 on base 807 (run 20493; 0 divergences: combo_storm 5 -- 10837, 15201, 17036, 18051, 20607 (three on the window)
+   --, factory 1 -- 8063); 52% met its aim; 130 cells and 23.0 blocks a minute; 7 wasted threes, all saves; the runners as every run
+   before it. 18a426da on fill: 27, 22; cad3ff17 27, 26; c02ff856 26 -- none above fill's 25-26. All three taken out (b0739981's
+   decisions, main's). Fill's aim by build since ef272222's 60.5% (base 537): affd0724 60%, e75ac54c 57% (the line in progress the one
+   pressed), c27bc7ce 56% (under garbage the attack first never before a line breaking more and lost later), 53-56% on, f5ff9157 48%
+   (fill's combo that breaks in its list), 06ee5ace 50% (from 30 panels), 50-53% since -- each a survival rule of the ones that brought
+   fill to 28.
+
+   18a426da: fill 27 on base 797 (run 20477; 0 divergences: combo_storm 1 -- 13812); 53% met its aim; 133 cells and 23.4 blocks a
+   minute; 7 wasted threes, all saves. The attack first puts down no line in progress for a line lost sooner with the board inside two
+   breaks' time, garbage on the board or not (r5766's last three seconds). cad3ff17 before it: fill 27 (777) and 26 (787, run 20463).
+
+   cad3ff17: fill 27 on base 777 (run 20441; 0 divergences: large_garbage 1 -- 16971); 51% met its aim; 131 cells and 23.0 blocks a
+   minute; 3 wasted threes, all saves. On a fill board under 24 panels a break is ranked by the panels it leaves first.
+
+   run19983_combo_storm_7 (the game 1293fbc1's headless 28 was still playing at 45 minutes), replayed alone on 1293fbc1 to 21600 at
+   1465 (gambit-breakpoint run 49599623215, t1 21600:2100): survived, 635 s. The same moves played in a third of the time: the stall
+   was the runner's, not Gambit's. gambit-breakpoint's t1 now takes FRAME:SECONDS, a replay still playing after SECONDS stopped as
+   HUNG with its log kept.
+   Live since b0739981 reached main (Ranmaru, GM): 11 games, 10 won, 1 lost -- r5766, which does not come back on work at any rate.
+
+   1293fbc1: headless 28 of fill (run 49592079681, cancelled at 45 minutes: combo_storm 7 still playing, the other 27 done in about 20
+   -- the same game played whole on b0739981 and c02ff856): the attack first put down no line in progress still as good with nothing
+   new told. The 27: survived 27; 54% met its aim; 137 cells and 23.8 blocks a minute; 18 wasted threes, all saves; actions on lines not
+   played out 20.4% (10851 of 53125), as c02ff856's; put down with nothing new told 776 of 2456 (the attack first 168, from 249). Taken
+   out (c02ff856's decisions again). The actions spent on lines not played out, by what ended them: the later loss (THE BOARD PLAYED
+   ON) 2235, a step no longer legal on the board (GAMBITE 5) 1967, the waste cut 1005, the attack first 794, held 780, dropped by the
+   judging 638 -- survival's own switches and plans the board changes under.
+   r5766 (Ranmaru, GM vs Bowser, lost at 5036 in fill; case committed): b0739981 lives from every takeover (find: from 4976), and from
+   4436 b0739981 and 1293fbc1 both live at 900, 1100, 1300, 1465 and 1700 -- the death does not come back on work. Its decisions were
+   given time to the end but the last 19 (5017-5035, the board lost); resident memory 6.6-7.0 GB the whole game.
+
+   c02ff856: fill 26 on base 767 (run 20417, panel_ref 0fddef19; 0 divergences: factory 1 -- 2162 --, large_garbage 1 -- 8777); 53%
+   met its aim (933 of 1762); 132 cells and 23.1 blocks a minute; 12 wasted threes, all saves -- fill's level live, the headless 28
+   not carried over. Its headless 28's moves wasted (the owner: too many wasted moves): 20.4% of actions (11147 of 54691) on lines
+   not played out; 888 of 2688 lines in progress put down with nothing new told, by the later loss (k1365) 433 and the attack first
+   (k1296) 249. Next: 1293fbc1, the attack first putting down no line in progress still as good with nothing new told -- the
+   Ranmaru game r5766 (GM vs Bowser, lost at 5036 in fill) put three lines down by it in its last three seconds, two after one swap
+   of three, and died with 4 actions in the window.
+
+   c02ff856: headless 28 of fill (run 49583659469): fill under garbage, its board not lost within PLAN_URGENT, plans with 65% of the
+   time left where it was half. Survived 28 (b0739981 26 there); 55% met its aim (1027 of 1857); 1857 attacks against 1743; 139 cells
+   and 24.2 blocks a minute (135 and 23.5); 16 wasted threes, all saves (19). Under garbage the planner had found a line meeting fill's
+   first entry in 5% of decisions (1070 of 20979, run 20188), on a median 91 ms. Live next: fill on base 767.
+
+   a4217cf0: headless 28 of fill (run 49576125651): under garbage the planner kept, for each entry, a line that breaks garbage before
+   one that breaks none. Survived 26; 55% met its aim (968 of 1764); combos of four 262; 135 cells and 23.6 blocks a minute; 20 wasted
+   threes, all saves -- b0739981's own numbers there (26, 55%, 258, 135, 19). Taken out (b0739981's decisions again). Switching's
+   headless baseline, the switch: fill meets its aim with 37% of the 278 attacks in the 300 frames after a switch into it and 51% of
+   the 635 after, its first on aim 319 frames in; finish them 45% of 339 and 51% of 874. 512 switches in 28 games: a third of fill's
+   attacks in switching are in the switch's first 300 frames.
+
+   b0739981: headless 28 of switching (run 20031's games, fixed 1465, run 49568575188) -- the switching set's baseline: survived 25;
+   fill 47% met its aim, finish them 50%; 124 cells and 22.9 blocks a minute; 14 wasted threes, all saves; 0 divergences.
+
+   Fill's aim, where it is lost (b0739981, run 20188's 28): on a calm board 75% of its attacks meet its aim (388 of 514); under
+   garbage 43% (544 of 1277). Under garbage the attacks off its aim come from its breaks: combos of four or more by a line played as a
+   break (about 190 -- the combo that breaks, which survival leans on: moved off 30 panels it costs a game a run), 2x chains a three's
+   break makes as the garbage falls (about 90), chains begun by a combo (44). The break search takes the shallowest level that breaks,
+   and searches LIST_PAST (3) levels past it for a break the list asks -- a chain of three or more: of 21003 decisions under garbage it
+   found one in 602 (2.9%), played 121. Fill's aim under garbage waits on finding chain breaks, which the touch beam does not set up:
+   the chain planner's (search/plan.c, the lineup break) to find.
+
+   90a18a14: fill 22 on base 757 (run 20403, panel_ref 0fddef19; 0 divergences: combo_storm 3 -- 2811, 3304, 5360 --, factory 2 --
+   3312, 13885 --, large_garbage 1 -- 15594); 53% met its aim (852 of 1615); 130 cells and 22.8 blocks a minute; 5 wasted threes, all
+   saves. Fill's combo that breaks from 35 panels. The combo break moved off 30 -- 40: 24, 27, 25, 24, 35: 22 -- buys about 3 points of
+   fill's aim for a game a run. Taken out, both (b0739981's decisions again): survival holds first.
+
+   f77961de: fill 24 on base 747 (run 20383, panel_ref 0fddef19; 0 divergences: factory 3 -- 3881, 15499, 19535 --, large_garbage 1
+   -- 14841); 53% met its aim (945 of 1784); 133 cells and 23.2 blocks a minute; 5 wasted threes, all saves. f77961de on fill: 24, 27,
+   25, 24, factory losing 3, 0, 2, 3 (8 in four runs; b0739981's factory 8 in nine): factory's boards hold 35-36 panels, and the combo
+   that breaks is its way out. Next: the combo break from 35 panels (90a18a14).
+
+   f77961de: switching 27 on base 683 (run 20364, panel_ref 0fddef19; 0 divergences: large_garbage 1 -- 16004, the window at 2); fill
+   46% met its aim, finish them 48%; 120 cells and 22.1 blocks a minute; 7 wasted threes, all saves.
+
+   f77961de: fill 25 on base 737 (run 20345, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 20867 --, factory 2 -- 19592,
+   20016, all past 19500); 54% met its aim (985 of 1818); 130 cells and 22.7 blocks a minute; 11 wasted threes, all saves. f77961de on
+   fill: 24, 27, 25; aim 56%, 53%, 54%.
+
+   f77961de: switching 26 on base 673 (run 20319, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 21060 --, factory 1 --
+   14861); fill 47% met its aim (b0739981's switching: 44-47%), finish them 49%; 121 cells and 22.3 blocks a minute; 1 wasted three, a
+   save.
+
+   f77961de: fill 27 on base 727 (run 20298, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 4746, the window at 2); 53% met its
+   aim (941 of 1769); 130 cells and 22.6 blocks a minute; 9 wasted threes, all saves; factory 8/8. f77961de on fill: 24 and 27, aim 56%
+   and 53% against b0739981's 50-52% -- kept; switching on it next.
+
+   f77961de: fill 24 on base 717 (run 20286, panel_ref 0fddef19; 0 divergences: combo_storm 1 -- 3291 --, factory 3 -- 5787, 7546,
+   14961); 56% met its aim (919 of 1647) against b0739981's 50-52% live; combos of four 223 (14%); 132 cells and 23.0 blocks a minute;
+   7 wasted threes, all saves. Factory, whose boards hold 35 to 36 panels under garbage, lost three: again on base 727.
+
+   f77961de: headless 28 of fill (run 19983's games, fixed 1465, run 49543616593): fill breaks garbage with a combo of four or more on
+   40 panels or more, its floor, where it was 30. Survived 25 (b0739981 26 there); 57% met its aim (941 of 1662) against 55%; combos
+   of four 221 against 258, of six 84 against 103; 135 cells and 23.4 blocks a minute (135 and 23.5); 16 wasted threes, all saves (19).
+   Live next: fill on base 717.
+
    b0739981: fill 28 on base 707 (run 20270, panel_ref 0fddef19; 0 divergences) -- a base it had not played; 52% met its aim (970 of
    1879); 132 cells and 23.2 blocks a minute; 7 wasted threes, all saves. b0739981 is 28/28 in every mode, each on a base it had not
    played: fill 707 (run 20270), switching 663 (20143), finish them 661 (20046). Merged to main. What it carries over 299e3876: a fresh

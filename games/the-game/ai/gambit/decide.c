@@ -27,6 +27,8 @@ static int32_t nswitch; static int32_t modeAt(int32_t at);   // (answer.c)
 static int32_t thenRule = -1;
 static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, the rows held to, the rows alive, the blocks on their way, negative where the raise was held to the first landing -- the log's opRaise=)
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
+static int32_t carryStale;     // (the line in progress's swaps taken as made, the pair swapped last: carriedCand, the log's)
+static int32_t carryBackWhy;   // (the line in progress the judging dropped as a swap back: rules.c swapBackWhy, the log's)
 static int32_t carryCut31[2];   // (the line in progress the reserve took out: its board's life and the hold's, at the landing -- the log's cut31=)
 static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
@@ -54,6 +56,9 @@ static int32_t rescues; static int32_t rescueOn;   // (decisions whose lines wer
 static int32_t raiseRefill;   // (the raise asked is the floor's, not the opening's: answer.c lets nothing go before it)
 static int32_t raiseOpening, raiseTo, raiseRows;   // (the raise asked this decision: the opening's, and the rows it raises to -- the log's raiseFor)
 static int32_t refillAsked, refillReady, refillAlive;   // (the floor's raise: the rows asked, ready, alive -- the log's)
+// (and below the floor with no raise asked, why: 1 topped, 2 the engine takes no raise now (canRaiseNow), 4 a cascade running, 8 the
+// opening's, 16 no row to raise to -- the log's noRaise=)
+static int32_t raiseWhyNot;
 static int32_t raiseWait; static Board *raiseWaitBoard;   // (the floor's raise put off to the frame the stack takes one, and that board)
 static int32_t opLineOn;
 #define TA_LINKS 13        // a design this long is built at once
@@ -112,9 +117,6 @@ static Keep floorKeep; static int32_t floorKeepOn;
 // (a link: its three flashing, faced and popped, the panels above hovering and falling a row -- FILL_FALL, the engine's -- read off the
 // board, so every level's own: 66 at level 11)
 #define FILL_FALL 15
-// (the panels fill keeps a combo that breaks for: under garbage fill's boards hold 35 to 36 panels in factory, 30 in combo_storm and 23
-// to 27 in large_garbage -- runs 19117, 19211, 19313)
-#define FILL_COMBO_MAT 30
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
@@ -307,10 +309,8 @@ static int readBoard_(Read *R) {
   // necessary; fill always extends and lines up its chains: there every entry the mode asks, breaking garbage or not, comes before the
   // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
   rankFill = fillN != NOT_ASKED; rankFillN = fillN; askedThree = askedAttack0 = -1;
-  // (FILL'S BREAK UNDER GARBAGE -- the owner: survival first; under garbage, the break first: after fill's own chains that break, a combo
-  // of four or more that breaks it, before the chains that leave it and the three -- where the board has FILL_COMBO_MAT panels or more:
-  // short of them, a three breaks the same block for fewer, and the panels are the next break's)
-  if (R->under && rankFill && F->v[FACT_US_MATERIAL] >= FILL_COMBO_MAT) { withComboBreak(&R->guides); withComboBreak(&R->asked); }
+  // (FILL'S BREAK UNDER GARBAGE is a chain of its list or a three -- the owner: fill plays chains, never combos. A combo that breaks is
+  // outside the list: the order's survival keys take it where it lives longer, the attack first puts a line sending nothing before it)
   if (R->under && (finishAsked() || rankFill)) {
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
@@ -374,6 +374,7 @@ static int readBoard_(Read *R) {
   int32_t rowsUp = to - (opening ? fullTop(decQ.b) : panelTop(decQ.b));
   raiseRows = rowsUp;
   R->low = to && (opening || refill || taRaise) && rowsUp > 0; R->up = R->low && !cascadeLive(decQ.b) && canRaiseNow;
+  raiseWhyNot = !R->belowFloor || R->up ? 0 : (R->topped ? 1 : 0) | (!canRaiseNow ? 2 : 0) | (cascadeLive(decQ.b) ? 4 : 0) | (opening ? 8 : 0) | (rowsUp <= 0 ? 16 : 0);
   refillAsked = refillReady = refillAlive = 0; raiseWait = 0; opRaiseLog[4] = 0;
   // (THE FLOOR'S RAISE, TIMED: a board busy now -- a cascade, panels moving, the shake -- is one the engine would not raise; it is run on,
   // left alone with the garbage shown landing as the game lands it, to the first frame it would (search/ready.c raiseOpenIn), and the
@@ -804,6 +805,11 @@ static int overspends(const Judge *J) {
   // (a dig toward a break, or a perch let down, with none offered: on the dig's own terms -- rank.c digPaid)
   // (the window left counted now as well as at the next landing: a line that breaks nothing leaves a break's walk in hand, not one
   // the refill promises -- the block lands on a board that may need more than one break, and the refill is spent on the first)
+  // (FILL'S CHAIN IN PROGRESS -- the owner: fill always extends its chains; every mode's aim share to 60% first: a chain of three or more
+  // already begun is held to half a break's walk, not a break's walk and its margin -- its pressed swaps are spent either way, and the
+  // chain is the attack the mode asks: headless fill 28 of 148de6e4, 239 of 314 lines in progress cut here were judged a chain of three
+  // or four)
+  if (J->carried && fillChainLine(J)) return pressAllowance >= 0 && !digPaid(J) && (allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK / 2 || pressAllowance - lineWalk(J) < BREAK_WALK / 2);
   return pressAllowance >= 0 && !digPaid(J) && (allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK + OVER_MARGIN || pressAllowance - lineWalk(J) < BREAK_WALK + OVER_MARGIN);
 }
 // THE RESERVE UNDER STACKED GARBAGE (the owner: keep enough panels to break the garbage): under tall garbage (OP_TALL rows) or RESERVE_ROWS
@@ -1005,7 +1011,7 @@ static int ranked(const Read *R, const Found *S) {
   carryNone = 21; carryHistUsed = 0; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0; carryWasted = 0; carryDanger = 0;
   rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
-    if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; } }
+    if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; swapBackWhy = 0; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; carryBackWhy = swapBackWhy; } }
     clockDue = pd; clockShare = ps; }
   carryUnpaid = ccPre && carryPreOk && !paysInTime(&carryPre);
   enOn = 0;
@@ -3197,6 +3203,13 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   // (from the row not yet risen: the board a waited-for break was found on may have risen past this one)
   for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) if (decQ.b->p[r][C->anchorCol].f[ID] == C->anchorId) dr = r - C->anchorRow;
   if (dr == NOT_ASKED) { carryDrop = 1; return 0; }
+  // (THE SWAP ALREADY MADE: the line's next swap is the pair swapped last, at its cell -- pressed by the frame loop after the question
+  // the line was handed on from was posted, and not pressed again (front.c staleBack: its other keys go on, on the board with the swap
+  // made) -- taken as pressed, never judged as a swap back: headless fill 28 of 37419d03's endless games, 124 of the 141 lines in
+  // progress dropped as swaps back were dropped for the pair swapped last, none of their swaps counted pressed)
+  carryStale = 0;
+  while (skip < C->nrest && swappedBack(CR(C->rest[skip]) + dr, CC(C->rest[skip]))) { skip++; carryStale++; }
+  if (C->nrest <= skip) { carryNone = 18; return 0; }
   int32_t rest[MAXLINE], nrest = C->nrest - skip;
   // (each swap named on the board as it is now: the rows risen since; the judge presses it where its panels have risen to by the frame
   // it is pressed -- rooted -- and the line is handed on named so, the rows the stack rose while it was pressed put back)

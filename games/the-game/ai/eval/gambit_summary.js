@@ -162,14 +162,16 @@ var runners = {};
 fs.readdirSync(DIR).sort().forEach(function (g) {
   var rf = path.join(DIR, g, 'results.txt'), lf = path.join(DIR, g, 'survivor.log');
   if (!fs.existsSync(rf)) return;
-  var res = fs.readFileSync(rf, 'utf8'), m = /(\w+) training (lost|survived) frames=(\d+)/.exec(res);
+  var res = fs.readFileSync(rf, 'utf8'), m = /(\w+) training (lost|survived|hung) frames=(\d+)/.exec(res);
   if (!m) return;
   var t = modes[m[1]] || (modes[m[1]] = { survived: 0, games: 0, lost: [], combo: {}, chain: {}, dec: 0, under: 0, mat: 0, pan: 0 });
   t.games++;
   { var cf = path.join(DIR, g, 'cpu.txt'), cm = fs.existsSync(cf) ? /runner cpu: ([^,]*)/.exec(fs.readFileSync(cf, 'utf8')) : null, model = cm ? cm[1].trim() : '?';
     var r = runners[model] || (runners[model] = { games: 0, lost: 0 }); r.games++; if (m[2] === 'lost') r.lost++; }
-  if (m[2] === 'survived') t.survived++; else t.lost.push(+m[3]);
+  // (a game stopped still playing, the headless run's BP_HANG: counted a game, never survived, and named apart from the lost)
+  if (m[2] === 'survived') t.survived++; else if (m[2] === 'hung') (t.hung || (t.hung = [])).push(+m[3]); else t.lost.push(+m[3]);
   if (m[2] === 'lost' && fs.existsSync(lf)) causeOf(g, m[1], +m[3], fs.readFileSync(lf, 'utf8').split('\n'));
+  if (m[2] === 'hung') m[2] = 'lost';   // (its play from here on summed with the games not survived)
   var over = /thinkOver=(\d+)/.exec(res), worst = /thinkWorstMs=([\d.]+)/.exec(res), drop = /inputDropped=(\d+)/.exec(res);
   budget.games++;
   if (over) budget.over += +over[1];
@@ -543,14 +545,15 @@ Object.keys(modes).sort().forEach(function (k) {
   var t = modes[k];
   all += t.survived; games += t.games;
   console.log(k + ': survived ' + t.survived + '/' + t.games + '; lost at ' + (t.lost.sort(function (a, b) { return a - b; }).join(', ') || '-') +
-              '; combos ' + fmt(t.combo) + '; chains ' + fmt(t.chain) +
+              (t.hung ? '; HUNG at ' + t.hung.join(', ') : '') + '; combos ' + fmt(t.combo) + '; chains ' + fmt(t.chain) +
               (t.dec ? '; under garbage ' + Math.round(100 * t.under / t.dec) + '% of decisions, material there ' + (t.under ? (t.mat / t.under).toFixed(1) : '-') : '') +
               (t.breaks ? '; breaks by a chain ' + (t.chainBreaks || 0) + ' of ' + t.breaks + ' (' + Math.round(100 * (t.chainBreaks || 0) / t.breaks) + '%)' : '') +
               (t.gbPanels ? '; garbage a panel cleared breaks ' + (t.gbCells / t.gbPanels).toFixed(2) + ' (' + t.gbCells + ' cells for ' + t.gbPanels + ' panels)' : '') +
               (t.pop ? '; while a slab pops ' + t.pop + ' decisions, lineups offered ' + ((t.popLineups || 0) / t.pop).toFixed(2) + ' a decision, a lineup played ' +
                 Math.round(100 * (t.popLineupPlayed || 0) / t.pop) + '%, a full row broken ' + Math.round(100 * (t.popFull || 0) / t.pop) + '%' : ''));
 });
-console.log('SURVIVED ' + all + '/' + games);
+var hungAll = Object.keys(modes).reduce(function (n, k) { return n + (modes[k].hung || []).length; }, 0);
+console.log('SURVIVED ' + all + '/' + games + (hungAll ? ' (' + hungAll + ' HUNG, stopped still playing)' : ''));
 console.log('runners: ' + Object.keys(runners).sort(function (a, b) { return runners[b].games - runners[a].games; }).map(function (k) { return k + ' ' + runners[k].games + ' games, ' + runners[k].lost + ' lost'; }).join('; '));
 // THE MEASURE (the owner: every run, whether it meets the mode's goal and the moves it wastes): the attacks in each mode that met its
 // aims and its first, the decisions that passed the mode over, the swaps that came to nothing, the wasted threes a minute

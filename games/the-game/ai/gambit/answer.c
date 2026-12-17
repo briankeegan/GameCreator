@@ -1014,6 +1014,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // while the board is busy, -1 a cascade, -2 the game's raise not allowed)
   L_s(" sv="); L_i(__atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE) ? 1 : 0); if (surviveAsked) L_s("/asked");   // (the survival job finished this decision; the backup asked of it)
   if (saveAsked) { L_s(" saveAsk="); L_i(saveNot); L_s("/"); L_i(saveAsked); L_s(":"); L_i((int64_t)saveCw); L_s("/"); L_i((int64_t)saveCk); if (saveOk) L_s("/needed"); } if (saveBlind) L_s(" saveBlind=1");   // (the threes the survival search found not needed, of those asked)
+  if (raiseWhyNot) { L_s(" noRaise="); L_i(raiseWhyNot); }
   if (refillAsked) { L_s(" refill="); L_i(refillAsked); L_s("/"); L_i(refillReady); L_s("/"); L_i(refillAlive); if (raiseWait) { L_s("/w"); L_i(raiseWait); } else if (refillAsked == -1) { L_s("/s"); L_i(raiseShut); } }
   L_s(" waits="); L_i(R.breakWaits); L_s(" tight="); L_i(decQ.tight); L_s(" allow="); L_i(pressAllowance); if (decQ.b) { L_s(" cur="); L_i(decQ.b->curRow); L_s(","); L_i(decQ.b->curCol); } if (decTap) L_s(" tap=1"); if (onLogSlices) { L_s(" on="); L_i(onLogSlices); L_s("/"); L_i(onLogFound); L_s(" onDeep="); L_i(onLogDeep); if (onLogKept) L_s("/kept"); }
   L_s(" br=");
@@ -1090,11 +1091,12 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // swap pressed, 19 the judging dropped it (the drop's letter, rank.c DROP_CODE), 20 a wasted three, 25 the window, 28 past the reach,
   // 29 a flip back -- none carried, or
   // the list asking nothing, is not said)
+  if (carryStale) { L_s(" cstale="); L_i(carryStale); }   // (the line in progress's next swaps taken as made: decide.c carriedCand)
   if (!carriedJ && (!carryDrop || carryDrop == 5) && carryNone && carryNone != 16 && carryNone != 21) {
     L_s(" carryNone="); L_i(carryNone);
     if (carryNone == 31) { L_s(" cut31="); L_i(carryCut31[0]); L_s("/"); L_i(carryCut31[1]); }
     if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } L_s(" cw3="); L_i(carryWaste[5]); L_s(":"); L_i(carryWaste[6]); L_s(":"); L_i(carryWaste[7]); L_s(":"); L_i(carryWaste[8]); }
-    if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); }
+    if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); if (carryJudgeDrop == DROP_BACK) { L_s(":"); L_i(carryBackWhy); L_s(":"); L_i(carryPressed); L_s(":"); L_i(carryFrom); } }
   }
   // (A LATER LOSS PASSED OVER: where nothing lives, the line offered that is lost latest, where that is a break's time (rankSave) or more
   // after the line played -- its play, the frames to its loss, the garbage cells it breaks, and the order's key that put the line played

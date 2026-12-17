@@ -22,7 +22,7 @@ on:
         description: "The frame Gambit takes over at (empty: the case's t0)"
         default: ''
       t1:
-        description: "The frame the window ends at (empty: the case's loss and three seconds) -- the game's end, 21600, plays it whole"
+        description: "The frame the window ends at (empty: the case's loss and three seconds) -- the game's end, 21600, plays it whole; FRAME:SECONDS stops a replay still playing after SECONDS"
         default: ''
       fixed:
         description: "Rates, space-separated: every thread thinking on its work at that many units a ms (a runner's: 1465; 0: the clock)"
@@ -80,11 +80,13 @@ jobs:
           BUILDS: ${{ inputs.builds }}
           RUNS: ${{ inputs.runs }}
           T0: ${{ inputs.t0 }}
-          BP_T1: ${{ inputs.t1 }}
-          BP_HANG: ${{ inputs.t1 != '' && '9000' || '' }}
+          T1_IN: ${{ inputs.t1 }}
           FIXED: ${{ inputs.fixed }}
           FIND: ${{ inputs.find }}
         run: |
+          # (t1 is FRAME or FRAME:SECONDS -- a replay still playing after SECONDS is stopped and ends "HUNG", its log kept; with a frame
+          # alone, 9000)
+          export BP_T1=${T1_IN%%:*}; [ -n "$T1_IN" ] && export BP_HANG=9000; case "$T1_IN" in *:*) export BP_HANG=${T1_IN##*:} ;; esac
           cd gc/games/the-game/ai/gambit
           sudo renice -n -10 -p $$ > /dev/null || true
           for f in ${FIXED:-0}; do
@@ -185,7 +187,7 @@ jobs:
           GC_MARCH: x86-64-v2
           BP_JOBS: '1'
           BP_T1: '21600'
-          BP_HANG: '9000'
+          BP_HANG: '2700'
         run: |
           W=$GITHUB_WORKSPACE; build=${BUILDS%% *}; rate=${FIXED%% *}
           mkdir -p "$W/art" "$W/whole/$NAME"
@@ -196,10 +198,15 @@ jobs:
           (cd gc/games/the-game/ai/eval/breakpoints && python3 make_case.py --saved "$W/art/replay-1.json.gz" "$id" 2 "$build" > /dev/null)
           cd gc/games/the-game/ai/gambit
           sudo renice -n -10 -p $$ > /dev/null || true
-          ./breakpoint.sh -n 1 -f "$rate" "$id" "$build" 2>&1 | grep -v '^GAMBIT rules' | tee "$W/whole/$NAME/breakpoint.txt"
+          # (the game as played, kept beside its log as a gambit-24 game's is: a loss here is a case, make_case.py --saved)
+          cp "$W/art/replay-1.env" "$W/whole/$NAME/" 2>/dev/null || true
+          BP_SAVE="$W/whole/$NAME/replay-1.json.gz" ./breakpoint.sh -n 1 -f "$rate" "$id" "$build" 2>&1 | grep -v '^GAMBIT rules' | tee "$W/whole/$NAME/breakpoint.txt"
           last=$(cat ../eval/breakpoints/out/$id/${build//\//_}-1.txt 2>/dev/null | tail -1)
           fr=$(echo "$last" | grep -o 'at frame [0-9]*' | awk '{print $3}')
-          if echo "$last" | grep -q LOST; then res=lost; else res=survived; fr=21600; fi
+          # (a game still playing after BP_HANG seconds is stopped and counted HUNG, never survived: the frame its last decision was on)
+          if echo "$last" | grep -q LOST; then res=lost
+          elif echo "$last" | grep -q HUNG; then res=hung; fr=$(grep -o '^GAMBITD [0-9]*' ../eval/breakpoints/out/$id/${build//\//_}-1.log 2>/dev/null | tail -1 | awk '{print $2}')
+          else res=survived; fr=21600; fi
           echo "game 1 $pat training $res frames=${fr:-0} thinkOver=0 thinkWorstMs=0 inputDropped=0 botFrames=0" > "$W/whole/$NAME/results.txt"
           cp ../eval/breakpoints/out/$id/${build//\//_}-1.log "$W/whole/$NAME/survivor.log" 2>/dev/null || true
           echo "::notice title=whole::$NAME $res${fr:+ at $fr}"

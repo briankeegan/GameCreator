@@ -164,7 +164,7 @@ static int replayLoss(const char *dir, const char *log, int mode) {
     for (int m = 0; m < 4; m++) {
       int narr, n = loadLine(b, &narr);
       if (n < 0 || gb_replay(n, narr, mode, (int64_t)REPLAY_WORK * mult[m] / 2, rec, sizeof rec) < 0) { printf("%d x%.1f: does not load\n", at, mult[m] / 2.0); break; }
-      printf("%d x%.1f: %s\n", at, mult[m] / 2.0, rec);
+      { int gb_order_key(void); printf("%d x%.1f: key %d | %s\n", at, mult[m] / 2.0, gb_order_key(), rec); }
     }
   }
   fclose(f);
@@ -465,10 +465,74 @@ static int engineBench(const char *log, int frames) {
   printf("enginebench: %d boards, %ld frames, hash %016llx, %.0f ms\n", boards, total, (unsigned long long)h, clock_ms() - t0);
   return boards ? 0 : 1;
 }
+// THE AIM ON A GAME'S BOARDS (test DIR aim MODE LOG...): each board a game sampled (GAMBITQ, one decision in 32), answered as the game
+// asked it -- its allowance, the enemy its decision logged (enemy=top/out/stop) -- and what the line put first sends: a chain of three
+// or more, a 2x, a combo of four or more and no chain, a combo inside a chain, nothing; the hold apart. The same boards on two builds: the
+// decision's part of a change to the aim, in a minute
+static int aimOn(const char *dir, int mode, int nlog, char **logs) {
+  char path[4096]; static char line[1 << 17], rec[4096];
+  snprintf(path, sizeof path, "%s/rules.words", dir);
+  if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
+  int32_t gb_replay_top(int32_t *v);
+  long n = 0, x3 = 0, x2 = 0, c4 = 0, cIn = 0, none = 0, hold = 0, met = 0, brk = 0;
+  for (int li = 0; li < nlog; li++) {
+    FILE *f = fopen(logs[li], "r");
+    if (!f) continue;
+    // (each decision's enemy, by its frame)
+    static int32_t eAt[1 << 16], eTop[1 << 16], eOut[1 << 16], eStop[1 << 16]; int ne = 0;
+    while (fgets(line, sizeof line, f)) {
+      if (strncmp(line, "GAMBITD ", 8)) continue;
+      const char *e = strstr(line, " enemy=");
+      if (!e || ne >= (1 << 16)) continue;
+      int t, o, s; if (sscanf(e + 7, "%d/%d/%d", &t, &o, &s) != 3) continue;
+      eAt[ne] = atoi(line + 8); eTop[ne] = t; eOut[ne] = o; eStop[ne] = s; ne++;
+    }
+    rewind(f);
+    while (fgets(line, sizeof line, f)) {
+      const char *b = strstr(line, "GAMBITQ ");
+      if (!b) continue;
+      int at = atoi(b + 8), k = -1;
+      for (int i = 0; i < ne; i++) if (eAt[i] == at) { k = i; break; }
+      if (k >= 0) gb_replay_enemy(eTop[k], eOut[k], eStop[k]); else gb_replay_enemy(-1, 0, 0);
+      const char *al = strstr(b, "] a");
+      gb_replay_allow(al ? atoi(al + 3) : -1);
+      int narr, nb = loadLine(b, &narr);
+      int32_t v[8];
+      if (nb < 0 || gb_replay(nb, narr, mode, (int64_t)REPLAY_WORK, rec, sizeof rec) < 0 || gb_replay_top(v) < 0) continue;
+      n++;
+      int chain = v[2] > v[1] ? v[2] : v[1];
+      const char *kind = v[5] ? "hold" : chain >= 3 ? "x3+" : chain == 2 ? "x2" : v[0] >= 4 ? "c4+" : "none";
+      if (v[5]) hold++; else if (chain >= 3) x3++; else if (chain == 2) x2++; else if (v[0] >= 4) c4++; else none++;
+      if (!v[5] && chain >= 2 && v[0] >= 4) cIn++;
+      if (v[4] >= 0) met++;
+      if (v[3] > 0) brk++;
+      printf("%s %d %s combo %d chain %d/%d broke %d met %d lives %d | %s\n", logs[li], at, kind, v[0], v[1], v[2], v[3], v[4], v[7], rec);
+    }
+    fclose(f);
+  }
+  gb_replay_enemy(-1, 0, 0); gb_replay_allow(-1);
+  printf("aim: %ld boards -- the line first sends a chain of 3+ on %ld, a 2x on %ld, a combo of 4+ alone on %ld, nothing on %ld, the hold %ld;"
+         " a combo inside a chain %ld; meets the list %ld; breaks %ld\n", n, x3, x2, c4, none, hold, cIn, met, brk);
+  return n ? 0 : 1;
+}
 int main(int argc, char **argv) {
   const char *dir = argc > 1 ? argv[1] : "test";
   if (argc > 4 && !strcmp(argv[2], "board")) return drawBoard(argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "replay")) return replayLoss(dir, argv[3], atoi(argv[4]));
+  if (argc > 4 && !strcmp(argv[2], "aim")) return aimOn(dir, atoi(argv[3]), argc - 4, argv + 4);
+  if (argc > 6 && !strcmp(argv[2], "chaintrace")) {   // test DIR chaintrace LOG FRAME SEQ ATS [FRAMES]: the chains the engine sends for a line
+    int gb_chain_trace(int, int, const int32_t *, const int32_t *, int, int, int32_t *, int);
+    FILE *f = fopen(argv[3], "r"); static char line[1 << 17]; int want = atoi(argv[4]), got = 0;
+    while (f && fgets(line, sizeof line, f)) { const char *b = strstr(line, "GAMBITL "); if (b && atoi(b + 8) == want) { got = 1; break; } }
+    if (f) fclose(f);
+    if (!got) { printf("no board %d\n", want); return 1; }
+    int32_t seq[64], ats[64], n = 0; const char *s = argv[5], *a = argv[6];
+    while (*s && n < 64) { int r = atoi(s); const char *c = strchr(s, ','); if (!c) break; seq[n] = r * 8 + atoi(c + 1); ats[n] = atoi(a); n++; s = strchr(c, ';'); a = strchr(a, '/'); if (!s || !a) break; s++; a++; }
+    int narr, nb = loadLine(strstr(line, "GAMBITL "), &narr); int32_t out[64];
+    int k = gb_chain_trace(nb, narr, seq, ats, n, argc > 7 ? atoi(argv[7]) : 600, out, 64);
+    printf("%d swaps; chains sent: %d\n", n, k); for (int i = 0; i < k; i++) printf("  at +%d: x%d\n", out[2 * i], out[2 * i + 1]);
+    return 0;
+  }
   if (argc > 4 && !strcmp(argv[2], "enginebench")) return engineBench(argv[3], atoi(argv[4]));
   if (argc > 2 && !strcmp(argv[2], "speed")) return speed(dir);
   if (argc > 2 && !strcmp(argv[2], "opening")) return opening(dir);
