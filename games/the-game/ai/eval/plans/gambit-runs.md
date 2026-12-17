@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: fill 26 on base 1127 (run 22271; 0 divergences) -- large_garbage 4 at 3820, large_garbage 7 at 16480; 60% met its aim
+   (1054 of 1749); 5 wasted threes, all saves; 23.9 blocks thrown a minute. Next: switching 843 on ece6ca1a.
+
    ece6ca1a (main's 258f0c48 and calmCombo): finish them 27 on base 821 (run 22241; 0 divergences) -- factory 6 lost at 20654; 57% met
    its aim (1617 of 2856); the endless games' combos 74% of their attacks (382 of 517), against 65-67% on 258f0c48; 1 wasted three, a
    save. Next: fill 1127 on ece6ca1a.
