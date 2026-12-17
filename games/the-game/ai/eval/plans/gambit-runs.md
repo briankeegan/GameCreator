@@ -4,6 +4,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a3b8e215: fill 25 on base 1417 (run 23351; 0 divergences) -- factory 2 at 10622, large_garbage 2 at 5665, 3 at 9378; 58% met its aim
+   (1010 of 1728); 5 wasted threes, all saves.
+   The opener's window in combo_storm (runs 23218, 23250): every game's first press is at 201-205, so nothing comes back to the window
+   before ~800; all sixteen combo_storm games are told 13 blocks at 224-248 with 65-71 actions left; the survivors reach 600 with 16-42,
+   the three lost with 11-15. In 13 of 16 the opener's entry is cut the decision the storm is told, 7-10 actions pressed for nothing.
+   combo_storm 4 (lost 738) turned at 306: fill's chain over plain (k1449) put a chain breaking 4, lost at 286, walk 20, over the break of
+   20 in progress, lost at 321, walk 14. bd369c65: with garbage on the board or on its way, fill's chain that does not live goes before
+   no line that breaks more and is lost no sooner (k1449 decided that way 31 of 377 times in the two runs).
+   Next: fill 1427 on bd369c65; a3b8e215 against bd369c65 from 280 of run 23218's combo_storm 4.
+
    a3b8e215: fill 27 on base 1407 (run 23323; 0 divergences) -- factory 8 at 16195; 58% met its aim (1013 of 1733); 8 wasted threes, all
    saves. a3b8e215's fill: 26, 26, 25, 24, 26, 26, 27, 27, 23, 25, 26, 27. Next: fill 1417 on a3b8e215.
 
