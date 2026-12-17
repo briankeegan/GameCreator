@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   820e30fa: fill 25 on base 1247 (run 22851; 0 divergences) -- combo_storm 2 at 14400, 8 at 3853, factory 3 at 11096; 62% met its aim
+   (983 of 1593); 11 wasted threes, all saves. Next: fill 1257 on 820e30fa.
+
    820e30fa: finish them 28 on base 851 (run 22823; 0 divergences) -- 58% met its aim (1658 of 2854); 4 wasted threes, all saves.
    820e30fa: switching 28 (883), finish them 28 (851). Next: fill 1247 on 820e30fa.
 
