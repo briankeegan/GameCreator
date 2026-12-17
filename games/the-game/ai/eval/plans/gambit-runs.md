@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   820e30fa: switching 28 on base 883 (run 22753; 0 divergences) -- fill 54% (482 of 888), finish them 54% (756 of 1399), against main's
+   52% and 51%; 7 wasted threes, all saves. Next: finish them 841 on 820e30fa.
+
    ece6ca1a: switching 24 on base 873 (run 22727; 0 divergences) -- factory 4 at 12562, 7 at 19613, large_garbage 1 at 6975, 7 at 11487
    (fill x1, finish them x3); fill 54% (449 of 838), finish them 52% (688 of 1329); 1 wasted three, a save. ece6ca1a's switching: 27, 23,
    26, 24 against main's 28 -- calmCombo acts in every calm moment, the lulls of the garbage games' finish them phases among them.
