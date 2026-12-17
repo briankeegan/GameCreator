@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   92a5a3bf: switching 25 on base 763 (run 21413: factory 19560, large_garbage 3293, 18621; 0 divergences), fill 50% (452 of 900),
+   finish them 51% (673 of 1322), 5 wasted threes, all saves. Switching's five losses on 92a5a3bf (753, 763) all in finish them, four
+   of them 62-531 frames after the switch into it; large_garbage 7 (3293) holding with no break found from 3072, before the switch.
+   Next: switching 773 on 92a5a3bf (run 21437).
+
    92a5a3bf: switching 26 on base 753 (run 21384: combo_storm 9473, factory 11046; 0 divergences), fill 49% (460 of 936), finish them 52%
    (676 of 1293), 6 wasted threes, all saves. Next: switching 763 on 92a5a3bf.
 
