@@ -2,6 +2,7 @@
 #   python3 make_case.py ID T0 LIVE_BUILD [NOTE]                       a live game: its replay fetched from ranmaru-stats
 #   python3 make_case.py --saved REPLAY ID T0 BUILD [NOTE]              a gambit-24 game: its replay-N.json.gz, the settings it played under
 #                                                                       read from the replay-N.env beside it
+#   python3 make_case.py --alive --saved ...                            the same, of a game stopped still playing (its rebuild ends alive)
 # A live game's replay is kept here as <ID>.replay.json.gz and rebuilt from our recorded boards: our level, the frame we lost, the
 # opponent's attacks on their frames (training-patterns/from_replay.py). A saved game is the engine's own record, rebuilt from our
 # inputs. Either way <ID>.json names the build that lost it and the window: Gambit takes over at T0 (under 0: that many frames before
@@ -33,6 +34,8 @@ def window(t0, lost):
     return {'t0': t0, 't1': max(t0 + 600, lost + 60), 'lost': lost}
 
 args = sys.argv[1:]
+alive = '--alive' in args   # (a saved game stopped still playing: its rebuild ends alive, breakpoint.lua)
+if alive: args.remove('--alive')
 if args and args[0] == '--saved':
     src, gid, t0, build = args[1], args[2], int(args[3]), args[4]
     note = args[5] if len(args) > 5 else ''
@@ -95,6 +98,7 @@ else:
     case = dict({'game': gid, 'note': note or 'lost to %s %s, level %d, %d s' % (d['opp'], d['date'], d['lv'][side], d['secs']),
                  'replay': gid + '.replay.json.gz', 'live': build, 'level': d['lv'][side]}, **window(t0, d['end']))
     case['attacks'] = attacks(d, side)
+if alive: case['alive'] = True
 json.dump(case, open(os.path.join(here, gid + '.json'), 'w'), indent=1)
 print('%s: lost at %d, window %d..%d, the build that lost it %s%s' % (gid, case['lost'], case['t0'], case['t1'], build,
       ', ' + ' '.join('%s=%s' % kv for kv in case.get('env', {}).items()) if case.get('env') else ''))
