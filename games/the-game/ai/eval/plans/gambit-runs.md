@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   aa7f7fc8 (a 2x the mode does not ask, going on its own, taken to three whatever floor its board keeps; on 40c538d4): fill 27 on base
+   1037 (run 21674: combo_storm 17758; 0 divergences) -- 60% met its aim (1063 of 1764; 07aa1e14 57%): 3x 515 (455), 2x 341 (421);
+   136 cells and 23.5 blocks a minute; 15 wasted threes, all saves. Next: switching 803 on aa7f7fc8.
+
    40c538d4 (a game no garbage has reached keeps no input-window reserve after the opener): finish them 28 on base 741 (run 21640;
    0 divergences) -- 56% met its aim (1573 of 2819; 07aa1e14 54% on 731); endless combos 4x127, 6x127, 8x43 and 2x chains 137;
    106 cells and 21.3 blocks a minute; 6 wasted threes, all saves. Kept. Fill's 421 2x chains (run 21489) by origin: judged a 2x and
