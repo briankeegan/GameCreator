@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   820e30fa: finish them 26 on base 841 (run 22787; 0 divergences) -- factory 3 at 2366, factory 4 at 14248; 57% met its aim (1555 of
+   2717); the endless games' combos 70% (358 of 508); 1 wasted three, a save. Next: finish them 851 on 820e30fa.
+
    820e30fa: switching 28 on base 883 (run 22753; 0 divergences) -- fill 54% (482 of 888), finish them 54% (756 of 1399), against main's
    52% and 51%; 7 wasted threes, all saves. Next: finish them 841 on 820e30fa.
 
