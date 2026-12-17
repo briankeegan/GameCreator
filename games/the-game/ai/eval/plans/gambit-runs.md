@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a3b8e215: fill 25 on base 1387 (run 23250; 0 divergences) -- combo_storm 3 at 778, 5 at 2983, factory 3 at 11984; 57% met its aim (905
+   of 1586); 7 wasted threes, all saves. Three combo_storm games in two runs lost in the opener's wake (738, 778, 814), the window spent by
+   its long lines as the first garbage came. Next: fill 1397 on a3b8e215.
+
    a3b8e215: fill 23 on base 1377 (run 23218; 0 divergences) -- combo_storm 4 at 738, 6 at 814, 8 at 16055, large_garbage 5 at 7515, 6
    at 8331; 59% met its aim (925 of 1563); 4 wasted threes, all saves. combo_storm 4, lost at 738: the opener's x4 of 8 swaps (192) and a
    break line of 9 (403) took the window 76 to 4 by 695; garbage told from 244, every line lost from then, the window at 2 when it landed.
