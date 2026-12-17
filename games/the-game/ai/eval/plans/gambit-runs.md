@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: finish them 27 on base 801 (run 22146; 0 divergences) -- factory 2 lost at 9671; 56% met its aim (1547 of 2761); 0 wasted
+   threes; 21.2 blocks thrown a minute. 258f0c48's finish them: 27, 26, 27, every loss a factory game. Next: switching 833 on a0624338
+   (e57160b0 and the frame loop reading the switching schedule from the opener's end).
+
    e57160b0: fill 26 on base 1117 (run 22127; 0 divergences) -- factory 1 at 5947, large_garbage 4 at 8340; 58% met its aim (996 of
    1706); 8 wasted threes, all saves; 23.5 blocks thrown a minute. Next: finish them 801 on 258f0c48, the one mode it lacks at 28.
 
