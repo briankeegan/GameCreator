@@ -962,6 +962,22 @@ static int letsDown(const Judge *J) {
   int walk = lineWalk(J);
   return pressAllowance < 0 || allowLeftAt(imax(0, J->restAt), walk) >= walk;
 }
+// THE GARBAGE BROUGHT DOWN ON A BOARD NEAR ITS END (the owner: it prefers not dying, and flatness; never idle): under garbage, the hold's
+// own board lost within two breaks' time, a level or let-down line that clears nothing, is lost no sooner than the hold and leaves the
+// lowest garbage's perch or the stack's tower lower than the hold leaves it (judge.c restsFewOf, towerOf), half a break's walk left in
+// hand once it is walked. The window's floors let it through (decide.c: the reserve, the stall, the next block's
+// and the landing's): the walk they keep is for a break, and the perch is what holds the break off
+static const Judge *downHold;   // (the decision's hold: decide.c ranked)
+static int comesDown(const Judge *J) {
+  const Judge *H = downHold;
+  if (!decF.under || !H || H->o.dead || H->o.lives || J->hold || J->o.dead || !(J->k.play == PLAY_LEVEL || J->k.letDown)) return 0;
+  if (clears(J) || J->o.j.clearedPanels > 0 || waitSpends(J)) return 0;   // (never the wait's window: the break the pop ends on is pressed out of it)
+  double dh = lostAtOf(H->o.lostAt, 1), dj = J->o.lives ? 1e300 : lostAtOf(J->o.lostAt, 0);
+  if (dh < 0 || dh >= 2 * rankSave || dj < dh) return 0;
+  int lower = (J->o.j.perch >= 0 && H->o.j.perch > 0 && J->o.j.perch < H->o.j.perch) || (J->o.j.tower >= 0 && H->o.j.tower > 0 && J->o.j.tower < H->o.j.tower);
+  int walk = lineWalk(J);
+  return lower && (pressAllowance < 0 || pressAllowance - walk >= BREAK_WALK / 2);
+}
 // A SWAP TOWARD AN EIGHT THAT COSTS NOTHING: a leaves the board nearer a two-column eight than b (outcome.c twinAfter, the one distance
 // the set-ups are proposed by too: propose.c twinScan to TWIN_REACH), is lost no sooner (or lives), and leaves the window its reserve --
 // the set-up built between moves, of what is spare: a swap nearer is a swap nearer
@@ -1322,6 +1338,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (x->hold != y->hold) {
     const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
     double dh = lostAtOf(h->o.lostAt, 1), dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
+    // (and never before the garbage brought down on a board near its end -- comesDown: the hold keeps the perch)
+    if (comesDown(l)) return (cmpKey = __LINE__, (l == x ? -1 : 1));
     // (a break lost no sooner than the hold by any margin: the garbage it converts is the board's next panels, never churn -- beatsHold)
     if (!h->o.lives && !l->o.dead && dh >= 0 && dl >= 0 && (dl - dh >= rankSave || (l->apBroke > 0 && dl > dh)) && !spendsReserve(l) &&
         !(decF.under && decF.belowFloor && !(l->apBroke > 0)))

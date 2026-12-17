@@ -802,6 +802,8 @@ static int overspends(const Judge *J) {
   // (and the window, as the panels: a line that lives through the garbage told, beside a hold that lives as well, is taken out where it
   // walks the window under a break's walk by the next landing -- the storm tells more, and its first block is broken out of what is left)
   if (J->o.lives) return overHold->o.lives && pressAllowance >= 0 && allowLeftAt(overNeedAt(), lineWalk(J)) < BREAK_WALK;
+  // (and the garbage brought down on a board near its end: rank.c comesDown)
+  if (comesDown(J)) return 0;
   // (a dig toward a break, or a perch let down, with none offered: on the dig's own terms -- rank.c digPaid)
   // (the window left counted now as well as at the next landing: a line that breaks nothing leaves a break's walk in hand, not one
   // the refill promises -- the block lands on a board that may need more than one break, and the refill is spent on the first)
@@ -831,7 +833,7 @@ static int keepsWin(const Judge *K) {
   if (K->hold || K->apBroke > 0 || pressAllowance < 0) return 1;
   int w = lineWalk(K); return allowLeftAt(overNeedAt(), w) >= BREAK_WALK && pressAllowance - w >= BREAK_WALK;
 }
-static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead && !keepsWin(J); }
+static int drainsWin(const Judge *J) { return overHold && winBest && !J->o.dead && !keepsWin(J) && !comesDown(J); }
 // THE LANDING'S RESERVE (the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next landing
 // -- and the risk is the block landing on a window just spent): with garbage on its way or on the board, a line that breaks none of it
 // and leaves the window under a break's walk and its margin (BREAK_WALK + OVER_MARGIN) at the next block's landing is taken out wherever a
@@ -865,7 +867,7 @@ static double landLife(const Judge *X) {
 }
 static const Judge *landHold;   // (the decision's hold, alive: the finish's combo is held to the landing's reserve beside it alone)
 static int spendsLanding(const Judge *J) {
-  if (J->hold || J->o.dead || J->carried) return 0;
+  if (J->hold || J->o.dead || J->carried || comesDown(J)) return 0;
   // (THE FINISH'S COMBO -- the owner: in finish them a combo only where it leaves the input allowance a break's walk at the next
   // landing: beside a hold that is not dead, a combo the finish asks that leaves less is taken out, the keeper's life aside -- a combo
   // that breaks a few cells on the way is a combo all the same, held to it unless it outlives the hold by a break's time: an eight of
@@ -944,7 +946,7 @@ static int spendsAhead(const Judge *J) { return !J->hold && !J->o.lives && !(J->
 // fill's list asks -- a link or two on a chain already falling: the mode's attack, never a stall, and keeping no window reserve)
 static int fillExtends(const Judge *J) { return rankFill && !J->hold && J->met >= 0 && (J->k.play == PLAY_LINEUP || (J->k.play == PLAY_EXTEND && cascadeLive(decQ.b))); }
 static int stallSpends(const Judge *J) { return pressAllowance < 0 || allowAtLanding(lineWalk(J)) < BREAK_WALK; }
-static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && !fillExtends(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J) && stallSpends(J); }
+static int stallsUnder(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && !outplaysHold(J) && !digsForBreak(J) && !comesDown(J) && !enRoute(J) && !flattenFree(J) && !finishFree(J) && !fillExtends(J) && J->k.play != PLAY_CONVERT && J->k.play != PLAY_CARRY && J->k.play != PLAY_CARRYWAIT && !fillKeepsWindow(J) && stallSpends(J); }
 static int32_t needlessTrimmed;   // (swaps taken out of the line played that it lost nothing without: the log's)
 static int32_t combosDropped;   // (combos the mode does not ask for, played as a line without one: the log's)
 static void dropCombo(const Read *R, Judge *J) {
@@ -995,7 +997,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
   forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
-  ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
+  ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0; downHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
   double t1 = nowMs();
@@ -1071,7 +1073,7 @@ static int ranked(const Read *R, const Found *S) {
   Judge *H = &theJudged[n];
   holdCand(R, 0, H);
   if (rescue) { clockDue = rescueDue; clockShare = rescueShare; rescues++; }
-  order[n] = H; n++; flatHold = H;
+  order[n] = H; n++; flatHold = H; downHold = H;
   for (int i = 0; i < n; i++) if (order[i] != H && digWaits(order[i], H, C2.reaction + 1)) order[i]->wait = 1;
   breakOffered = 0; for (int i = 0; i < n && !breakOffered; i++) breakOffered = order[i]->apBroke > 0;
   sortJudged(order, n);
@@ -1405,7 +1407,7 @@ static int ranked(const Read *R, const Found *S) {
     // (and fill's chain falling, extended into its list: decide.c fillExtends)
     #define EXTENDS_OWN(J) fillExtends(J)
     #define CHAIN_SHORT(J) (rankFill && decF.under && pressAllowance < 2 * BREAK_WALK && !(J)->hold && !(J)->carried && !((J)->apBroke > 0) && fillChainLine(J) && !EXTENDS_OWN(J))
-    #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
+    #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && !comesDown(J) && allowAtLanding(lineWalk(J)) < reserve))
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
