@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   6a48f3b1: switching 26 on base 723 (run 21077: combo_storm 19595, large_garbage 6460; 0 divergences), fill 49% (444 of 904), finish
+   them 52% (710 of 1364), 12 wasted threes, all saves.
+
    6a48f3b1 (a0cec4bc and the raise's noRaise= log; fill plays as 23f1c248): fill 22 on base 947 (run 21048: combo_storm 5212, 7824,
    factory 805, 2788, 6103, 16522; 0 divergences), 58% met its aim (844 of 1444), 1 wasted three, a save. Fill's survival on 23f1c248's
    play: 26, 22. Every loss a case (run21048_*). Next: switching 723 (run 21077) on 6a48f3b1; 42310a25 (a resumed break search has
