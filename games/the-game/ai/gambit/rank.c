@@ -842,11 +842,12 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
 }
 // (FINISH THEM THROWS COMBOS, NO CHAINS -- the owner: in finish them chains are not the mode's: a combo the list asks that sets off no
 // chain goes before a line that sets one off -- its own or the board's after it -- breaking garbage where it does, living as the other
-// does or lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
+// does, standing on a calm board (calmCombo) or lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
+static int calmCombo(const Judge *c, const Judge *o);
 static int finishComboOverChain(const Judge *o, const Judge *t) {
   return finishAsked() && !t->hold && imax(t->apChain, t->apChainAll) >= 2 && !o->hold && !o->o.dead && !o->outside && o->apCombo >= 4 &&
          o->apChainAll <= 1 && (o->apBroke > 0 || !(t->apBroke > 0)) &&
-         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
+         (o->o.lives || calmCombo(o, t) || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
 }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
@@ -1153,6 +1154,16 @@ static int calmKept(const Judge *c, const Judge *o) {
   double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave;
   return !decF.under && !garbageComing() && c->carried && !c->hold && !c->o.dead && o->o.lives && diesAt(c) >= need && diesAt(c) < 1e299;
 }
+// (THE COMBO BEGUN ON A CALM BOARD -- the owner: finish them throws combos, no chains: no garbage on the board and none on its way,
+// nothing can land that the judge has not seen, so a combo the list asks that sets off no chain, its board standing a break's time past
+// its own last swap (NEAR_LOSS breaks' time at most, calmKept's measure), is begun before a line that lives by setting a chain off: the
+// board has that line's time once the combo is thrown)
+static int calmCombo(const Judge *c, const Judge *o) {
+  if (!finishAsked() || decF.under || garbageComing() || c->hold || c->o.dead || c->o.lives || c->outside || c->apCombo < 4 || c->apChainAll > 1) return 0;
+  if (o->hold || !o->o.lives || imax(o->apChain, o->apChainAll) < 2) return 0;
+  double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave, d = diesAt(c);
+  return d >= need && d < 1e299;
+}
 // THE SURVIVAL CREDIT of two lines, each beside the other: lives, or counted as living (the horizon, the finish's safe board), and
 // where it is taken back -- compareJudged's first step, and the log's cr=
 #define TOWER_ROWS 4   // (the flatness floor's tower: the tallest column of panels this many rows or more over the lowest -- key 1 below)
@@ -1223,6 +1234,9 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
     if (lx && !x->o.lives && !finishSafe(x) && !y->o.dead && diesAt(y) >= diesAt(x) && diesAt(y) < 1e299) lx = 0;
     if (ly && !y->o.lives && !finishSafe(y) && !x->o.dead && diesAt(x) >= diesAt(y) && diesAt(x) < 1e299) ly = 0;
   }
+  // (and on a calm board a combo that sets off no chain, its board standing, survives as the line living by a chain beside it does)
+  if (!lx && calmCombo(x, y)) lx = 1;
+  if (!ly && calmCombo(y, x)) ly = 1;
   *lxo = lx; *lyo = ly;
 }
 // (the line in progress c kept over n: neither living by its own judging, n not lost half a break's time later, not breaking more garbage with

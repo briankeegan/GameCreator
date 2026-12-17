@@ -45,12 +45,17 @@ EXPORT(gb_replay_ages) void gb_replay_ages(const int32_t *ages, int n) { hostWin
 // and judged nothing living -- the survival search on the decision's own thread beside the worker's: answer.c svMain)
 static int32_t replayDoomed;
 EXPORT(gb_replay_doomed) void gb_replay_doomed(int on) { replayDoomed = on; }
+// (THE OPENER OVER, gb_replay_opener 1 before a replay: the board is one its game asked past the opener -- a new game's first boards
+// are the opener's until a board tops out, and a calm board replayed as one is answered as the opener answers)
+static int32_t replayOpenerOver;
+EXPORT(gb_replay_opener) void gb_replay_opener(int over) { replayOpenerOver = over; }
 EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap) {
   if (gb_question_bytes(nbytes, replayLow ? 0 : narr) != 0) return -1;
   if (replayLow && !lowered(hostBoard, replayLow)) return -2;
   if (replayLow) hostQ.narr = 0;
   gb_new_game();
   if (replayLow) gambitHit = garbageSeen = 1;   // (the boards are cut from garbage games: garbage has been on them -- with none ever, endless, no stack is raised)
+  if (replayOpenerOver) openerOver = 1;
   modeRule = mode; svDoomed = replayDoomed;   // (a question replayed says nothing of the answer before it, unless told: gb_replay_doomed)
   curQid = abortId + 1;
   replayWork = work; clockNowOf = work > 0 ? replayNow : 0; clockFrameOut = 0; clockWork = 0;

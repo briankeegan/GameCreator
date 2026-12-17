@@ -466,25 +466,26 @@ static int engineBench(const char *log, int frames) {
   return boards ? 0 : 1;
 }
 // THE AIM ON A GAME'S BOARDS (test DIR aim MODE LOG...): each board a game sampled (GAMBITQ, one decision in 32), answered as the game
-// asked it -- its allowance, the enemy its decision logged (enemy=top/out/stop) -- and what the line put first sends: a chain of three
+// asked it -- its allowance, the enemy its decision logged (enemy=top/out/stop), past the opener where its decision was -- and what the line put first sends: a chain of three
 // or more, a 2x, a combo of four or more and no chain, a combo inside a chain, nothing; the hold apart. The same boards on two builds: the
 // decision's part of a change to the aim, in a minute
 static int aimOn(const char *dir, int mode, int nlog, char **logs) {
   char path[4096]; static char line[1 << 17], rec[4096];
   snprintf(path, sizeof path, "%s/rules.words", dir);
   if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
-  int32_t gb_replay_top(int32_t *v);
+  int32_t gb_replay_top(int32_t *v); void gb_replay_opener(int over);
   long n = 0, x3 = 0, x2 = 0, c4 = 0, cIn = 0, none = 0, hold = 0, met = 0, brk = 0;
   for (int li = 0; li < nlog; li++) {
     FILE *f = fopen(logs[li], "r");
     if (!f) continue;
     // (each decision's enemy, by its frame)
-    static int32_t eAt[1 << 16], eTop[1 << 16], eOut[1 << 16], eStop[1 << 16]; int ne = 0;
+    static int32_t eAt[1 << 16], eTop[1 << 16], eOut[1 << 16], eStop[1 << 16], ePast[1 << 16]; int ne = 0;
     while (fgets(line, sizeof line, f)) {
       if (strncmp(line, "GAMBITD ", 8)) continue;
       const char *e = strstr(line, " enemy=");
       if (!e || ne >= (1 << 16)) continue;
       int t, o, s; if (sscanf(e + 7, "%d/%d/%d", &t, &o, &s) != 3) continue;
+      { const char *m = strchr(line + 8, ' '); ePast[ne] = m && strncmp(m + 1, "opener ", 7) != 0; }   // (the decision's own mode: past the opener or in it)
       eAt[ne] = atoi(line + 8); eTop[ne] = t; eOut[ne] = o; eStop[ne] = s; ne++;
     }
     rewind(f);
@@ -494,6 +495,7 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
       int at = atoi(b + 8), k = -1;
       for (int i = 0; i < ne; i++) if (eAt[i] == at) { k = i; break; }
       if (k >= 0) gb_replay_enemy(eTop[k], eOut[k], eStop[k]); else gb_replay_enemy(-1, 0, 0);
+      gb_replay_opener(k >= 0 && ePast[k]);
       const char *al = strstr(b, "] a");
       gb_replay_allow(al ? atoi(al + 3) : -1);
       int narr, nb = loadLine(b, &narr);
@@ -510,7 +512,7 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
     }
     fclose(f);
   }
-  gb_replay_enemy(-1, 0, 0); gb_replay_allow(-1);
+  gb_replay_enemy(-1, 0, 0); gb_replay_allow(-1); gb_replay_opener(0);
   printf("aim: %ld boards -- the line first sends a chain of 3+ on %ld, a 2x on %ld, a combo of 4+ alone on %ld, nothing on %ld, the hold %ld;"
          " a combo inside a chain %ld; meets the list %ld; breaks %ld\n", n, x3, x2, c4, none, hold, cIn, met, brk);
   return n ? 0 : 1;
