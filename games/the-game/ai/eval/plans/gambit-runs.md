@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   054c99a6 (the touch beam keeps a board once across its levels, and ranks a board with no break to walk to by how short of one it is):
+   fill 25 on base 1027 (run 21608: combo_storm 8473, large_garbage 3389, 18802; 0 divergences), 58% met its aim (987 of 1712), 7
+   wasted threes, all saves -- taken out. Finish them in endless sends a 2x where the only line offered lowers the stack with one: the
+   combos the list asks are offered and dropped by the material floor (cands=entry:10-f10).
+
    f4346dad (a line whose broken garbage falls into a chain the mode does not ask is an extra attack): fill 26 on base 1017 (run 21583:
    large_garbage 6836, 14363; 0 divergences), 56% met its aim (982 of 1744; 2x 421, 24%), 136 cells and 23.6 blocks a minute, 9 wasted
    threes, all saves -- taken out.
