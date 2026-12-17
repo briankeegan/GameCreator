@@ -515,10 +515,70 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
          " a combo inside a chain %ld; meets the list %ld; breaks %ld\n", n, x3, x2, c4, none, hold, cIn, met, brk);
   return n ? 0 : 1;
 }
+// THE BREAKS ON LOST GAMES' BOARDS (test DIR breaks WORDS [-v] [-w MULT] [-a ALLOW] LOG...): every board a lost game dumped (GAMBITL, its last decisions) whose own
+// decision was under garbage, answered as a new game asks it -- no frontier carried on, the game's profile (WORDS: words.js's output),
+// the mode, the allowance and the enemy its decision logged, a decision's work (MULT halves of it; ALLOW: an allowance in place of the game's, -1 none) -- and what the break search found:
+// the boards with a break, the mean swaps of its line and garbage cells it breaks, beside what the game's own decision logged (br=).
+// The same boards on two builds: a change to the break search, in minutes
+static int breaksOn(const char *words, int nlog, char **logs) {
+  static char line[1 << 17], rec[4096];
+  void gb_replay_break(int32_t *v);
+  int verbose = 0, mult = 2, allow = -2;
+  while (nlog > 0 && logs[0][0] == '-') { if (!strcmp(logs[0], "-v")) verbose = 1; else if (!strcmp(logs[0], "-a") && nlog > 1) { allow = atoi(logs[1]); logs++; nlog--; } else if (!strcmp(logs[0], "-w") && nlog > 1) { mult = atoi(logs[1]); logs++; nlog--; } logs++; nlog--; }
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return 1; }
+  // (the modes' names, from the profile)
+  static char names[16][64]; int nnames = 0;
+  { FILE *w = fopen(words, "r"); while (w && fgets(line, sizeof line, w)) { int i; char nm[64]; if (sscanf(line, "name %d %63[^\n]", &i, nm) == 2 && i >= 0 && i < 16) { strcpy(names[i], nm); if (i >= nnames) nnames = i + 1; } } if (w) fclose(w); }
+  long n = 0, ran = 0, found = 0, swaps = 0, cells = 0, cut = 0, wide = 0, built = 0, lineup = 0, liveFound = 0, both = 0, onlyLive = 0, ms = 0;
+  for (int li = 0; li < nlog; li++) {
+    FILE *f = fopen(logs[li], "r");
+    if (!f) continue;
+    static int32_t dAt[1 << 16], dMode[1 << 16], dTop[1 << 16], dOut[1 << 16], dStop[1 << 16], dBr[1 << 16]; int nd = 0;
+    long ln = 0, lfound = 0, llive = 0;
+    while (fgets(line, sizeof line, f)) {
+      if (strncmp(line, "GAMBITD ", 8) || nd >= (1 << 16)) continue;
+      char mode[64]; int at;
+      if (sscanf(line + 8, "%d %63s", &at, mode) != 2 || !strstr(line, " under=1 ")) continue;
+      dMode[nd] = -1;
+      for (int i = 0; i < nnames; i++) if (!strncmp(names[i], mode, strlen(mode))) { dMode[nd] = i; break; }
+      const char *e = strstr(line, " enemy="), *br = strstr(line, " br=");
+      int t = -1, o = 0, s = 0; if (e) sscanf(e + 7, "%d/%d/%d", &t, &o, &s);
+      dAt[nd] = at; dTop[nd] = t; dOut[nd] = o; dStop[nd] = s; dBr[nd] = br ? atoi(br + 4) : -1; nd++;
+    }
+    rewind(f);
+    while (fgets(line, sizeof line, f)) {
+      const char *b = strstr(line, "GAMBITL ");
+      if (!b) continue;
+      int at = atoi(b + 8), k = -1;
+      for (int i = nd - 1; i >= 0; i--) if (dAt[i] == at) { k = i; break; }
+      if (k < 0 || dMode[k] < 0) continue;
+      gb_replay_enemy(dTop[k], dOut[k], dStop[k]);
+      const char *al = strstr(b, "] a");
+      gb_replay_allow(allow > -2 ? allow : al ? atoi(al + 3) : -1);
+      int narr, nb = loadLine(b, &narr);
+      if (nb < 0 || gb_replay(nb, narr, dMode[k], (int64_t)REPLAY_WORK * mult / 2, rec, sizeof rec) < 0) continue;
+      int32_t v[9], last[10]; gb_replay_break(v); gb_replay_last(last);
+      if (!last[3]) continue;
+      n++; ln++; ran += v[0]; cut += v[6]; ms += v[8];
+      int lf = dBr[k] > 0;
+      liveFound += lf; llive += lf;
+      if (v[1]) { found++; lfound++; swaps += v[2]; cells += v[3]; wide += v[4] > 0; built += v[5]; lineup += v[7] > 0; both += lf; } else onlyLive += lf;
+      if (verbose) printf("%s %d %s live %d | ran %d found %d swaps %d cells %d wide %d built %d cut %d lineup %d ms %d\n", logs[li], at, names[dMode[k]], dBr[k], v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8]);
+    }
+    fclose(f);
+    printf("%s: %ld boards, a break on %ld (the game's own decision: %ld)\n", logs[li], ln, lfound, llive);
+  }
+  gb_replay_enemy(-1, 0, 0); gb_replay_allow(-1);
+  printf("breaks: %ld boards under garbage -- searched %ld, a break on %ld (%.1f%%), its line %.2f swaps and %.2f cells broken on average; the wider beam's %ld, built %ld, a line-up %ld;"
+         " cut by its share %ld, %.1f ms a search; the game's own decision found one on %ld (both %ld, the game's alone %ld)\n",
+         n, ran, found, n ? 100.0 * found / n : 0, found ? (double)swaps / found : 0, found ? (double)cells / found : 0, wide, built, lineup, cut, n ? (double)ms / n : 0, liveFound, both, onlyLive);
+  return n ? 0 : 1;
+}
 int main(int argc, char **argv) {
   const char *dir = argc > 1 ? argv[1] : "test";
   if (argc > 4 && !strcmp(argv[2], "board")) return drawBoard(argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "replay")) return replayLoss(dir, argv[3], atoi(argv[4]));
+  if (argc > 4 && !strcmp(argv[2], "breaks")) return breaksOn(argv[3], argc - 4, argv + 4);
   if (argc > 4 && !strcmp(argv[2], "aim")) return aimOn(dir, atoi(argv[3]), argc - 4, argv + 4);
   if (argc > 6 && !strcmp(argv[2], "chaintrace")) {   // test DIR chaintrace LOG FRAME SEQ ATS [FRAMES]: the chains the engine sends for a line
     int gb_chain_trace(int, int, const int32_t *, const int32_t *, int, int, int32_t *, int);
