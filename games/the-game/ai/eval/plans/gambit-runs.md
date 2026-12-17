@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: fill 27 on base 1087 (run 21925; 0 divergences) -- large_garbage 3 lost at 6895; 59% met its aim (1037 of 1749); 6 wasted
+   threes, all saves; 23.5 blocks thrown a minute. Next: fill 1097 on 258f0c48.
+
    258f0c48: fill 27 on base 1077 (run 21903; 0 divergences) -- combo_storm 8 lost at 3499; 59% met its aim (1004 of 1699); 9 wasted
    threes, 8 of them saves; 23.3 blocks thrown a minute. 258f0c48 so far: switching 28, fill 25, 27. Next: fill 1087 on 258f0c48.
 
