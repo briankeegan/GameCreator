@@ -1,6 +1,6 @@
 {
  "game": "whole_large_garbage_2_fill",
- "note": "a gambit-24 game, lost at 21600",
+ "note": "a gambit-24 game, still playing at 21600",
  "replay": "whole_large_garbage_2_fill.replay.json.gz",
  "live": "cb4cd8ddaf4f5b1cc65223d544b4d579730a0548",
  "profile": "gambit.json",
@@ -11925,5 +11925,6 @@
  },
  "t0": 2,
  "t1": 21660,
- "lost": 21600
+ "lost": 21600,
+ "alive": true
 }

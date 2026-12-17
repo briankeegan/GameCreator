@@ -4,6 +4,93 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: finish them 28 on base 811 (run 22215; 0 divergences) -- 56% met its aim (1582 of 2827); 1 wasted three, a save; 21.1
+   blocks thrown a minute. 258f0c48 is 28/28 in every mode, each on a base it had not played: fill 1107 (58%), switching 823 (fill 52%,
+   finish them 51%), finish them 811 (56%). Merged to main.
+
+   a0624338 (e57160b0 and the frame loop reading the switching schedule from the opener's end): switching 24 on base 833 (run 22179;
+   0 divergences) -- factory 2, 3, 5 and large_garbage 4, three of them in finish them; fill 54% (466 of 866), finish them 52% (679 of
+   1297); 7 wasted threes, all saves. The e57160b0 line: finish 27, fill 26, switching 24 -- no better than 258f0c48's survival.
+   258f0c48's finish them factory 2 (run 22146) found: it lives from 9475 and dies from 9489 (run 50028830728). At 9489, the window at 9,
+   the flatness floor (k1549) put an extend lost at 183 (a three breaking 6, a 2x after it) over one lost at 204 (a combo of 5 breaking
+   6, the mode's own); the board lost at 9672. Next: finish them 811 on 258f0c48.
+
+   258f0c48: finish them 27 on base 801 (run 22146; 0 divergences) -- factory 2 lost at 9671; 56% met its aim (1547 of 2761); 0 wasted
+   threes; 21.2 blocks thrown a minute. 258f0c48's finish them: 27, 26, 27, every loss a factory game. Next: switching 833 on a0624338
+   (e57160b0 and the frame loop reading the switching schedule from the opener's end).
+
+   e57160b0: fill 26 on base 1117 (run 22127; 0 divergences) -- factory 1 at 5947, large_garbage 4 at 8340; 58% met its aim (996 of
+   1706); 8 wasted threes, all saves; 23.5 blocks thrown a minute. Next: finish them 801 on 258f0c48, the one mode it lacks at 28.
+
+   e57160b0 (calmCombo: finish them throws a combo on a calm board before a line living by a chain; comesDown: a level that lowers the
+   perch passes the window's floors): finish them 27 on base 791 (run 22092; 0 divergences) -- large_garbage 5 lost at 7436; 57% met its
+   aim (1570 of 2740); the endless games' combos 72% of their attacks (367 of 513) against 65-67% on 258f0c48 and aa7f7fc8, 4 of 4
+   survived; 6 wasted threes, all saves. Next: fill 1117 on e57160b0.
+
+   258f0c48: finish them 26 on base 781 (run 22061; 0 divergences) -- factory 3 at 2416, factory 8 at 8705; 57% met its aim (1521 of
+   2680); 2 wasted threes, 1 of them a save; 21.1 blocks thrown a minute. 258f0c48: fill 28, switching 28, finish them 27, 26. Next:
+   e57160b0 (calmCombo and comesDown) on finish them 791.
+
+   258f0c48: finish them 27 on base 771 (run 22048; 0 divergences) -- factory 2 lost at 8856; 54% met its aim (1465 of 2727); 5 wasted
+   threes, all saves; 21.4 blocks thrown a minute. Next: finish them 781 on 258f0c48; then the stack of ece6ca1a (calmCombo) and the
+   level past the window's floors (comesDown).
+
+   258f0c48: fill 28 on base 1107 (run 21992; 0 divergences) -- 58% met its aim (1046 of 1797); 6 wasted threes, all saves; 23.4 blocks
+   thrown a minute. 258f0c48: fill 28 (1107), switching 28 (823). Finish them 761 on ece6ca1a (calmCombo) was started and cancelled
+   for finish them 771 on 258f0c48, the last mode 258f0c48 needs at 28.
+
+   258f0c48: fill 26 on base 1097 (run 21965; 0 divergences) -- factory 5 at 4960, large_garbage 8 at 17810; 58% met its aim (991 of
+   1718); 8 wasted threes, all saves; 23.2 blocks thrown a minute. 258f0c48's fill: 25, 27, 27, 26. Next: fill 1107 on 258f0c48.
+
+   258f0c48: fill 27 on base 1087 (run 21925; 0 divergences) -- large_garbage 3 lost at 6895; 59% met its aim (1037 of 1749); 6 wasted
+   threes, all saves; 23.5 blocks thrown a minute. Next: fill 1097 on 258f0c48.
+
+   258f0c48: fill 27 on base 1077 (run 21903; 0 divergences) -- combo_storm 8 lost at 3499; 59% met its aim (1004 of 1699); 9 wasted
+   threes, 8 of them saves; 23.3 blocks thrown a minute. 258f0c48 so far: switching 28, fill 25, 27. Next: fill 1087 on 258f0c48.
+
+   258f0c48: switching 28 on base 823 (run 21867; 0 divergences) -- fill 52% (476 of 916), finish them 51% (721 of 1406); 10 wasted
+   threes, 9 of them saves; 22.3 blocks thrown a minute. The report's "as judged" check red (1 swap keyed 1 frame late), as it has been
+   in most runs on every build since run 21413. Next: fill 1077 on 258f0c48.
+
+   258f0c48 (the 2x going taken to three past the floor only on a board of 25 panels or more): fill 25 on base 1067 (run 21835;
+   0 divergences) -- combo_storm 7 at 20457, large_garbage 1 at 6841, large_garbage 7 at 9575; 58% met its aim (1004 of 1741);
+   6 wasted threes, all saves; 23.7 blocks thrown a minute. Next: switching 823 on 258f0c48.
+
+   aa7f7fc8: switching 28 on base 813 (run 21780; 0 divergences) -- fill 55% (489 of 883), finish them 52% (718 of 1383); 6 wasted threes,
+   all saves. Fill 23 on base 1057 (run 21779: combo_storm 9975, factory 2445, large_garbage 16022, 18484, 19241), 60% met its aim
+   (983 of 1640). The two were dispatched together by two dispatchers waiting on one run (58 jobs; dispatch28.sh now holds a lock).
+   aa7f7fc8: finish them 28, switching 28, fill 27, 27, 23. Next: 258f0c48 (the 2x going taken to three past the floor only on a
+   board of 25 panels or more) on fill 1067.
+
+   aa7f7fc8: fill 27 on base 1047 (run 21764: combo_storm 8835; 0 divergences), 58% met its aim (998 of 1721), 132 cells and 22.8 blocks
+   a minute, 11 wasted threes, all saves. Next: switching 813, fill 1057.
+
+   aa7f7fc8: finish them 28 on base 751 (run 21745; 0 divergences) -- 56% met its aim (1591 of 2847); 106 cells and 21.4 blocks a minute;
+   3 wasted threes, all saves. Next: fill 1047 (run 21764), switching 813.
+
+   aa7f7fc8: switching 27 on base 803 (run 21709: factory 11670; 0 divergences), fill 56% (496 of 886; 07aa1e14 50%), finish them 53%
+   (719 of 1356), 7 wasted threes, all saves. Next: finish them 751 (run 21745), fill 1047.
+
+   aa7f7fc8 (a 2x the mode does not ask, going on its own, taken to three whatever floor its board keeps; on 40c538d4): fill 27 on base
+   1037 (run 21674: combo_storm 17758; 0 divergences) -- 60% met its aim (1063 of 1764; 07aa1e14 57%): 3x 515 (455), 2x 341 (421);
+   136 cells and 23.5 blocks a minute; 15 wasted threes, all saves. Next: switching 803 on aa7f7fc8.
+
+   40c538d4 (a game no garbage has reached keeps no input-window reserve after the opener): finish them 28 on base 741 (run 21640;
+   0 divergences) -- 56% met its aim (1573 of 2819; 07aa1e14 54% on 731); endless combos 4x127, 6x127, 8x43 and 2x chains 137;
+   106 cells and 21.3 blocks a minute; 6 wasted threes, all saves. Kept. Fill's 421 2x chains (run 21489) by origin: judged a 2x and
+   played 236, judged 3x+ and delivered 2x 101, broken garbage falling 82, other 2; of the 2x going with a third link reachable, the
+   link to three dropped by the material floor 149, offered and not played 121, played and missed 107. Next: aa7f7fc8 (a 2x the mode
+   does not ask, going on its own, taken to three whatever floor its board keeps) on fill 1037.
+
+   054c99a6 (the touch beam keeps a board once across its levels, and ranks a board with no break to walk to by how short of one it is):
+   fill 25 on base 1027 (run 21608: combo_storm 8473, large_garbage 3389, 18802; 0 divergences), 58% met its aim (987 of 1712), 7
+   wasted threes, all saves -- taken out. Finish them in endless sends a 2x where the only line offered lowers the stack with one: the
+   combos the list asks are offered and dropped by the material floor (cands=entry:10-f10).
+
+   f4346dad (a line whose broken garbage falls into a chain the mode does not ask is an extra attack): fill 26 on base 1017 (run 21583:
+   large_garbage 6836, 14363; 0 divergences), 56% met its aim (982 of 1744; 2x 421, 24%), 136 cells and 23.6 blocks a minute, 9 wasted
+   threes, all saves -- taken out.
+
    07aa1e14: finish them 28 on base 731 (run 21562; 0 divergences) -- 54% met its aim (1529 of 2809); 108 cells and 21.4 blocks a minute;
    7 wasted threes, all saves. 07aa1e14 is 28/28 in every mode, each on a base it had not played: fill 1007 (57%), switching 793 (fill
    50%, finish them 52%), finish them 731 (54%). Merged to main.

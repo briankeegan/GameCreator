@@ -12,7 +12,7 @@ typedef struct {
   int32_t cells, chain, combo, broke, done, fire, floor, base, aimIndex;
   double near;
 } XLine;
-typedef struct { int32_t width, depth; const List *aims; int32_t by; const Keep *keep; double ms; int32_t longest; } ExtOpts;   // longest: the chain made longest offered, as in time attack (the opener's falling chain); 2 unjudged -- a board
+typedef struct { int32_t width, depth; const List *aims; int32_t by; const Keep *keep; double ms; int32_t longest; int32_t twoOut; } ExtOpts;   // longest: the chain made longest offered, as in time attack (the opener's falling chain); 2 unjudged -- a board
                                                                                                             // played forward, not the decision's (decide.c opExtendAll)
 #define EXT_LONG_K 12  // (the opener's falling chain: the longest lines kept, each judged in turn -- the search's count of a line's chain is
                        // its own, and the judge, which plays it as the frame loop will, has the last word)
@@ -140,22 +140,24 @@ static void extendIn(const Question *q, const ExtOpts *o, Ext *E) {
       int32_t fire = NODE(x, k->n)->t;
       E->seen++; if (g.chain > E->top) E->top = g.chain;
       if (!g.kept) E->floorLost++;
-      if (g.kept && o->by != NOT_ASKED && fire > o->by) { g.kept = 0; E->late++; }
+      int inTime = !(o->by != NOT_ASKED && fire > o->by);
+      if (g.kept && !inTime) { g.kept = 0; E->late++; }
       if (g.kept) { E->kept++; if (g.chain > E->topKept) E->topKept = g.chain; }
       Made made = { g.combo, g.chain, g.broke, g.cells - baseCells };
       int32_t kseq[MAXLINE]; pathRead(&extTree, k->path, k->nseq, kseq, 0);
       #define XFILL(L, ai) do { memset(&(L), 0, sizeof (L)); (L).set = 1; (L).nseq = k->nseq; for (int s_ = 0; s_ < k->nseq; s_++) (L).seq[s_] = kseq[s_]; \
         (L).cells = g.cells; (L).chain = g.chain; (L).combo = g.combo; (L).broke = g.broke; (L).done = g.done; (L).fire = fire; (L).floor = g.floor; \
         (L).base = baseCells; (L).aimIndex = (ai); } while (0)
+      // (A 2x GOING TAKEN TO THREE -- the owner: at least a 3x over a 2x: the line that makes the chain three or more and breaks the most
+      // garbage, whatever the list asks -- and, where the board left alone makes a 2x the list does not ask (twoOut), whatever floor its
+      // board keeps: the 2x spends its panels on an attack the mode does not ask, the third link makes it one it does; in time as any)
+      if (g.chain >= 3 && (g.kept || (o->twoOut && inTime)) && (!E->three.set || (XCLEAN(g.combo) != XCLEAN(E->three.combo) ? XCLEAN(g.combo) : g.broke > E->three.broke || (g.broke == E->three.broke && g.cells > E->three.cells))) && lineLives(kseq, k->nseq, 0)) XFILL(E->three, -1);
       if (g.kept) {
         double xn = nearList(o->aims, made);
         if (xn > 0 && (!E->nearest.set || xn > E->nearest.near || (xn == E->nearest.near && g.cells > E->nearest.cells)) && lineFits(kseq, k->nseq, 0)) { XFILL(E->nearest, -1); E->nearest.near = xn; }
         for (int ai = 0; ai < na; ai++)
           if (meets(&o->aims->aim[ai], made) && (!per[ai].set || (ruleNoEnemy && g.chain != per[ai].chain ? g.chain > per[ai].chain :
               XCLEAN(g.combo) != XCLEAN(per[ai].combo) ? XCLEAN(g.combo) : g.cells > per[ai].cells)) && lineFits(kseq, k->nseq, 0)) XFILL(per[ai], ai);
-        // (A 2x GOING TAKEN TO THREE -- the owner: at least a 3x over a 2x: the line that makes the chain three or more and breaks the most
-        // garbage, whatever the list asks)
-        if (g.chain >= 3 && (!E->three.set || (XCLEAN(g.combo) != XCLEAN(E->three.combo) ? XCLEAN(g.combo) : g.broke > E->three.broke || (g.broke == E->three.broke && g.cells > E->three.cells))) && lineLives(kseq, k->nseq, 0)) XFILL(E->three, -1);
         // (THE CHAIN MADE LONGEST, a link at a time -- the owner: in time attack a chain is all there is; whatever the list asks, the
         // longest the cascade is taken to, up to 13 (CB_TOP), in the fewest swaps)
         // (and the opener's chain falling: the longest it is taken to, a line that lives -- the list and the floor are the chain's own then)

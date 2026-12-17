@@ -13,6 +13,8 @@ git -C $GC diff --quiet origin/main "$sha" -- games/the-game/ai/gambit/'*.c' gam
 tag=${sha:0:8}${FIXED:+ fixed $FIXED}${PANEL_REF:+ panel ${PANEL_REF:0:8}}
 [ -z "$AB_AGAIN" ] && grep -q "started #[0-9]* $mode seed $seed $tag$" ${GC_RUNS_LOG:-/tmp/dispatch28.out} 2>/dev/null && { echo "refused: $mode seed $seed already ran on ${sha:0:8}"; exit 1; }
 case "$mode" in switching) prof=survivor-profiles/gambit-switch.json then='[\"\"]';; *) prof=survivor-profiles/gambit.json then="[\\\"$mode\\\"]";; esac
+# (one dispatcher at a time on this machine: two waiting on the same run would both see it end and dispatch together -- 58 jobs)
+exec 9> "${TMPDIR:-/tmp}/gambit-dispatch28.lock"; flock 9
 while [ "$(curl -s --max-time 120 "${H[@]}" "$API/workflows/gambit-24.yml/runs?per_page=100" | python3 -c "import json,sys; print(sum(r['status']!='completed' for r in json.load(sys.stdin)['workflow_runs']))")" != 0 ]; do sleep 20; done
 # (and the breakpoint jobs in flight: a run is 29 jobs, 30 at most on the runners at once)
 busy() { curl -s --max-time 120 "${H[@]}" "$API/workflows/gambit-breakpoint.yml/runs?per_page=50" | python3 -c "

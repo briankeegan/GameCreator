@@ -721,4 +721,29 @@ EXPORT(gb_replay_top) int gb_replay_top(int32_t *v) {
   v[0] = J->apCombo; v[1] = J->apChain; v[2] = J->apChainAll; v[3] = J->apBroke; v[4] = J->met; v[5] = J->hold; v[6] = J->outside; v[7] = J->o.lives;
   return 0;
 }
+// THE BREAK THE LAST REPLAY'S SEARCH FOUND (gb_replay_break, for test breaks): whether the break search ran, its depth (1 a break), the
+// swaps of its line, the garbage cells the line breaks over the board left alone by the frame its board settles, the wider beam, the
+// break built, the search cut by its share, a line-up, and the ms it took
+EXPORT(gb_replay_break) void gb_replay_break(int32_t *v) {
+  const Broke *o = C2.br;
+  for (int i = 0; i < 9; i++) v[i] = 0;
+  if (!o) return;
+  v[0] = 1; v[1] = o->depth; v[2] = o->depth ? (o->pathLen ? o->pathLen : o->lineup == 2 || o->lineup == 4 ? 2 : 1) : 0;
+  v[4] = o->wide; v[5] = o->built; v[6] = brCut; v[7] = o->lineup; v[8] = C2.brMs;
+  if (!o->depth) return;
+  static Ctx *bx; bx = ctxOf(bx);
+  curQid = abortId + 1; clockNowOf = 0; clockFrameOut = 0; clockStart(0);
+  int root = rootOf(bx, &hostQ), n = root;
+  if (n < 0) return;
+  int32_t seq[MAXPATH], ns = 0;
+  if (o->pathLen) for (; ns < o->pathLen; ns++) seq[ns] = o->path[ns];
+  else { seq[ns++] = o->moves[0]; if (o->lineup == 2 || o->lineup == 4) seq[ns++] = o->pairs[0][1]; }
+  for (int k = 0; k < ns && liveNode(bx, n); k++) { int from; n = pressWalk(bx, n, MK_SWAP, CR(seq[k]), CC(seq[k]), step, &from); }
+  if (!liveNode(bx, n)) return;
+  if (NODE(bx, n)->t < o->at) { int w = step(bx, n, MK_LONG, 0, 0, o->at - NODE(bx, n)->t); if (liveNode(bx, w)) n = w; }
+  { int z = settleOf(bx, n); if (liveNode(bx, z)) n = z; }
+  int32_t dt = NODE(bx, n)->t - NODE(bx, root)->t;
+  int w = dt > 0 ? step(bx, root, MK_LONG, 0, 0, dt) : root;
+  v[3] = NODE(bx, n)->brk - (liveNode(bx, w) ? NODE(bx, w)->brk : NODE(bx, root)->brk);
+}
 EXPORT(gb_order_key) int gb_order_key(void) { if (orderN < 2) return -1; compareJudged(order[0], order[1]); return cmpKey; }

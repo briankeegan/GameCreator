@@ -255,7 +255,8 @@ local function rebuildSaved()
     if TRACE and a.clock >= TRACE then io.stderr:write(string.format("BPTRACE clock %d health %s stop %s pre %s\n", a.clock, tostring(a.health),
       tostring(a.stop_time), tostring(a.pre_stop_time))) end
   end
-  if REBUILD and not (a:game_ended() and a.clock == #all) then
+  -- (a saved game stopped still playing -- "alive" in its case -- rebuilds to its end alive; any other, to its loss on its last frame)
+  if REBUILD and not (a:game_ended() == not CASE.alive and a.clock == #all) then
     first = { a.clock, string.format("our stack %s at clock %d of the replay's %d", a:game_ended() and "lost" or "alive", a.clock, #all) }
   end
 end
