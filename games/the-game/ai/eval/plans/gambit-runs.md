@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: switching 27 on base 843 (run 22292; 0 divergences) -- large_garbage 8 lost at 6936, in finish them; fill 53% (481 of 905),
+   finish them 54% (732 of 1358), against 52% and 51% on main; 9 wasted threes, all saves. ece6ca1a: finish them 27 (57%), fill 26
+   (60%), switching 27 (53%, 54%). Next: finish them 831 on ece6ca1a.
+
    ece6ca1a: fill 26 on base 1127 (run 22271; 0 divergences) -- large_garbage 4 at 3820, large_garbage 7 at 16480; 60% met its aim
    (1054 of 1749); 5 wasted threes, all saves; 23.9 blocks thrown a minute. Next: switching 843 on ece6ca1a.
 
