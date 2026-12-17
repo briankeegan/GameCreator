@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   bd369c65: fill 26 on base 1427 (run 23389; 0 divergences) -- factory 4 at 7584, large_garbage 3 at 7130, none in the first minute; 58%
+   met its aim (981 of 1699); 9 wasted threes, all saves. From 280 of run 23218's combo_storm 4 a3b8e215 and bd369c65 both live at
+   900-1700 (run 50162209875): the takeover does not tell them apart. Next: fill 1437 on bd369c65.
+
    a3b8e215: fill 25 on base 1417 (run 23351; 0 divergences) -- factory 2 at 10622, large_garbage 2 at 5665, 3 at 9378; 58% met its aim
    (1010 of 1728); 5 wasted threes, all saves.
    The opener's window in combo_storm (runs 23218, 23250): every game's first press is at 201-205, so nothing comes back to the window
