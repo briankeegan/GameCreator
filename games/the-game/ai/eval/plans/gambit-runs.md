@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   aa7f7fc8: switching 28 on base 813 (run 21780; 0 divergences) -- fill 55% (489 of 883), finish them 52% (718 of 1383); 6 wasted threes,
+   all saves. Fill 23 on base 1057 (run 21779: combo_storm 9975, factory 2445, large_garbage 16022, 18484, 19241), 60% met its aim
+   (983 of 1640). The two were dispatched together by two dispatchers waiting on one run (58 jobs; dispatch28.sh now holds a lock).
+   aa7f7fc8: finish them 28, switching 28, fill 27, 27, 23. Next: 258f0c48 (the 2x going taken to three past the floor only on a
+   board of 25 panels or more) on fill 1067.
+
    aa7f7fc8: fill 27 on base 1047 (run 21764: combo_storm 8835; 0 divergences), 58% met its aim (998 of 1721), 132 cells and 22.8 blocks
    a minute, 11 wasted threes, all saves. Next: switching 813, fill 1057.
 
