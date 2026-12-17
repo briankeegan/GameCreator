@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: fill 23 on base 1227 (run 22620; 0 divergences) -- combo_storm 7 at 3526, 8 at 6599, factory 4 at 21141, 5 at 9263,
+   large_garbage 3 at 16189; 60% met its aim (944 of 1584); 4 wasted threes, all saves. ece6ca1a's fill over ten runs: 26, 27, 26, 25,
+   26, 26, 25, 24, 26, 23. Run 22491's combo_storm 3, lost at 412: the opener raised the stack 30 to 42 panels (332, opgrew raise) with
+   every line already judged lost (from 223), judged a line living at 350, and an attack told after it landed on ten rows at 367.
+   Next: fill 1237 on ece6ca1a.
+
    ece6ca1a: fill 26 on base 1217 (run 22596; 0 divergences) -- combo_storm 1 at 6676, combo_storm 2 at 7731; 58% met its aim (959 of
    1652); 14 wasted threes, all saves. ece6ca1a's fill: 26, 27, 26, 25, 26, 26, 25, 24, 26. Next: fill 1227 on ece6ca1a.
 
