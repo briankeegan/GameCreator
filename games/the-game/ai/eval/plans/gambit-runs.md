@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: fill 26 on base 1167 (run 22458) -- combo_storm 6 at 11466, factory 7 at 7819; 59%; 12 wasted threes, all saves. Fill 26 on
+   base 1177 (run 22491) -- combo_storm 3 at 412, large_garbage 2 at 18050; 59%; 9 wasted threes, all saves. ece6ca1a's fill: 26, 27, 26,
+   25, 26, 26. Run 22429's combo_storm 6 found (run 50056086138): ece6ca1a lives from 10751 and dies from 10765. At 10751, the hold lost
+   at 89 and the window at 35, a toward of five swaps (10 actions, breaking nothing) lost at 93 went first by the board's own loss
+   (k1887) -- under a break's time no two losses are alike, so 4 frames decided it.
+   0380413d (ece6ca1a, the frame loop reading the switching schedule from the opener's end, and the hold not put down for a few frames
+   where neither board stands a break's time -- fewOverHold at k1887): fill 1187, and ece6ca1a against it from 10751 at 900-1700.
+
    ece6ca1a: fill 25 on base 1157 (run 22429; 0 divergences) -- combo_storm 3 at 15401, 4 at 12870, 6 at 10886; 59% met its aim (995 of
    1677); 2 wasted threes, both saves. ece6ca1a's fill: 26, 27, 26, 25. Next: fill 1167 on ece6ca1a; the three combo_storm losses made
    cases.
