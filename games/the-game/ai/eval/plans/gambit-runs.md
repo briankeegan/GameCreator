@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: fill 26 on base 1097 (run 21965; 0 divergences) -- factory 5 at 4960, large_garbage 8 at 17810; 58% met its aim (991 of
+   1718); 8 wasted threes, all saves; 23.2 blocks thrown a minute. 258f0c48's fill: 25, 27, 27, 26. Next: fill 1107 on 258f0c48.
+
    258f0c48: fill 27 on base 1087 (run 21925; 0 divergences) -- large_garbage 3 lost at 6895; 59% met its aim (1037 of 1749); 6 wasted
    threes, all saves; 23.5 blocks thrown a minute. Next: fill 1097 on 258f0c48.
 
