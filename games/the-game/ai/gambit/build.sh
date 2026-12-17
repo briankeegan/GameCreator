@@ -4,6 +4,8 @@
 # memory, abort_poll (the host's abort) and clock_ms (the host's time).
 set -e
 cd "$(dirname "$0")"
+# (its binaries and profiles go in GC_BUILD_TMP, /tmp unless set: two checkouts building at once each set their own)
+T=${GC_BUILD_TMP:-/tmp}
 # ./build.sh native: libgambit.so, Gambit in the game's own process (native.c, host.c; lua/GambitNative.lua loads it). Built on the
 # machine that plays (training.sh); not tracked. With GC_GAMBIT_PGO=1, built on gambit.profdata where the compiler reads it (the same
 # clang that wrote it): 1.2x as fast, the same answers on the replay's fixed work -- in a game the search gets that much more of the
@@ -22,22 +24,22 @@ fi
 # ./build.sh tsan: the C checks built with ThreadSanitizer (gcc's runtime) and run on GC_GAMBIT_WORKERS (default 4) workers -- every
 # search a worker runs beside Gambit's thread is raced against it; any data race fails (exit 66)
 if [ "${1:-}" = tsan ]; then
-  gcc -O1 -g -fsanitize=thread -pthread -DPA_HEAP -DGB_TEST -w native.c host.c test/main.c -lm -lz -o /tmp/gambit-tsan &&
-    GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} TSAN_OPTIONS="halt_on_error=1 exitcode=66 report_signal_unsafe=0 history_size=2" /tmp/gambit-tsan test &&
-    GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} TSAN_OPTIONS="halt_on_error=1 exitcode=66 report_signal_unsafe=0 history_size=2" /tmp/gambit-tsan test opening
+  gcc -O1 -g -fsanitize=thread -pthread -DPA_HEAP -DGB_TEST -w native.c host.c test/main.c -lm -lz -o $T/gambit-tsan &&
+    GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} TSAN_OPTIONS="halt_on_error=1 exitcode=66 report_signal_unsafe=0 history_size=2" $T/gambit-tsan test &&
+    GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} TSAN_OPTIONS="halt_on_error=1 exitcode=66 report_signal_unsafe=0 history_size=2" $T/gambit-tsan test opening
   exit
 fi
 if [ "${1:-}" = test ]; then
   shift
   clang -O2 -pthread -DPA_HEAP -DGB_TEST -Wall -Wno-unused-function -Wno-unknown-attributes -Wno-ignored-attributes \
-    native.c host.c test/main.c -lm -lz -o /tmp/gambit-test && GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-0} /tmp/gambit-test test "$@" && { [ -n "${1:-}" ] || { GC_GAMBIT_WORKERS=0 /tmp/gambit-test test wait && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test carry && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test raise && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test spend && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test windead && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test toward && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test flips && GC_GAMBIT_WORKERS=0 /tmp/gambit-test test reason && GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} /tmp/gambit-test test opening; }; }
+    native.c host.c test/main.c -lm -lz -o $T/gambit-test && GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-0} $T/gambit-test test "$@" && { [ -n "${1:-}" ] || { GC_GAMBIT_WORKERS=0 $T/gambit-test test wait && GC_GAMBIT_WORKERS=0 $T/gambit-test test carry && GC_GAMBIT_WORKERS=0 $T/gambit-test test raise && GC_GAMBIT_WORKERS=0 $T/gambit-test test spend && GC_GAMBIT_WORKERS=0 $T/gambit-test test windead && GC_GAMBIT_WORKERS=0 $T/gambit-test test toward && GC_GAMBIT_WORKERS=0 $T/gambit-test test flips && GC_GAMBIT_WORKERS=0 $T/gambit-test test reason && GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} $T/gambit-test test opening; }; }
   exit
 fi
 # ./build.sh material DIR...: core/material.h, the life a board has by its panels, measured on the games in DIR... (material.c, on the
 # system's libc). Not part of the bot; run when the bot changes enough to move it.
 if [ "${1:-}" = material ]; then
   shift
-  clang -O2 -Wall material.c -o /tmp/gambit-material && /tmp/gambit-material core/material.h "$@"
+  clang -O2 -Wall material.c -o $T/gambit-material && $T/gambit-material core/material.h "$@"
   exit
 fi
 FLAGS="--target=wasm32 -O3 -matomics -mbulk-memory -nostdlib -Wall -Wno-unused-function -Wl,--no-entry -Wl,--allow-undefined"
@@ -53,10 +55,10 @@ h() { sha256sum "$1" | cut -c1-64; }
 # that counts every branch, merged for native's -fprofile-use. Measured on boards it was not made from: the same answers, 1.2x as fast.
 # Kept as it was where llvm-profdata is not installed: a function changed since is built as if unprofiled.
 if command -v llvm-profdata >/dev/null; then
-  rm -rf /tmp/gambit-pgo && mkdir -p /tmp/gambit-pgo && gunzip -c test/pgo.txt.gz > /tmp/gambit-pgo/boards.log &&
-    clang -O3 -march=native -pthread -DPA_HEAP -DGB_TEST -w -fprofile-generate=/tmp/gambit-pgo native.c host.c test/main.c -lm -lz -o /tmp/gambit-pgo/gen &&
-    GC_GAMBIT_WORKERS=0 /tmp/gambit-pgo/gen test replay /tmp/gambit-pgo/boards.log 1 > /dev/null &&
-    llvm-profdata merge -o gambit.profdata /tmp/gambit-pgo/*.profraw
+  rm -rf $T/gambit-pgo && mkdir -p $T/gambit-pgo && gunzip -c test/pgo.txt.gz > $T/gambit-pgo/boards.log &&
+    clang -O3 -march=native -pthread -DPA_HEAP -DGB_TEST -w -fprofile-generate=$T/gambit-pgo native.c host.c test/main.c -lm -lz -o $T/gambit-pgo/gen &&
+    GC_GAMBIT_WORKERS=0 $T/gambit-pgo/gen test replay $T/gambit-pgo/boards.log 1 > /dev/null &&
+    llvm-profdata merge -o gambit.profdata $T/gambit-pgo/*.profraw
 fi
 printf '%s %s\n' gambit.profdata "$(h gambit.profdata)" >> BUILT
 cat BUILT
