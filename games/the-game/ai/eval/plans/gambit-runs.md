@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   07aa1e14: fill 28 on base 1007 (run 21489; 0 divergences) -- 57% met its aim (1005 of 1760); 13 wasted threes, all saves. Next:
+   finish them 721 (run 21515).
+
    Switching's eleven losses on 92a5a3bf and 07aa1e14, found at 1465: four live at their takeover a second before the loss
    (21384 factory 3, 21432 factory 1, 21467 combo_storm 2, factory 1); the rest lost from 60-320 frames before (21384 combo_storm 5
    from 9154, 21413 factory 3 19261, large_garbage 2 18416, large_garbage 7 3215, 21432 combo_storm 6 1594, factory 3 16128, 21467
