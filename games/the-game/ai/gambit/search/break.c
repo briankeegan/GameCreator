@@ -287,10 +287,7 @@ static int garbageOn(const Board *b) { bitsOf(b, &scratchBits); return bitsLowes
 static int32_t panelsOn(const Board *b) { bitsOf(b, &scratchBits); return bitsPanels(&scratchBits); }
 // (the swaps to the nearest break alone, every board with none to walk to alike: NEAR_MISS)
 static int walkNear(const Board *b) { return imin(breakNear(b), NEAR_MISS); }
-// (a line's place in the touch beam: how near a break its board is -- the swaps to the nearest, and with none to walk to how short of
-// one, nearOf: of two boards with no break to walk to, the one a panel short of a three beside garbage leads the one two short -- then
-// how even the stack under the garbage is)
-static int32_t nearScore(const Board *b) { return -1000 * nearOf(b) - uneven(b); }
+static int32_t nearScore(const Board *b) { return -1000 * walkNear(b) - uneven(b); }
 // How far a board is toward lining up with the converting row `want`: per column, its top panel below the lowest garbage of that colour,
 // and the one under it too
 static int32_t pairsOf(const Board *b, const int32_t *want) {
@@ -448,26 +445,6 @@ static int foundAlready(Broke *o, int32_t key) { for (int i = 0; i < o->nmoves; 
 static int found(Broke *o, int32_t key) { int i = foundAlready(o, key); if (i >= 0) return i; o->moves[o->nmoves] = key; return o->nmoves++; }
 static void setPath(Broke *o, const int32_t *path, int len) { o->pathLen = len; for (int k = 0; k < len; k++) o->path[k] = path[k]; }
 
-// THE BOARDS THE BEAM HAS GROWN (grownBefore): every board a level of the beam keeps, by its cells alone -- two hashes of the colours of the
-// node's key, its timers and states left out: a panel still mid-swap is the panel at rest a level on. A line that comes to one of them
-// again -- swaps that undo each other two apart, the same panels walked in another order -- is that board with a longer line, and is
-// left out of the beam: its place goes to a board not grown yet.
-#define SEENN 4096   // (a beam keeps TOUCH_WIDE boards a level for TOUCH_DEPTH levels at most: 1200)
-static LOCAL uint32_t seenA[SEENN], seenB[SEENN];
-static void grownClear(void) { memset(seenA, 0, sizeof seenA); }
-static void cellsHash(const Node *a, uint32_t *ha, uint32_t *hb) {
-  uint32_t h = 2166136261u, g = 0x9e3779b9u;
-  for (int i = 0; i < a->keyn; i++) { uint32_t v = (uint32_t)a->key[i] & 255u; h = (h ^ v) * 16777619u; g = (g + v + 1u) * 0x85ebca6bu; g ^= g >> 13; }
-  *ha = h | 1u; *hb = g;
-}
-// (whether the board is one seen, and kept as seen from now on)
-static int grownBefore(uint32_t ha, uint32_t hb) {
-  for (uint32_t i = ha % SEENN, k = 0; k < SEENN; i = (i + 1) % SEENN, k++) {
-    if (!seenA[i]) { seenA[i] = ha; seenB[i] = hb; return 0; }
-    if (seenA[i] == ha && seenB[i] == hb) return 1;
-  }
-  return 0;
-}
 // THE TOUCH BEAM (touchBeam): the carried lines first, then the first swaps, grown a level at a time
 #define BEAM_SWAP_ACTS 3   // (a swap's actions, the walk with it: 3.0 a swap measured over 26,000 swaps of finish them)
 static int touchBeam(BS *s, Line **firsts, int nfirsts) {
@@ -523,7 +500,6 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     int listTd = -1, cheapDue = 0; int64_t shallowB = -1; int32_t shallowLen = 0, shallowAt = 0, shallowPath[MAXPATH];
     static LOCAL Line *tx[LINEPOOL]; int ntx = 0;
     for (int i = 0; i < n0; i++) tl[i] = tl0[i];
-    grownClear();
     for (int td = 2; td <= TOUCH_DEPTH && ntl && !tpath && !SEARCH_OUT(); td++) {
       ntx = 0;
       // (how near a break each line's board is, read on the board once what the line cleared has fallen -- settled a batch at a
@@ -551,7 +527,6 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       if (ntl && (!s->haveToward || tl[0]->s > s->towardS)) { s->haveToward = 1; s->towardS = tl[0]->s; s->towardLen = tl[0]->len; for (int k = 0; k < tl[0]->len; k++) s->toward[k] = tl[0]->path[k]; }
       keepPaths(&o->keepOut, tl, ntl < KEEPN ? ntl : KEEPN);
       // Swaps made in another order often leave the same board: each board is kept once, its best-scoring line.
-      // (and a board an earlier level kept is not kept again: grownBefore)
       // (THE BOARD AS IT IS, ITS SHARE OF THE BEAM: lines grown from the ones the last decision carried on take at most half the beam
       // while lines from this board's own first swaps are left to fill it -- carried lines were ranked on a board the garbage has since
       // changed, and crowd out a break the board has now)
@@ -569,7 +544,6 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
             if ((int32_t)kn->hash != l->h || kn->keyn != ln->keyn) continue;
             dup = memcmp(kn->key, ln->key, sizeof(int32_t) * ln->keyn) == 0;
           }
-          if (!dup) { uint32_t ha, hb; cellsHash(ln, &ha, &hb); dup = grownBefore(ha, hb); }
           if (!dup) { kept[nk++] = l; nc += l->carried; }
         }
       ntl = nk;
