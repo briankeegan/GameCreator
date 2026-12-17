@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a3b8e215: fill 26 on base 1307 (run 23019; 0 divergences) -- factory 2 at 18557, factory 7 at 2287; 59% met its aim (988 of 1686); 6
+   wasted threes, all saves. From 3450 of run 22636's factory 8 ece6ca1a and a3b8e215 play alike (run 50124427942): both live at 900-1300
+   and are lost at 3594 at 1465 and 1700. Next: fill 1317 on a3b8e215.
+
    a3b8e215: fill 26 on base 1297 (run 22992; 0 divergences) -- combo_storm 5 at 8464, large_garbage 2 at 17563, none in the first minute;
    60% met its aim (1022 of 1713); 10 wasted threes, all saves. From 290 of run 22491's combo_storm 3 both 820e30fa and a3b8e215 live at
    900-1700 (run 50120859156): a takeover there does not tell them apart. Next: fill 1307 on a3b8e215; ece6ca1a against a3b8e215 from
