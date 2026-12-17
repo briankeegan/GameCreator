@@ -11,9 +11,9 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 741 | 40c538d4 28/28, 6 wasted (saves), aim 56% (run 21640) | aa7f7fc8 on 751 (run 21745) |
-| fill | 1037 | aa7f7fc8 27/28, 15 wasted (saves), aim 60% (run 21674) | to 28 |
-| switching | 803 | aa7f7fc8 27/28, 7 wasted (saves), aim 56% and 53% (run 21709) | to 28 |
+| finish them | 751 | aa7f7fc8 28/28, 3 wasted (saves), aim 56% (run 21745) | done on aa7f7fc8 |
+| fill | 1037 | aa7f7fc8 27/28, 15 wasted (saves), aim 60% (run 21674) | aa7f7fc8 on 1047 (run 21764) |
+| switching | 803 | aa7f7fc8 27/28, 7 wasted (saves), aim 56% and 53% (run 21709) | aa7f7fc8 on 813 |
 
 Gambit on `main` is 07aa1e14's sources: 28/28 in every mode, each on a base it had not played (fill 1007, switching 793, finish them 731).
 
@@ -121,8 +121,8 @@ where it meets the new mode's first entry or breaks garbage.
 | --- | --- | --- | --- | --- |
 | opener | a fight's start, until either board tops out (its top row reached by panels or landed garbage, as the engine has it -- garbage queued or falling does not count) | pressure from the start: big chains only | 8+ chain | chain 6+, 4+ |
 | time attack | no enemy | score alone: set up the biggest chain there is | 8+ chain | none: nothing under 8 |
-| fill | 1037 | aa7f7fc8 27/28, 15 wasted (saves), aim 60% (run 21674) | to 28 |
-| finish them | 741 | 40c538d4 28/28, 6 wasted (saves), aim 56% (run 21640) | aa7f7fc8 on 751 (run 21745) |
+| fill | 1037 | aa7f7fc8 27/28, 15 wasted (saves), aim 60% (run 21674) | aa7f7fc8 on 1047 (run 21764) |
+| finish them | 751 | aa7f7fc8 28/28, 3 wasted (saves), aim 56% (run 21745) | done on aa7f7fc8 |
 | big chain | the enemy's stack under 5 rows | it has room: one huge block, no combos | 8+ chain | chain 4+, carried on as far as it goes |
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
 | pressure | the enemy's stack 9 rows or more | keep it high with quick 4-chains, no combos | 4-chain | 3-chain |
