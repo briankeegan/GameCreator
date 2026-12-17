@@ -287,7 +287,10 @@ static int garbageOn(const Board *b) { bitsOf(b, &scratchBits); return bitsLowes
 static int32_t panelsOn(const Board *b) { bitsOf(b, &scratchBits); return bitsPanels(&scratchBits); }
 // (the swaps to the nearest break alone, every board with none to walk to alike: NEAR_MISS)
 static int walkNear(const Board *b) { return imin(breakNear(b), NEAR_MISS); }
-static int32_t nearScore(const Board *b) { return -1000 * walkNear(b) - uneven(b); }
+// (a line's place in the touch beam: how near a break its board is -- the swaps to the nearest, and with none to walk to how short of
+// one, nearOf: of two boards with no break to walk to, the one a panel short of a three beside garbage leads the one two short -- then
+// how even the stack under the garbage is)
+static int32_t nearScore(const Board *b) { return -1000 * nearOf(b) - uneven(b); }
 // How far a board is toward lining up with the converting row `want`: per column, its top panel below the lowest garbage of that colour,
 // and the one under it too
 static int32_t pairsOf(const Board *b, const int32_t *want) {
