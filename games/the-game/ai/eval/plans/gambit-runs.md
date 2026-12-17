@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   42310a25 (a resumed break search has half its share, the board's own first swaps the rest where it finds none): fill 25 on base 957
+   (run 21101: factory 1335, 16584, large_garbage 15945; 0 divergences), 56% met its aim (962 of 1730), 7 wasted threes, all saves.
+   Next: e9bd4376 (fill topped out with its stop under two breaks' time has a combo that breaks in its list) on fill 967.
+
    6a48f3b1: switching 26 on base 723 (run 21077: combo_storm 19595, large_garbage 6460; 0 divergences), fill 49% (444 of 904), finish
    them 52% (710 of 1364), 12 wasted threes, all saves.
 
