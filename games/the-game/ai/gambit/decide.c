@@ -119,6 +119,11 @@ static Keep floorKeep; static int32_t floorKeepOn;
 #define FILL_FALL 15
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
+// (a list that asks combos and no chain: its entries of exactly eight and of exactly four ask that many or more -- read)
+static void combosWidened(List *L) {
+  if (asksChain(L)) return;
+  for (int i = 0; i < L->n; i++) { Test *c = &L->aim[i].combo; if (c->op == OP_EQ && (c->n == 8 || c->n == 4)) c->op = OP_GE; }
+}
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
 static void fillList(List *L) {
   int at = -1;
@@ -252,11 +257,17 @@ static int readBoard_(Read *R) {
   // (EIGHT AND UP -- the owner: 8x plus, 9s and 10s alike: in a list that asks combos and no chain, an entry of exactly eight asks eight
   // or more -- a two-column eight of 11 or 12 panels is the attack asked, never a combo outside the list taken out as a wasted three;
   // set 86 combo_storm 1, 261 of 277 eights taken out so)
-  { int chain = 0; for (int i = 0; i < R->list.n; i++) if (R->list.aim[i].chain.op) chain = 1;
-    if (!chain) for (int i = 0; i < R->list.n; i++) { Test *c = &R->list.aim[i].combo; if (c->op == OP_EQ && c->n == 8) c->op = OP_GE; }
-    // (ANY COMBO BEFORE A THREE -- the owner: in finish them a three is the last resort, and every combo beats it: in a list that asks combos
-    // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
-    if (!chain) for (int i = 0; i < R->list.n; i++) { Test *c = &R->list.aim[i].combo; if (c->op == OP_EQ && c->n == 4) c->op = OP_GE; } }
+  // (ANY COMBO BEFORE A THREE -- the owner: in finish them a three is the last resort, and every combo beats it: in a list that asks combos
+  // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
+  combosWidened(&R->list);
+  // (switching: the other mode's list, as its own decisions read it -- fill's a chain of three or more, whatever the room takes)
+  swListOn = 0;
+  { int si = swIn != NOT_ASKED && swOther >= 0 && openerOver && !openerPaused ? namedRule(swOther) : -1;
+    if (si >= 0) {
+      swList = theTables.r[si].list; combosWidened(&swList); swChain = asksChain(&swList);
+      for (int i = 0; i < swList.n; i++) { Test *t = &swList.aim[i].chain; if (t->op == OP_FILL) { t->op = OP_GE; t->n = 3; } }
+      swListOn = 1;
+    } }
   // (WHAT THE OPENER STILL NEEDS IS ASKED -- the owner: a 6 and a 3 are the eight: with chains thrown, the opener's list asks a chain of
   // what is still needed in its place among its own entries, where none of them asks it)
   // (and under tall garbage, a chain of two that breaks it after the rest of the eight: its link breaks the slab chaining, the chain lives
