@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a0624338 (e57160b0 and the frame loop reading the switching schedule from the opener's end): switching 24 on base 833 (run 22179;
+   0 divergences) -- factory 2, 3, 5 and large_garbage 4, three of them in finish them; fill 54% (466 of 866), finish them 52% (679 of
+   1297); 7 wasted threes, all saves. The e57160b0 line: finish 27, fill 26, switching 24 -- no better than 258f0c48's survival.
+   258f0c48's finish them factory 2 (run 22146) found: it lives from 9475 and dies from 9489 (run 50028830728). At 9489, the window at 9,
+   the flatness floor (k1549) put an extend lost at 183 (a three breaking 6, a 2x after it) over one lost at 204 (a combo of 5 breaking
+   6, the mode's own); the board lost at 9672. Next: finish them 811 on 258f0c48.
+
    258f0c48: finish them 27 on base 801 (run 22146; 0 divergences) -- factory 2 lost at 9671; 56% met its aim (1547 of 2761); 0 wasted
    threes; 21.2 blocks thrown a minute. 258f0c48's finish them: 27, 26, 27, every loss a factory game. Next: switching 833 on a0624338
    (e57160b0 and the frame loop reading the switching schedule from the opener's end).
