@@ -1388,8 +1388,9 @@ static int ranked(const Read *R, const Found *S) {
   // and the hold kept; unless no line keeping it lives and its board lives or is lost a break's time later than the latest kept one's --
   // half a break's time where that one is lost within DANGER_BREAKS breaks' time (inDanger), and lost no sooner where it is lost within
   // a break's time
-  // -- and after the opener, whatever the window now, never under half a break's walk at the next landing
-  if (pressAllowance >= 0 && !ruleNoEnemy) {
+  // -- and after the opener, whatever the window now, never under half a break's walk at the next landing. A game no garbage has reached
+  // or is on its way to keeps no reserve after the opener: the reserve is for the garbage to come
+  if (pressAllowance >= 0 && !ruleNoEnemy && (garbageSeen || inOpener)) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
     // (a line that breaks garbage passes: the reserve is kept to break with -- a break is pressed when it is there, or once everything has
     // landed, never held back to keep the window)
