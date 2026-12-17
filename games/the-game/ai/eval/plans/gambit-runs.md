@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f4346dad (a line whose broken garbage falls into a chain the mode does not ask is an extra attack): fill 26 on base 1017 (run 21583:
+   large_garbage 6836, 14363; 0 divergences), 56% met its aim (982 of 1744; 2x 421, 24%), 136 cells and 23.6 blocks a minute, 9 wasted
+   threes, all saves -- taken out.
+
    07aa1e14: finish them 28 on base 731 (run 21562; 0 divergences) -- 54% met its aim (1529 of 2809); 108 cells and 21.4 blocks a minute;
    7 wasted threes, all saves. 07aa1e14 is 28/28 in every mode, each on a base it had not played: fill 1007 (57%), switching 793 (fill
    50%, finish them 52%), finish them 731 (54%). Merged to main.
