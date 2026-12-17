@@ -4,6 +4,41 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: finish them 28 on base 811 (run 22215; 0 divergences) -- 56% met its aim (1582 of 2827); 1 wasted three, a save; 21.1
+   blocks thrown a minute. 258f0c48 is 28/28 in every mode, each on a base it had not played: fill 1107 (58%), switching 823 (fill 52%,
+   finish them 51%), finish them 811 (56%). Merged to main.
+
+   a0624338 (e57160b0 and the frame loop reading the switching schedule from the opener's end): switching 24 on base 833 (run 22179;
+   0 divergences) -- factory 2, 3, 5 and large_garbage 4, three of them in finish them; fill 54% (466 of 866), finish them 52% (679 of
+   1297); 7 wasted threes, all saves. The e57160b0 line: finish 27, fill 26, switching 24 -- no better than 258f0c48's survival.
+   258f0c48's finish them factory 2 (run 22146) found: it lives from 9475 and dies from 9489 (run 50028830728). At 9489, the window at 9,
+   the flatness floor (k1549) put an extend lost at 183 (a three breaking 6, a 2x after it) over one lost at 204 (a combo of 5 breaking
+   6, the mode's own); the board lost at 9672. Next: finish them 811 on 258f0c48.
+
+   258f0c48: finish them 27 on base 801 (run 22146; 0 divergences) -- factory 2 lost at 9671; 56% met its aim (1547 of 2761); 0 wasted
+   threes; 21.2 blocks thrown a minute. 258f0c48's finish them: 27, 26, 27, every loss a factory game. Next: switching 833 on a0624338
+   (e57160b0 and the frame loop reading the switching schedule from the opener's end).
+
+   e57160b0: fill 26 on base 1117 (run 22127; 0 divergences) -- factory 1 at 5947, large_garbage 4 at 8340; 58% met its aim (996 of
+   1706); 8 wasted threes, all saves; 23.5 blocks thrown a minute. Next: finish them 801 on 258f0c48, the one mode it lacks at 28.
+
+   e57160b0 (calmCombo: finish them throws a combo on a calm board before a line living by a chain; comesDown: a level that lowers the
+   perch passes the window's floors): finish them 27 on base 791 (run 22092; 0 divergences) -- large_garbage 5 lost at 7436; 57% met its
+   aim (1570 of 2740); the endless games' combos 72% of their attacks (367 of 513) against 65-67% on 258f0c48 and aa7f7fc8, 4 of 4
+   survived; 6 wasted threes, all saves. Next: fill 1117 on e57160b0.
+
+   258f0c48: finish them 26 on base 781 (run 22061; 0 divergences) -- factory 3 at 2416, factory 8 at 8705; 57% met its aim (1521 of
+   2680); 2 wasted threes, 1 of them a save; 21.1 blocks thrown a minute. 258f0c48: fill 28, switching 28, finish them 27, 26. Next:
+   e57160b0 (calmCombo and comesDown) on finish them 791.
+
+   258f0c48: finish them 27 on base 771 (run 22048; 0 divergences) -- factory 2 lost at 8856; 54% met its aim (1465 of 2727); 5 wasted
+   threes, all saves; 21.4 blocks thrown a minute. Next: finish them 781 on 258f0c48; then the stack of ece6ca1a (calmCombo) and the
+   level past the window's floors (comesDown).
+
+   258f0c48: fill 28 on base 1107 (run 21992; 0 divergences) -- 58% met its aim (1046 of 1797); 6 wasted threes, all saves; 23.4 blocks
+   thrown a minute. 258f0c48: fill 28 (1107), switching 28 (823). Finish them 761 on ece6ca1a (calmCombo) was started and cancelled
+   for finish them 771 on 258f0c48, the last mode 258f0c48 needs at 28.
+
    258f0c48: fill 26 on base 1097 (run 21965; 0 divergences) -- factory 5 at 4960, large_garbage 8 at 17810; 58% met its aim (991 of
    1718); 8 wasted threes, all saves; 23.2 blocks thrown a minute. 258f0c48's fill: 25, 27, 27, 26. Next: fill 1107 on 258f0c48.
 
