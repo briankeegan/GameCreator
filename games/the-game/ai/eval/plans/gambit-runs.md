@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   97fb60c7 (bd369c65 and the switch-ahead aim): switching 28 on base 893 (run 23604; 0 divergences, 0 keyed late) -- fill 50% (450 of
+   893), finish them 56% (792 of 1422); without the garbage's own chains fill 56%, finish them 75% (820e30fa on 883: 60%, 73%). After a
+   switch into finish them its aim is met by 53% of the attacks in the first 300 frames (820e30fa 44%); into fill 41% (40%), fill's later
+   attacks 55% (61%). 13 wasted threes, all saves. Next: finish them 861 on 97fb60c7.
+
    bd369c65: fill 21 on base 1497 (run 23581; 0 divergences, 1 swap keyed late) -- combo_storm 2 at 6060, 5 at 3177, factory 1 at 4935,
    3 at 10854, 5 at 20913, large_garbage 6 at 19842, 8 at 21519; 59% met its aim (921 of 1558); 12 wasted threes, all saves. Over every
    saved report the loss rate a game is 7.5-8.8% on each common runner CPU: fill loses ~9% of its games on every build, so a 28 is a
