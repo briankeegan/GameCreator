@@ -310,11 +310,7 @@ static int readBoard_(Read *R) {
   // three that breaks; the order's survival keys, before any entry, are where a three is necessary)
   rankFill = fillN != NOT_ASKED; rankFillN = fillN; askedThree = askedAttack0 = -1;
   // (FILL'S BREAK UNDER GARBAGE is a chain of its list or a three -- the owner: fill plays chains, never combos. A combo that breaks is
-  // outside the list: the order's survival keys take it where it lives longer, the attack first puts a line sending nothing before it.
-  // Topped out with its stop under a break's time -- the owner: survival first -- a combo of four or more that breaks is in the list
-  // after fill's own chains: its stop holds the board up while the next break is made)
-  { int32_t brk = C2.reaction + 1 + decQ.b->fFLASH + decQ.b->fFACE + decQ.b->fPOP * (3 + W);
-    if (R->under && rankFill && F->v[FACT_US_TOPPED] && decQ.b->stopTime < brk) { withComboBreak(&R->guides); withComboBreak(&R->asked); } }
+  // outside the list: the order's survival keys take it where it lives longer, the attack first puts a line sending nothing before it)
   if (R->under && (finishAsked() || rankFill)) {
     askedAttack0 = R->asked.n; withAttacks(&R->guides, &R->list); withAttacks(&R->asked, &R->list);
     if (askedAttack0 >= R->asked.n) askedAttack0 = -1;
