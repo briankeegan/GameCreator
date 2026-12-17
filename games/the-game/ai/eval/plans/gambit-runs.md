@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   820e30fa: fill 21 on base 1277 (run 22924; 0 divergences) -- combo_storm 2 at 5105, 3 at 19590, 6 at 1333, factory 4 at 15878, 6 at
+   7555, large_garbage 1 at 6649, 4 at 18526; 58% met its aim (897 of 1541); 4 wasted threes, all saves. Fill's code is main's on every
+   build since 258f0c48: its morning runs (bases 1067-1107) 25, 27, 27, 26, 28, the afternoon's (1127-1277) 26, 27, 26, 25, 26, 26, 25,
+   24, 26, 23, 24, 25, 24, 25, 21. The clock cut 44-48% of decisions in every one of those runs, the slowest frame 4-8 ms, no late move:
+   the runners did not slow. Next: fill 1287 on 820e30fa.
+
    820e30fa: fill 25 on base 1267 (run 22892; 0 divergences) -- factory 2 at 6019, large_garbage 1 at 3116, 2 at 6870; 58% met its aim
    (967 of 1659); 4 wasted threes, all saves. Next: fill 1277 on 820e30fa.
 
