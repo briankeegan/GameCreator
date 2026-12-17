@@ -52,10 +52,12 @@ typedef struct {
   int32_t aim;                 // a hold's: where the best line that is no hold begins (answer.c), the cursor walked there (0: none)
   int32_t live;                // a line the decision judged lives (answer.c nlive)
   int32_t guardAll;            // finish them's: every swap of the line tested at the press for a wasted three, the board just shown or not
+  int32_t modeFrom;            // the frame the switching schedule runs from: the opener's end once it is played out (decide.c openerAt), 0 before
   double ms, idleMs, closeMs;
 } FAnswer;
 static void postQuestion(FQuestion *q);   // native.c
 static int takeAnswer(FAnswer *a);        // native.c: 1 when one was waiting
+static int32_t modeOn(int32_t at);
 static int answerWaiting(int32_t id);     // native.c
 static void abortTo(int32_t id);          // native.c: every question up to id is no longer wanted
 static void flog(const char *s);          // native.c: a line into the run's log
@@ -141,6 +143,7 @@ static struct {
   int32_t actsAtSwap;   // (the action count at the last swap pressed: moveBegin)
   int32_t lineGuardAll, altGuardAll;   // (the answer's guardAll for the line in hand and the move in hand)
   int32_t lineMode, altMode, lineTap, lineKept;   // the mode each was handed under (answer.c modeAt): a line is never pressed into another mode's game
+  int32_t modeFrom;            // the last answer's modeFrom: the frame loop reads the schedule from where the decisions read it (modeOn)
   int32_t lastHold, lastBrk, lastUrgent, havePace, lastLive;   // lastLive: the last answer judged a line that lives
   int32_t lineWastes;   // the line in hand was played for a three, as the board's save
   int32_t linePlay;     // and the kind of line it is, plus one
@@ -713,6 +716,7 @@ static void take(void) {
   static FAnswer a;
   static Keys k;
   while (takeAnswer(&a)) {
+    F.modeFrom = a.modeFrom;
     if (F.nthinking == FTHINK) { memmove(F.thinking, F.thinking + 1, sizeof(double) * (FTHINK - 1)); F.nthinking--; }
     // (how soon an answer can be had: what it took, up to a reaction's frames -- a decision given longer, because its move was further
     // off, used time it was given, not time the next one needs)
@@ -762,7 +766,7 @@ static void take(void) {
     // line that lives and is no hold, is played on, from the frame it was asked for, each swap checked by the keys it makes)
     if (a.kind == 0 && a.empty) {
       F.st.starved++;
-      if (F.nalt && F.altMode != modeAt(at)) F.nalt = 0;
+      if (F.nalt && F.altMode != modeOn(at)) F.nalt = 0;
       if (!F.lineN && F.nalt) { F.lineMode = F.altMode; F.lineGuardAll = F.altGuardAll; F.lineTap = 0; F.lineKept = 0; F.lineN = F.nalt; F.lineAsked = F.altAsked; F.lineQAt = 0; for (int i = 0; i < F.nalt; i++) { F.line[i] = F.alt[i]; F.lineAt[i] = 0; } F.nalt = 0; F.haveLineOf = 0; }
       if (F.lineN) { if (F.nextAt < at) F.nextAt = at; if (follow()) { F.st.inHand++; continue; } }
       // (and nothing in hand to follow: the keys already planned -- the rest of the line in progress, every swap of it made keys -- are
@@ -770,7 +774,7 @@ static void take(void) {
       { int planned = 0; for (int32_t t = at; t < at + F.window && !planned; t++) { Planned *p = planOf(t); planned = p && p->bits; }
         if (planned) { F.st.inHand++; continue; } }
     }
-    if (!a.empty) { F.altMode = modeAt(a.at); F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
+    if (!a.empty) { F.altMode = modeOn(a.at); F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
     int kind = a.kind == 1 ? MK_SWAP : a.kind == 2 ? MK_RAISE : MK_HOLD;
     // (A RAISE PUT OFF: nothing pressed until the frame the stack takes it, then the raise held for its rows -- the keys made here, as a
     // raise's are, on the board as it will be then. The questions go on meanwhile, from the frame after this answer's: the wait is the
@@ -833,7 +837,7 @@ static void take(void) {
     F.lineWastes = a.wastes; F.linePlay = a.play >= 0 ? a.play + 1 : 0;
     unseenOf(F.pBoard);
     F.noKeyTries = 0; F.noKeyClear = 0;
-    F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineQAt = a.at; F.lineMode = modeAt(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
+    F.lineN = a.nhand; F.lineAsked = F.pPosted; F.lineQAt = a.at; F.lineMode = modeOn(a.at); F.lineGuardAll = a.guardAll; F.lineTap = a.tap; F.lineKept = a.lineKept; for (int i = 0; i < a.nhand; i++) { F.line[i] = a.hand[i]; F.lineAt[i] = a.handAt[i]; }
     F.haveLineOf = 1; F.lineOfId = a.id; F.lineOfPressed = 0; F.lineOfSwap = a.kind == 1; F.lineOfMoved = 0;
     // (a line making a set-up three its own swaps pay off is committed to from the answer taken -- answers are taken ahead of the frames
     // they press from, so the next is in hand before the three is made: COMMIT_AHEAD frames to its last swap, COMMIT_FOR once the guard
@@ -843,6 +847,8 @@ static void take(void) {
 }
 // The frame the line's next swap is pressed from: where the plan ends, or later when it was judged pressed later.
 static int32_t lineDue(void) { return imax(F.nextAt, F.lineAt[0]); }
+// (the mode in force at frame `at`, the schedule read from the opener's end as every decision reads it: answer.c modeAt)
+static int32_t modeOn(int32_t at) { return modeAt(at - F.modeFrom); }
 // The line behind the move, its next swap played from the frame it is due, on the board predicted for then.
 // (a line it cannot press on is dropped, and the run's log says why)
 // (THE LINE THE BOARD DROPPED: a line whose next swap has no key left planned once a board not foreseen cleared the plan is marked,
@@ -913,10 +919,10 @@ static int follow(void) {
   // not: one that breaks garbage, lives, or outlives the hold by a break's time; breaking garbage and surviving are every mode's. 4538
   // combo_storm 3 and 4, a break due 13 and 18 frames on, and 4551 combo_storm 1, a chain the board lived on, each dropped at the switch
   // and the board lost. Any other line not begun is dropped, the new mode plans its own)
-  if (modeAt(due) != F.lineMode) {
+  if (modeOn(due) != F.lineMode) {
     const LineRec *r = F.haveLineOf ? lineRec(F.lineOfId + 1) : 0;
     if (!(r && r->pressed > 0) && !F.lineKept) return lineDropped(due, "another mode", END_MODE);
-    F.lineMode = modeAt(due);
+    F.lineMode = modeOn(due);
   }
   // (THE LINE AS JUDGED: a swap keyed later than the judge pressed it from is pressed on a board the judge never judged -- counted, and
   // the first few logged; plans/gambit-goal.md, the truth)
