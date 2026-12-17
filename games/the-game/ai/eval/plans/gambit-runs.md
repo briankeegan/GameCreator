@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   42310a25: switching 25 on base 743 (run 21272: combo_storm 2666, large_garbage 4100, 5877; 0 divergences), fill 53% (459 of 874),
+   finish them 51% (643 of 1264), 3 wasted threes, all saves. 42310a25 taken out (92a5a3bf: a0cec4bc, the noRaise= log and e9661174,
+   the line in progress kept by its board played on). Next: e9661174 on fill 987 (run 21302), then 92a5a3bf on fill 997, finish them
+   711 and switching 753.
+
    42310a25: finish them 26 on base 701 (run 21246: factory 18592, large_garbage 16956; 0 divergences), 54% met its aim (1497 of 2769),
    109 cells and 21.7 blocks a minute, 8 wasted threes, all saves. Next: switching 743 on 42310a25 (run 21272).
 
