@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e9bd4376: switching 27 on base 733 (run 21162: factory 7900; 0 divergences), fill 44% (432 of 986), finish them 51% (694 of 1369),
+   3 wasted threes, all saves. Next: 2807fe48 (fill's combo that breaks in its list only with its stop under a break's time) on fill
+   977 (run 21198).
+
    e9bd4376 (fill topped out with its stop under two breaks' time has a combo that breaks in its list, on 42310a25): fill 26 on base 967
    (run 21143: large_garbage 6787, 12979; factory 8 of 8; 0 divergences), 50% met its aim (960 of 1938), 4 wasted threes, all saves.
    Next: switching 733 on e9bd4376 (run 21162).
