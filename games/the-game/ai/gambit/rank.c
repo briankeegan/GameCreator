@@ -1232,8 +1232,15 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
 // Whether a line's board outlives the line's own end by a reaction: one lost before the next decision's swap can come down ends on a
 // board already lost (a line with no end -- apDone unknown -- is not asked)
 static int endsAlive(const Judge *c, double dc) { return c->apDone < 0 || dc >= (double)c->apDone + 1 + rankReact; }
+// (a line's loss as the order weighs it before the walk: its own, or its board played on where that is lost a break's time sooner --
+// lostOf's A BOARD LOST SOONER PLAYED ON)
+static double playedOnLost(const Judge *x) {
+  double own = lostAtOf(x->o.lostAt, x->hold);
+  if (!x->hold && x->extLost != NOT_ASKED && !x->o.lives && lostAtOf(x->extLost, 0) < own - rankSave) own = lostAtOf(x->extLost, 0);
+  return own;
+}
 static int carriedKept(const Judge *c, const Judge *n) {
-  double dc = lostAtOf(c->o.lostAt, c->hold), dn = n->o.lives ? 1e300 : lostAtOf(n->o.lostAt, n->hold);
+  double dc = playedOnLost(c), dn = n->o.lives ? 1e300 : playedOnLost(n);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
   // (the mode's earlier entry, and the hold collecting moves, put it down only where they are not lost a break's time sooner than it:
   // the mode gives way to survival, and moves collected on a board lost first are no next break's)
