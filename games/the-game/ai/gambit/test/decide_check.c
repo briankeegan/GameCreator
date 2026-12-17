@@ -290,7 +290,19 @@ EXPORT(gb_reveal_apply) int gb_reveal_apply(void) {
 // THE FRAME LOOP ON ITS OWN (gb_front_sim, the checks' tool): the question's board played `frames` frames by the frame loop and Gambit's
 // thread as a game plays them -- the engine is the game: each frame's board is the one the frame loop predicted -- a frame each
 // `msPerFrame` of the wall clock, under the rule `mode` (-1: the profile's). Per frame into out: the clock, the keys. The frames played (the game lost: the last).
-EXPORT(gb_front_sim) int gb_front_sim(int frames, int msPerFrame, int mode, int32_t *out) {
+static int frontSim(int frames, int msPerFrame, int mode, int32_t *out, int told);
+EXPORT(gb_front_sim) int gb_front_sim(int frames, int msPerFrame, int mode, int32_t *out) { return frontSim(frames, msPerFrame, mode, out, 0); }
+// (and THE SAME WITH THE TELEGRAPH READ every frame, as a game's is (gb_front_told): the garbage on its way with the question is on its
+// way to the frame loop too. Into out: the questions asked in play, and those asked with fewer blocks on their way than the telegraph
+// showed past their frame. The frames played)
+EXPORT(gb_front_told) int gb_front_told(int frames, int msPerFrame, int mode, int32_t *out) {
+  static int32_t fo[2 * 4000];
+  askedN = askedShort = 0;
+  int k = frontSim(imin(frames, 4000), msPerFrame, mode, fo, 1);
+  out[0] = askedN; out[1] = askedShort;
+  return k;
+}
+static int frontSim(int frames, int msPerFrame, int mode, int32_t *out, int told) {
   paThreadId(MAXTHREADS - 1);
   gn_match();
   if (mode >= 0) modeRule = mode;
@@ -311,6 +323,7 @@ EXPORT(gb_front_sim) int gb_front_sim(int frames, int msPerFrame, int mode, int3
       for (int i = 0; i < na; i++) if (absAt[i] > F.truth->stopWatch) { w[x++] = absAt[i]; w[x++] = 1; w[x++] = hostQ.arr[i].width; w[x++] = hostQ.arr[i].height;
         w[x++] = hostQ.arr[i].isChain; w[x++] = hostQ.arr[i].isMetal; w[x++] = NUL; w[x++] = 1; nt++; }
       *ntAt = nt; w[x++] = 0; }
+    if (told) arrivalsOf(F.truth);
     int32_t clock = F.truth->clock, bits = frontFrame();
     afterFrame(bits);
     out[2 * k] = clock; out[2 * k + 1] = bits;

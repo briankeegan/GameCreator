@@ -661,6 +661,7 @@ static int32_t moveOffBy(int32_t at) {
   return 1;
 }
 static int sameLine(int32_t from, int32_t lid);
+static int32_t askedN, askedShort;   // (the questions asked in play, and those asked with fewer blocks on their way than the telegraph shows past their frame)
 static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arrival *pend, int32_t npend) {
   static FQuestion q;
   F.pending = 1; F.pPosted = F.now; F.pId = F.nextId++; F.pEpoch = F.epoch; F.pAt = at; F.pPaced = 0; F.pHoldLeft = hl; F.pHoldStarted = hs;
@@ -669,6 +670,9 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   keepQueue(F.pBoard, MAXINC - MAXARR);
   F.pNarr = 0;
   for (int i = 0; i < npend; i++) if (pend[i].at > b->stopWatch) F.pArr[F.pNarr++] = pend[i];
+  // (THE QUESTION CARRIES WHAT THE TELEGRAPH SHOWS: every block on its way due after the board asked on is in it -- a question with
+  // fewer is a decision made on a board the garbage never lands on; counted for the checks: test/asked.txt)
+  if (pend) { int32_t due = 0; for (int i = 0; i < F.narr; i++) due += F.arr[i].at > b->stopWatch; askedN++; if (F.pNarr < due) askedShort++; }
   memcpy(F.pKnew, F.arr, sizeof(Arrival) * (unsigned long)F.narr); F.pNknew = F.narr;
   q.id = F.pId; q.epoch = F.epoch; q.at = at; q.lead = at - F.now; q.ms = (at - F.now) * F.msPerFrame; q.posted = fNow();
   q.allowance = allowanceAt(at); q.topped = F.toppedNow; q.lineFrom = F.haveLineOf ? F.lineOfId : -1; q.linePressed = F.haveLineOf ? linePressedBy(at) : 0;
@@ -1760,13 +1764,16 @@ static void afterFrame(int32_t bits) {
   else if (ok && at > now + soon()) {
     static Board *look;
     if (!look) look = nb_new();
-    int32_t lh, ls, act = 2 * F.reaction;
+    int32_t lh, ls, act = 2 * F.reaction, want = at;
     if (look && predict(next, at + act, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, look, &lh, &ls) && look->gameOverClock > 0) {
-      int32_t alive = look->gameOverClock - 1, want = imax(now + soon(), alive - act);
+      want = imax(now + soon(), look->gameOverClock - 1 - act);
       if (want <= F.soonerLast) want = at;   // (asked so once: the frame the answer was asked for stands)
-      if (want < at && want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0) { at = want; F.soonerLast = want; F.st.askedSooner++; }
-      else predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
     }
+    // (the look ahead leaves what a prediction keeps beside its board -- the garbage still to land, the last swap pressed -- as of the
+    // frame it looked to: the board asked on is predicted again whichever frame is asked for, so the question carries every block due
+    // after its own frame, those landing within the look among them)
+    if (want < at && want > now + 1 && predict(next, want, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs) && F.pr->gameOverClock <= 0) { at = want; F.soonerLast = want; F.st.askedSooner++; }
+    else predict(next, at, F.holdLeft, F.holdStarted, F.nextPend, F.nnextPend, F.pr, &hl, &hs);
   }
   if (!ok || F.pr->gameOverClock > 0) {
     if (F.loggedAskNow < 40) {

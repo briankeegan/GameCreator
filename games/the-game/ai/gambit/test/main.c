@@ -38,6 +38,7 @@ int gb_line_agree(int *n);
 int gb_held_off(int *held, int *offCell);
 const char *gb_line_shown(void);
 int gb_front_sim(int frames, int msPerFrame, int mode, int32_t *out);
+int gb_front_told(int frames, int msPerFrame, int mode, int32_t *out);
 int gb_frames(int mr, int mc, int frames, int32_t *out);
 int gb_clock_work(void);
 int gb_switch_check(int games, int frames, int min, int max, int32_t *counts, int *nrules);
@@ -793,6 +794,30 @@ int main(int argc, char **argv) {
     fclose(fb);
     printf("%s: a board on its way out -- %d of %d outlived the frame they are lost on left alone\n", outlived < boards || !boards ? "FAIL" : "ok", outlived, boards);
     fail |= outlived < boards || !boards;
+  }
+  // (GARBAGE DUE SOON AFTER THE FRAME ASKED FOR, asked.txt -- the mode, then a board with blocks on their way: played by the frame loop
+  // as a game plays it, the telegraph read every frame, until they have landed -- every question asked carries each block due after its
+  // own frame (front.c ask). Not under the thread sanitizer, whose clock is not the game's)
+  snprintf(path, sizeof path, "%s/asked.txt", dir);
+  FILE *fk = getenv("TSAN_OPTIONS") ? 0 : fopen(path, "r");
+  if (fk) {
+    int boards = 0, asked = 0, shortOf = 0;
+    while (fgets(line, sizeof line, fk)) {
+      int mode = atoi(line), narr, last = 0;
+      const char *b = strstr(line, "GAMBIT");
+      if (!b) continue;
+      int n = loadLine(b, &narr);
+      if (n < 0 || !narr) continue;
+      { const int32_t *a = gb_io() + (n + 3) / 4; for (int i = 0; i < narr; i++) if (a[3 * i] > last) last = a[3 * i]; }
+      if (gb_question_bytes(n, narr) != 0) continue;
+      int32_t o[2];
+      gb_front_told(last + 2, 16, mode, o);
+      boards++; asked += o[0]; shortOf += o[1];
+      if (o[1]) printf("  a question without the garbage due after its frame (board %d, mode %d): %d of %d asked\n", atoi(strchr(b, ' ') + 1), mode, o[1], o[0]);
+    }
+    fclose(fk);
+    printf("%s: the garbage on its way asked with -- %d boards, %d questions, %d short of a block the telegraph showed\n", shortOf || !asked ? "FAIL" : "ok", boards, asked, shortOf);
+    fail |= shortOf || !asked;
   }
   // ---- switching: every direction between the modes, over a run's games (gambit-switch.json's stretch)
   { int32_t counts[64 * 64]; int nr = 0, missing = gb_switch_check(24, 21600, 300, 1800, counts, &nr), lo = 1 << 30, hi = 0;
