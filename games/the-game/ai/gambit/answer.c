@@ -276,8 +276,7 @@ static void breakRunTo(const Read *R, double by, Broke *into);
 static void breakRun(const Read *R, double by) { breakRunTo(R, by, &theBr); }
 static void breakRunTo(const Read *R, double by, Broke *into) {
   int32_t pop = popLeft(decQ.b);
-  // (a frontier resumed has half the share: the other half is the board's own first swaps', where the frontier finds no break)
-  double now = nowMs(), old = clockShareBegin(brHave && by > now ? now + (by - now) / 2 : by);
+  double old = clockShareBegin(by);
   // (a list ended by "default" -- every list under garbage -- plays off it only when no break within it is found: the break off the list
   // is searched first, quick to find, so a break to play is in hand however long the list's own takes; the rest of the share then goes
   // to a break within the list, which is played instead if found)
@@ -295,21 +294,7 @@ static void breakRunTo(const Read *R, double by, Broke *into) {
       if (!into->depth) *into = off;
     }
   } else breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
-  // (A FRONTIER THAT FOUND NOTHING, AND THE BOARD'S OWN FIRST SWAPS: where the search resumed the frontier kept and found no break, the
-  // time left of its share searches the board from its own first swaps -- the frontier's lines, grown on boards the garbage has since
-  // changed, rank first in the beam and its dives and keep a break the board has now out of them)
   clockShareEnd(old);
-  if (brHave && !into->depth) {
-    old = clockShareBegin(by);
-    if (!clockOut()) {
-      static LOCAL Broke fresh;
-      listDefault = R->end == 1;
-      breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, 0, &fresh);
-      listDefault = 0;
-      if (fresh.depth) { *into = fresh; into->fresh = 1; }
-    }
-    clockShareEnd(old);
-  }
 }
 static int breakSearch(const Read *R, int32_t lineFrom, int32_t linePressed, double *ms) {
   int fill = fillName >= 0 && R->rule >= 0 && R->rule < theTables.n && theTables.r[R->rule].name == fillName;
