@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   bd369c65: fill 21 on base 1497 (run 23581; 0 divergences, 1 swap keyed late) -- combo_storm 2 at 6060, 5 at 3177, factory 1 at 4935,
+   3 at 10854, 5 at 20913, large_garbage 6 at 19842, 8 at 21519; 59% met its aim (921 of 1558); 12 wasted threes, all saves. Over every
+   saved report the loss rate a game is 7.5-8.8% on each common runner CPU: fill loses ~9% of its games on every build, so a 28 is a
+   ~7% draw. bd369c65's fill: 26, 27, 26, 24, 25, 24, 26, 21. Next: switching 893 on 97fb60c7 (the switch-ahead aim).
+
    bd369c65: fill 26 on base 1487 (run 23549; 0 divergences, 0 keyed late) -- combo_storm 6 at 20374, large_garbage 5 at 12839; 59%
    met its aim (1045 of 1779); 16 wasted threes, all saves. bd369c65's fill: 26, 27, 26, 24, 25, 24, 26. Next: fill 1497 on bd369c65.
 
