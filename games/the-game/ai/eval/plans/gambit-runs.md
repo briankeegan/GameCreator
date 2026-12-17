@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e57160b0 (calmCombo: finish them throws a combo on a calm board before a line living by a chain; comesDown: a level that lowers the
+   perch passes the window's floors): finish them 27 on base 791 (run 22092; 0 divergences) -- large_garbage 5 lost at 7436; 57% met its
+   aim (1570 of 2740); the endless games' combos 72% of their attacks (367 of 513) against 65-67% on 258f0c48 and aa7f7fc8, 4 of 4
+   survived; 6 wasted threes, all saves. Next: fill 1117 on e57160b0.
+
    258f0c48: finish them 26 on base 781 (run 22061; 0 divergences) -- factory 3 at 2416, factory 8 at 8705; 57% met its aim (1521 of
    2680); 2 wasted threes, 1 of them a save; 21.1 blocks thrown a minute. 258f0c48: fill 28, switching 28, finish them 27, 26. Next:
    e57160b0 (calmCombo and comesDown) on finish them 791.
