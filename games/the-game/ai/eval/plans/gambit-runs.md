@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: switching 23 on base 853 (run 22656; 0 divergences) -- combo_storm 3 at 1896, factory 3 at 6028, 6 at 17475, large_garbage 2
+   at 14649, 3 at 12355 (fill x2, finish them x3); fill 52% (440 of 845), finish them 55% (693 of 1260); 7 wasted threes, all saves. The
+   runners' processors and panel-game (5c6c323) are the morning's. Next: switching 863 on ece6ca1a.
+
    ece6ca1a: fill 24 on base 1237 (run 22636; 0 divergences) -- combo_storm 6 at 15778, factory 8 at 3578, large_garbage 5 at 3738, 7 at
    21420; 59% met its aim (960 of 1630); 11 wasted threes, all saves. No late move in any of these runs. Next: switching 853 on ece6ca1a.
 
