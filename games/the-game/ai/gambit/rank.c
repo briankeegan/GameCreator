@@ -1154,12 +1154,13 @@ static int calmKept(const Judge *c, const Judge *o) {
   double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave;
   return !decF.under && !garbageComing() && c->carried && !c->hold && !c->o.dead && o->o.lives && diesAt(c) >= need && diesAt(c) < 1e299;
 }
-// (THE COMBO BEGUN ON A CALM BOARD -- the owner: finish them throws combos, no chains: no garbage on the board and none on its way,
-// nothing can land that the judge has not seen, so a combo the list asks that sets off no chain, its board standing a break's time past
-// its own last swap (NEAR_LOSS breaks' time at most, calmKept's measure), is begun before a line that lives by setting a chain off: the
-// board has that line's time once the combo is thrown)
+// (THE COMBO BEGUN ON A CALM BOARD -- the owner: finish them throws combos, no chains: in a game no garbage has reached, nothing can
+// land that the judge has not seen, so a combo the list asks that sets off no chain, its board standing a break's time past its own last
+// swap (NEAR_LOSS breaks' time at most, calmKept's measure), is begun before a line that lives by setting a chain off: the board has that
+// line's time once the combo is thrown. A lull in a game garbage has reached is no calm board: the next block comes unseen)
+static int32_t garbageSeen;   // (decide.c)
 static int calmCombo(const Judge *c, const Judge *o) {
-  if (!finishAsked() || decF.under || garbageComing() || c->hold || c->o.dead || c->o.lives || c->outside || c->apCombo < 4 || c->apChainAll > 1) return 0;
+  if (!finishAsked() || garbageSeen || decF.under || garbageComing() || c->hold || c->o.dead || c->o.lives || c->outside || c->apCombo < 4 || c->apChainAll > 1) return 0;
   if (o->hold || !o->o.lives || imax(o->apChain, o->apChainAll) < 2) return 0;
   double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave, d = diesAt(c);
   return d >= need && d < 1e299;
