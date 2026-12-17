@@ -1884,14 +1884,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double dc = lostAtOf(c->o.lostAt, 0), dn = lostAtOf(o->o.lostAt, 0);
     if (c->apBroke > 0 && imax(0, o->apBroke) <= c->apBroke && dn >= 0 && dc < 1e299 && dc > dn) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
-  // (and where neither board stands a break's time, the hold is not put down for a few frames by a line that breaks nothing (fewOverHold):
-  // its walk is the next break's actions)
-  if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) {
-    const Judge *later = lostOf(y) > lostOf(x) ? y : x, *sooner = later == x ? y : x;
-    double sa = lostAtOf(sooner->o.lostAt, sooner->hold), la = lostAtOf(later->o.lostAt, later->hold);
-    if (!(later->apBroke > 0) && !later->o.lives && sa >= 0 && la < 1e299 && fewOverHold(later, sooner, sa, la - sa)) return (cmpKey = __LINE__, (sooner == x ? -1 : 1));
-    return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
-  }
+  if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
   // or are lost alike, the one whose swaps make fewer threes that are no link and break nothing (judge.c wastedThree, Outcome.j.threes)
   // first, where it makes the other's chain or longer, throws as many blocks and breaks as much garbage -- the mode's own keys below
