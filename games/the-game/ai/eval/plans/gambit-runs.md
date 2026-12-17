@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ece6ca1a: fill 26 on base 1217 (run 22596; 0 divergences) -- combo_storm 1 at 6676, combo_storm 2 at 7731; 58% met its aim (959 of
+   1652); 14 wasted threes, all saves. ece6ca1a's fill: 26, 27, 26, 25, 26, 26, 25, 24, 26. Next: fill 1227 on ece6ca1a.
+
    ece6ca1a: fill 24 on base 1207 (run 22566; 0 divergences) -- factory 3 at 8084, factory 4 at 8355, factory 5 at 11173, large_garbage 5
    at 4996; 58% met its aim (953 of 1642); 4 wasted threes, all saves. Next: fill 1217 on ece6ca1a.
 
