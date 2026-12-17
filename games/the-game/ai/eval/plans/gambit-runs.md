@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   258f0c48: fill 27 on base 1077 (run 21903; 0 divergences) -- combo_storm 8 lost at 3499; 59% met its aim (1004 of 1699); 9 wasted
+   threes, 8 of them saves; 23.3 blocks thrown a minute. 258f0c48 so far: switching 28, fill 25, 27. Next: fill 1087 on 258f0c48.
+
    258f0c48: switching 28 on base 823 (run 21867; 0 divergences) -- fill 52% (476 of 916), finish them 51% (721 of 1406); 10 wasted
    threes, 9 of them saves; 22.3 blocks thrown a minute. The report's "as judged" check red (1 swap keyed 1 frame late), as it has been
    in most runs on every build since run 21413. Next: fill 1077 on 258f0c48.

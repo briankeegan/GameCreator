@@ -12,7 +12,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 | mode | base | last result | going |
 | --- | --- | --- | --- |
 | finish them | 751 | aa7f7fc8 28/28, 3 wasted (saves), aim 56% (run 21745) | done on aa7f7fc8 |
-| fill | 1067 | 258f0c48 25/28, 6 wasted (saves), aim 58% (run 21835) | 258f0c48 on 1077 |
+| fill | 1077 | 258f0c48 27/28, 9 wasted (8 saves), aim 59% (run 21903) | 258f0c48 on 1087 |
 | switching | 823 | 258f0c48 28/28, 10 wasted (9 saves), aim 52% and 51% (run 21867) | -- |
 
 Gambit on `main` is 07aa1e14's sources: 28/28 in every mode, each on a base it had not played (fill 1007, switching 793, finish them 731).
@@ -121,7 +121,7 @@ where it meets the new mode's first entry or breaks garbage.
 | --- | --- | --- | --- | --- |
 | opener | a fight's start, until either board tops out (its top row reached by panels or landed garbage, as the engine has it -- garbage queued or falling does not count) | pressure from the start: big chains only | 8+ chain | chain 6+, 4+ |
 | time attack | no enemy | score alone: set up the biggest chain there is | 8+ chain | none: nothing under 8 |
-| fill | 1067 | 258f0c48 25/28, 6 wasted (saves), aim 58% (run 21835) | 258f0c48 on 1077 |
+| fill | 1077 | 258f0c48 27/28, 9 wasted (8 saves), aim 59% (run 21903) | 258f0c48 on 1087 |
 | finish them | 751 | aa7f7fc8 28/28, 3 wasted (saves), aim 56% (run 21745) | done on aa7f7fc8 |
 | big chain | the enemy's stack under 5 rows | it has room: one huge block, no combos | 8+ chain | chain 4+, carried on as far as it goes |
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
