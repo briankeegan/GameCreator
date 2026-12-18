@@ -58,10 +58,6 @@ typedef struct { int32_t leftId, rightId, row, col, clock; } Stall;
 #define IN_SWAP 16
 #define IN_RAISE 32
 
-// A panel a three dropped: its id, and the marks of the threes that dropped it (pa.c wakeOf).
-#define WAKES 128
-#define WAKE_MARKS 16
-typedef struct { int32_t id, marks; } Wake;
 typedef struct Board {
   // the level and the stack's behaviours
   int32_t colors, maxHealth, shockFrequency, shockCap, speedIncreaseMode;
@@ -107,20 +103,12 @@ typedef struct Board {
   // (WHAT A STEP DID, more: of each clear, whether it is a link of a chain -- its panels fell from one -- and whether garbage is joined
   // to it, breaking some. After the board's head and its queue: not part of the board, never sent, no board's bytes changed by them)
   int32_t sLink[MAXCOMBOS], sTouch[MAXCOMBOS];
-  // (THE THREE'S WAKE, pa.c wakeOf: of each clear, the three it is -- 1 + its mark, 0 for none -- and the marks of the threes whose
-  // dropped panels it clears; set as sLink is. And the panels the threes dropped, by id, each with the marks of the threes that dropped
-  // it: copied with the board (paCopy), never sent)
-  int32_t sThree[MAXCOMBOS], sUses[MAXCOMBOS];
-  int32_t wkN, wkNext;
-  Wake wk[WAKES];
 } Board;
 #define BOARD_HEAD ((unsigned long)&((Board *)0)->inc)
 static inline void paCopy(Board *dst, const Board *src) {
   memcpy(dst, src, BOARD_HEAD);
   memcpy(dst->inc, src->inc, (unsigned long)src->ninc * sizeof(Incoming));
   memcpy(dst->p, src->p, (unsigned long)src->nrows * sizeof(Panel) * (W + 1));
-  dst->wkN = src->wkN >= 0 && src->wkN <= WAKES ? src->wkN : 0; dst->wkNext = src->wkNext & (WAKE_MARKS - 1);
-  memcpy(dst->wk, src->wk, (unsigned long)dst->wkN * sizeof(Wake));
 }
 #define COPY_BOARD(dst, src) paCopy(dst, src)
 

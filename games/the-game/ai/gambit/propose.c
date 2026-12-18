@@ -1021,20 +1021,23 @@ static int readyShortLines(Cand *out, int n, int cap) {
   }
   return n;
 }
+static int zipPopOk;   // (the waiting-time step's zips with idle_in_waits: while the board pops -- only panels at rest are swapped, ok below -- and
+                      // under garbage, the room measured above the panels: swaps under garbage are swaps like any)
 static int zipLines(const Read *R, Cand *out, int n, int cap) {
   zipOffered = 0;
-  if (R->pop) return n;
+  if (R->pop && !zipPopOk) return n;
   Board *b = decQ.b;
   static int32_t g[MAXROWS + 2][W + 2]; static uint8_t ok[MAXROWS + 2][W + 2];
-  int H = imin(gridLen(b) - 2, MAXROWS), top = 0;
+  int H = imin(gridLen(b) - 2, MAXROWS), top = 0, ptop = 0;
   for (int r = 0; r <= H + 1 && r < MAXROWS + 2; r++) for (int c = 0; c <= W + 1; c++) { g[r][c] = 0; ok[r][c] = 0; }
   for (int r = 1; r <= H; r++) for (int c = 1; c <= W; c++) {
     int32_t v = cellAt(b, r, c); const int32_t *f = b->p[r][c].f;
     g[r][c] = f[STATE] == NORMAL ? v : -1;
     if (v != 0) top = r;
+    if (v > 0 && v < 8 && !f[ISGARBAGE]) ptop = r;
     ok[r][c] = v > 0 && v < 8 && f[STATE] == NORMAL && (r == 1 || (cellAt(b, r - 1, c) != 0 && b->p[r - 1][c].f[STATE] == NORMAL));
   }
-  if (top > (b->height ? b->height : 12) - ZIP_ROOM) return n;   // (a stack this high is lowered, not sorted)
+  if ((zipPopOk ? ptop : top) > (b->height ? b->height : 12) - ZIP_ROOM) return n;   // (a stack this high is lowered, not sorted)
   if (top > b->topCurRow) top = b->topCurRow;
   int32_t base = zipSpread(g, top), mv[ZIPN * 4], gain[ZIPN * 4]; int d[ZIPN * 4], nm = 0;
   for (int r = 1; r <= top; r++) for (int c = 1; c < W; c++) {

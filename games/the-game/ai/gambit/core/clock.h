@@ -33,6 +33,7 @@ static int32_t jobStop;
 // (THE SEARCH BETWEEN DECISIONS, answer.c onThread: inJob 2 -- its slice and its own stop, never the decision's jobs' stop)
 static int32_t onStopReq;
 static int32_t clockIgnore;   // (a fixed piece of work run whatever the clock says: decide.c moveWhy, its few steps measured once)
+static int32_t stepSolo;      // (and its steps stepped on this thread, never handed to a worker the deadline stops: decide.c's waiting-time checks)
 static int clockOut(void) {
   if (!inJob && __atomic_load_n(&clockIgnore, __ATOMIC_RELAXED)) return 0;
   if (inJob == 2) return __atomic_load_n(&onStopReq, __ATOMIC_RELAXED) || (clockShare && nowMs() >= clockShare);

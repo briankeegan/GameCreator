@@ -840,6 +840,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (comboTimed) { L_s(" timed="); L_i(comboTimed); }
   if (fourOffered) { L_s(" four="); L_i(fourLog[0]); L_s("/"); L_i(fourLog[1]); L_s("/"); L_i(fourLog[2]); L_s("/"); L_i(fourLog[3]); }   // (2 kept by the waste cut, 1 cut; its combo; threes owed; lost at)
   if (idleFilled) { L_s(" noIdle="); L_i(idleFilled); }
+  if (lineFilled) { L_s(" lineFill="); L_i(lineFilled); }
+  if (idleFilled < 0) { L_s(" idleWhy="); for (int i = 0; i < IDLE_WHYS; i++) { if (i) L_s("/"); L_i(idleWhy[i]); } }
+  if (lineWhy[0] && !lineFilled) { L_s(" lineWhy="); for (int i = 0; i < IDLE_WHYS; i++) { if (i) L_s("/"); L_i(i ? lineWhy[i] : lineWhy[0] > 0); } }
   if (riseBroke) { L_s(" rise="); L_i(riseBroke); }
   if (riseRaiseHeld) { L_s(" riseRaise="); L_s(riseRaiseHeld == 1 ? "held" : "raised"); }
   if (freeSetup) { L_s(" free8="); L_i(freeSetup); if (twinKeptSet) { L_s("/"); L_i(twinKept.cost); } }
@@ -855,6 +858,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (overCut) { L_s(" over="); L_i(overCut); }
   if (overBegun) { L_s(" overBegun="); L_i(overBegun); }   // (the line in progress let through the window's floor: it outlives the hold)
   if (dearCut) { L_s(" dear="); L_i(dearCut); }
+  if (leastCut) { L_s(" least="); L_i(leastCut); }   // (lines taken out for clearing more than one that survives alike: decide.c THE SMALLEST CLEAR)
   if (tallCut) { L_s(" tall="); L_i(tallCut); }
   if (perchCut) { L_s(" perch="); L_i(perchCut); }
   if (reserveCut) { L_s(" reserve="); L_i(reserveCut); }
@@ -1124,7 +1128,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       if (xdCut[i]) { L_s("c"); L_i(xdCut[i]); } else if (in < 0) L_s("x"); else if (P.line == xdJ[i]) L_s("p"); else { L_s("k"); L_i(in); }
       L_s(":"); L_i(xdChain[i]); L_s("/"); L_i(xdMet[i]); } }   // (fill's extensions, what became of each: rank.c xdN)   // (the line played extends fill's chain falling into its list: decide.c fillExtends)
   if (svWaste[0]) { L_s(" svw="); L_i(svWaste[0]); L_s(":"); L_i(svWaste[1]); L_s(":"); L_i(svWaste[2]); }
-  if (svCutBy) { L_s(" svcut="); L_i(svCutBy); }   // (the cut that took the survival line out: rank.c xdCutBy)
   if (forgone[0]) { L_s(" forgone="); L_play(forgone[1]); L_s(":"); L_i(forgone[2]); L_s(":"); L_i(forgone[3]); L_s(":f"); L_i(forgone[4]);
     L_s(":w"); L_i(forgone[5]); L_s(":"); L_i(forgone[6]); L_s("/"); L_i(forgone[7]); L_s(":@"); L_i(forgone[8]); L_s(":p"); L_i(forgone[9]); L_s("/"); L_i(forgone[10]); L_s(":n"); L_i(forgone[11]); }
   { int any = 0; for (int i = 0; i < 8; i++) any |= holdWhyN[i]; if (any) { L_s(" holdWhy="); for (int i = 0; i < 8; i++) { if (i) L_s("/"); L_i(holdWhyN[i]); } } }

@@ -216,7 +216,7 @@ static LOCAL int batchN;
 static void stepBatch(Ctx *x, const int32_t *parents, const int32_t *moves, int kind, int n) {
   batchN = 0;
   if (!inJob && pool.nworkers > 0) { if (__atomic_load_n(&poolBusy, __ATOMIC_ACQUIRE)) batBusy += n; else if (n < 8) batSmall += n; }
-  if (inJob || __atomic_load_n(&poolBusy, __ATOMIC_ACQUIRE) || pool.nworkers <= 0 || n < 8 || clockOut() || !vreserve(&batchTasks, 4 * n) || !vreserve(&batchRes, n) || !vreserve(&batchDead, n)) return;
+  if (inJob || __atomic_load_n(&poolBusy, __ATOMIC_ACQUIRE) || pool.nworkers <= 0 || n < 8 || clockOut() || __atomic_load_n(&stepSolo, __ATOMIC_RELAXED) || !vreserve(&batchTasks, 4 * n) || !vreserve(&batchRes, n) || !vreserve(&batchDead, n)) return;
   // (played BATCH_CHUNK steps at a time, the clock asked between: the threads play a phase to its end, and a batch of a wide beam's
   // kids -- up to PLAN_KIDS -- is hundreds of ms the decision's thread does not ask the clock in. A step left unplayed stays UNBATCHED,
   // made when it is taken.)
@@ -351,14 +351,13 @@ static int pressWalk(Ctx *x, int n, int kind, int mr, int mc, int (*walk)(Ctx *,
   }
 }
 // WHAT A STEP DID (pa.c ns_step_stats), read off the board it made: each clear's size and the chain counter it reached, panels
-// cleared, garbage cells converted, the most stop one clear paid; of each clear, the three it is and the threes whose dropped panels it
-// clears (pa.c wakeOf).
-typedef struct { int32_t n, size[MAXCOMBOS], chainAt[MAXCOMBOS], link[MAXCOMBOS], touch[MAXCOMBOS], three[MAXCOMBOS], uses[MAXCOMBOS], cleared, broke, earned; } Stats;
+// cleared, garbage cells converted, the most stop one clear paid.
+typedef struct { int32_t n, size[MAXCOMBOS], chainAt[MAXCOMBOS], link[MAXCOMBOS], touch[MAXCOMBOS], cleared, broke, earned; } Stats;
 static int statsOf(Ctx *x, int i, Stats *s) {
   Board *b = ensureBoard(x, i);
   if (!b) return 0;
   s->n = b->sNCombo; s->cleared = b->sCleared; s->broke = b->sBroke; s->earned = b->sEarned;
-  for (int j = 0; j < b->sNCombo; j++) { s->size[j] = b->sCombo[j]; s->chainAt[j] = b->sChainAt[j]; s->link[j] = b->sLink[j]; s->touch[j] = b->sTouch[j]; s->three[j] = b->sThree[j]; s->uses[j] = b->sUses[j]; }
+  for (int j = 0; j < b->sNCombo; j++) { s->size[j] = b->sCombo[j]; s->chainAt[j] = b->sChainAt[j]; s->link[j] = b->sLink[j]; s->touch[j] = b->sTouch[j]; }
   return 1;
 }
 // The chain a step's clears reach (attacker sent().chain): the highest chain counter of any of them.

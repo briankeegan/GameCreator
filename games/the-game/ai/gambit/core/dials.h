@@ -67,8 +67,8 @@
   X(IDLE_RESERVE, "idle_keeps_reserve", 1, 0, 1) \
   X(IDLE_REACH, "idle_keeps_reach", 1, 0, 1) \
   X(IDLE_SAFE, "idle_no_sooner_loss", 1, 0, 1) \
-  X(IDLE_IN_WAIT, "idle_in_waits", 0, 0, 1) \
-  X(IDLE_CLOCK, "idle_after_think", 0, 0, 1) \
+  X(IDLE_IN_WAIT, "idle_in_waits", 1, 0, 1) \
+  X(IDLE_CLOCK, "idle_after_think", 1, 0, 1) \
   X(REPAIR, "repair", 1, 0, 1) \
   X(PROTECT_CHAIN, "protect_own_chain", 1, 0, 1) \
   X(FLIP_BACK, "flip_back", 0, 0, 1) \
@@ -87,6 +87,7 @@
   X(RULE_DEAR, "def_no_dear_break", 1, 0, 1) \
   X(RULE_TOP, "def_window_before_top", 1, 0, 1) \
   X(RULE_PUTOFF, "def_wait_for_landing", 1, 0, 1) \
+  X(CLEAR_LEAST, "def_smallest_clear", 0, 0, 1) \
   X(SURVIVE_LINE, "survival_line", 1, 0, 1) \
   X(SAVING_BELOW, "saving_below", 24, 0, 72) \
   X(SAVING_UNTIL, "saving_until", 48, 0, 72) \
