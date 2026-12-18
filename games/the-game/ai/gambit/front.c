@@ -105,9 +105,9 @@ enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 #define LOGGED_KEYS 400   // (the swaps keyed logged at most, a game: GAMBITK)
 #define NOKEY_TRIES 12   // (the frames a line owing its three waits for its next swap's panels to be pressable before it is dropped)
 #define CLEAR_WAIT 90    // (and at most, while those panels are in a clear -- flashing or popping: a clear lasts FLASH + FACE + POP a panel)
-#define FOLLOW_FOR 360   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
-#define COMMIT_FOR 330   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
-#define COMMIT_AHEAD 300   // (the frames from a set-up three's answer its line is held to before the three is made: its walks and swaps)
+#define FOLLOW_FOR (DIAL(SETUP_DEADLINE) + 60)   // (the frames a swap's three waits for a break by a later swap of its line: past them, unbroken, it was wasted)
+#define COMMIT_FOR DIAL(COMMIT_FOR)   // (the frames a line whose set-up three the guard let through is pressed on to its payoff, the answers that would drop it passed over: judge.c THREE_FOLLOW and the payoff's own clear)
+#define COMMIT_AHEAD DIAL(SETUP_DEADLINE)   // (the frames from a set-up three's answer its line is held to before the three is made: its walks and swaps)
 #define MOVE_FALL 60
 typedef struct { int32_t at, n, ids[MOVE_IDS], moved[MOVE_IDS], swapsAfter, save, guard, play, lid, idx, row, col, acts, pa, pb; } MoveOpen;   // pa, pb: the ids of the two cells swapped (0: none there)   // row, col: where it was pressed; acts: the actions pressed since the swap before, its own included   // save: pressed as a key of a save (Planned.save); guard: what the press guard saw (0 no three, 2 a three let through as the board's save)
 // (the lines whose swaps are followed: each answer's swaps in all and how many of them were pressed, by the answer's id)
@@ -1264,12 +1264,12 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke) 
 // THE PRESS GUARD (the owner: a wasted three is never played): a swap about to be pressed is played first on a copy of the board as it is
 // -- beside the board with it not pressed, by the judge's own test (judge.c wastedThree) -- and refused when it makes a three for
 // nothing. The judge saw the board predicted for its question's frame; this one is the board as it is, every colour shown since. 1: refuse it.
-#define REFUSE_BLOCK 60      // the frames a refused swap's pair is kept out of the next decisions' first swaps
+#define REFUSE_BLOCK DIAL(REFUSE_BLOCK)      // the frames a refused swap's pair is kept out of the next decisions' first swaps
 static Board *guardBoard, *aloneBoard;
 static int32_t planKeyAt(int32_t f) { Planned *q = planOf(F.now + f + 1); return q ? q->bits : 0; }
 static Arrival guardPendG[MAXARRIVALS], guardPendA[MAXARRIVALS]; static int32_t guardNpG, guardNpA;
 static void guardLand(Board *g, Board *a) { landOn(g, guardPendG, &guardNpG); landOn(a, guardPendA, &guardNpA); }
-#define GUARD_DEFER 24   // (the frames a line's last swap is held, its three beside garbage still falling or landing, for the garbage to rest: pressed then it breaks it)
+#define GUARD_DEFER DIAL(GUARD_DEFER)   // (the frames a line's last swap is held, its three beside garbage still falling or landing, for the garbage to rest: pressed then it breaks it)
 #define GUARD_MS 2.5   // (the guard's time in a frame, all its tests: the frame's think budget holds the board's load and the frame loop besides)
 static int wastedSwap(const Board *t, int32_t bits) {
   if (!guardBoard) guardBoard = nb_new();
@@ -1326,7 +1326,7 @@ static int32_t payerOf(int32_t lid) { return lid > 0 && !lineGoesOn(lid) && F.ha
 // from the frame the judge began its walk, as follow keys it. One swap and no more: a three owed to a swap further on is a line the
 // board may yet put down before it pays -- a three the board needs not to die is let through as its save (threeSaves))
 #define LINE_LOOK 120   // (the frames of the line's next swap after the press the guard plays)
-#define LINE_SWAPS 1
+#define LINE_SWAPS DIAL(LINE_SWAPS)
 static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
   guardBoard->input = bits & ~IN_SWAP; guardBoard->pressSwap = 1;
@@ -1376,7 +1376,7 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
 // and nothing after it (livesFor 0), or with it pressed and the plan's keys after it as they will be pressed (livesFor 1). A three the
 // board is lost without within GUARD_DIE frames is its save where the decision kept its line as one (Planned.save 1) or the board lives
 // longer with it pressed
-#define GUARD_DIE 120
+#define GUARD_DIE DIAL(GUARD_DIE)
 static Board *dieBoard;
 // (the frames the board is played on before it is lost, GUARD_DIE when it is not)
 static int32_t livesFor(const Board *t, int32_t bits, int press) {

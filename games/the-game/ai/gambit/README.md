@@ -6,7 +6,8 @@ differ. Its only imports are the host's abort flag and clock (`abort_poll`, `clo
 - The engine is the one C engine, `../eval/native/pa.c` with its node store `search.h`. The engine tests run on `gambit.wasm` too
   (`GC_NATIVE_WASM`).
 - `gambit.c` -- the one translation unit, in dependency order.
-- `core/` -- `clock.h` (one deadline a decision, shared out), `nodes.h` (the one way a line is played: `step`), `sort.h` (stable sorts).
+- `core/` -- `clock.h` (one deadline a decision, shared out), `nodes.h` (the one way a line is played: `step`), `sort.h` (stable sorts),
+  `dials.h` (the numbers Gambit decides by that the custom bot's settings set, each defaulting to Ranmaru's: `native.c gn_set`).
 - `rules.c` -- the mode's list: fits, meets, entries, the swap back.
 - `judge.c` -- a line played as the game presses it; `outcome.c` -- the whole line judged once a decision, cached.
 - `facts.c` -- the facts read off both boards, the rule they pick, the floor, how near a line comes, the tiers.
@@ -21,7 +22,8 @@ differ. Its only imports are the host's abort flag and clock (`abort_poll`, `clo
 - The custom bot (a player's settings for a set): `custom/settings.json` is every setting, its range and its default -- Ranmaru's;
   `custom_words.js` puts a player's settings on Ranmaru's profile as words.js writes it, and `lua/GambitNative.lua` loads that at the
   process's start where `PA_CUSTOM_DIR` is set (never Ranmaru's). `custom_words.test.js` (in `gate_gambit_engine`): none, or every
-  default, is Ranmaru's profile byte for byte.
+  default, is Ranmaru's profile byte for byte; a setting marked `set` is one of `core/dials.h`'s numbers, handed over before
+  Gambit's threads begin.
   With `GC_GAMBIT_PGO=1`, `libgambit.so` is built on `gambit.profdata`, the branch profile `build.sh` writes from the replay of `test/pgo.txt.gz`'s boards.
 
 - Reading a run's logs (no engine): `describe.py` (a rank key's line to its rule), `turn.py` (each lost game's last decision with a

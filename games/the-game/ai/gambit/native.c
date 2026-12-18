@@ -372,6 +372,10 @@ static void isolate(void) {
   char names[200]; int n = hostIsolate(names, sizeof names);
   if (n > 0) { char l[300]; snprintf(l, sizeof l, "ISOLATE moved %d threads off the game's CPU: %s", n, names); flog(l); }
 }
+static int gnStarted;   // (Gambit's threads begun: gn_setup's first call)
+// A SETTING (core/dials.h), by its key, before the first gn_setup only: once Gambit's threads begin, every one reads the settings as the
+// constants they replace. 1 set (clamped to its range), 0 no such key, -1 too late.
+int gn_set(const char *key, int value) { return gnStarted ? -1 : dialSet(key, value); }
 int gn_setup(int reaction, int swapGap, int cursor, int ahead, int gap, int jitter, int planHealth, const char *logPath) {
   hostTaps = 1;
   // (the io the host writes every frame, every page of it written once here, before play: a page the kernel maps on its first write cost
@@ -384,9 +388,8 @@ int gn_setup(int reaction, int swapGap, int cursor, int ahead, int gap, int jitt
   gnReaction = reaction; gnAhead = ahead; gnGap = gap; gnJitter = jitter; gnPlanHealth = planHealth;
   gb_config(reaction, swapGap, cursor);
   if (logPath && *logPath) hostOpenLog(logPath);
-  static int started;
-  if (!started) {
-    started = 1;
+  if (!gnStarted) {
+    gnStarted = 1;
     int n = hostWorkers(gnWorker, MAXTHREADS - 3 - ONN);
     while (__atomic_load_n(&pool.nworkers, __ATOMIC_SEQ_CST) < n) {}
     // (and the break search between decisions, threads of their own beside the pool, where there are workers' CPUs for them: the wider

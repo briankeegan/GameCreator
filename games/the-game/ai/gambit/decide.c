@@ -6,9 +6,9 @@ static Opp theOpp;
 static int32_t garbageSeen;   // (garbage has been on the board or on its way this game)
 static int32_t canRaiseNow, gambitHit, modeRule = -1, hostTopped, surviveAsked;
 #define OP_FALL_LOST AT_LEVEL(200)   // (frames to the board's loss inside which an extension short of the eight gives way: set 86 combo_storm 7, its extensions lost at 130-193 and a break at 442-465; combo_storm 3's at 205, kept, made its 8; the large slabs', lost at 299-471 a second chain is still made)
-#define OP_KEEP_PANELS 36   // (the panels the opener's chain leaves once landed, at least: six rows -- the owner: keep enough to break)
+#define OP_KEEP_PANELS DIAL(OP_KEEP_PANELS)   // (the panels the opener's chain leaves once landed, at least: six rows -- the owner: keep enough to break)
 #define OP_FALL_KEEP AT_LEVEL(250)   // (and how much longer the line it gives way to keeps the board: set 86 combo_storm 7, a break 294-312 frames longer; combo_storm 3, 135-232, the chain the eight needed given up and the board lost all the same)
-#define OPENER_LOST AT_LEVEL(90)   // (frames to the board's loss inside which the opener gives way: a second and a half, the next mode's dig)
+#define OPENER_LOST AT_LEVEL(DIAL(OPENER_LOST_F))   // (frames to the board's loss inside which the opener gives way: a second and a half, the next mode's dig)
 #define OPENER_CHAINS 1
 #define OP_TWO_UNDER 2   // (the chain asked under tall garbage once a chain is thrown: a two whose link breaks the slab, decide.c read)
 static int tallGarbage(const Question *q);
@@ -41,7 +41,7 @@ static int32_t carryWasted;
 // lives and its board lives, or is lost later than the latest kept one's -- by a break's time, or where that board is in danger, lost
 // within DANGER_BREAKS breaks' time, by a reaction -- the board's save; never one whose three cuts the board's own chain short or sets
 // up the rise's three, which the press guard refuses whatever the board's life)
-#define DANGER_BREAKS 2
+#define DANGER_BREAKS DIAL(DANGER_BREAKS)
 static int inDanger(int keepLives, double keptLost) { return !keepLives && keptLost >= 0 && keptLost < DANGER_BREAKS * rankSave; }
 static int isSave(const Judge *J, int keepLives, double keptLost) {
   if (J->hold || J->o.dead || keepLives || cutsShort(J) || J->o.j.riseMade) return 0;
@@ -85,8 +85,8 @@ static int taClears(const Judge *J) {
 }
 static int32_t taxBase, taxLong, taxN, taxMs;   // (the chain going, the log's: the chain left alone, the longest found, its swaps, the ms given)
 #define FULL_ROOM 2        // (the rows short of the top at which a board the garbage told of fills counts as full -- Read.full)
-#define OPEN_TOP 6         // (the tallest column the opening's raise leaves, in rows)
-static int32_t openTop = OPEN_TOP;   // (OPEN_TOP; test/decide_check.c lifts it where the raise's keying is checked on boards it would stop)
+#define OPEN_TOP DIAL(OPEN_TOP)         // (the tallest column the opening's raise leaves, in rows)
+static int32_t openTop = -1;   // (-1: OPEN_TOP; test/decide_check.c lifts it where the raise's keying is checked on boards it would stop)
 static int32_t riseChainOf(const Board *b, int col);
 static int32_t riseRaiseHeld;   // (the raise over the rise's three this decision: 1 held, a swap breaking it up pressed first, 2 raised as asked, none taken: the log's)
 static int32_t taLog;      // (the log's: 3 the chain going taken on, 1 swaps handed, 2 the trigger, -1 the design lost, -2 no order, -3 not in time, -4 too few full rows, -10 - the judge's drop)   // (the planned opener handed on and not yet done: carried, not grown over)
@@ -94,18 +94,18 @@ static int carryHeld(void);
 #define OP_TRIES 3            // (the opening plans judged in a decision, the best first)
 #define CD_GROW 0.35   // (the share of the countdown's decision time left that grows the opening's plan: the designs, their judging and the plans' falls extended take the rest)
 #define OPEN_SWAP_FRAMES 16   // (the frames a planned set-up takes to press, its walk with it: the plan's set-ups pressed before the next block lands -- 16.5 measured, the countdown plans of 100 opener games, their trigger's frame over their swaps)
-#define OPEN_FIRE_BY 338      // (the frame the opener's trigger is pressed by while no garbage is shown: the frame before the first garbage lands, 339 in every pattern of the 99 opener games -- it lands on the stack's top, not on the chain)
+#define OPEN_FIRE_BY DIAL(OPEN_FIRE_BY)      // (the frame the opener's trigger is pressed by while no garbage is shown: the frame before the first garbage lands, 339 in every pattern of the 99 opener games -- it lands on the stack's top, not on the chain)
 #define NEAR_SAVE 3   // (the breaks' time within which a three that buys a break's time more is a save, asked of no search)
-#define FINISH_ROWS 8   // the rows finish them raises a low stack to where no garbage has come: an eight's columns, and rows over them
-#define LOW_ROWS 6   // a stack under this many rows of panels is raised (the floor's raise)
+#define FINISH_ROWS DIAL(FINISH_ROWS)   // the rows finish them raises a low stack to where no garbage has come: an eight's columns, and rows over them
+#define LOW_ROWS DIAL(LOW_ROWS)   // a stack under this many rows of panels is raised (the floor's raise)
 #define PRESS_FRAMES 3   // the frames an action of a break's walk is pressed in, held walks and taps between
-#define OPENING_RAISE 600   // the opening raise's frames: the countdown and the seconds before garbage first lands (340-400 in the garbage patterns)
+#define OPENING_RAISE DIAL(OPENING_RAISE)   // the opening raise's frames: the countdown and the seconds before garbage first lands (340-400 in the garbage patterns)
 #define RAISE_WAIT 120   // the frames the floor's raise waits for the stack to take one, at most
 static int32_t savingPanels;   // (saving panels up, across decisions; a new game ends it -- gb_new_game)
 // THE FLOOR A LINE'S BOARD KEEPS, as the rule in force tests it (facts.c keepsFloor, the line's breaks aside): outcome.c asks it of the
 // board every line ends on
 static Keep floorKeep; static int32_t floorKeepOn;
-#define MODE_DEBOUNCE 60   // the frames a mode the enemy's board calls must hold before it is played (a second): modes.js's too
+#define MODE_DEBOUNCE DIAL(MODE_DEBOUNCE)   // the frames a mode the enemy's board calls must hold before it is played (a second): modes.js's too
 // THE CHAIN THE ENEMY'S ROOM ASKS (the owner: modes are dynamic -- fill with chains, top out with a small combo, keep the next coming):
 // a list's aim {"chain":"fill"} is the chains that fit the rows the enemy will have free when they land, leaving it one -- an n-chain
 // lands as n - 1 rows, FILL_FLIGHT frames after it is made and FILL_LINK more a link, and the enemy rises a row every
@@ -126,12 +126,12 @@ static void fillList(List *L) {
   if (at < 0) { fillN = NOT_ASKED; return; }
   int32_t top = theOpp.has && theOpp.topKnown ? theOpp.top : 0, free = FILL_ROWS - top, stop = theOpp.stopKnown ? imax(0, theOpp.stop) : 0;
   int32_t perRow = decQ.b->speed >= 1 && decQ.b->speed <= 99 ? SPEED_TO_RISE_TIME[decQ.b->speed - 1] : 120, nmax = 0;
-  for (int n = MAXCHAIN; n >= 3 && !nmax; n--) { int32_t risen = imax(0, FILL_FLIGHT + FILL_LINK * (n - 1) - stop) / perRow; if (n - 1 <= free - risen - 1) nmax = n; }
+  for (int n = MAXCHAIN; n >= DIAL(FILL_LEAST) && !nmax; n--) { int32_t risen = imax(0, FILL_FLIGHT + FILL_LINK * (n - 1) - stop) / perRow; if (n - 1 <= free - risen - DIAL(FILL_FREE)) nmax = n; }
   List out; memset(&out, 0, sizeof out);
-  for (int n = imax(3, nmax); n >= 3 && out.n < MAXAIMS; n--) { Aim a; memset(&a, 0, sizeof a); a.chain.op = OP_EQ; a.chain.n = n; a.chain.near = 1; a.brk = -1; out.aim[out.n++] = a; }
+  for (int n = imax(DIAL(FILL_LEAST), nmax); n >= DIAL(FILL_LEAST) && out.n < MAXAIMS; n--) { Aim a; memset(&a, 0, sizeof a); a.chain.op = OP_EQ; a.chain.n = n; a.chain.near = 1; a.brk = -1; out.aim[out.n++] = a; }
   // (the room taking three at most, the entry is any chain of three or more -- the owner: the enemy full, fill extends its chains; the
   // search's break, the rank and the run's summary read it so)
-  if (nmax <= 3 && out.n == 1) out.aim[0].chain.op = OP_GE;
+  if (nmax <= DIAL(FILL_LEAST) && out.n == 1) out.aim[0].chain.op = OP_GE;
   *L = out; fillN = nmax;
 }
 static int decisionFloor(const Board *b) { return floorKeepOn ? keepsFloor(&floorKeep, b, 0) : -1; }
@@ -420,7 +420,7 @@ static int readBoard_(Read *R) {
     // kills: set 147 combo_storm 8 fill, a start whose right column stood seven rows raised twice to nine, six blocks four wide landing
     // on it at 455, the board lost by 900 in four runs of six; set 147 combo_storm 3 fill, six rows raised to seven at 192, the first wave
     // broken into panels at 378 and the second landing at 526 on 51 of them)
-    if (opening) rows = imin(rows, openTop - panelTop(rq.b));
+    if (opening) rows = imin(rows, (openTop >= 0 ? openTop : OPEN_TOP) - panelTop(rq.b));
     if (rows <= 0) { R->up = R->low = 0; raiseWait = 0; } else to = fullTop(rq.b) + rows;
   }
   // (THE RAISE AFTER THE RISE'S THREE IS BROKEN UP -- the owner: even on a raise it is preventable: a raise brings the rising row up under
@@ -509,7 +509,7 @@ static double saveRoomMs(void) { return C2.due ? C2.due - C2.margin - nowMs() : 
 #define CONT_LINES 6   // (the lines judged with the survival search run on after them, a decision: decide.c, the life after the line)
 #define COMBO_TIMED 3   // (the combo lines judged pressed later, a decision: decide.c, the combo timed for its stop)
 #define COMBO_WAIT 30   // (the frames between the waits tried)
-#define COMBO_WAIT_MAX 120
+#define COMBO_WAIT_MAX DIAL(COMBO_WAIT_MAX)
 static int32_t comboTimed;   // (the frames waited for a combo this decision, 0 none: the log's timed=)
 #define CUT8_LINES 4   // (the combos so tried a decision)
 #define CUT8_MS 4      // (the judging's time for each eight tried with one swap more: decide.c, the eight without its chain)
@@ -632,7 +632,7 @@ static int openingSpends(const Judge *J) {
   // -- the reserve is for the garbage to come, never the board's life now)
   const Judge *H = openHold;
   if (!H || H->o.dead || (!H->o.lives && diesAt(H) < NEAR_LOSS * rankSave) || (J->o.lives && !H->o.lives)) return 0;
-  return allowLeftAt(rankSave, lineWalk(J)) < BREAK_WALK + 5;   // (OVER_MARGIN, below)
+  return allowLeftAt(rankSave, lineWalk(J)) < BREAK_WALK + DIAL(OVER_MARGIN);   // (OVER_MARGIN, below)
 }
 static int32_t noopWaits;   // (swaps of the line played handed on as a wait: a swap and its swap back -- playOf)
 static int32_t putOffCut;   // (clears taken out for blocks that have not landed: the log's)
@@ -773,7 +773,7 @@ static int32_t overNeedAt(void) {
 }
 // (the margin over a break's walk a line that breaks nothing leaves: a break walks 15-25 actions -- 5.7 swaps at 3 actions each in
 // factory -- and every lost game of runs 5607-5746 but one had the window at 6 actions or fewer in its last 600 frames)
-#define OVER_MARGIN 5
+#define OVER_MARGIN DIAL(OVER_MARGIN)
 static double landLife(const Judge *X);
 static int32_t overBegun;
 static int fillExtends(const Judge *J);   // (below: a link on fill's chain falling, into its list)

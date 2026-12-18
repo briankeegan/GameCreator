@@ -112,7 +112,9 @@ function customWords(raw) {
   var base = JSON.parse(fs.readFileSync(rulesFile, 'utf8')), r = rulesOf(base, s, notes);
   if (JSON.stringify(r) !== JSON.stringify(base)) gp.rules = r;
   if (gp.mode && typeof gp.rules === 'object' && !(gp.rules.attack || []).some(function (x) { return x.name === gp.mode; })) { notes.push('style ' + gp.mode + ' has no attack: Auto plays'); delete gp.mode; }
-  var words = W.profileWords(p);
+  // (the numbers Gambit decides by, core/dials.h: a `set` line each one changed -- a bool as 1 or 0)
+  var sets = LIST.filter(function (e) { return e.set && s[e.key] !== DEF[e.key]; }).map(function (e) { return { key: e.key, value: e.type === 'bool' ? (s[e.key] ? 1 : 0) : s[e.key] }; });
+  var words = W.profileWords(p, sets);
   // (the input budget: GambitNative.lua's own, the actions in its 600 frames)
   if (changed(s, ['actions'])) words += '\nbudget ' + s.actions + ' 600';
   return { words: words, notes: notes, ignored: got.ignored, settings: s };

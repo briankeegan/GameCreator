@@ -320,7 +320,7 @@ static double lostAtOf(int32_t t, int hold) { return t == FOREVER ? 1e300 : t ==
 // (THE WALK COUNTED IN THE LOSS: a line's loss less WALK_FRAMES for each action the cursor walks for it -- an action spent comes back a
 // window later, as the survival search counts it (search/outlive.c OUT_ACT) -- so a line across the board is the later loss only where
 // it buys that much more time than one at hand. At 16 the bot walks too little to live: switching 3/48)
-#define WALK_FRAMES 8
+#define WALK_FRAMES DIAL(WALK_FRAMES)
 #define TWIN_KEY_REACH 12   // (the farthest eight the set-up key 7d reads: an eight within a line's reach)
 #define TWIN_STEP 2   // (swaps nearer an eight that decide between two lines otherwise equal: 7d)
 #define TWIN_NEAR 3   // (an eight in the making: this many swaps off or nearer -- finishEightNearer, finishComboOverThree)
@@ -419,7 +419,7 @@ static int walkTurns(const Judge *x, const Judge *y) {
     // (and only for a walk the gain is worth -- the owner: never far for no good reason: within WALK_EARN actions of the other, or
     // NEAR_GAIN frames later; run 4119, 8442: a toward walked 11 actions for 1 frame past the hold)
     if ((s->hold || s->spends) && !l->hold && !l->spends && decF.under && (l->apBroke > 0 || l->k.play == PLAY_TOWARD) &&
-        (lineWalk(l) - lineWalk(s) <= 6 || (dx > dy ? dx - dy : dy - dx) >= 30))   // (WALK_EARN, NEAR_GAIN: defined below)
+        (lineWalk(l) - lineWalk(s) <= DIAL(WALK_EARN) || (dx > dy ? dx - dy : dy - dx) >= DIAL(NEAR_GAIN)))   // (WALK_EARN, NEAR_GAIN)
       return (dx > dy) != (lostOf(x) > lostOf(y));
     // (nor, in finish them, a line that fires an eight or more, beside any line lost sooner: the attack the mode asks, its walk pressed
     // on the engine as well)
@@ -464,7 +464,7 @@ static int finishEightBy(const Judge *e, const Judge *o) {
   // (under garbage, never over a line that breaks more of it -- the owner: under garbage, the break first)
   if (decF.under && imax(0, o->apBroke) > imax(0, e->apBroke)) return 0;
   // (an eight may walk WALK_EARN actions more than the other where it still leaves a break's walk at the next landing)
-  if (!reserveKeptOver(e, o) && !(pressAllowance >= 0 && lineWalk(e) - (o->hold ? 0 : lineWalk(o)) <= 6 && allowAtLanding(lineWalk(e)) >= 20)) return 0;   // (WALK_EARN and BREAK_WALK: defined below)
+  if (!reserveKeptOver(e, o) && !(pressAllowance >= 0 && lineWalk(e) - (o->hold ? 0 : lineWalk(o)) <= DIAL(WALK_EARN) && allowAtLanding(lineWalk(e)) >= DIAL(BREAK_WALK))) return 0;   // (WALK_EARN and BREAK_WALK)
   if (e->o.lives) return 1;
   if (o->o.lives) return 0;
   double de = diesAt(e), d0 = diesAt(o);
@@ -593,7 +593,7 @@ static int finishAsked(void) {
 static int chainPastTwo(const Judge *J) { return J->apChainAll > 2; }   // (the whole chain the line ends in, the board's own falling chain with it -- a hold that lets it run to a 3 included)
 static int comboEntry(const Judge *J) { return J->met >= 0 && J->met < theList.n && theList.aim[J->met].combo.op ? J->met : MAXAIMS; }
 // (the lowest garbage row of the decision's board, read once a board: search/break.c lowestG)
-#define GARBAGE_AWAY 4
+#define GARBAGE_AWAY DIAL(GARBAGE_AWAY)
 static int readyGained(const Judge *J);
 // (READIER, rank 1'r: -1 x, 1 y, 0 neither -- a break in reach once the next block lands, else a swap that brings the nearest nearer)
 static int readier(const Judge *x, const Judge *y) {
@@ -701,7 +701,7 @@ static double lostOf(const Judge *x);
 // or on more of the stack than the hold leaves it (shapeBetter), the window a break's walk at the next landing. Held to, the hold's board
 // played on credits the policy with the same level pressed later, and every decision after it holds again: the garbage stays perched on
 // the edges and no panel comes to touch it)
-#define BREAK_WALK 20   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)
+#define BREAK_WALK DIAL(BREAK_WALK)   // the actions a break's line is pressed in, as the allowance keeps them (an estimate: a few swaps and their walks)
 #define LET_STEP 3   // (the hollow cells fewer a let-down leaves: HOLLOW_STEP)
 static int shapeBetter(const Judge *L, const Judge *H) {
   return (L->o.j.perch >= 0 && H->o.j.perch > 0 && L->o.j.perch < H->o.j.perch) ||
@@ -744,7 +744,7 @@ static int cutsShort(const Judge *J) {
   if (ownChainBy > 0 && J->o.j.keepsChain >= 0) return !J->o.j.keepsChain && (ownChainAsked(ownChainN) || chainOurs);   // (judge.c ownChainOf: by the frame its last link comes)
   return aloneChain > 1 && J->apWhole < aloneChain && (ownChainAsked(aloneChain) || chainOurs);
 }
-#define FLAT_ROWS 2
+#define FLAT_ROWS DIAL(FLAT_ROWS)
 #define FOUR_READY 2   // (the swaps a four may be from for the board to hold one in reserve -- the owner: zip so a four is always there)
 #define FOUR_READY_BY(J) ((J)->o.j.fourNear >= 0 && (J)->o.j.fourNear <= FOUR_READY)
 static int downtime(void) {
@@ -759,7 +759,7 @@ static int focusBand(const Judge *J) {
 }
 static int firstWalk(const Judge *J) { return J->hold || !J->k.nseq ? 0 : actionsFor(decQ.b->curRow, decQ.b->curCol, CR(J->k.seq[0]), CC(J->k.seq[0]), HOLDTIGHT + 1); }
 // (the cursor's actions over the whole line, swap after swap in the order it is pressed, from where the cursor is)
-#define WALK_EARN 6     // the actions more a far line may walk than a nearer one that also attacks
+#define WALK_EARN DIAL(WALK_EARN)     // the actions more a far line may walk than a nearer one that also attacks
 static int32_t carriedSunk = -1;   // (the actions the line in progress was judged to walk in all when played: decide.c carryOf; -1 not known)
 // (WHAT THE LINE IN PROGRESS WAS PLAYED ON: what the board was told then -- the next block's landing frame and how many are on their way
 // -- and the frame its own board was judged lost on then (-2 it lived): decide.c carryOf)
@@ -1005,11 +1005,11 @@ static int holdsLine(const Judge *x, const Judge *y) {
 // leave as many, or three or more each: run 446, build, a line lost at 266 taken over one lost at 385 that broke more, two tries against
 // three. Past three the material decides: run 451, the later loss taken there too, spent the panels -- large_garbage's material under
 // garbage 19 where it was 23 -- finish 15 against 17)
-#define NEAR_LOSS 3
+#define NEAR_LOSS DIAL(NEAR_LOSS)
 static int32_t raceOn;   // (the enemy topped out: the game is the race of two boards to the top -- decide.c read)
 static int32_t livedPrev;   // (the last decision offered a line, not the one in progress, that lives: answer.c)
 static int32_t inOpener;   // (the opener still playing: its chain is the opener's to build -- decide.c read)
-#define NEAR_GAIN 30
+#define NEAR_GAIN DIAL(NEAR_GAIN)
 static int keptOverFloor(const Judge *c, const Judge *f) { return c->carried && !c->hold && !f->carried && !c->o.dead && !f->o.lives && (c->o.lives || diesAt(c) >= diesAt(f) + rankSave); }
 static int lostAlike(const Judge *x, const Judge *y) {
   // (never alike where the board itself is lost a break's time apart: the walk's charge is a preference, not a loss -- r1362, 16608: a
@@ -1022,7 +1022,7 @@ static int lostAlike(const Judge *x, const Judge *y) {
   int tlo = (int)(lo / rankSave), thi = (int)(hi / rankSave);
   // (or lost less than a break's time apart: the later buys no break more -- two breaks' time where either is the line in progress: its
   // swaps pressed are the window spent, and a plan dropped for one a break's estimate ahead is the window spent twice)
-  return lo >= rankSave && (tlo == thi || tlo >= 3 || hi - lo < ((x->carried || y->carried) ? 2 * rankSave : rankSave));
+  return lo >= rankSave && (tlo == thi || tlo >= DIAL(LOSSES_ALIKE) || hi - lo < ((x->carried || y->carried) ? 2 * rankSave : rankSave));
 }
 // (LOST ALIKE AT THE FINISH: within one break's time of each other -- the finish's own keys trade the board's life for a combo or a
 // shorter chain only where the trade costs less than a break; three breaks' time and more apart is a break the next decision loses)
@@ -1098,12 +1098,12 @@ static int offMode(const Judge *J) {
   return !J->hold && !J->o.dead && !J->lengthens && J->met < 0 && (chainReach(J) >= 2 || J->o.j.whole.combo >= 4);
 }
 #define FINISH_SAFE (2 * HORIZON)   // (frames from now a finish board is safe at: rank.c, key 1)
-#define FINISH_8_LIFE 2   // (the breaks' time (rankSave) an eight's board must still stand, its next moves played, to be fired over a line that lives longer)
+#define FINISH_8_LIFE DIAL(FINISH_8_LIFE)   // (the breaks' time (rankSave) an eight's board must still stand, its next moves played, to be fired over a line that lives longer)
 static double diesAt(const Judge *x);
 // (a combo of four or more, its chain two at most, beside a line that is lost no later than it)
 // (and beside a bigger combo too -- set 86 combo_storm 1, 1953: an 8 lost at 299 passed over for a 4 in progress lost at 252)
 static int finishComboBy(const Judge *c, const Judge *o) { return !c->hold && !c->o.dead && c->apCombo >= 4 && c->apChainAll <= 2 && (!(o->apCombo >= 4) || c->apCombo > o->apCombo) && diesAt(c) >= diesAt(o); }
-#define FINISH_SAFE_ON 0   // (the safe board's credit: 0 off -- a board lost later than FINISH_SAFE is ranked by its loss)
+#define FINISH_SAFE_ON DIAL(FINISH_SAFE_ON)   // (the safe board's credit: 0 off -- a board lost later than FINISH_SAFE is ranked by its loss)
 // (A BIGGER COMBO AT THE FINISH: a combo of four or more with at most a 2x, bigger than the other line's and lost no sooner -- never put
 // after it for the reserve or the cursor's place: set 86 combo_storm 1, 1219-1282, a 6 lost later passed over three times for a 4)
 // (A COMBO THE FINISH ASKS, OVER THE ALLOWANCE'S RESERVE: sp a combo of four or more within the list with at most a 2x, beside kp that
@@ -1183,18 +1183,18 @@ static int calmCombo(const Judge *c, const Judge *o) {
 }
 // THE SURVIVAL CREDIT of two lines, each beside the other: lives, or counted as living (the horizon, the finish's safe board), and
 // where it is taken back -- compareJudged's first step, and the log's cr=
-#define TOWER_ROWS 4   // (the flatness floor's tower: the tallest column of panels this many rows or more over the lowest -- key 1 below)
+#define TOWER_ROWS DIAL(TOWER_ROWS)   // (the flatness floor's tower: the tallest column of panels this many rows or more over the lowest -- key 1 below)
 #define TOWER_STEP 2   // (and of two towered, this many rows taller)
-#define PERCH_HIGH 5   // (garbage resting on one or two columns this many rows over the lowest under it -- the perch floor below, and decide.c's
+#define PERCH_HIGH DIAL(PERCH_HIGH)   // (garbage resting on one or two columns this many rows over the lowest under it -- the perch floor below, and decide.c's
                        // cut: of the boards with garbage in the last 600 frames of a lost game, 33% had it perched 5 rows or more, 21% 6; of all
                        // the others, 14.3% and 7.6% -- runs 4840-4917, 235 games, 702 boards and 82,979)
-#define EDGE_MID 2     // (the taller edge this many rows over the middle columns' mean -- the edge floor below: of the combo_storm boards with
+#define EDGE_MID DIAL(EDGE_MID)     // (the taller edge this many rows over the middle columns' mean -- the edge floor below: of the combo_storm boards with
                        // garbage in the last 600 frames of a lost game, 66% had it 2 rows or more, 49% 3; of all the others, 38.4% and 17.2% --
                        // runs 4840-4979, 98 games, 521 boards and 32,072)
-#define HOLLOW_HIGH 15  // (cells empty under the garbage -- the hollow floor below: of the boards with garbage in the last 600 frames of a lost game,
+#define HOLLOW_HIGH DIAL(HOLLOW_HIGH)  // (cells empty under the garbage -- the hollow floor below: of the boards with garbage in the last 600 frames of a lost game,
                         // 54% had 15 or more, 65% 12; of all the others, 24.1% and 38.5% -- runs 4840-4999, 351 games, 924 boards and 123,404)
 #define HOLLOW_STEP 3
-#define TOWER_HIGH 6   // (a tower this tall with garbage told or on the board is a floor, not a preference -- key 1 below: of the decisions
+#define TOWER_HIGH DIAL(TOWER_HIGH)   // (a tower this tall with garbage told or on the board is a floor, not a preference -- key 1 below: of the decisions
                        // under garbage in the last 600 frames of a lost game, 26% faced a tower of 6 rows or more, 11% of 7; of all the
                        // others, 12% and 5% -- runs 4830-4866, 203 games, 1,081 decisions and 200,237)
 // (A LINE THAT LEAVES THE STACK TOWERED beside one that leaves it flatter (the flatness floor's measure, judge.c towerOf): towered where the
