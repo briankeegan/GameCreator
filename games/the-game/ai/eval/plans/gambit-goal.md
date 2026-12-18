@@ -11,11 +11,11 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 921 | a1f2c138 27/28 on 911, 4 wasted (saves), aim 55% (run 24062); main 09c4e294 28 on 871 | a1f2c138 on 921 |
+| finish them | 921 | a1f2c138 28/28, 4 wasted (saves), aim 56% (run 24098) | -- |
 | fill | 1547 | a1f2c138 28/28, 13 wasted (saves), aim 58% (run 23978) | -- |
 | switching | 943 | a1f2c138 28/28, 8 wasted (saves), aim 47% and 53% (run 23995) | -- |
 
-Gambit on `main` is 09c4e294's sources: 28/28 in every mode, each on a base it had not played (fill 1527, switching 933, finish them 871).
+Gambit on `main` is a1f2c138's sources: 28/28 in every mode, each on a base it had not played (fill 1547, switching 943, finish them 921).
 
 ## The order of work (the owner)
 
