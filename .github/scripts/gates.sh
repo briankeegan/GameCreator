@@ -231,6 +231,8 @@ gate_gambit_engine() {
   # (a node's index made by a call is held in a variable before NODE reads it: a step grows the nodes, and NODE(x, call(...)) may read
   # x->nodes before the call)
   { ! grep -rnE 'NODE\([^,()]+, *[A-Za-z_]+\(' --include='*.c' --include='*.h' $G | grep -v 'NODE([^,()]*, *NODE(' || { echo "gambit: NODE(x, call(...)) above -- hold the index first"; false; }; } &&
+  # (the custom bot's settings: none, or every default, leave Ranmaru's profile byte for byte; each one reaches it)
+  node $G/custom_words.test.js &&
   GC_NATIVE_WASM=$PWD/$G/gambit.wasm node $E/native_pa.test.js 20000 &&
   GC_NATIVE_WASM=$PWD/$G/gambit.wasm node $E/native_countdown.test.js &&
   GC_NATIVE_WASM=$PWD/$G/gambit.wasm node $E/native_arrivals.test.js &&
