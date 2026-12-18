@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Read, not changed: the four "reach" losses (24633, 24492 fill factory 6; 24598 switching factory 3; 24028 finish them factory 6) are
+   board losses -- of 138 boards after their last break, a break search of up to 512x a decision's work finds a break on 4, none
+   pressable before the loss (8-17 swaps, 50-125 frames left); the live break search has the decision's whole search share on a worker.
+   Each is a topped board on stop time: full-width garbage rows at the top, edge columns standing under them, a pit in the middle, 5-23
+   more blocks on their way. The summary's "reach" says only that the clock cut the search.
+
    dd40185e: switching 26 on base 993 (run 24674; 0 divergences, 1 swap keyed late) -- factory 1 at 784, 7 at 20228 (window, both);
    fill 51% (467 of 915), finish them 52% (694 of 1329); 7 wasted threes, all saves. dd40185e: fill 27, 27; finish them 27, 27;
    switching 27, 26. Next: fill 1677 on dd40185e.
