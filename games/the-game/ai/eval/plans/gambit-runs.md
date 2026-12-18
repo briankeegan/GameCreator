@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df4fa15a: fill 27 on base 1607 (run 24438; 0 divergences, 3 swaps keyed late) -- large_garbage 3 at 11872 (board); 57% met its aim
+   (1032 of 1814); input spent for nothing 11.6%; 8 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27. Next: fill 1617.
+
    df4fa15a: fill 26 on base 1597 (run 24406; 0 divergences) -- large_garbage lost at 12705; combo_storm 8, handed to its own run
    (24416), played 44 minutes with no end and was cancelled: counted not survived; 56% met its aim (940 of 1683); input spent for
    nothing 11.1%; 10 wasted threes, all saves. Next: fill 1607 on df4fa15a.
