@@ -194,8 +194,8 @@ ways: a tool not listed, or a path listed that doesn't exist.
   search does. `gambit_summary.js` counts the games' own divergences and a 28-game run with any is red (`gambit-24.yml`, "The truth
   held"); `lua/check.lua` exits 1 on one.
 
-- **Pick the test by the question** -- offense, waste, survival, a lost game, a stall, a merge: the table in
-  `plans/gambit-goal.md`, "Which test answers which question". Measure the mechanism in the logs before changing code.
+- **Follow `plans/gambit-goal.md`, "The process"**: the games think on work first; a loss then replays as it happened; offense and
+  waste on the headless 28 against main's. Measure the mechanism in the logs before changing code.
 - **Every live death is worked, unprompted.** `eval/breakpoints/deaths.py` lists GM's losses on Ranmaru with no line in
   `eval/breakpoints/deaths.tsv` (its verdict: `replays` and the fix, or `no-replay` and the rates it lived at); the Stop hook
   `deaths-worked.sh` sends a turn back while any is left. A run of main's own Gambit is refused (`gambit/dispatch28.sh`): every
