@@ -8362,11 +8362,11 @@
    "group": "Defense",
    "label": "Actions kept for the next break",
    "type": "int",
-   "min": 1,
+   "min": 0,
    "max": 40,
    "step": 1,
    "default": 20,
-   "help": "It keeps this many actions free for its next garbage break (twice that for a break plan, three times otherwise); below Ranmaru's speed it keeps at most 30/76 of its actions.",
+   "help": "It keeps this many actions free for its next garbage break (twice that for a break plan, three times otherwise); 0 keeps none. Below Ranmaru's speed it keeps at most 30/76 of its actions.",
    "set": true
   },
   {

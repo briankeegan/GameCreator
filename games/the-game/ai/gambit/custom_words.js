@@ -96,7 +96,7 @@ function customWords(raw) {
   // calm pause needs are capped to their share of its own actions -- 30, 5 and 60 of 76 -- so a slow bot still moves; the page caps the
   // reserve the same way)
   if (s.actions < DEF.actions) {
-    var cap = function (k, of) { var c = Math.max(k === 'break_reserve' ? 1 : 0, Math.floor(s.actions * of / DEF.actions)); if (s[k] > c) { s[k] = c; notes.push(k + ' capped at ' + c + ' for ' + s.actions + ' actions'); } };
+    var cap = function (k, of) { var c = Math.floor(s.actions * of / DEF.actions); if (s[k] > c) { s[k] = c; notes.push(k + ' capped at ' + c + ' for ' + s.actions + ' actions'); } };
     cap('break_reserve', 30); cap('reserve_margin', 5); cap('calm_needs_actions', 60);
   }
   var p = SH.profile(), gp = p.gambit = Object.assign({}, p.gambit || {});

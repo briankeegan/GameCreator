@@ -33,7 +33,7 @@
   X(EDGE_MID, "edge", 2, 1, 4) \
   X(HOLLOW_HIGH, "hollow", 15, 6, 30) \
   X(FLAT_ROWS, "flat", 2, 1, 4) \
-  X(BREAK_WALK, "break_reserve", 20, 1, 40) \
+  X(BREAK_WALK, "break_reserve", 20, 0, 40) \
   X(OVER_MARGIN, "reserve_margin", 5, 0, 10) \
   X(GARBAGE_AWAY, "dig_away", 4, 2, 8) \
   X(CHAIN_UNDER, "chain_under_garbage", 5, 3, 13) \
