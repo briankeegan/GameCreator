@@ -470,7 +470,8 @@ static int fairShare(Cand *c, int n, int cap) {
   for (int i = 0; i < k; i++) c[i] = kept[i];
   return k;
 }
-#define NSTRIP 24   // the lines judged again with one swap left out or moved aside that waste no three (THE THREE TAKEN OUT)
+#define NSTRIP 24   // the lines judged again with one swap left out, moved aside or added that waste no three (THE THREE TAKEN OUT)
+static int32_t addedSwap;   // (this decision's lines kept with a swap added before their three: THE SWAP ADDED -- the log's added=)
 #define STRIP_LINES 3   // the best lines that waste a three, each judged again so
 #define STRIP_TAIL 3    // and each ended short, a swap fewer at a time, at most this many times (THE LINE ENDED SHORT)
 #define STRIP_MS 16     // (the judging's time for each line judged so: a line's judging, its life with it, takes about this)
@@ -1294,7 +1295,7 @@ static int ranked(const Read *R, const Found *S) {
   }
   // THE THREE TAKEN OUT: each of the best lines that waste a three, judged again with one of its swaps left out at a time -- the line
   // without the swap that makes the three, where it does as well, is a line the order below keeps
-  strippedCarry = 0;
+  strippedCarry = 0; addedSwap = 0;
   { int ns = 0, tried = 0, none = !(n && order[0]->o.lives), n0 = n;
     // (the line in progress first, whatever its place: without the swap that makes its three it is still the line in progress -- carried,
     // its swaps pressed so far not for nothing -- where otherwise the order puts it down whole as a wasted three)
@@ -1354,6 +1355,28 @@ static int ranked(const Read *R, const Found *S) {
           if (none) readyNextFor(&stripped[ns]);
           order[n++] = &stripped[ns++];
         }
+      // (THE SWAP ADDED -- the owner: there is always a way to adjust the line, an extra swap or a move slightly different, so it makes no
+      // three: before the swap whose three no payoff of the line uses (judge.c w3Step, or the swap before it, whose clear a straight-through
+      // step counts), one more swap beside it -- a row up or down, a column or two over -- that slides a panel into the line or out of it,
+      // the rest as they were, judged again; one that wastes no three is kept)
+      static const int AR[6] = { 1, -1, 0, 0, 0, 0 }, AC[6] = { 0, 0, 1, -1, 2, -2 };
+      for (int b = 0; b < 2 && J->o.j.w3Step >= 0 && J->k.nseq < MAXLINE && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); b++) {
+        int s = J->o.j.w3Step - b;
+        if (s < 0 || s >= J->k.nseq) continue;
+        for (int d = 0; d < 6 && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); d++) {
+          int r = CR(J->k.seq[s]) + AR[d], c = CC(J->k.seq[s]) + AC[d];
+          if (r < 1 || r >= decQ.b->nrows || c < 1 || c + 1 > W) continue;
+          int32_t seq[MAXLINE]; int m = 0;
+          for (int q = 0; q < J->k.nseq; q++) { if (q == s) seq[m++] = r * 8 + c; seq[m++] = J->k.seq[q]; }
+          Cand k;
+          if (!candOf(&k, J->k.play, seq, m, J->k.aim, J->k.extend)) continue;
+          k.settled = J->k.settled; k.way = J->k.way;
+          if (!(brk ? stripJudge(R, &k, &stripped[ns]) : judgeCand(R, &k, &stripped[ns])) || wastesThree(&stripped[ns])) continue;
+          if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
+          if (none) readyNextFor(&stripped[ns]);
+          order[n++] = &stripped[ns++]; addedSwap++;
+        }
+      }
     }
     if (ns) sortJudged(order, n);
   }
