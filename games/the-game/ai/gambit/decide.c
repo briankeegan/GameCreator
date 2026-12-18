@@ -31,7 +31,7 @@ static int32_t carryStale;     // (the line in progress's swaps taken as made, t
 static int32_t carryBackWhy;   // (the line in progress the judging dropped as a swap back: rules.c swapBackWhy, the log's)
 static int32_t carryCut31[2];   // (the line in progress the reserve took out: its board's life and the hold's, at the landing -- the log's cut31=)
 static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
-// (THE LINE IN PROGRESS THAT DOES NOT PAY: judged dead, or its first break, chain or combo of four of its own not before its board is lost
+// (THE LINE IN PROGRESS THAT DOES NOT PAY: its judging stopped by the clock, or its first break, chain or combo of four of its own not before its board is lost
 // (rank.c paysInTime) -- the frame loop's commitment to it (front.c COMMIT_FOR, COMMIT_AHEAD) pays nothing, and the answer is taken over it)
 static int32_t carryUnpaid;
 // (AND THE LINE IN PROGRESS WHOSE REST WASTES A THREE: taken out by the no-three rule, or cut to the swaps before that three (THE LINE

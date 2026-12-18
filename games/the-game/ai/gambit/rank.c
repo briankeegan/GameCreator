@@ -1146,9 +1146,11 @@ static int livesOn(const Judge *J) {
 // (A BOARD THAT OUTLIVES ANOTHER: c's is lost -- past the horizon or not -- and o's lives, stands the whole judging, or is lost a break's
 // time (rankSave) or more later, on the frame each is lost, no walk charged; a loss not asked outlives nothing)
 // (THE LINE'S OWN PAYOFF BEFORE ITS BOARD IS LOST: its first break, chain or combo of four of its own comes before the frame its board is
-// lost, or it lives -- the three it owes is paid)
+// lost, or it lives -- the three it owes is paid. A board lost while the line is still played out (dead) is lost on that frame, and a
+// payoff the judge made before it is made: read as paysLate reads the same line offered afresh, so the line in progress and its twin
+// are one line. A judging the clock stopped pays nothing: its payoff is not the whole line's)
 static int paysInTime(const Judge *c) {
-  if (c->o.dead || c->o.j.payFirst < 0) return 0;
+  if (c->o.j.late || c->o.j.payFirst < 0) return 0;
   if (c->o.lives) return 1;
   int32_t la = c->o.lostAt;
   if (la == NOT_ASKED || la == FOREVER) return 1;
