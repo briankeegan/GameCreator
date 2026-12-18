@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   dd40185e: switching 22 on base 1023 (run 24849; 0 divergences, 16 swaps keyed late in 2 games) -- combo_storm 1 at 12189, 3 at 11199,
+   6 at 12502, 7 at 9809, factory 7 at 5389, large_garbage 5 at 10664 (board, all); fill 52% (421 of 811), finish them 54% (656 of
+   1226); 3 wasted threes, all saves; runners as every run. dd40185e's switching: 27, 26, 27, 26, 22 (the builds before it: 28, 27, 28).
+   Next: switching 1033 on dd40185e.
+
    dd40185e: switching 26 on base 1013 (run 24826; 0 divergences, 17 swaps keyed late in 2 games) -- combo_storm 1 at 13376, 7 at 13364
    (board, both); fill 54% (447 of 833), finish them 52% (717 of 1381); 5 wasted threes, all saves. dd40185e: fill 28, finish them 28;
    switching 27, 26, 27, 26. Next: switching 1023 on dd40185e.
