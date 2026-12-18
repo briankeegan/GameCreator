@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Read: the board's saves of seven runs (37: fill 18, finish them 9, switching 10; combo_storm 19, factory 11, large_garbage 5,
+   endless 2). 11 were pressed as saves (no line living without the three); 26 were threes a line set up and owed, let through as paid
+   by their own line, then counted when that line was put down 3-73 frames later -- for a line lost a break's time later, or under
+   garbage the break first. In 34 of 37 another line's swap broke garbage within 360 frames of the three. Held for the next build:
+   b551ae93 (a four or more goes before a three that pays nothing, where it lives as long -- rank.c fourOverSave; 5 of 7145 replayed
+   boards move from a wasted three to a four).
+
    ea3bac4e (main's a1f2c138 without the switch-ahead judging; build b267fd2a): switching 28 on base 953 (run 24125; 0 divergences, 0
    keyed late) -- fill 53% (508 of 954), finish them 53% (712 of 1333), 53.3% of all its attacks (with the switch-ahead judging 50.8-52.6%
    over five runs); after a switch into fill 44% and later 57%, into finish them 46% and later 57%. 1 wasted three, a save. Next: fill
