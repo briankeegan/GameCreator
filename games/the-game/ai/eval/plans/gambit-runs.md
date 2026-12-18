@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   27c34bb4 (build df4fa15a): fill 26 on base 1577 (run 24215; 0 divergences, 25 swaps keyed late in 2 games) -- factory 2 at 6051
+   (window), large_garbage 1 at 3713 (board); 57% met its aim (1001 of 1744); input spent for nothing 11.9%; 9 wasted threes, all saves
+   (main's code on 1547, 1557, 1567: 13, 9, 5). Next: finish them 941 on df4fa15a.
+
    27c34bb4 (b267fd2a and a four or more before the board's save -- rank.c fourOverSave): fill 1577 on it.
 
    b267fd2a: fill 24 on base 1567 (run 24197; 0 divergences, 0 keyed late) -- combo_storm 1 at 3654 (board), 5 at 2946 (window),
