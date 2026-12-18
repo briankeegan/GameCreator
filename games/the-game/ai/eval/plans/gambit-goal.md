@@ -11,8 +11,8 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 941 | df4fa15a 24/28, 3 wasted (saves), aim 56% (run 24245); main a1f2c138 28 on 921 | -- |
-| fill | 1587 | df4fa15a 26/28 on 1577, 9 wasted (saves), aim 57% (run 24215); main a1f2c138 28 on 1547 | df4fa15a on 1587 |
+| finish them | 951 | df4fa15a 24/28 on 941, 3 wasted (saves), aim 56% (run 24245); main a1f2c138 28 on 921 | df4fa15a on 951 |
+| fill | 1587 | df4fa15a 27/28, 5 wasted (saves), aim 58% (run 24311); main a1f2c138 28 on 1547 | -- |
 | switching | 963 | df4fa15a 27/28, 6 wasted (saves), aim 53% and 53% (run 24275); b267fd2a 28 on 953 | -- |
 
 Gambit on `main` is a1f2c138's sources: 28/28 in every mode, each on a base it had not played (fill 1547, switching 943, finish them 921).
