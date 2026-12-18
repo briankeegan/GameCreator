@@ -130,24 +130,24 @@ where it meets the new mode's first entry or breaks garbage.
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
 | pressure | the enemy's stack 9 rows or more | keep it high with quick 4-chains, no combos | 4-chain | 3-chain |
 
-## Which test answers which question
+## The process
 
-Pick the test by the question; each answers one kind fast and the others slowly or not at all.
+What the record shows (gambit-runs.md):
+- **A run is noise of about 2 games.** A build plays about 27 of 28 a run: dd40185e fill 27, 27, 28; switching 27, 26, 27, 28. A 28
+  or a 26 on one base says little about the change; the runner and the base say most of it.
+- **A live loss does not come back in a replay.** The games think on the wall clock, the replays on work: of six losses replayed
+  from a second before, five lived. A fix cannot be checked against a loss that does not happen again.
+- **The headless 28 is the one exact test** (gambit-breakpoint `whole_run`: fill 19983, switching 20031): the same moves every run on
+  any runner, so two builds on it differ only by the change. It thinks on work, so its survival is not live survival.
 
-| question | test | how long | decides it |
-| --- | --- | --- | --- |
-| offense: aim share, cells, blocks, combos | the headless 28 (gambit-breakpoint `whole_run`: fill 19983, switching 20031) of the change against its baseline there | ~25 min | the same 28 games both times: any difference is the change |
-| wasted threes, wasted moves | the headless 28, its logs read first (GAMBITW, GAMBITCV, GAMBITE: what ended each line) | ~25 min | it shows the waste ten times as often as live; count by cause before changing anything |
-| survival | gambit-24 on a new base, beside the build it replaces on the same base (a paired control) | 15 min a run, 2-4 runs | the headless 28 does not predict it (28/28 there, 26 live); one run is +-2 games |
-| a lost game, live or gambit-24 | one gambit-breakpoint job: the case from the game's start and from 25 s before, rates 900 to 1700 | ~15 min | the loss comes back: `find`, then the fix on that case. It does not: recorded and dropped |
-| a game still playing past its time | the case alone, `t1` FRAME:SECONDS | ~15 min | it finishes alone: the runner's stall, not Gambit's |
-| a mode short of 28 for a merge | new bases, one run each | 15 min a run | four runs two or more short is a survival problem: back to the survival row |
-
-- **Measure before changing.** A change starts from a count in the logs that names the mechanism (b0739981: the threes let through
-  on a line judged unpaid a decision later); a guess at a key is the slowest way there (the combo break moved, the window wait capped,
-  the extra attack: each a run or three, each taken out).
-- **Dispatch on commit.** The local checks (`./build.sh test`, the workers, `tsan`) run beside the run on Actions; a check that fails
-  takes the commit out.
+So, in this order:
+1. **The games think on work** (the infra below, "the games as the replays play them"): every decision's thinking measured in units
+   of work, the wall clock only a cap, the frame loop asking on the frames the game's own clock fixes. Until it is in, no survival
+   fix can be told from noise, and none is merged for survival.
+2. **A loss, then:** its case replays as it happened (one gambit-breakpoint job, `find`, rates 900 to 1700); the fix counts when the
+   case survives at every rate; then gambit-24 on a new base beside main on the same base.
+3. **Offense and waste:** the headless 28 against main's on the same games, its logs counted by cause first; a change merges when the
+   aim share rises (to 60%, then on) and its 28 games survive as main's did.
 - **Runners: the headless 28 (30 jobs) and gambit-24 (29) never together; a gambit-breakpoint job (one) beside either.**
 
 ## How -- infra, not patches
