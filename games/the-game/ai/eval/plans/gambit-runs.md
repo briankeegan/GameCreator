@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a1f2c138: finish them 27 on base 911 (run 24062; 0 divergences, 2 swaps keyed late) -- combo_storm 4 at 9921 (board); 55% met its
+   aim (1535 of 2772); input spent for nothing 11.9%; 4 wasted threes, all saves. a1f2c138's finish them: 27, 27, 27; its input spent
+   for nothing 11.6-12.7% (main's 09c4e294 12.6-12.8%). Next: finish them 921 on a1f2c138.
+
    a1f2c138: finish them 27 on base 901 (run 24028; 0 divergences, 0 keyed late) -- factory 6 at 17120 (reach, the search cut by the
    clock in 21 of its last 31 decisions); 56% met its aim (1571 of 2797); input spent for nothing 12.7%; 1 wasted three, a save.
    a1f2c138's finish them: 27, 27. Next: finish them 911 on a1f2c138.
