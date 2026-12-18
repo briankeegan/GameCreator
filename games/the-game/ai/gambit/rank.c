@@ -890,6 +890,17 @@ static int32_t landShape(const Judge *J) { return decF.under ? J->o.j.hollow : J
 static const Judge *flatHold;
 // (THE THREE OWED: the line in progress made a three and has not yet made what it was for -- front.c threeOwed, decide.c ranked)
 static int32_t threeOwed, carryOwed;
+// (A FOUR BEFORE THE BOARD'S SAVE -- the owner: zero wasted threes, the saves among them; a four is no wasted three: a line that clears
+// four or more at once and leaves no three of its own unpaid goes before a line whose three pays nothing and that breaks no garbage,
+// where its board lives, or the other's does not and it is lost no sooner. Both are in the order only because the board is lost without
+// them (decide.c isSave, the combo the mode does not ask); the four is the one the count takes for no waste. Never before the line in
+// progress owing a three it has made: that three is paid by its own line alone)
+static int fourOverSave(const Judge *o, const Judge *t) {
+  if (o->hold || t->hold || o->o.dead || t->o.dead || (t->carried && carryOwed)) return 0;
+  if (t->o.j.threes <= t->o.j.threesThrough || t->apBroke > 0) return 0;
+  if (o->apCombo < 4 || o->o.j.threes > o->o.j.threesThrough || o->o.j.riseMade || cutsShort(o)) return 0;
+  return o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t));
+}
 // (THE PANELS OUR SWAPS MOVED: those a swap of ours moved that the count still holds it to (front.c movesOn, MOVE_FOR) -- a three they
 // come to is the swap's, made by the rise or not: front.c ask, native.c)
 #define MOVED_MAX 64
@@ -1455,6 +1466,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (!g->o.dead && noSooner && imax(0, g->apBroke) >= imax(0, o->apBroke) && !towers)
       return (cmpKey = __LINE__, (g == x ? -1 : 1));
   }
+  if (fourOverSave(x, y)) return (cmpKey = __LINE__, -1);
+  if (fourOverSave(y, x)) return (cmpKey = __LINE__, 1);
   if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
   if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   if (finishComboOverChain(x, y)) return (cmpKey = __LINE__, -1);
