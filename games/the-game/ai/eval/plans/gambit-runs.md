@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   dd40185e (df4fa15a and the line in progress pressed straight through handed on from its own frames -- decide.c ranked: the copy of
+   carry_wait's candidate kept the wait's swap frames, so a straight-through line judged lost late was keyed from the wait's +14, after
+   the settle the wait died in): 24492 factory 1 (2620: judged lost at 357, handed on at +14, lost at 2638) and 23640 factory 4 (12132,
+   427, lost at 12151) are this; 2 of 18 losses read. Replayed on their boards, keyed from the judge's frames the swap goes down at +17
+   and +18 and the boards stand to +356 and +426. The case run24492_factory_1_fill from 2550, df4fa15a against dd40185e, is playing.
+
    df4fa15a: fill 26 on base 1637 (run 24519; 0 divergences, 0 keyed late) -- combo_storm 5 at 8057, factory 6 at 1295 (window, both);
    57% met its aim (965 of 1705); input spent for nothing 10.9%; 5 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27, 27, 23,
    26. Next: fill 1647.
