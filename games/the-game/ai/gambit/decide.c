@@ -994,6 +994,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
   clockDue = due; clockShare = share; return ok;
 }
 static int ranked(const Read *R, const Found *S) {
+  svJudge = 0; svCutBy = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
   forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
@@ -1169,7 +1170,7 @@ static int ranked(const Read *R, const Found *S) {
             for (int a2 = 0; a2 < sv.nalt; a2++) { Cand ak; if (!candOf(&ak, PLAY_SURVIVE, sv.alt[a2], sv.altN[a2], -1, 0)) continue; ak.settled = 0;
               if (judgeWalkedIn(R, &ak, &svAltJ, ak.nseq) && !svAltJ.o.dead && !wastesThree(&svAltJ) && !extraAttack(&svAltJ) && svAltJ.met >= s0->met && (svAltJ.o.lives || (!live0 && lostOf(&svAltJ) >= l0))) {
                 readyNextFor(&svAltJ); theJudged[n + 1] = svAltJ; svAltUsed = 100 + a2 + 1; break; } } }
-          order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
+          svJudge = &theJudged[n + 1]; order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
     clockDue = svDue; clockShare = svShare;
     if (sv.set) svLost = sv.lostAt == FOREVER ? 1e9 : sv.lostAt;
   }
@@ -1295,7 +1296,7 @@ static int ranked(const Read *R, const Found *S) {
   }
   // THE THREE TAKEN OUT: each of the best lines that waste a three, judged again with one of its swaps left out at a time -- the line
   // without the swap that makes the three, where it does as well, is a line the order below keeps
-  strippedCarry = 0; addedSwap = 0; svCutBy = 0;
+  strippedCarry = 0; addedSwap = 0;
   { int ns = 0, tried = 0, none = !(n && order[0]->o.lives), n0 = n;
     // (the line in progress first, whatever its place: without the swap that makes its three it is still the line in progress -- carried,
     // its swaps pressed so far not for nothing -- where otherwise the order puts it down whole as a wasted three)

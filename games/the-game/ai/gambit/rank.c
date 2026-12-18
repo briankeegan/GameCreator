@@ -106,9 +106,10 @@ static void breakSeen(const Judge *J);
 // 6 a clear for blocks not landed)
 #define XDN 8
 static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
-// (and the survival line's: the cut that took it out of the order, the first -- the log's svcut=: xdCutBy's codes, cutAlways' carryWhy)
-static int32_t svCutBy;
-static void xdCutBy(const Judge *J, int why) { if (J->k.play == PLAY_SURVIVE && !svCutBy) svCutBy = why; for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
+// (and the survival line's -- the survival search's own, not the lines made of it: the cut that took it out of the order, the first -- the
+// log's svcut=: xdCutBy's codes, cutAlways' carryWhy)
+static int32_t svCutBy; static const Judge *svJudge;
+static void xdCutBy(const Judge *J, int why) { if (J == svJudge && !svCutBy) svCutBy = why; for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
 static int judgeCandIn(const Read *R, const Cand *k0, Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   int32_t d0 = lastDrop; lastDrop = -1;
