@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   271f6ea5 (main's play; the waiting-time step past a spent deadline and through waits, idle_after_think and idle_in_waits on):
+   fill 27 on base 1767 (run 25252; 0 divergences) -- factory 7 at 6078. 57% met its aim (1003 of 1749); 23.3 blocks and 135
+   garbage cells a minute; 303 wasted threes (1.87 a minute): 8 saves. Not merged: under 28, aim under 60%.
+
    5d1b0e06 (a three is a set-up only where its own line's payoff uses what it dropped -- pa.c wakeOf, judge.c payUsesOf, front.c
    planFollows; the survival search on the old test, judge.c threesFollowed): fill 25 of 27 on base 1757 (run 25227; 0 divergences;
    one game not reported) -- combo_storm 1 at 13854, factory 6 at 14265. 57% met its aim (1003 of 1749); 23.6 blocks and 137 garbage
