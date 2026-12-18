@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   09c4e294: finish them 28 on base 871 (run 23749; 0 divergences, 1 swap keyed 4 frames late) -- 57% met its aim (1628 of 2839), 76%
+   without the garbage's own chains; 4 wasted threes, all saves. 09c4e294: fill 28 (1527), finish them 28 (871). Next: switching 903.
+
    09c4e294: fill 28 on base 1527 (run 23723; 0 divergences, 0 keyed late) -- 58% met its aim (1049 of 1812); 5 wasted threes, all
    saves; the next break held at 80% of combo_storm's landings, 80% of factory's, 83% of large_garbage's. The case
    run23581_large_garbage_6_fill from 19350 does not tell bd369c65 and a7ae0e07 apart: both survive at every rate, 900 to 1700.
