@@ -56,8 +56,10 @@ Gambit on `main` is dd40185e's sources: 28/28 in every mode, each on a base it h
 ## Measured every run (none ships worse than main)
 
 - **Survived**, per pattern, and the frames each loss came at.
-- **Wasted threes**: a clear of three that breaks no garbage, is no link of a chain, and whose own line pays nothing after it -- no
-  break, no longer chain, no combo of four or more within the count's time (front.c FOLLOW_FOR). Target 0.
+- **Wasted threes**: a clear of three that breaks no garbage, is no link of a chain, and sets nothing up (the owner: only a three that
+  truly sets something up is no waste; everything else is wasted). A set-up is a three whose own line's payoff -- a break, a chain, a
+  combo of four or more, within the count's time (front.c FOLLOW_FOR) -- holds a panel that came to rest in the gap the three left. A
+  three followed by another line's payoff, or by one that did not use its gap, is wasted, and so is the board's save. Target 0.
 - **The truth held**: every board the frame loop predicts is the one the game makes. A run with any divergence is red.
 - **The budgets**: 0 frames over the think budget, 0 keys dropped, 0 late moves.
 - **The mode played**: the share of each mode's attacks that meet its aim; target 100%, 0% extra (a chain the garbage makes falling
