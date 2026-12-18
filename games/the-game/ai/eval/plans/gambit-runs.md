@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df4fa15a: fill 23 on base 1627 (run 24492; 0 divergences, 6 swaps keyed late) -- combo_storm 2 at 13652 (window), factory 1 at 2638,
+   6 at 11087 (reach), large_garbage 1 at 6480, 3 at 12995; 56% met its aim (925 of 1642); input spent for nothing 10.8%; 7 wasted
+   threes, all saves. Factory 1: the line carried at 2620 (4 swaps left, logged done=0) judged lost 357 frames on; at 2630 every line
+   dead within 9, held to the loss -- the same shape as finish them's factory 4 of run 23640 (12132 lost=427, 12149 all dead). Being read.
+   df4fa15a's fill: 26, 27, 26, 27, 27, 23. Next: fill 1637.
+
    df4fa15a: fill 27 on base 1617 (run 24468; 0 divergences, 20 swaps keyed late in 3 games) -- factory 1 at 5176 (board); 57% met its
    aim (989 of 1736); input spent for nothing 10.7%; 4 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27, 27. Next: fill 1627.
 
