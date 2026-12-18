@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   09c4e294: fill 28 on base 1527 (run 23723; 0 divergences, 0 keyed late) -- 58% met its aim (1049 of 1812); 5 wasted threes, all
+   saves; the next break held at 80% of combo_storm's landings, 80% of factory's, 83% of large_garbage's. The case
+   run23581_large_garbage_6_fill from 19350 does not tell bd369c65 and a7ae0e07 apart: both survive at every rate, 900 to 1700.
+   Next: finish them 871, then switching 903, on 09c4e294.
+
    09c4e294 (a7ae0e07 and, after the opener with no garbage on the board, a line passing the window's reserve as a break only where it
    breaks a row a break's walk -- decide.c ranked, BREAKS): fill 1527 on it. In 12 fill runs 10 of 24 combo_storm losses had one such
    line, 34-60 actions breaking 4 or 8 cells, 396-605 frames before the loss (by chance about 2).
