@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ea3bac4e (main's a1f2c138 without the switch-ahead judging; build b267fd2a): switching 28 on base 953 (run 24125; 0 divergences, 0
+   keyed late) -- fill 53% (508 of 954), finish them 53% (712 of 1333), 53.3% of all its attacks (with the switch-ahead judging 50.8-52.6%
+   over five runs); after a switch into fill 44% and later 57%, into finish them 46% and later 57%. 1 wasted three, a save. Next: fill
+   1557 on b267fd2a.
+
    a1f2c138: finish them 28 on base 921 (run 24098; 0 divergences, 28 swaps keyed late in 4 games, at most 39 frames) -- 56% met its aim
    (1599 of 2836); input spent for nothing 11.5%; 4 wasted threes, all saves. a1f2c138 is 28/28 in every mode, each on a base it had
    not played: fill 1547 (58%), switching 943 (47%, 53%), finish them 921 (56%); input spent for nothing 11.5-12.7% (main's 09c4e294
