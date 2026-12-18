@@ -1401,6 +1401,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // than it, the two alike: the mode gives way to survival only (the owner), never to a plan that lives by the horizon alone
   if (lx != ly) {
     const Judge *l = lx ? x : y, *o = lx ? y : x;
+    // (KEEPING ON ATTACKING -- the custom bot's attack_over_living, 0 off: the style's own attack, its board standing that many frames,
+    // before a line that lives and is not the style's)
+    if (DIAL(ATTACK_OVER_LIFE) > 0 && !l->hold && goalLine(o) && !goalLine(l) && !o->hold && !o->o.dead && diesAt(o) >= DIAL(ATTACK_OVER_LIFE) && diesAt(o) < 1e299)
+      return (cmpKey = __LINE__, (lx ? 1 : -1));
     // (A NEW LINE THAT LIVES PUTS THE ONE IN PROGRESS DOWN ONLY ONCE IT HAS LIVED TWO DECISIONS RUNNING, where the one in progress stands
     // NEAR_LOSS breaks' time: a line found living one decision and lost the next is garbage not yet told of -- r1344, 7308-7677: five lines
     // in progress put down after one swap each for lines that lived once, the window spent from 23 presses to 2, the board lost at 8117)

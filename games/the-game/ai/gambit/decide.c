@@ -331,7 +331,7 @@ static int readBoard_(Read *R) {
   {
     int32_t colours = decQ.b->colors > 0 ? decQ.b->colors : 1, panels = panelsOn(decQ.b), big = 3;
     for (int i = 0; i < R->list.n; i++) { const Test *t = &R->list.aim[i].combo; if (t->op == OP_GE || t->op == OP_EQ || t->op == OP_GT) big = imax(big, t->n + (t->op == OP_GT)); }
-    int32_t low = 4 * W, high = imax((big - 1) * colours + 1, 8 * W);
+    int32_t low = DIAL(SAVING_BELOW), high = imax((big - 1) * colours + 1, DIAL(SAVING_UNTIL));   // (4 and 8 rows of W: the settings' saving_below, saving_until)
     if (!savingPanels && R->topped && panels <= low) savingPanels = 1;
     else if (savingPanels && panels >= high) savingPanels = 0;
     R->saving = savingPanels;
@@ -340,11 +340,11 @@ static int readBoard_(Read *R) {
     // (never under tall garbage, on the board or on its way: a slab of OP_TALL rows or more comes off a row a break, and the panels are
     // what each break is made of -- set 147 large_garbage 7 fill, 39 panels cleared to 17 under a twelve-row slab, no break left in them)
     int tallOn = tallGarbage(&decQ);
-    R->full = !savingPanels && !tallOn && panels > lifePeakOf();
+    R->full = DIAL(FULL_ON) && !savingPanels && !tallOn && panels > lifePeakOf();
     // (and a board the garbage told of fills: the panels' rows, the rows of garbage on it and a row for each row of every block on its way
     // or queued, FULL_ROOM rows or fewer short of the top -- set 143 combo_storm 8 switching, 33 panels and seven blocks four wide told,
     // the board lost 102 frames on while the list's lines held and cut)
-    if (!savingPanels && !tallOn && !R->full) R->full = filledRows(&decQ, panels) >= (decQ.b->height ? decQ.b->height : 12) - FULL_ROOM;
+    if (DIAL(FULL_ON) && !savingPanels && !tallOn && !R->full) R->full = filledRows(&decQ, panels) >= (decQ.b->height ? decQ.b->height : 12) - FULL_ROOM;
   }
   if (R->under || R->topped) R->by = NOT_ASKED;
   // (ready: garbage on its way and none on the board -- the frames until the next block lands, 0 for one queued to drop once settled)
@@ -1147,7 +1147,7 @@ static int ranked(const Read *R, const Found *S) {
   // (the survival search's line, the backup where nothing lives: the worker's whenever it has finished -- it was searched beside the
   // decision, in the searches' time -- else searched here in what time the decision has left)
   int svDone = __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE);
-  if (!(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
+  if (DIAL(SURVIVE_LINE) && !(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
     surviveAsked = 1;
     Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, OUT_WIDTH);
     // (and the decision's own, where it searched one: the one that lives, else the one lost later)

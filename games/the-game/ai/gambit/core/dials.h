@@ -61,7 +61,12 @@
   X(PROTECT_CHAIN, "protect_own_chain", 1, 0, 1) \
   X(FLIP_BACK, "flip_back", 0, 0, 1) \
   X(NO_TWO, "no_two_chains", 1, 0, 1) \
-  X(NEEDS_REASON, "needs_reason", 1, 0, 1)
+  X(NEEDS_REASON, "needs_reason", 1, 0, 1) \
+  X(ATTACK_OVER_LIFE, "attack_over_living", 0, 0, 600) \
+  X(SURVIVE_LINE, "survival_line", 1, 0, 1) \
+  X(SAVING_BELOW, "saving_below", 24, 0, 48) \
+  X(SAVING_UNTIL, "saving_until", 48, 24, 72) \
+  X(FULL_ON, "full_board", 1, 0, 1)
 #define DIAL_ENUM(n, k, d, lo, hi) D_##n,
 enum { DIALS(DIAL_ENUM) NDIALS };
 #define DIAL_DEF(n, k, d, lo, hi) d,
