@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df4fa15a: finish them 28 on base 951 (run 24342; 0 divergences, 0 keyed late) -- 58% met its aim (1702 of 2928); input spent for
+   nothing 11.7%; 3 wasted threes, all saves. df4fa15a: finish them 24, 28; fill 26, 27; switching 27. Next: switching 973, then fill
+   1597, on df4fa15a.
+
    df4fa15a: fill 27 on base 1587 (run 24311; 0 divergences, 5 swaps keyed late) -- combo_storm 5 at 5165 (window); 58% met its aim
    (1009 of 1749); input spent for nothing 11.0%; 5 wasted threes, all saves. df4fa15a: fill 26, 27; finish them 24; switching 27.
    Next: finish them 951 on df4fa15a.
