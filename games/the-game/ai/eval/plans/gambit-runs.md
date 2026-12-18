@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2a198171 (main's 09c4e294 and the opener's survive line not pressed a break's walk ahead of the landing beside a hold ready for the
+   block -- decide.c breaksAheadDear): fill 24 on base 1537 (run 23892; 0 divergences, 0 keyed late) -- factory 7 at 8150 (window), 8
+   at 4216, large_garbage 6 at 9379, 7 at 3569 (board); one in the first minute; 58% met its aim (972 of 1671); 5 wasted threes, all
+   saves. Next: finish them 881 on 2a198171.
+
    09c4e294: switching 28 on base 933 (run 23856; 0 divergences, 0 keyed late) -- fill 47% (461 of 974), finish them 55% (786 of 1424),
    52% of all its attacks (main's 258f0c48 on 823: 51.5%); 2 wasted threes, both saves. 09c4e294 is 28/28 in every mode, each on a base
    it had not played: fill 1527 (58%), finish them 871 (57%), switching 933 (47%, 55%). Merged to main.
