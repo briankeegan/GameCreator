@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df4fa15a: finish them 24 on base 941 (run 24245; 0 divergences, 5 swaps keyed late) -- combo_storm 2 at 3853, large_garbage 3 at
+   17079, 8 at 6226 (board), factory 4 at 4244 (window); 56% met its aim (1465 of 2610); input spent for nothing 11.9%; 3 wasted threes,
+   all saves. The same fill and finish them code has played 24 to 28 a run: main's a1f2c138 fill 28, finish them 27, 27, 27, 28;
+   b267fd2a (the same code there) fill 27, 24, finish them 26. Next: switching 963 on df4fa15a.
+
    27c34bb4 (build df4fa15a): fill 26 on base 1577 (run 24215; 0 divergences, 25 swaps keyed late in 2 games) -- factory 2 at 6051
    (window), large_garbage 1 at 3713 (board); 57% met its aim (1001 of 1744); input spent for nothing 11.9%; 9 wasted threes, all saves
    (main's code on 1547, 1557, 1567: 13, 9, 5). Next: finish them 941 on df4fa15a.
