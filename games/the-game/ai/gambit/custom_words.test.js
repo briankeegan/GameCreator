@@ -64,8 +64,8 @@ Object.keys(dials).forEach(function (k) { check(k + ' (core/dials.h): a setting'
 
 // 4
 var got = CW.settingsOf({ reaction: 999, swap_gap: -5, think_ahead: 'x', mode: 'sideways', opener_on: 'yes', bogus: 1, keep_panels: 41.6 });
-check('an int over its range is clamped', got.s.reaction === 180);
-check('an int under its range is clamped', got.s.swap_gap === 4);
+check('an int over its range is clamped', got.s.reaction === 600);
+check('an int under its range is clamped', got.s.swap_gap === 0);
 check('an int that is no number keeps its default', got.s.think_ahead === 90);
 check('a choice not among its options keeps its default', got.s.mode === 'auto');
 check('a bool that is no bool keeps its default', got.s.opener_on === true);

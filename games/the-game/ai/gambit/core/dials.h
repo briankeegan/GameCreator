@@ -8,18 +8,18 @@
 //   X(name, key, default, least, most)
 #define DIALS(X) \
   X(PACE_WINDOW, "calm_needs_actions", 60, 0, 150) \
-  X(REACH_STEPS, "max_cursor_jump", 6, 1, 12) \
+  X(REACH_STEPS, "max_cursor_jump", 6, 1, 16) \
   X(WALK_FRAMES, "walk_cost", 8, 0, 60) \
   X(WALK_EARN, "far_walk_extra", 6, 0, 40) \
-  X(HORIZON_F, "safe_if_alive", 240, 60, 480) \
-  X(REST_F, "safe_after_swap", 120, 30, 240) \
+  X(HORIZON_F, "safe_if_alive", 240, 60, 1200) \
+  X(REST_F, "safe_after_swap", 120, 0, 600) \
   X(LOSSES_ALIKE, "losses_equal_beyond", 3, 0, 10) \
   X(DANGER_BREAKS, "danger_breaks", 2, 0, 8) \
   X(NEAR_GAIN, "endgame_grab", 30, 0, 300) \
   X(NEAR_LOSS, "endgame_window", 3, 0, 10) \
   X(SETUP_DEADLINE, "setup_deadline", 300, 0, 600) \
   X(COMMIT_FOR, "commit_setup", 330, 0, 900) \
-  X(GUARD_DIE, "save_look", 120, 0, 240) \
+  X(GUARD_DIE, "save_look", 120, 0, 600) \
   X(GUARD_DEFER, "garbage_wait", 24, 0, 120) \
   X(REFUSE_BLOCK, "refused_block", 60, 0, 300) \
   X(PAIR_BLOCK, "repeat_block", 60, 0, 600) \
