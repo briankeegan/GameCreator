@@ -217,6 +217,12 @@ static int spendKept(const char *dir) { return spendKeptOn(dir, "spend.txt", "th
 // walk in the window before its board is lost (spend) -- the spend, lost sooner with its walk charged, is never put first: rank.c
 // windowDead, walkTurns
 static int windowKept(const char *dir) { return spendKeptOn(dir, "windead.txt", "the window that leaves no break"); }
+// THE BREAK BEGUN, KEPT (test DIR begun, its own process, as spend: begun.txt): boards of games lost with the window spent, each with
+// the line in progress -- a break that leaves the next break its walk (keep, judged as the line in progress) -- and a fresh line lost a
+// break's time later that breaks no more and whose walk leaves the window no break's walk before its board is lost (spend): the line in
+// progress is not put down for it -- rank.c carriedKept
+void gb_spend_begun(int on);
+static int begunKept(const char *dir) { gb_spend_begun(1); int r = spendKeptOn(dir, "begun.txt", "the break begun, kept"); gb_spend_begun(0); return r; }
 // THE WALK FOR NOTHING (test DIR toward, its own process, as spend: toward.txt): boards under garbage where a set-up that breaks none of
 // it, lost on the hold's frame, was put first for the mode's goal (the spend judged as the toward it was) -- the hold is kept: rank.c
 // goalKeyUnder. And no such toward, digging for a break with the hold standing a break's time, is let spend the next break's reserve:
@@ -639,6 +645,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "reason")) return reasonKept(dir);
   if (argc > 2 && !strcmp(argv[2], "flips")) return flipsKeyed(dir);
   if (argc > 2 && !strcmp(argv[2], "windead")) return windowKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "begun")) return begunKept(dir);
   if (argc > 2 && !strcmp(argv[2], "toward")) return towardKept(dir);
   if (argc > 2 && !strcmp(argv[2], "carry")) return carryClock(dir);
   if (argc > 2 && !strcmp(argv[2], "raise")) return raisePressed(dir);

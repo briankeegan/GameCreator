@@ -1290,10 +1290,17 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // (a bigger break puts it down while the window holds two breaks' walks, and whatever the window where its board is lost no sooner --
   // the owner: the window is kept to break with, and the break that breaks more and lives as long is the one it is kept for)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK || dn >= dc);
+  // (A LATER LOSS THE WINDOW MAKES FINAL puts it down by no margin, nor for the mode's earlier entry: under garbage, the line in progress
+  // breaks garbage, its board stands a break's time and its walk leaves the next break its walk within its own life; n's walk leaves the
+  // window no break's walk before n's own board is lost (windowDead) -- no decision after n can press a break against the loss n is
+  // judged to, where the frames the line in progress leaves are frames a break is pressed in. The attack whose window is dead goes first
+  // nowhere else either (attackFirst, W). n breaking more still puts it down)
+  int final = decF.under && !n->hold && c->apBroke > 0 && dc >= rankSave && windowDead(n) && !windowDead(c);
   // (and a line ending short of a break's time is kept only where its board outlives its end by a reaction: one whose board is lost
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
-  return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
+  return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
+         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
+         (dn - dc < rankSave / 2 || final);
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,

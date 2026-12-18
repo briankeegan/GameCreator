@@ -585,6 +585,9 @@ EXPORT(gb_carry_short) int gb_carry_short(const int32_t *rest, int n) {
 // line, and the order put on the two. `keep`: none (nkeep 0) the decision's hold; else a break the break search found on the board,
 // firing `keepAt` frames on. `spend`: a line of the game's own that clears panels for a later loss. 1 the spend is put first, 0 the
 // keep, -1 a line that does not judge
+// (gb_spend_begun 1: the keep is judged as the line in progress)
+static int spendBegun;
+EXPORT(gb_spend_begun) void gb_spend_begun(int on) { spendBegun = on; }
 // (gb_spend_toward 1: the spend is judged as the toward line it was played as, not as a survival line)
 static int spendToward;
 // (and with it, the digs let off the reserve: the toward judged digs for a break under garbage with none offered, the hold standing a
@@ -605,7 +608,7 @@ EXPORT(gb_spend_first) int gb_spend_first(const int32_t *keep, int nkeep, int ke
   else {
     ok = candOf(&c, PLAY_BREAKSEARCH, keep, nkeep, -1, 0);
     if (ok) { c.x.broke = W; c.xDone = c.xFire = keepAt; c.settled = 0; ok = judgeWalkedIn(&R, &c, &K, c.nseq); }
-    if (ok) { readyNextFor(&K); k = &K; }
+    if (ok) { readyNextFor(&K); K.carried = spendBegun; k = &K; }
   }
   if (ok) ok = candOf(&c, spendToward ? PLAY_TOWARD : PLAY_SURVIVE, spend, nspend, -1, 0);
   if (ok) { c.settled = 0; ok = judgeWalkedIn(&R, &c, &Sp, c.nseq); }
