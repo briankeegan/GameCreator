@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df4fa15a: fill 27 on base 1617 (run 24468; 0 divergences, 20 swaps keyed late in 3 games) -- factory 1 at 5176 (board); 57% met its
+   aim (989 of 1736); input spent for nothing 10.7%; 4 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27, 27. Next: fill 1627.
+
    df4fa15a: fill 27 on base 1607 (run 24438; 0 divergences, 3 swaps keyed late) -- large_garbage 3 at 11872 (board); 57% met its aim
    (1032 of 1814); input spent for nothing 11.6%; 8 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27. Next: fill 1617.
 
