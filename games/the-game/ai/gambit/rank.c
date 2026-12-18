@@ -1280,13 +1280,22 @@ static double playedOnLost(const Judge *x) {
   if (rankFill && !x->hold && x->extLost != NOT_ASKED && !x->o.lives && lostAtOf(x->extLost, 0) < own - rankSave) own = lostAtOf(x->extLost, 0);
   return own;
 }
+// (THE COMBO IN PROGRESS IS NOT PUT DOWN FOR ANOTHER -- the owner, efficiency: a line begun is pressed to its end unless survival needs
+// another; in finish them eights and up, then any other combo: the line in progress that makes a combo the list asks, four or more
+// and nothing outside the list, gives way to an earlier entry only where that is the mode's first, the finish's eight, breaks more
+// garbage, or is lost a break's time later -- its swaps pressed are the window spent, and another combo of the list begun in its
+// place is the window spent twice. A chain in progress is not kept so: the longer chain that puts it down is its own next link)
+static int attackBegun(const Judge *c, const Judge *n) {
+  return c->carried && !c->hold && !c->o.dead && !c->outside && c->apCombo >= 4 &&
+         !n->carried && !goalLine(n) && !finishEightBy(n, c) && imax(0, n->apBroke) <= imax(0, c->apBroke) && diesAt(n) < diesAt(c) + rankSave;
+}
 static int carriedKept(const Judge *c, const Judge *n) {
   double dc = playedOnLost(c), dn = n->o.lives ? 1e300 : playedOnLost(n);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
   // (the mode's earlier entry, and the hold collecting moves, put it down only where they are not lost a break's time sooner than it:
   // the mode gives way to survival, and moves collected on a board lost first are no next break's)
   int sooner = dn >= 0 && dc < 1e299 && dc - dn >= rankSave;
-  int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner;
+  int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner && !attackBegun(c, n);
   // (a bigger break puts it down while the window holds two breaks' walks, and whatever the window where its board is lost no sooner --
   // the owner: the window is kept to break with, and the break that breaks more and lives as long is the one it is kept for)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK || dn >= dc);
@@ -1305,7 +1314,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
 // G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
-// garbage, lost sooner with its board standing less than two breaks' time: survival first)
+// garbage, lost sooner with its board standing less than two breaks' time: survival first, B the other a combo in progress (attackBegun))
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
 // in finish them a chain)
 static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->apCombo >= 4 || J->apChain >= 2); }
@@ -1332,6 +1341,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (decF.under && oa < ob && oa < 2 * rankSave) w = 'T';
     else if (spendsReserve(a) && !spendsReserve(b)) w = 'R';
     else if (windowDead(a)) w = 'W';
+    else if (!byExtra && attackBegun(b, a)) w = 'B';
     else r = a == x ? -1 : 1;
   }
   if (why) *why = w;

@@ -550,6 +550,40 @@ EXPORT(gb_puzzle_engine) int gb_puzzle_engine(int nbytes, const char *rows, int 
 // move's own frame not yet come. Bit 0: a line was in hand; bit 1: the decision's clock went out with lines judged in time (no rescue);
 // bit 2: the line in hand was let go unread, the clock stopping its judge -- decide.c ranked
 static int frameNotCome(void) { return 0; }
+// (A GAME'S OWN LINE IN HAND, gb_replay_hand after a replay: the swaps `seq` judged on the board just answered and handed on whole as
+// the line in progress, `pressed` of them down by the next board -- the next gb_replay_on's alone. 1 in hand, 0 not handed on, -1 a
+// line that does not judge)
+static int32_t replayPressed = 1;
+EXPORT(gb_replay_hand) int gb_replay_hand(const int32_t *seq, int n, int pressed) {
+  static Judge H; Cand c; Read R;
+  if (!readBoard_(&R) || n < 1 || n > MAXLINE) return -1;
+  clockIgnore = 1;
+  Back back = theBack; int32_t ra = refusedA, rb = refusedB; memset(&theBack, 0, sizeof theBack); refusedA = refusedB = 0;
+  int ok = candOf(&c, PLAY_SURVIVE, seq, n, -1, 0);
+  if (ok) { c.settled = 0; ok = judgeWalkedIn(&R, &c, &H, c.nseq); }
+  if (ok) readyNextFor(&H);
+  clockIgnore = 0;
+  theBack = back; refusedA = ra; refusedB = rb;
+  if (!ok) return -1;
+  carryOf(&R, &H, 1, 0); replayPressed = pressed;
+  return carryHeld();
+}
+// (WHAT BECAME OF THE LINE IN HAND, gb_putdown_last after gb_replay_on: whether it was ranked, what ended it (answer.c ended: 1 carried
+// on, a rank.c key or an end code), the line put first's play, the allowance; then of it and of the line put first -- the loss with
+// its walk charged, the board's own loss, the list's entry met, the garbage cells broken, the combo, the walk, its swaps; under
+// garbage, a break's time; then of each its board dead, outside the list, its chain, the board's whole chain)
+EXPORT(gb_putdown_last) void gb_putdown_last(int32_t *v) {
+  const Judge *top = orderN > 0 ? order[0] : 0, *two[2] = { carriedJ, top };
+  for (int i = 0; i < 28; i++) v[i] = 0;
+  v[0] = carriedJ != 0; v[1] = theAnswer.ended; v[2] = top ? (top->hold ? PLAY_HOLD : top->k.play) : -1; v[3] = pressAllowance;
+  for (int i = 0; i < 2; i++) { const Judge *J = two[i]; int32_t *o = v + 4 + 7 * i;
+    if (!J) continue;
+    double l = lostOf(J), d = diesAt(J);
+    o[0] = J->o.lives ? 99999 : l >= 1e299 ? 99998 : (int32_t)l; o[1] = J->o.lives ? 99999 : d >= 1e299 ? 99998 : (int32_t)d;
+    o[2] = J->met; o[3] = J->apBroke; o[4] = J->apCombo; o[5] = J->hold ? 0 : lineWalk(J); o[6] = J->k.nseq;
+    v[20 + 4 * i] = J->o.dead; v[21 + 4 * i] = J->outside; v[22 + 4 * i] = J->apChain; v[23 + 4 * i] = J->apChainAll; }
+  v[18] = decF.under; v[19] = rankSave;
+}
 EXPORT(gb_replay_on) int gb_replay_on(int nbytes, int narr, int mode, int64_t work) {
   int held = carryHeld();
   if (gb_question_bytes(nbytes, narr) != 0) return -1;
@@ -559,8 +593,8 @@ EXPORT(gb_replay_on) int gb_replay_on(int nbytes, int narr, int mode, int64_t wo
   replayWork = work; clockNowOf = replayNow; clockFrameOut = frameNotCome; clockWork = 0;
   int topped = fullTop(hostBoard) >= hostBoard->height;
   int32_t taps = hostTaps; if (replayAllow >= 0) hostTaps = 1;
-  answerQuestion(2, 0, topped, 0, 0, 0, 0, 0, 0, replayAllow >= 0, imax(0, replayAllow), 1, 1, 0, REPLAY_MS, 0, 0);
-  hostTaps = taps;
+  answerQuestion(2, 0, topped, 0, 0, 0, 0, 0, 0, replayAllow >= 0, imax(0, replayAllow), 1, replayPressed, 0, REPLAY_MS, 0, 0);
+  hostTaps = taps; replayPressed = 1;
   int out = clockWentOut != 0 && rescues == rescued0;
   clockNowOf = 0; clockFrameOut = 0;
   return (held ? 1 : 0) | (out ? 2 : 0) | (held && carryDrop == 2 && carryLate ? 4 : 0);

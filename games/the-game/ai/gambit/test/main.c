@@ -560,6 +560,67 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
          " a combo inside a chain %ld; meets the list %ld; breaks %ld\n", n, x3, x2, c4, none, hold, cIn, met, brk);
   return n ? 0 : 1;
 }
+// THE LINES IN HAND PUT DOWN (test DIR putdown FILE): pairs of a game's boards a decision apart with the line the game had in hand
+// between them (FILE: the mode, the line's swaps, how many of them were down by the second board, the game, then the first board; the
+// second board on the next line) -- the first answered, the game's line handed on, the second answered with it in hand at
+// GC_PUTDOWN_WORK decisions' work (1) -- and what became of the line: carried on, or put down, by which key of the order or end code,
+// for a line lost how much later. The same pairs on two builds: a change to what puts a line down
+static int putDownsOn(const char *words, const char *file, int mult, int quiet, long *down) {
+  static char line[1 << 17], rec[4096];
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return -1; }
+  void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed);
+  long pairs = 0, ranked = 0, on = 0;
+  FILE *f = fopen(file, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", file); return -1; }
+  gb_replay_opener(1);
+  int have = 0, mode = 0; char tag[128] = "";
+  *down = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (b != line) {
+      char hand[256], game[64]; int pressed; int32_t sq[64];
+      have = 0;
+      if (sscanf(line, "%d %255s %d %63s", &mode, hand, &pressed, game) != 4) continue;
+      int ns = seqOf(hand, sq, 64);
+      if (n < 0 || ns < 1 || gb_replay(n, narr, mode, (int64_t)REPLAY_WORK, rec, sizeof rec) < 0) continue;
+      have = gb_replay_hand(sq, ns, pressed) == 1;
+      snprintf(tag, sizeof tag, "%s %d", game, atoi(b + 8));
+      continue;
+    }
+    if (!have || n < 0) { have = 0; continue; }
+    have = 0;
+    int r = gb_replay_on(n, narr, mode, (int64_t)REPLAY_WORK * mult); int32_t v[28];
+    if (r < 0 || !(r & 1)) continue;
+    gb_putdown_last(v); pairs++; ranked += v[0]; if (v[1] == 1) on++; else (*down)++;
+    if (!quiet || v[1] != 1)
+      printf("%s%s %d ended %d ranked %d top %d allow %d under %d hand %d/%d/%d/%d/%d/%d/%d first %d/%d/%d/%d/%d/%d/%d save %d hand+ %d/%d/%d/%d first+ %d/%d/%d/%d\n", quiet ? "  " : "", tag, atoi(b + 8), v[1], v[0], v[2], v[3], v[18],
+             v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15], v[16], v[17], v[19], v[20], v[21], v[22], v[23], v[24], v[25], v[26], v[27]);
+  }
+  fclose(f);
+  gb_replay_allow(-1); gb_replay_opener(0);
+  if (!quiet) printf("putdown: %ld pairs with the line in hand, ranked on %ld -- carried on %ld, put down %ld\n", pairs, ranked, on, *down);
+  return (int)pairs;
+}
+static int putDowns(const char *dir, const char *file) {
+  char path[4096]; long down;
+  snprintf(path, sizeof path, "%s/rules.words", dir);
+  return putDownsOn(path, file, getenv("GC_PUTDOWN_WORK") ? atoi(getenv("GC_PUTDOWN_WORK")) : 1, 0, &down) > 0 ? 0 : 1;
+}
+// THE COMBO IN PROGRESS KEPT (test DIR combo, its own process: the game's own profile, wait.words): pairs of finish them's boards with
+// a combo of the list in hand between them (combo.txt, as putdown's FILE), each put down there for another combo of the list under
+// eight that breaks no more garbage and is lost less than a break's time later -- every one is carried on (rank.c attackBegun)
+#define BEGUN_WORK 4
+static int comboKept(const char *dir) {
+  char words[4096], file[4096]; long down;
+  snprintf(words, sizeof words, "%s/wait.words", dir); snprintf(file, sizeof file, "%s/combo.txt", dir);
+  int pairs = putDownsOn(words, file, BEGUN_WORK, 1, &down);
+  printf("%s: the combo in progress kept -- %d pairs with a combo of the list in hand, put down on %ld\n", pairs > 0 && !down ? "ok" : "FAIL", pairs, down);
+  return !(pairs > 0 && !down);
+}
 // THE BREAKS ON LOST GAMES' BOARDS (test DIR breaks WORDS [-v] [-w MULT] [-a ALLOW] LOG...): every board a lost game dumped (GAMBITL, its last decisions) whose own
 // decision was under garbage, answered as a new game asks it -- no frontier carried on, the game's profile (WORDS: words.js's output),
 // the mode, the allowance and the enemy its decision logged, a decision's work (MULT halves of it; ALLOW: an allowance in place of the game's, -1 none) -- and what the break search found:
@@ -625,6 +686,7 @@ int main(int argc, char **argv) {
   if (argc > 4 && !strcmp(argv[2], "replay")) return replayLoss(dir, argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "breaks")) return breaksOn(argv[3], argc - 4, argv + 4);
   if (argc > 4 && !strcmp(argv[2], "aim")) return aimOn(dir, atoi(argv[3]), argc - 4, argv + 4);
+  if (argc > 3 && !strcmp(argv[2], "putdown")) return putDowns(dir, argv[3]);
   if (argc > 6 && !strcmp(argv[2], "chaintrace")) {   // test DIR chaintrace LOG FRAME SEQ ATS [FRAMES]: the chains the engine sends for a line
     int gb_chain_trace(int, int, const int32_t *, const int32_t *, int, int, int32_t *, int);
     FILE *f = fopen(argv[3], "r"); static char line[1 << 17]; int want = atoi(argv[4]), got = 0;
@@ -650,6 +712,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "carry")) return carryClock(dir);
   if (argc > 2 && !strcmp(argv[2], "raise")) return raisePressed(dir);
   if (argc > 2 && !strcmp(argv[2], "spend")) return spendKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "combo")) return comboKept(dir);
   if (argc > 2 && !strcmp(argv[2], "design")) {
     int n = argc > 3 ? atoi(argv[3]) : 6, rows = argc > 4 ? atoi(argv[4]) : 10, cols = argc > 5 ? atoi(argv[5]) : 6, ms = argc > 6 ? atoi(argv[6]) : 2000;
     char path[4096]; snprintf(path, sizeof path, "%s/rules.words", dir); if (!loadWords(path)) return 1;   // (the setup: the workers)
