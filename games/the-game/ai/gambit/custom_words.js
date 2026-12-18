@@ -73,6 +73,9 @@ function rulesOf(base, s, notes, force) {
     bands.forEach(function (bd) { var x = rule(bd.st) || JSON.parse(JSON.stringify(byName[bd.st.name])); if (bd.from > 0) x.when = { 'enemy.height': '>=' + bd.from }; attack.push(x); });
     // (and every other style, never reached by height: played where the profile names it, mode)
     STYLES.forEach(function (st) { if (seen[st.name]) return; var x = rule(st); if (x) { x.when = { 'enemy.height': '<0' }; attack.push(x); } });
+    // (survive only: a style with no attack at all -- no line is ever ranked for what it sends, every move is ranked for the board's life)
+    // (its list holds no aim, only the end every list has under garbage: off the list, the board's own order -- gambit.js aimsOf)
+    if (s.mode === 'survive') attack.push({ name: 'survive', aims: ['default'] });
     r.attack = attack;
   }
   var openKeys = ['opener_on', 'opener_fire_by']; for (var n = 1; n <= AIMS; n++) openKeys.push('opener_aim_' + n);
@@ -116,7 +119,7 @@ function customWords(raw) {
   }
   // (the rules: the profile's file read, the settings on it -- an object in the profile where any is changed)
   var rulesFile = path.isAbsolute(gp.rules) ? gp.rules : path.join(EVAL, gp.rules);
-  var base = JSON.parse(fs.readFileSync(rulesFile, 'utf8')), r = rulesOf(base, s, notes);
+  var base = JSON.parse(fs.readFileSync(rulesFile, 'utf8')), r = rulesOf(base, s, notes, s.mode === 'survive');
   if (JSON.stringify(r) !== JSON.stringify(base)) gp.rules = r;
   if (gp.mode && typeof gp.rules === 'object' && !(gp.rules.attack || []).some(function (x) { return x.name === gp.mode; })) { notes.push('style ' + gp.mode + ' has no attack: Auto plays'); delete gp.mode; }
   // (the numbers Gambit decides by, core/dials.h: a `set` line each one changed -- a bool as 1 or 0)
