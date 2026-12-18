@@ -58,7 +58,7 @@ static int fits(const List *L, Made m) {
 // meets, stays the mode's
 static void guideShort(List *L) {
   for (int i = 0; i < L->n; i++) {
-    Test *t = &L->aim[i].chain; if (t->op && t->n + (t->op == OP_GT) > 5 && (t->op == OP_GE || t->op == OP_GT || t->op == OP_EQ)) { t->op = OP_GE; t->n = 5; }
+    Test *t = &L->aim[i].chain; if (t->op && t->n + (t->op == OP_GT) > DIAL(CHAIN_UNDER) && (t->op == OP_GE || t->op == OP_GT || t->op == OP_EQ)) { t->op = OP_GE; t->n = DIAL(CHAIN_UNDER); }
   }
 }
 static void withRule(List *L) {

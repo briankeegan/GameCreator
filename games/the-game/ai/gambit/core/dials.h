@@ -1,0 +1,73 @@
+#ifndef GAMBIT_DIALS_H
+#define GAMBIT_DIALS_H
+// THE SETTINGS GAMBIT READS AS NUMBERS (the custom bot: custom/settings.json's entries with "set", custom_words.js's `set` lines,
+// native.c gn_set). Each is a number Gambit decides by, its default the one Ranmaru plays; the comment where it is used says what it
+// decides. Set only before Gambit's threads begin (gn_set refuses after), so every thread reads them as the constants they replace.
+// A key not here is ignored; a value outside its range is clamped. custom_words.test.js holds this list and custom/settings.json to
+// the same keys, defaults and ranges.
+//   X(name, key, default, least, most)
+#define DIALS(X) \
+  X(PACE_WINDOW, "calm_needs_actions", 60, 0, 76) \
+  X(REACH_STEPS, "max_cursor_jump", 6, 2, 12) \
+  X(WALK_FRAMES, "walk_cost", 8, 0, 24) \
+  X(WALK_EARN, "far_walk_extra", 6, 0, 20) \
+  X(HORIZON_F, "safe_if_alive", 240, 120, 480) \
+  X(REST_F, "safe_after_swap", 120, 60, 240) \
+  X(LOSSES_ALIKE, "losses_equal_beyond", 3, 1, 6) \
+  X(DANGER_BREAKS, "danger_breaks", 2, 1, 4) \
+  X(NEAR_GAIN, "endgame_grab", 30, 0, 120) \
+  X(NEAR_LOSS, "endgame_window", 3, 1, 6) \
+  X(SETUP_DEADLINE, "setup_deadline", 300, 60, 600) \
+  X(COMMIT_FOR, "commit_setup", 330, 0, 600) \
+  X(GUARD_DIE, "save_look", 120, 30, 240) \
+  X(GUARD_DEFER, "garbage_wait", 24, 0, 60) \
+  X(REFUSE_BLOCK, "refused_block", 60, 0, 120) \
+  X(PAIR_BLOCK, "repeat_block", 60, 0, 300) \
+  X(LINE_SWAPS, "payoff_swaps", 1, 1, 3) \
+  X(LOW_ROWS, "raise_low", 6, 0, 10) \
+  X(OPEN_TOP, "opening_raise", 6, 0, 11) \
+  X(OPENING_RAISE, "opening_raise_until", 600, 0, 900) \
+  X(TOWER_ROWS, "tower", 4, 2, 8) \
+  X(TOWER_HIGH, "tower_limit", 6, 4, 10) \
+  X(PERCH_HIGH, "perch", 5, 3, 8) \
+  X(EDGE_MID, "edge", 2, 1, 4) \
+  X(HOLLOW_HIGH, "hollow", 15, 6, 30) \
+  X(FLAT_ROWS, "flat", 2, 1, 4) \
+  X(BREAK_WALK, "break_reserve", 20, 5, 40) \
+  X(OVER_MARGIN, "reserve_margin", 5, 0, 10) \
+  X(GARBAGE_AWAY, "dig_away", 4, 2, 8) \
+  X(CHAIN_UNDER, "chain_under_garbage", 5, 3, 13) \
+  X(MODE_DEBOUNCE, "mode_delay", 60, 0, 300) \
+  X(OPENER_SUM, "opener_ends_sum", 8, 4, 13) \
+  X(OPENER_LEAST, "opener_min_chain", 3, 2, 5) \
+  X(OPENER_LOST_F, "opener_pause", 90, 0, 300) \
+  X(OPEN_FIRE_BY, "opener_trigger_by", 338, 200, 600) \
+  X(OP_KEEP_PANELS, "opener_keep_panels", 36, 0, 60) \
+  X(FINISH_ROWS, "finish_raise", 8, 0, 11) \
+  X(FINISH_8_LIFE, "eight_first", 2, 0, 6) \
+  X(COMBO_WAIT_MAX, "combo_hold", 120, 0, 240) \
+  X(FINISH_SAFE_ON, "finish_safe", 0, 0, 1) \
+  X(FILL_FREE, "fill_free_rows", 1, 0, 3) \
+  X(FILL_LEAST, "fill_min_chain", 3, 3, 5)
+#define DIAL_ENUM(n, k, d, lo, hi) D_##n,
+enum { DIALS(DIAL_ENUM) NDIALS };
+#define DIAL_DEF(n, k, d, lo, hi) d,
+#define DIAL_KEY(n, k, d, lo, hi) k,
+#define DIAL_LO(n, k, d, lo, hi) lo,
+#define DIAL_HI(n, k, d, lo, hi) hi,
+static int32_t dialV[NDIALS] = { DIALS(DIAL_DEF) };
+static const char *const dialKey[NDIALS] = { DIALS(DIAL_KEY) };
+static const int32_t dialLo[NDIALS] = { DIALS(DIAL_LO) }, dialHi[NDIALS] = { DIALS(DIAL_HI) };
+#define DIAL(n) (dialV[D_##n])
+// (a setting by its key, clamped to its range: 1 set, 0 no such key)
+static int dialSet(const char *key, int32_t v) {
+  for (int i = 0; i < NDIALS; i++) {
+    const char *a = dialKey[i], *b = key;
+    while (*a && *a == *b) { a++; b++; }
+    if (*a || *b) continue;
+    dialV[i] = v < dialLo[i] ? dialLo[i] : v > dialHi[i] ? dialHi[i] : v;
+    return 1;
+  }
+  return 0;
+}
+#endif

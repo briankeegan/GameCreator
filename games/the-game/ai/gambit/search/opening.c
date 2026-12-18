@@ -5,8 +5,8 @@
 // a chain is built for swaps before any trigger is there. Every decision grows it a level at a time in the time it has (the countdown's is
 // the longest), re-rooted under the swap pressed: a path that begins with the swap pressed goes on without it, any other is let go. The
 // plan is the path with a trigger the mode's list ranks first, clearing fewest panels among those (opPacier), and its trigger.
-#define OPENER_SUM 8     // (the opener's chains add up to this: decide.c)
-#define OPENER_LEAST 3   // (the shortest chain that counts toward it)
+#define OPENER_SUM DIAL(OPENER_SUM)     // (the opener's chains add up to this: decide.c)
+#define OPENER_LEAST DIAL(OPENER_LEAST)   // (the shortest chain that counts toward it)
 #define OP_BEAM 48       // the boards a level keeps
 #define OP_KIDS 24       // the set-ups tried from each, the nearest the cursor first
 #define OP_KIDS_CD 64    // in the countdown, every set-up: the board is still and the time is the countdown's

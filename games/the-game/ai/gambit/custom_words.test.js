@@ -47,6 +47,20 @@ CW.LIST.forEach(function (e) {
   check(e.key + ' changed reaches the words', CW.customWords(s).words !== ranmaru);
 });
 
+// (the numbers Gambit decides by: core/dials.h's list and custom/settings.json's `set` entries, the same keys, defaults and ranges --
+// enemy_height_column is GambitNative.lua's own)
+var dials = {}, re = /X\((\w+), "([a-z_0-9]+)", (-?\d+), (-?\d+), (-?\d+)\)/g, m, src = require('fs').readFileSync(path.join(__dirname, 'core', 'dials.h'), 'utf8');
+while ((m = re.exec(src))) dials[m[2]] = { def: +m[3], lo: +m[4], hi: +m[5] };
+var LUA_SETS = { enemy_height_column: 1 };
+CW.LIST.filter(function (e) { return e.set; }).forEach(function (e) {
+  if (LUA_SETS[e.key]) return;
+  var d = dials[e.key], def = e.type === 'bool' ? (e.default ? 1 : 0) : e.default, lo = e.type === 'bool' ? 0 : e.min, hi = e.type === 'bool' ? 1 : e.max;
+  check(e.key + ': in core/dials.h with the same default and range', d && d.def === def && d.lo === lo && d.hi === hi);
+  var x = {}; x[e.key] = another(e); var w = CW.customWords(x).words, v = e.type === 'bool' ? (x[e.key] ? 1 : 0) : x[e.key];
+  check(e.key + ': changed, handed to Gambit as a set line', w.split('\n').indexOf('set ' + e.key + ' ' + v) >= 0);
+});
+Object.keys(dials).forEach(function (k) { check(k + ' (core/dials.h): a setting', CW.LIST.some(function (e) { return e.key === k && e.set; })); });
+
 // 4
 var got = CW.settingsOf({ reaction: 999, swap_gap: -5, think_ahead: 'x', mode: 'sideways', opener_on: 'yes', bogus: 1, keep_panels: 41.6 });
 check('an int over its range is clamped', got.s.reaction === 40);

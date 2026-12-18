@@ -11,8 +11,8 @@ static double leftMsOf(void);   // (propose.c leftMs: the time the decision's se
 static int32_t levelBreak = 97;
 #define LEVEL11_BREAK 97
 #define AT_LEVEL(f) ((int32_t)((int64_t)(f) * levelBreak / LEVEL11_BREAK))
-#define HORIZON AT_LEVEL(240)   // a board stands when it is alive this long after now
-#define REST AT_LEVEL(120)      // and this long after the line's last swap
+#define HORIZON AT_LEVEL(DIAL(HORIZON_F))   // a board stands when it is alive this long after now
+#define REST AT_LEVEL(DIAL(REST_F))      // and this long after the line's last swap
 
 typedef struct {
   int32_t land;        // frames until the last block shown lands (NOT_ASKED: none coming) -- JUDGE.lastLanding

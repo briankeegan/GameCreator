@@ -35,6 +35,7 @@ double *nb_io_head(void);
 int32_t *nb_io_body(void);
 int nb_nhead(void);
 const char *nb_head_name(int i);
+int gn_set(const char *key, int value);
 int gn_setup(int reaction, int swapGap, int cursor, int ahead, int gap, int jitter, int planHealth, const char *logPath);
 int32_t *gn_io(void);
 int gn_rules(int n);
@@ -73,6 +74,8 @@ local CUSTOM = os.getenv("PA_CUSTOM_DIR")
 if CUSTOM == "" then CUSTOM = nil end
 local customText, customNote, customWarned   -- (the settings the process began with; why none were applied)
 local customBudget   -- (the settings' actions in their window; nil: the standard budget)
+-- (your height, as the styles read it: the row this many of your columns reach -- the settings' enemy_height_column, 4 otherwise)
+local ENEMY_COLUMN = 4
 local function shq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
 local function customWordsFile()
   local f = io.open(CUSTOM .. "/settings.json")
@@ -98,7 +101,7 @@ local function configure()
     if cf then file = cf else customNote = why end
   end
   local f = assert(io.open(file), "GambitNative: no " .. file .. " (words.js writes it)")
-  local setup, profile, rules, switch, share
+  local setup, profile, rules, switch, share, sets = nil, nil, nil, nil, nil, {}
   -- (GC_GAMBIT_THEN: the mode a named opener gives way to at the top-out, `_` for a space -- answer.c gb_then)
   local thenName, thenRule = os.getenv("GC_GAMBIT_THEN"), -1
   if thenName == "" then thenName = nil end
@@ -108,6 +111,10 @@ local function configure()
     if kind == "budget" and CUSTOM then
       local l, w = rest:match("^(%d+) (%d+)$")
       if l then customBudget = { tonumber(l), tonumber(w) } end
+    elseif kind == "set" and CUSTOM then
+      local k, v = rest:match("^([%w_]+) (%-?%d+)$")
+      if k == "enemy_height_column" then ENEMY_COLUMN = math.max(1, math.min(6, tonumber(v)))
+      elseif k then sets[#sets + 1] = { k, tonumber(v) } end
     elseif kind == "setup" or kind == "profile" or kind == "rules" or kind == "switch" or kind == "share" then
       local v = {}
       for n in rest:gmatch("%S+") do v[#v + 1] = tonumber(n) end
@@ -120,7 +127,11 @@ local function configure()
   end
   f:close()
   assert(setup and profile and rules, "GambitNative: " .. file .. " is not a whole profile")
+  -- (the numbers Gambit decides by, before its threads begin: gn_set refuses after)
+  local unset = {}
+  for _, kv in ipairs(sets) do if C.gn_set(kv[1], kv[2]) ~= 1 then unset[#unset + 1] = kv[1] end end
   C.gn_setup(setup[1], setup[2], setup[3], setup[4], setup[5], setup[6], setup[7], os.getenv("GC_GAMBIT_LOG") or "")
+  if #unset > 0 then C.gn_log("GAMBITCUSTOM settings Gambit does not know, left as Ranmaru's: " .. table.concat(unset, " ")) end
   if CUSTOM then C.gn_log(customNote and ("GAMBITCUSTOM not applied: " .. customNote .. " -- playing Ranmaru's profile") or ("GAMBITCUSTOM the settings in " .. CUSTOM .. " applied: " .. file)) end
   local io, n, len = C.gn_io(), rules[1], rules[2]
   for i = 1, len do io[i - 1] = rules[2 + i] end
@@ -423,7 +434,7 @@ local function opponentOf(sources, view, clock)
         hs[#hs + 1] = h
       end
       table.sort(hs, function(a, b) return a > b end)
-      local most = hs[4] or hs[#hs] or 0
+      local most = hs[ENEMY_COLUMN] or hs[#hs] or 0
       if src:isToppedOut() then most = src.height or 12 end
       if most > top then top = most end
     end
