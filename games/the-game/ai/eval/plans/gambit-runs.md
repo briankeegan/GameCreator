@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   df4fa15a: fill 27 on base 1647 (run 24536; 0 divergences, 12 swaps keyed late in 1 game) -- factory 3 at 14894 (window); 59% met its
+   aim (1030 of 1758); input spent for nothing 12.0%; 2 wasted threes, both saves. df4fa15a's fill: 26, 27, 26, 27, 27, 23, 26, 27.
+   Next: fill 1657 on dd40185e.
+
    dd40185e (df4fa15a and the line in progress pressed straight through handed on from its own frames -- decide.c ranked: the copy of
    carry_wait's candidate kept the wait's swap frames, so a straight-through line judged lost late was keyed from the wait's +14, after
    the settle the wait died in): 24492 factory 1 (2620: judged lost at 357, handed on at +14, lost at 2638) and 23640 factory 4 (12132,
