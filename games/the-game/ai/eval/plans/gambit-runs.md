@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   27c34bb4 (b267fd2a and a four or more before the board's save -- rank.c fourOverSave): fill 1577 on it.
+
+   b267fd2a: fill 24 on base 1567 (run 24197; 0 divergences, 0 keyed late) -- combo_storm 1 at 3654 (board), 5 at 2946 (window),
+   factory 8 at 17827, large_garbage 6 at 9754 (board); 57% met its aim (913 of 1602); input spent for nothing 11.4%; 5 wasted threes,
+   all saves. b267fd2a's fill and finish them are main's code: fill 27, 24, finish them 26.
+
    b267fd2a: finish them 26 on base 931 (run 24175; 0 divergences, 2 swaps keyed late) -- combo_storm 3 at 17364, large_garbage 2 at
    20558 (board, both); 57% met its aim (1615 of 2836); input spent for nothing 13.0%; 4 wasted threes, all saves. b267fd2a: switching
    28 (953), fill 27 (1557), finish them 26 (931). Next: fill 1567 on b267fd2a.
