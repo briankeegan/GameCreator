@@ -91,8 +91,8 @@ typedef struct {
   int32_t swapBack;   // (a swap pressed straight back: the same two panels at the same cell as the swap before it, within SWAP_BACK frames)
   int32_t staleBack;   // (a swap straight back not pressed: keyed by another answer whose question was posted before the swap it undoes)
   int32_t wasted, wastedAlone, wasteRefused, wasteRepaired, saved, guardLet, refusedSpoil, through, unused, threeBroke;   // (unused: a three a break,
-  // a chain or a combo of four or more came after with no panel of it come to rest in the three's gap, or by another line: no set-up; through: one
-  // its own line's payoff came after using a panel come to rest in its gap) (threeBroke: a clear of three that broke garbage, made by a swap -- the break a combo could have made; a wasted three: a clear of three that broke no garbage, was no link of a chain and whose line broke none after it -- a swap's, the stack's own; saved: one of a line the survival search found the board needed not to die; through: a three whose line broke garbage after it)
+  // a chain or a combo of four or more came after holding no panel the three dropped, or by another line: no set-up; through: one
+  // its own line's payoff came after clearing a panel it dropped) (threeBroke: a clear of three that broke garbage, made by a swap -- the break a combo could have made; a wasted three: a clear of three that broke no garbage, was no link of a chain and whose line broke none after it -- a swap's, the stack's own; saved: one of a line the survival search found the board needed not to die; through: a three whose line broke garbage after it)
 } FStats;
 enum { LINK_GARBAGE, LINK_SWAP, LINK_ALONE };
 // (a swap pressed, followed: the ids of the panels it moved -- the two swapped, and those above them that fall in the frames after
@@ -165,7 +165,7 @@ static struct {
   uint32_t rnd;
   FStats st;
   char pendLog[200];   // (the wasted three's log line, written once it is counted)
-  struct { int32_t lid, until, open, save; char log[200]; int32_t tid[3], anc[3], ah[3], nanc, gap[16], ngap; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR; save: one the board needed not to die)
+  struct { int32_t lid, until, open, save; char log[200]; int32_t tid[3], gap[48], ngap; } w3[16]; int32_t nw3, matchLid;   // (a swap's three waiting for its line's break: FOLLOW_FOR; save: one the board needed not to die)
   int32_t commitLine, commitUntil, committed, commitVoided, commitLet;
   int32_t voidSaveLid, voidSaveUntil;   // (a line whose commitment the board's save ended, its three made: that three, matched after, a save)
   int32_t soonerLast;   // (the last frame asked sooner for a board lost: each frame asked so once)   // (commitLet: the commitment begun by a three the guard let through -- never ended for an answer)   // (the line pressed on to its set-up three's payoff, the frame that ends it, and the answers passed over for it)
@@ -995,9 +995,9 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke);
 // A THREE THAT SETS UP (the owner: a three is no waste only where it truly sets something up; everything else is wasted): a swap's three
 // that breaks nothing and is no link of a chain waits FOLLOW_FOR frames for its line's payoff -- a break by a swap of its own line (the line
 // it was pressed in, or one that line was carried on as), a chain a three of its own line begins, or a chain or a combo of four or more
-// its line's swap makes. It set that payoff up only where the payoff's clear holds a panel come to rest in the gap the three left (the
-// cells above the panel under each of its columns, threesWatch): through. A payoff of another line, or one that holds no panel of its gap,
-// leaves it unused, and a three no payoff comes for is wasted; both are wasted threes. A three that begins a chain is a link (open ones
+// its line's swap makes. It set that payoff up only where the payoff's clears -- a chain's with the clear that began it -- hold a panel the
+// three dropped: one above its cells when it cleared, under no garbage (threeCells) -- through. A payoff of another line, or one that holds
+// no panel the three dropped, leaves it unused, and a three no payoff comes for is wasted; both are wasted threes. A three that begins a chain is a link (open ones
 // dropped). Which threes wait, and when they stop waiting, is the same whatever they are counted: the line owing its three is pressed as before
 static int sameLine(int32_t from, int32_t lid) {
   const LineRec *r = lineRec(from);
@@ -1025,39 +1025,24 @@ static void gapAdd(int i, int32_t id) {
   if (id == NUL) return;
   for (int t = 0; t < 3; t++) if (F.w3[i].tid[t] == id) return;
   for (int g = 0; g < F.w3[i].ngap; g++) if (F.w3[i].gap[g] == id) return;
-  if (F.w3[i].ngap < 16) F.w3[i].gap[F.w3[i].ngap++] = id;
-}
-// (THE THREE'S GAP: the cells above the panel that was under each of its columns, as many as it cleared there -- every panel come to rest
-// in one of them, fallen in or swapped in, is one the three made room for; followed by the panel under it, whatever rows the stack rises)
-static void threesWatch(const Board *b) {
-  for (int i = 0; i < F.nw3; i++) for (int a = 0; a < F.w3[i].nanc; a++) {
-    int ra = -1, ca = 0;
-    for (int r = 0; r < b->nrows && ra < 0; r++) for (int c = 1; c <= W; c++) if (b->p[r][c].f[ID] == F.w3[i].anc[a]) { ra = r; ca = c; break; }
-    if (ra < 0) continue;
-    for (int k = 1; k <= F.w3[i].ah[a] && ra + k < b->nrows; k++) {
-      const int32_t *f = b->p[ra + k][ca].f;
-      if (f[COLOR] > 0 && !f[ISGARBAGE] && (f[STATE] == NORMAL || f[STATE] == MATCHED || f[STATE] == LANDING)) gapAdd(i, f[ID]);
-    }
-  }
+  if (F.w3[i].ngap < 48) F.w3[i].gap[F.w3[i].ngap++] = id;
 }
 static void threeOpen(int32_t lid, int32_t now, int32_t save) {
   if (!save && F.voidSaveLid && now <= F.voidSaveUntil && sameLine(lid, F.voidSaveLid)) save = 1;
   if (F.nw3 == 16) { if (F.w3[0].save) F.st.saved++; else F.st.wasted++; memmove(F.w3, F.w3 + 1, sizeof F.w3[0] * 15); F.nw3--; }
   F.w3[F.nw3].lid = lid; F.w3[F.nw3].until = now + FOLLOW_FOR; F.w3[F.nw3].open = 1; F.w3[F.nw3].save = !!save; F.w3[F.nw3].log[0] = 0; F.nw3++;
 }
-// (the three just opened: its panels, and under each of its columns the panel its lowest cell rested on)
+// (the three just opened: its panels, and the panels it drops -- above each of its cells up to the first garbage)
 static void threeCells(const Board *b, const int32_t *ids) {
-  int i = F.nw3 - 1, rl[W + 1], n[W + 1];
-  for (int c = 0; c <= W; c++) { rl[c] = -1; n[c] = 0; }
+  int i = F.nw3 - 1;
   for (int t = 0; t < 3; t++) F.w3[i].tid[t] = ids[t];
-  F.w3[i].nanc = F.w3[i].ngap = 0;
-  for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) for (int t = 0; t < 3; t++)
-    if (b->p[r][c].f[ID] == ids[t]) { n[c]++; if (rl[c] < 0 || r < rl[c]) rl[c] = r; }
-  for (int c = 1; c <= W && F.w3[i].nanc < 3; c++) if (n[c] && rl[c] >= 1) {
-    int32_t under = b->p[rl[c] - 1][c].f[ID];
-    if (under == NUL) continue;
-    F.w3[i].anc[F.w3[i].nanc] = under; F.w3[i].ah[F.w3[i].nanc++] = n[c];
-  }
+  F.w3[i].ngap = 0;
+  for (int r = 1; r < b->nrows; r++) for (int c = 1; c <= W; c++) for (int t = 0; t < 3; t++) if (b->p[r][c].f[ID] == ids[t])
+    for (int u = r + 1; u < b->nrows; u++) {
+      const int32_t *f = b->p[u][c].f;
+      if (f[ISGARBAGE]) break;
+      if (f[COLOR] > 0) gapAdd(i, f[ID]);
+    }
 }
 static void threesOpenDrop(void) { int k = 0; for (int i = 0; i < F.nw3; i++) if (!F.w3[i].open) F.w3[k++] = F.w3[i]; F.nw3 = k; }
 static int threesSettle(void) {
@@ -1102,7 +1087,6 @@ static void countAttacks(const Board *b) {
   // (a break begun this frame: a garbage cell matched that was not last frame -- another break's cells still flashing hide no new one)
   int brokeNow = gFresh > 0 || gm > F.gMatched;
   memcpy(F.gIds, gNow, sizeof(int32_t) * (unsigned long)gm); F.ngIds = gm;
-  threesWatch(b);
   int bySwap = movesOn(b, freshIds, fresh, brokeNow); F.gMatched = gm;
   int32_t cc = b->chainCounter;
   // (a clear of three with no garbage broken waits: a chain it starts makes it a link, and it was no waste)
@@ -1113,9 +1097,12 @@ static void countAttacks(const Board *b) {
   if (cc >= 2) {
     F.pendThree = F.pendThreeAlone = F.pendSave = 0; F.pendLog[0] = 0;
     int32_t lids[16]; int nl = 0;
-    for (int i = 0; i < F.nw3 && nl < 16; i++) if (F.w3[i].open) lids[nl++] = F.w3[i].lid;
+    // (the chain's clears: its link and the three that began it)
+    static int32_t pay[MAXROWS * W + 48]; int np = 0;
+    for (int q = 0; q < fresh; q++) pay[np++] = freshIds[q];
+    for (int i = 0; i < F.nw3 && nl < 16; i++) if (F.w3[i].open) { lids[nl++] = F.w3[i].lid; for (int t = 0; t < 3; t++) pay[np++] = F.w3[i].tid[t]; }
     threesOpenDrop();
-    for (int i = 0; i < nl; i++) threeThrough(lids[i], freshIds, fresh);
+    for (int i = 0; i < nl; i++) threeThrough(lids[i], pay, np);
   }
   threesDue(b->clock);
   if (cc == 0 && (F.pendThree || F.pendThreeAlone || F.pendSave) && !hasActivePanels((Board *)b)) {
@@ -1131,7 +1118,7 @@ static void countAttacks(const Board *b) {
     F.pendLog[0] = 0;
   }
   // (a chain or a combo of four or more made by a swap: every three waiting stops waiting -- set up by it only where it is its own line's and
-  // holds a panel come to rest in the three's gap)
+  // clears a panel the three dropped)
   if (bySwap && (fresh >= 4 || cc >= 2) && fresh > 0) {
     for (int i = 0; i < F.nw3; i++) { if (sameLine(F.w3[i].lid, F.matchLid) && usedBy(i, freshIds, fresh)) F.st.through++; else F.st.unused++; }
     F.nw3 = 0; F.commitUntil = 0;
