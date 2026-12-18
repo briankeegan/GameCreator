@@ -4,6 +4,47 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a1f2c138: finish them 28 on base 921 (run 24098; 0 divergences, 28 swaps keyed late in 4 games, at most 39 frames) -- 56% met its aim
+   (1599 of 2836); input spent for nothing 11.5%; 4 wasted threes, all saves. a1f2c138 is 28/28 in every mode, each on a base it had
+   not played: fill 1547 (58%), switching 943 (47%, 53%), finish them 921 (56%); input spent for nothing 11.5-12.7% (main's 09c4e294
+   12.6-12.8%). Merged to main.
+
+   a1f2c138: finish them 27 on base 911 (run 24062; 0 divergences, 2 swaps keyed late) -- combo_storm 4 at 9921 (board); 55% met its
+   aim (1535 of 2772); input spent for nothing 11.9%; 4 wasted threes, all saves. a1f2c138's finish them: 27, 27, 27; its input spent
+   for nothing 11.6-12.7% (main's 09c4e294 12.6-12.8%). Next: finish them 921 on a1f2c138.
+
+   a1f2c138: finish them 27 on base 901 (run 24028; 0 divergences, 0 keyed late) -- factory 6 at 17120 (reach, the search cut by the
+   clock in 21 of its last 31 decisions); 56% met its aim (1571 of 2797); input spent for nothing 12.7%; 1 wasted three, a save.
+   a1f2c138's finish them: 27, 27. Next: finish them 911 on a1f2c138.
+
+   a1f2c138: switching 28 on base 943 (run 23995; 0 divergences, 1 swap keyed 1 frame late) -- fill 47% (436 of 925), finish them 53%
+   (763 of 1435), 50.8% of all its attacks (09c4e294's switching 52.0-52.6%); 8 wasted threes, all saves. a1f2c138: fill 28 (1547),
+   switching 28 (943), finish them 27 (891). Next: finish them 901 on a1f2c138.
+
+   Read, not changed (six runs, 144 garbage games, 22 lost): the board losses are boards with no break from any cell -- of the 22 losses'
+   last reveals 19 have no line outliving the hold by 100 frames from any of 60 cursor cells, at four times the work too; a cursor too far
+   for the reveal's break is as common in survived games as in lost (13.2% of 921 reveals, 15.5% of 129). The loss follows the panels
+   under the lowest garbage (gambit_summary.js "the panels under the garbage, and the loss"); a topped board takes no raise.
+
+   a1f2c138: fill 28 on base 1547 (run 23978; 0 divergences, 0 keyed late) -- 58% met its aim (1029 of 1764); input spent for nothing
+   11.8%; 13 wasted threes, all saves. a1f2c138: fill 28 (1547), finish them 27 (891). Next: switching 943 on a1f2c138.
+
+   a1f2c138: finish them 27 on base 891 (run 23949; 0 divergences, 5 swaps keyed late in 1 game) -- factory 6 at 12455 (reach); 57% met
+   its aim (1595 of 2814); input spent for nothing 11.6% of actions (09c4e294 on 871: 12.8%; 2a198171 on 881: 12.6%); 9 wasted threes,
+   all saves. Next: fill 1547 on a1f2c138.
+
+   a1f2c138 (main's 09c4e294 and a combo in progress not put down for another combo of the list -- rank.c attackBegun; test combo):
+   finish them 891 on it.
+
+   2a198171: finish them 24 on base 881 (run 23921; 0 divergences, 0 keyed late) -- factory 2 at 4835, 3 at 17672, 4 at 771, 8 at 6786,
+   every one the window; 57% met its aim (1466 of 2588); 5 wasted threes, all saves. 2a198171 (fill 24, finish them 24 against main's 28
+   and 28) is taken out (47d8272d).
+
+   2a198171 (main's 09c4e294 and the opener's survive line not pressed a break's walk ahead of the landing beside a hold ready for the
+   block -- decide.c breaksAheadDear): fill 24 on base 1537 (run 23892; 0 divergences, 0 keyed late) -- factory 7 at 8150 (window), 8
+   at 4216, large_garbage 6 at 9379, 7 at 3569 (board); one in the first minute; 58% met its aim (972 of 1671); 5 wasted threes, all
+   saves. Next: finish them 881 on 2a198171.
+
    09c4e294: switching 28 on base 933 (run 23856; 0 divergences, 0 keyed late) -- fill 47% (461 of 974), finish them 55% (786 of 1424),
    52% of all its attacks (main's 258f0c48 on 823: 51.5%); 2 wasted threes, both saves. 09c4e294 is 28/28 in every mode, each on a base
    it had not played: fill 1527 (58%), finish them 871 (57%), switching 933 (47%, 55%). Merged to main.
