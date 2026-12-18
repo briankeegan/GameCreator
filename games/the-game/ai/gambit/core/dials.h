@@ -8,7 +8,7 @@
 //   X(name, key, default, least, most)
 #define DIALS(X) \
   X(PACE_WINDOW, "calm_needs_actions", 60, 0, 76) \
-  X(REACH_STEPS, "max_cursor_jump", 6, 2, 12) \
+  X(REACH_STEPS, "max_cursor_jump", 6, 1, 12) \
   X(WALK_FRAMES, "walk_cost", 8, 0, 24) \
   X(WALK_EARN, "far_walk_extra", 6, 0, 20) \
   X(HORIZON_F, "safe_if_alive", 240, 120, 480) \
@@ -33,7 +33,7 @@
   X(EDGE_MID, "edge", 2, 1, 4) \
   X(HOLLOW_HIGH, "hollow", 15, 6, 30) \
   X(FLAT_ROWS, "flat", 2, 1, 4) \
-  X(BREAK_WALK, "break_reserve", 20, 5, 40) \
+  X(BREAK_WALK, "break_reserve", 20, 1, 40) \
   X(OVER_MARGIN, "reserve_margin", 5, 0, 10) \
   X(GARBAGE_AWAY, "dig_away", 4, 2, 8) \
   X(CHAIN_UNDER, "chain_under_garbage", 5, 3, 13) \
