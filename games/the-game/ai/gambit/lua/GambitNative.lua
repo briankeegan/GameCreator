@@ -8,7 +8,8 @@
 --   local char = bot:input(stack, sources, view)   -- every frame, before it is run (view: the opponent's shipped board, or nil)
 --
 -- Env: GC_GAMBIT_DIR (the gambit directory; default: this file's), GC_GAMBIT_WORDS (the profile as numbers, words.js; default
--- GC_GAMBIT_DIR/gambit.words), GC_GAMBIT_LOG (the run's log: GAMBITD lines and the match's stats).
+-- GC_GAMBIT_DIR/gambit.words), GC_GAMBIT_LOG (the run's log: GAMBITD lines and the match's stats), PA_CUSTOM_DIR (the custom bot's
+-- folder: a player's settings.json there is the profile instead -- custom_words.js).
 local ffi = require("ffi")
 local KeyDataEncoding = require("common.data.KeyDataEncoding")
 local function budgetClass(name)
@@ -64,9 +65,38 @@ local NUL = B.NUL
 -- (the instance in play -- open: its library, its io's head names, and the io's head and body)
 local C, HI, NH, H, Bd
 
+-- THE CUSTOM BOT (PA_CUSTOM_DIR set: the custom queue's bot, never Ranmaru's process): the player's settings, written there before the
+-- process's first match, made Gambit's profile by custom_words.js -- once, at the process's start, before Gambit's threads exist, so
+-- nothing changes under a search. Settings that do not make a profile leave the bot playing Ranmaru's, and the log says why. A set's
+-- settings are the process's: the custom bot begins a process for each set.
+local CUSTOM = os.getenv("PA_CUSTOM_DIR")
+if CUSTOM == "" then CUSTOM = nil end
+local customText, customNote, customWarned   -- (the settings the process began with; why none were applied)
+local customBudget   -- (the settings' actions in their window; nil: the standard budget)
+local function shq(s) return "'" .. tostring(s):gsub("'", "'\\''") .. "'" end
+local function customWordsFile()
+  local f = io.open(CUSTOM .. "/settings.json")
+  if not f then return nil, "no " .. CUSTOM .. "/settings.json" end
+  customText = f:read("*a"); f:close()
+  local out = CUSTOM .. "/gambit.words"
+  os.remove(out)
+  local r = os.execute("node " .. shq(DIR .. "/custom_words.js") .. " " .. shq(CUSTOM .. "/settings.json") .. " > " .. shq(out) ..
+                       " 2>> " .. shq(CUSTOM .. "/custom_words.log"))
+  if r ~= 0 and r ~= true then return nil, "custom_words.js failed (" .. tostring(r) .. "), see " .. CUSTOM .. "/custom_words.log" end
+  local w = io.open(out)
+  if not w then return nil, "custom_words.js wrote nothing" end
+  local text = w:read("*a"); w:close()
+  if not (text:match("^setup ") and text:match("\nprofile ") and text:match("\nrules ")) then return nil, "custom_words.js wrote no whole profile" end
+  return out
+end
+
 -- the profile, as words.js wrote it
 local function configure()
   local file = os.getenv("GC_GAMBIT_WORDS") or (DIR .. "/gambit.words")
+  if CUSTOM then
+    local cf, why = customWordsFile()
+    if cf then file = cf else customNote = why end
+  end
   local f = assert(io.open(file), "GambitNative: no " .. file .. " (words.js writes it)")
   local setup, profile, rules, switch, share
   -- (GC_GAMBIT_THEN: the mode a named opener gives way to at the top-out, `_` for a space -- answer.c gb_then)
@@ -75,7 +105,10 @@ local function configure()
   if thenName then thenName = thenName:gsub("_", " ") end
   for line in f:lines() do
     local kind, rest = line:match("^(%S+) (.*)$")
-    if kind == "setup" or kind == "profile" or kind == "rules" or kind == "switch" or kind == "share" then
+    if kind == "budget" and CUSTOM then
+      local l, w = rest:match("^(%d+) (%d+)$")
+      if l then customBudget = { tonumber(l), tonumber(w) } end
+    elseif kind == "setup" or kind == "profile" or kind == "rules" or kind == "switch" or kind == "share" then
       local v = {}
       for n in rest:gmatch("%S+") do v[#v + 1] = tonumber(n) end
       if kind == "setup" then setup = v elseif kind == "profile" then profile = v elseif kind == "switch" then switch = v elseif kind == "share" then share = v else rules = v end
@@ -88,6 +121,7 @@ local function configure()
   f:close()
   assert(setup and profile and rules, "GambitNative: " .. file .. " is not a whole profile")
   C.gn_setup(setup[1], setup[2], setup[3], setup[4], setup[5], setup[6], setup[7], os.getenv("GC_GAMBIT_LOG") or "")
+  if CUSTOM then C.gn_log(customNote and ("GAMBITCUSTOM not applied: " .. customNote .. " -- playing Ranmaru's profile") or ("GAMBITCUSTOM the settings in " .. CUSTOM .. " applied: " .. file)) end
   local io, n, len = C.gn_io(), rules[1], rules[2]
   for i = 1, len do io[i - 1] = rules[2 + i] end
   assert(C.gn_rules(n) == n, "GambitNative: the rules were refused")
@@ -118,13 +152,18 @@ local played = false   -- (the instance open has had a match)
 
 local GambitNative = {}
 GambitNative.__index = GambitNative
+-- (the input budget a match plays under: the standard one, or the custom settings' actions in their window)
+local function inputBudget()
+  if customBudget then return InputBudget.new(customBudget[1], customBudget[2]) end
+  return InputBudget.standard()
+end
 
 function GambitNative.new(opts)
   opts = opts or {}
   local self = setmetatable({}, GambitNative)
   self.thinking = opts.thinkBudget or ThinkBudget.standard()
   self.ownThinking = opts.thinkBudget == nil
-  self.inputs = opts.inputBudget or InputBudget.standard()
+  self.inputs = opts.inputBudget or inputBudget()
   self.ownInputs = opts.inputBudget == nil
   self.dropped, self.frames, self.ages, self.pv = 0, 0, {}, {}
   self.ts0, self.ts1 = ffi.new("double[6]"), ffi.new("double[6]")
@@ -137,7 +176,13 @@ function GambitNative:startMatch(stack, match)
   -- (a match's clock starts again at 0: budgets of its own, or the last match's presses, frames ahead of this one's clock, never leave
   -- the window)
   if self.ownThinking then self.thinking = ThinkBudget.standard() end
-  if self.ownInputs then self.inputs = InputBudget.standard() end
+  if self.ownInputs then self.inputs = inputBudget() end
+  -- (the custom settings changed since the process began: not applied -- said once)
+  if CUSTOM and customText and not customWarned then
+    local f = io.open(CUSTOM .. "/settings.json")
+    local now = f and f:read("*a"); if f then f:close() end
+    if now and now ~= customText then customWarned = true; C.gn_log("GAMBITCUSTOM the settings changed since the process began: not applied -- the custom bot begins a process for each set") end
+  end
   self.dropped, self.ages, self.pv, self.slowLogged = 0, {}, {}, nil
   -- ONE INSTANCE FOR THE WHOLE RUN: gn_match (native.c) begins a match with nothing of the last carried on. A fresh instance per
   -- match (gn_quit, then open) hung the bot on its second match (gn_quit's thread join), and leaving the last one running instead
