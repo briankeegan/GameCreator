@@ -846,7 +846,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       Stats sa, ss;
       if (liveNode(x, al) && liveNode(x, sw) && statsOf(x, al, &sa) && statsOf(x, sw, &ss)) {
         int32_t ca = sa.cleared > 0 ? chainOfStats(&sa) : 0, cs = ss.cleared > 0 ? chainOfStats(&ss) : 0;
-        if (ca >= 2 && cs < ca && (ss.broke <= sa.broke || chainOurs)) { threes++; if (!j->w3Path) j->w3Path = 2; }
+        if (DIAL(PROTECT_CHAIN) && ca >= 2 && cs < ca && (ss.broke <= sa.broke || chainOurs)) { threes++; if (!j->w3Path) j->w3Path = 2; }
       }
     }
     j->done = NODE(x, out)->t;

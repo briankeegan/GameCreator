@@ -8545,6 +8545,144 @@
    "default": 3,
    "help": "The shortest chain it fills with.",
    "set": true
+  },
+  {
+   "key": "break_first",
+   "group": "Defense",
+   "label": "A break beats an attack",
+   "type": "bool",
+   "default": true,
+   "help": "Of two plans that survive alike, the one breaking garbage on its board goes first, even over its style's attack.",
+   "set": true
+  },
+  {
+   "key": "attack_first_margin",
+   "group": "Survival",
+   "label": "Attack even if it dies sooner by (% of a break's time)",
+   "type": "int",
+   "min": 0,
+   "max": 300,
+   "step": 10,
+   "default": 100,
+   "help": "When no plan lives, its style's attack goes first if it dies no more than this much sooner; 0 puts survival first, 300 trades three breaks' time.",
+   "set": true
+  },
+  {
+   "key": "switch_plan_margin",
+   "group": "Styles",
+   "label": "Change plans only for (% of a break's time) more life",
+   "type": "int",
+   "min": 0,
+   "max": 300,
+   "step": 10,
+   "default": 50,
+   "help": "Another plan replaces the one in progress only if it lives this much longer.",
+   "set": true
+  },
+  {
+   "key": "save_buys",
+   "group": "Threes",
+   "label": "A save must buy (% of a break's time)",
+   "type": "int",
+   "min": 0,
+   "max": 300,
+   "step": 10,
+   "default": 100,
+   "help": "A pointless three counts as a save when the board lives this much longer with it.",
+   "set": true
+  },
+  {
+   "key": "saves_pct",
+   "group": "Threes",
+   "label": "Saves itself with a pointless three (% of the time)",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 100,
+   "help": "When only a pointless three keeps it alive longer: 100 always takes it, 0 never does and dies instead.",
+   "set": true
+  },
+  {
+   "key": "pointless_pct",
+   "group": "Threes",
+   "label": "Lets pointless threes into its plans (% of decisions)",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 0,
+   "help": "On this share of its decisions, plans with a three that sets nothing up are allowed; 0 never.",
+   "set": true
+  },
+  {
+   "key": "abandon_pct",
+   "group": "Styles",
+   "label": "Drops its plan for a better one (% of decisions)",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 0,
+   "help": "On this share of decisions it lets go of the plan in progress whenever another ranks better.",
+   "set": true
+  },
+  {
+   "key": "idle_pct",
+   "group": "Board",
+   "label": "Fills waiting time with a useful move (% of decisions)",
+   "type": "int",
+   "min": 0,
+   "max": 100,
+   "step": 5,
+   "default": 100,
+   "help": "When it would wait, it builds instead (flattens, lines up a four or an eight); 0 just waits.",
+   "set": true
+  },
+  {
+   "key": "repair",
+   "group": "Threes",
+   "label": "Move a refused swap aside",
+   "type": "bool",
+   "default": true,
+   "help": "A swap refused for a pointless three is replaced by the one beside it that lives as long.",
+   "set": true
+  },
+  {
+   "key": "protect_own_chain",
+   "group": "Threes",
+   "label": "Protect its own falling chain",
+   "type": "bool",
+   "default": true,
+   "help": "A swap that cuts short a chain already falling on its board is refused and counted as a pointless three.",
+   "set": true
+  },
+  {
+   "key": "flip_back",
+   "group": "Threes",
+   "label": "Allow swapping straight back",
+   "type": "bool",
+   "default": false,
+   "help": "Off: it never undoes its last swap unless that one cleared or broke something.",
+   "set": true
+  },
+  {
+   "key": "no_two_chains",
+   "group": "Styles",
+   "label": "No 2-chains",
+   "type": "bool",
+   "default": true,
+   "help": "Where its style asks for chains, a chain of exactly 2 is dropped when another plan lives as long.",
+   "set": true
+  },
+  {
+   "key": "needs_reason",
+   "group": "Board",
+   "label": "Every move needs a reason",
+   "type": "bool",
+   "default": true,
+   "help": "A plan that makes, shapes, sets up or buys nothing is replaced by one that does, or it waits.",
+   "set": true
   }
  ]
 }

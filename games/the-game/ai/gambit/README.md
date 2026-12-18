@@ -23,7 +23,8 @@ differ. Its only imports are the host's abort flag and clock (`abort_poll`, `clo
   `custom_words.js` puts a player's settings on Ranmaru's profile as words.js writes it, and `lua/GambitNative.lua` loads that at the
   process's start where `PA_CUSTOM_DIR` is set (never Ranmaru's). `custom_words.test.js` (in `gate_gambit_engine`): none, or every
   default, is Ranmaru's profile byte for byte; a setting marked `set` is one of `core/dials.h`'s numbers, handed over before
-  Gambit's threads begin.
+  Gambit's threads begin. `custom/presets.json`: named sets of
+  settings (Ranmaru's first, none changed), each held to the list by the same test.
   With `GC_GAMBIT_PGO=1`, `libgambit.so` is built on `gambit.profdata`, the branch profile `build.sh` writes from the replay of `test/pgo.txt.gz`'s boards.
 
 - Reading a run's logs (no engine): `describe.py` (a rank key's line to its rule), `turn.py` (each lost game's last decision with a

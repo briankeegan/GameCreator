@@ -48,7 +48,20 @@
   X(COMBO_WAIT_MAX, "combo_hold", 120, 0, 240) \
   X(FINISH_SAFE_ON, "finish_safe", 0, 0, 1) \
   X(FILL_FREE, "fill_free_rows", 1, 0, 3) \
-  X(FILL_LEAST, "fill_min_chain", 3, 3, 5)
+  X(FILL_LEAST, "fill_min_chain", 3, 3, 5) \
+  X(BREAK_FIRST, "break_first", 1, 0, 1) \
+  X(ATTACK_MARGIN, "attack_first_margin", 100, 0, 300) \
+  X(CARRY_MARGIN, "switch_plan_margin", 50, 0, 300) \
+  X(SAVE_BUYS, "save_buys", 100, 0, 300) \
+  X(SAVES_PCT, "saves_pct", 100, 0, 100) \
+  X(POINTLESS_PCT, "pointless_pct", 0, 0, 100) \
+  X(ABANDON_PCT, "abandon_pct", 0, 0, 100) \
+  X(IDLE_PCT, "idle_pct", 100, 0, 100) \
+  X(REPAIR, "repair", 1, 0, 1) \
+  X(PROTECT_CHAIN, "protect_own_chain", 1, 0, 1) \
+  X(FLIP_BACK, "flip_back", 0, 0, 1) \
+  X(NO_TWO, "no_two_chains", 1, 0, 1) \
+  X(NEEDS_REASON, "needs_reason", 1, 0, 1)
 #define DIAL_ENUM(n, k, d, lo, hi) D_##n,
 enum { DIALS(DIAL_ENUM) NDIALS };
 #define DIAL_DEF(n, k, d, lo, hi) d,
@@ -69,5 +82,15 @@ static int dialSet(const char *key, int32_t v) {
     return 1;
   }
   return 0;
+}
+// (A PERCENTAGE SETTING'S DRAW, of the board a decision or a press is made on -- its clock and its colours -- so a game replayed draws
+// the same, and no thread shares a generator: never drawn at 0 or 100, where the setting is a rule as before)
+static int chanceOf(int32_t pct, const Board *b, uint32_t salt) {
+  if (pct <= 0) return 0;
+  if (pct >= 100) return 1;
+  uint32_t h = (2166136261u ^ salt) * 16777619u;
+  h = (h ^ (uint32_t)b->clock) * 16777619u;
+  for (int r = 1; r < b->nrows && r < 14; r++) for (int c = 1; c <= W; c++) h = (h ^ (uint32_t)b->p[r][c].f[COLOR]) * 16777619u;
+  return (int32_t)(h % 100u) < pct;
 }
 #endif

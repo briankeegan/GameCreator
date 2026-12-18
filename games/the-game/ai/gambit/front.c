@@ -1287,7 +1287,7 @@ static int wastedSwap(const Board *t, int32_t bits) {
   memcpy(guardPendG, F.arr, sizeof(Arrival) * (unsigned long)F.narr); memcpy(guardPendA, F.arr, sizeof(Arrival) * (unsigned long)F.narr);
   guardNpG = guardNpA = F.narr;
   int open = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) open = 1;
-  int s = spoilsChain(guardBoard, aloneBoard, 0, guardLand, open);
+  int s = DIAL(PROTECT_CHAIN) ? spoilsChain(guardBoard, aloneBoard, 0, guardLand, open) : 0;
   F.guardSpoil = s;
   return s;
 }
@@ -1590,7 +1590,7 @@ static int frontFrame(void) {
       int still = t->curRow == F.deferRow && t->curCol == F.deferCol;
       F.deferUntil = 0; dropAll(); F.lineOfSwap = 0; F.st.wasteRefused++;
       // (run out with the cursor still on it: moved aside, as a swap the guard refuses is -- repairSwap)
-      if (still && !bits) { guardUntil = fNow() + GUARD_MS; int32_t k = repairSwap(t, bits | IN_SWAP); guardUntil = 0; if (k) { bits = k; repaired = 1; } }
+      if (still && !bits && DIAL(REPAIR)) { guardUntil = fNow() + GUARD_MS; int32_t k = repairSwap(t, bits | IN_SWAP); guardUntil = 0; if (k) { bits = k; repaired = 1; } }
     }
     else if (!(F.prevBits & IN_SWAP) && !(bits & ~IN_RAISE)) { bits |= IN_SWAP; save = F.deferSave; play = F.deferPlay; lid = F.deferLid; idx = F.deferIdx; }
   }
@@ -1634,10 +1634,13 @@ static int frontFrame(void) {
     // (THE THREE THE BOARD NEEDS -- the owner: threes that save are let through: one of a line the decision kept as the board's save (save
     // 1: decide.c isSave, judged past the guard's look), or one the board is lost without within GUARD_DIE frames and lives longer with
     // (threeSaves). Pressed, it is counted a save where its line pays nothing after it)
-    if (wasted && (save == 1 || threeSaves(t, bits, save))) { wasted = 0; guard = 4; save = 1;
+    if (wasted && chanceOf(DIAL(SAVES_PCT), t, 1) && (save == 1 || threeSaves(t, bits, save))) { wasted = 0; guard = 4; save = 1;
       // (and a three of the line it is pressed in, or one whose chain it spoils: counted a save, as one whose line the board's save puts
       // down is (commitVoid 2) -- the line is the board's save now)
       for (int i = 0; i < F.nw3; i++) if (F.w3[i].open && (F.guardSpoil || sameLine(F.w3[i].lid, lid))) F.w3[i].save = 1; }
+    // (THREES FOR NOTHING LET THROUGH -- the custom bot's pointless_pct: the decision's draw lets them into its lines, decide.c, and
+    // the press lets through what the decision played)
+    if (wasted && DIAL(POINTLESS_PCT) > 0) wasted = 0;
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
@@ -1684,7 +1687,7 @@ static int frontFrame(void) {
       }
       // (and moved aside: a pair beside it pressed in its place, where one makes no three and does some good -- repairSwap -- on its own,
       // the line it was of dropped as any refused swap's is, the next decision asked on the board it makes)
-      guardUntil = fNow() + GUARD_MS; int32_t k = repairSwap(t, refusedBits); guardUntil = 0;
+      guardUntil = fNow() + GUARD_MS; int32_t k = DIAL(REPAIR) ? repairSwap(t, refusedBits) : 0; guardUntil = 0;
       if (k) { bits = k; repaired = 1; }
     }
   }
