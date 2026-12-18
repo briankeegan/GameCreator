@@ -154,7 +154,7 @@ static int swapBack(int r, int c, int clears) {
   if (refusedA && samePair(a, b, refusedA, refusedB)) return (swapBackWhy = 1);
   if (clears == 2) return 0;
   if (theBack.blockA && samePair(a, b, theBack.blockA, theBack.blockB) && theBack.at < theBack.blockUntil) { swapBackWhy = 2; return 1; }
-  if (theBack.lastA && samePair(a, b, theBack.lastA, theBack.lastB) && (!clears || theBack.runs >= 2)) { swapBackWhy = 3; return 1; }
+  if (!DIAL(FLIP_BACK) && theBack.lastA && samePair(a, b, theBack.lastA, theBack.lastB) && (!clears || theBack.runs >= 2)) { swapBackWhy = 3; return 1; }
   return 0;
 }
 // (the swap back, whatever the line makes: the pair the last swap pressed swapped -- rank.c 1'u)

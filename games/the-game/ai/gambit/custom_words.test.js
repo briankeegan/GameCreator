@@ -7,6 +7,7 @@
 //  4. A value outside its range is clamped, one of the wrong kind keeps the default, a key not in the list is ignored.
 //  5. The styles rebuilt from their defaults are Ranmaru's: each style's attacks and deadline, the same styles reached in the same
 //     order at the same heights.
+//  6. Every preset names settings only, inside their ranges, and writes a whole profile.
 var path = require('path'), assert = require('assert');
 var BASE = path.join(__dirname, '..', 'eval', 'survivor-profiles', 'gambit.json');
 process.env.GC_SURVIVOR_PROFILE = BASE;
@@ -94,6 +95,17 @@ function plays(t, h) {
 }
 for (var h = 0; h <= 12; h++) check('height ' + h + ': the rebuilt styles play as Ranmaru\'s', plays(base, h) === plays(forced, h));
 check('the opener kept', JSON.stringify(forced.opener) === JSON.stringify(base.opener));
+
+// 6. the presets: every key a setting, every value inside its range (unchanged by the checks), each a profile that is written
+var P = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'custom', 'presets.json'), 'utf8')).presets;
+check('the presets begin with Ranmaru\'s, no setting changed', P[0].key === 'ranmaru' && !Object.keys(P[0].settings).length);
+P.forEach(function (pr) {
+  var got = CW.settingsOf(pr.settings);
+  check(pr.key + ': every key a setting', !got.ignored.length);
+  Object.keys(pr.settings).forEach(function (k) { check(pr.key + ': ' + k + ' inside its range', got.s[k] === pr.settings[k]); });
+  var out = CW.customWords(pr.settings);
+  check(pr.key + ': a whole profile, every style it names reachable', /^setup /.test(out.words) && /\nrules /.test(out.words) && !out.notes.length);
+});
 
 console.error = quiet;
 console.log((fail ? 'FAIL' : 'ok') + ': the custom bot\'s settings -- ' + CW.LIST.length + ' settings, Ranmaru\'s words unchanged by none or every default, each one reaching the words' + (fail ? ' (' + fail + ' failed)' : ''));

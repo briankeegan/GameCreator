@@ -316,6 +316,9 @@ static int digWaits(const Judge *k, const Judge *H, int32_t react) {
 // it waits for -- that break is a candidate of its own)
 static int32_t rankReact;   // (frames to the next decision: a reaction and a frame, set by the decision -- decide.c ranked)
 static int32_t rankSave;    // (and the frames one break takes after it: a full-width slab's row popped -- flash, face, a pop a cell)
+// (a share of a break's time, in percent: a setting's -- core/dials.h -- 100 a break's time itself)
+static int32_t ofBreak(int32_t pct) { return pct == 100 ? rankSave : (int32_t)((int64_t)rankSave * pct / 100); }
+static int32_t abandonNow;   // (this decision drops the plan in progress for a better one: abandon_pct's draw, decide.c ranked)
 static double lostAtOf(int32_t t, int hold) { return t == FOREVER ? 1e300 : t == NOT_ASKED ? (hold ? -1 : 1e299) : t; }
 // (THE WALK COUNTED IN THE LOSS: a line's loss less WALK_FRAMES for each action the cursor walks for it -- an action spent comes back a
 // window later, as the survival search counts it (search/outlive.c OUT_ACT) -- so a line across the board is the later loss only where
@@ -1281,6 +1284,7 @@ static int attackBegun(const Judge *c, const Judge *n) {
          !n->carried && !goalLine(n) && !finishEightBy(n, c) && imax(0, n->apBroke) <= imax(0, c->apBroke) && diesAt(n) < diesAt(c) + rankSave;
 }
 static int carriedKept(const Judge *c, const Judge *n) {
+  if (abandonNow) return 0;
   double dc = playedOnLost(c), dn = n->o.lives ? 1e300 : playedOnLost(n);
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
   // (the mode's earlier entry, and the hold collecting moves, put it down only where they are not lost a break's time sooner than it:
@@ -1300,7 +1304,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
          !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
-         (dn - dc < rankSave / 2 || final);
+         (dn - dc < (DIAL(CARRY_MARGIN) == 50 ? rankSave / 2 : ofBreak(DIAL(CARRY_MARGIN))) || final);
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
@@ -1325,7 +1329,7 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (a->o.dead) w = 'D';
     else if (!(oa >= 0 && ob >= 0 && oa < 1e299 && ob < 1e299)) w = 'I';
     else if ((oa < ob ? oa : ob) < rankSave) w = 'N';
-    else if (oa < ob - rankSave) w = 'S';
+    else if (oa < ob - ofBreak(DIAL(ATTACK_MARGIN))) w = 'S';
     // (G: under garbage, never over a line that breaks more of it and is lost no sooner -- the owner: under garbage, the break first;
     // run 20707 combo_storm 8, 4600: a 3x breaking 4 cells put over the break of 32 in progress, both read lost at 168, the board lost at 4782)
     else if (decF.under && oa <= ob && imax(0, b->apBroke) > imax(0, a->apBroke)) w = 'G';
@@ -1999,7 +2003,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // and meets nothing the mode asks for (the hold, a set-up) -- waiting meets the mode no more than the break does, and the garbage left
   // is the board's danger; below the material floor before any line that breaks none, the list's or not: the break is the panels the
   // board lacks, and a board waited on below the floor finds no break later
-  if (decF.under && (lx || lostAlike(x, y)) && breaksFirst(x, lx) != breaksFirst(y, lx)) {
+  if (DIAL(BREAK_FIRST) && decF.under && (lx || lostAlike(x, y)) && breaksFirst(x, lx) != breaksFirst(y, lx)) {
     const Judge *b = breaksFirst(x, lx) ? x : y, *o = breaksFirst(x, lx) ? y : x;
     // (not over the opener's chain: a line whose chain is one the opener still needs, the board's own included, made before any loss
     // the judging finds after it, is no line that meets nothing -- the owner: the eight first, survival after)

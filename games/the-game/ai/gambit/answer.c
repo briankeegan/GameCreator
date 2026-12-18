@@ -556,7 +556,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // noreason=3 is a line kept that outlives the hold)
   noReason = 0; whyPlayed = (Why){ WHY_NONE, 0, 0 };
   if (!R.up && P.line && !P.line->hold && !P.line->carried) whyPlayed = moveWhy(P.line);
-  if (!R.up && P.line && !P.line->hold && !P.line->carried && whyPlayed.kind == WHY_NONE) {
+  if (DIAL(NEEDS_REASON) && !R.up && P.line && !P.line->hold && !P.line->carried && whyPlayed.kind == WHY_NONE) {
     const Judge *alt = 0, *H = 0;
     for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     for (int i = 0, tries = 0; i < n && !alt && tries < WHY_TRIES; i++) {
