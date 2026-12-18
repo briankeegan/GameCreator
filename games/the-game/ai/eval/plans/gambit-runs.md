@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a1f2c138: switching 28 on base 943 (run 23995; 0 divergences, 1 swap keyed 1 frame late) -- fill 47% (436 of 925), finish them 53%
+   (763 of 1435), 50.8% of all its attacks (09c4e294's switching 52.0-52.6%); 8 wasted threes, all saves. a1f2c138: fill 28 (1547),
+   switching 28 (943), finish them 27 (891). Next: finish them 901 on a1f2c138.
+
    Read, not changed (six runs, 144 garbage games, 22 lost): the board losses are boards with no break from any cell -- of the 22 losses'
    last reveals 19 have no line outliving the hold by 100 frames from any of 60 cursor cells, at four times the work too; a cursor too far
    for the reveal's break is as common in survived games as in lost (13.2% of 921 reveals, 15.5% of 129). The loss follows the panels
