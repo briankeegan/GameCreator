@@ -11,7 +11,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 881 | 09c4e294 28/28 on 871, 4 wasted (saves), aim 57% (run 23749) | 2a198171 on 881 |
+| finish them | 891 | 2a198171 24/28 on 881, 5 wasted (saves), aim 57% (run 23921); main 09c4e294 28 on 871 | a1f2c138 on 891 |
 | fill | 1537 | 2a198171 24/28, 5 wasted (saves), aim 58% (run 23892); main 09c4e294 28 on 1527 | -- |
 | switching | 933 | 09c4e294 28/28, 2 wasted (saves), aim 47% and 55% (run 23856) | -- |
 

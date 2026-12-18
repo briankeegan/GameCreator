@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a1f2c138 (main's 09c4e294 and a combo in progress not put down for another combo of the list -- rank.c attackBegun; test combo):
+   finish them 891 on it.
+
+   2a198171: finish them 24 on base 881 (run 23921; 0 divergences, 0 keyed late) -- factory 2 at 4835, 3 at 17672, 4 at 771, 8 at 6786,
+   every one the window; 57% met its aim (1466 of 2588); 5 wasted threes, all saves. 2a198171 (fill 24, finish them 24 against main's 28
+   and 28) is taken out (47d8272d).
+
    2a198171 (main's 09c4e294 and the opener's survive line not pressed a break's walk ahead of the landing beside a hold ready for the
    block -- decide.c breaksAheadDear): fill 24 on base 1537 (run 23892; 0 divergences, 0 keyed late) -- factory 7 at 8150 (window), 8
    at 4216, large_garbage 6 at 9379, 7 at 3569 (board); one in the first minute; 58% met its aim (972 of 1671); 5 wasted threes, all
