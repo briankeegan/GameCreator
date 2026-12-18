@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2c04e313 (a three is a set-up only where its own line's payoff clears a panel it dropped -- pa.c wakeOf, judge.c payUsesOf, front.c
+   planFollows and threeCells): fill 25 on base 1727 (run 25145; 0 divergences, 1 swap keyed a frame late) -- combo_storm 1 at 6791
+   (board), combo_storm 2 at 18779 (order: a break lost no sooner passed over 3 times, held), factory 1 at 20710 (board); 52% met its
+   aim (969 of 1856); input spent for nothing 11.5%; 109 wasted threes (0.68 a minute): 8 saves, 100 followed by a payoff that cleared
+   nothing they dropped, 1 by nothing; 92 set-ups; 452 let through at the press as paid by their line. Not merged: survival and aim both
+   under f20c97c0's. Next: the three losses replayed on 2c04e313 and main.
+
    f20c97c0: fill 28 on base 1717 (run 25125; 0 divergences) -- 58% met its aim (1038 of 1800); 3 wasted threes by the old count, all
    saves. f20c97c0 is 28/28 in every mode, each on a base it had not played: fill 1717 (58%), finish them 1001 (56%), switching 1063
    (52%, 53%). Merged to main with 7629c5c6 (the count of set-up threes: the decisions the same, the golden unchanged), so the runs from
