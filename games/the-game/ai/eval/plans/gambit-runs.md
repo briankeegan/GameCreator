@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   09c4e294: switching 26 on base 923 (run 23828; 0 divergences, 1 swap keyed 1 frame late) -- factory 1 at 3635 (order), large_garbage 2
+   at 2976 (board), both in the first minute; fill 49% (454 of 928), finish them 55% (708 of 1294); 6 wasted threes, all saves.
+   09c4e294's switching: 27, 26, 26. Next: switching 933 on 09c4e294.
+
    09c4e294: switching 26 on base 913 (run 23789; 0 divergences, 0 keyed late) -- large_garbage 5 at 4481, 7 at 9366 (board); fill 52%
    (464 of 887), finish them 55% (737 of 1350); 4 wasted threes, all saves. 09c4e294's switching: 27, 26. Held for the next build:
    87ad9ee3 (the opener's survive line not pressed a break's walk ahead of the landing beside a hold ready for the block -- decide.c
