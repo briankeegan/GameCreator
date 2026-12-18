@@ -132,6 +132,10 @@ function causeOf(game, pattern, at, lines) {
   pre.forEach(function (d) { var p = str(d.l, 'play'); plays[p] = (plays[p] || 0) + 1; });
   var top = Object.keys(plays).sort(function (x, y) { return plays[y] - plays[x]; }).slice(0, 4).map(function (p) { return p + ' ' + plays[p]; }).join(', ');
   var end = function (arr, k) { return arr.length ? num(arr[arr.length - 1].l, k) : null; }, beg = function (arr, k) { return arr.length ? num(arr[0].l, k) : null; };
+  // (the loss's last 1200 frames: the decisions topped -- noRaise= logged below the floor, its first bit the board topped -- and the
+  // fewest panels under the lowest garbage (mat=))
+  var lastN = ds.filter(function (d) { return d.t >= at - 1200 && / under=1/.test(d.l); }), toppedN = 0, leastMat = null;
+  lastN.forEach(function (d) { var nr = num(d.l, 'noRaise'), mt = num(d.l, 'mat'); if (nr !== null && (nr & 1)) toppedN++; if (mt !== null && (leastMat === null || mt < leastMat)) leastMat = mt; });
   if (solv) { tag = 'solvency-' + solv.why; }
   causes.by[tag] = (causes.by[tag] || 0) + 1;
   causes.list.push({ game: game, at: at, tag: tag, why: 'last break ' + t0 + ', then ' + dead.length + ' decisions' +
@@ -141,6 +145,7 @@ function causeOf(game, pattern, at, lines) {
     ', the search cut by the clock ' + cutN + ' (its lines ' + deep + ' deep)' +
     ', window min ' + minAllow + ' (at 5 or fewer ' + low + '), ready at the landing ' + ready + ', drops played ' + drops +
     ', panels ' + beg(dead, 'pan') + ' to ' + end(dead, 'pan') +
+    (lastN.length ? ', topped in ' + toppedN + ' of the ' + lastN.length + ' decisions of its last 1200 frames, the panels under the garbage ' + leastMat + ' at least' : '') +
     '; the run-up: ' + (top || '-') + ', panels ' + beg(pre, 'pan') + ' to ' + end(pre, 'pan') + ', window ' + beg(pre, 'allow') + ' to ' + end(pre, 'allow') });
 }
 var carried = { resumed: 0, lost: 0, ideas: 0 };   // (decisions started from the answer played, and ones whose state was lost: answer.c carriedResume)
@@ -159,6 +164,60 @@ var sooner = { n: 0, dec: 0, by: {} };   // (decisions that played a line lost s
 // (THE RUNNERS: each game's machine, its cpu.txt -- a slower model searches less in a decision's time, and loses more: of the games of runs
 // 4820-4848, the EPYC 7763, EPYC 9V74 and Xeon Platinum 8573C lost 55 against 39.7 their runs' own rates gave them, the rest 50 against 65.3)
 var runners = {};
+// (THE FIRST MINUTE: the games lost before FIRST_MINUTE frames; the input window (GAMBITD allow=) at each garbage game's last decision of
+// frames 700 to 799 -- nothing pressed since the start has left it yet, the leanest it is all game; and THE FIRST BREAK, BEGUN AHEAD: the
+// first line that breaks garbage, begun AHEAD_LEAD frames or more before the first blocks land with none on the board and no line
+// living, the hold's own board with a break in reach once they land (opts hold:...:n) -- the actions pressed from its decision to the
+// first decision that is not its carry, over a break's walk (BREAK_WALK, rank.c) or within it, and the games of each lost in the first
+// minute; and the lines the decision took out as such a break (GAMBITD aheadDear=, decide.c breaksAheadDear))
+// THE PANELS UNDER THE GARBAGE, AND THE LOSS (a garbage game's decisions under garbage: GAMBITD mat=, the panels under the lowest garbage,
+// held to the next decision): by rows' worth, the frames spent with that many and the ones within NEAR_LOSS frames of the game's loss.
+// And the raise there: the decisions below the floor (noRaise= logged), the ones topped among them -- a topped board takes no raise --
+// and the floor's raise asked (refill=) and taken (a row count ready or lived through)
+var NEAR_LOSS = 600, MAT_BANDS = [12, 18, 24, 30, 40];
+var matLoss = { frames: [0, 0, 0, 0, 0, 0], near: [0, 0, 0, 0, 0, 0], below: 0, topped: 0, asked: 0, taken: 0 };
+function materialOf(lostAt, lines) {
+  var prev = null, seen = {};
+  lines.forEach(function (l) {
+    var m = /^GAMBITD (\d+) .* under=(\d) mat=(\d+)/.exec(l);
+    if (!m || seen[m[1]]) return;
+    seen[m[1]] = 1;
+    var t = +m[1];
+    if (prev && prev.under && t > prev.t) {
+      var b = 0; while (b < MAT_BANDS.length && prev.mat >= MAT_BANDS[b]) b++;
+      matLoss.frames[b] += t - prev.t;
+      if (lostAt !== null && lostAt - prev.t <= NEAR_LOSS) matLoss.near[b] += t - prev.t;
+    }
+    prev = { t: t, under: m[2] === '1', mat: +m[3] };
+    if (m[2] !== '1') return;
+    var nr = / noRaise=(\d+)/.exec(l), rf = / refill=(-?\d+)\/(\d+)\/(\d+)/.exec(l);
+    if (nr) { matLoss.below++; if (+nr[1] & 1) matLoss.topped++; }
+    if (rf) { matLoss.asked++; if (+rf[1] > 0 && (+rf[2] > 0 || +rf[3] > 0)) matLoss.taken++; }
+  });
+}
+var FIRST_MINUTE = 3600, AHEAD_LEAD = 60, BREAK_WALK = 20;
+var firstMin = { games: 0, lost: 0, win: 0, winN: 0, low: 0, dear: 0, dearLost: 0, cheap: 0, cheapLost: 0, cuts: 0, cutGames: 0 };
+function firstMinuteOf(lostAt, lines) {
+  var num = function (l, k) { var m = new RegExp(' ' + k + '=(-?\\d+)').exec(l); return m ? +m[1] : null; }, str = function (l, k) { var m = new RegExp(' ' + k + '=(\\S+)').exec(l); return m ? m[1] : ''; };
+  var ds = [], seen = {}, early = lostAt !== null && lostAt < FIRST_MINUTE;
+  lines.forEach(function (l) { var m = /^GAMBITD (\d+) /.exec(l); if (!m || +m[1] >= 800 || seen[m[1]] || num(l, 'lost') === -1) return; seen[m[1]] = 1; ds.push({ t: +m[1], l: l }); });
+  ds.sort(function (x, y) { return x.t - y.t; });
+  firstMin.games++; if (early) firstMin.lost++;
+  var last = ds.filter(function (d) { return d.t >= 700; }).pop();
+  if (last && num(last.l, 'allow') !== null) { firstMin.winN++; firstMin.win += num(last.l, 'allow'); if (num(last.l, 'allow') <= 5) firstMin.low++; }
+  var cuts = ds.filter(function (d) { return num(d.l, 'aheadDear') > 0; }).length;
+  if (cuts) { firstMin.cuts += cuts; firstMin.cutGames++; }
+  for (var i = 0; i < ds.length; i++) {
+    var l = ds[i].l, play = str(l, 'play');
+    if (play === 'hold' || play === 'carry' || play === 'carry_wait' || !(num(l, 'broke') > 0) || num(l, 'land') === null) continue;
+    var ready = str(l, 'opts').split(',').some(function (o) { return /^hold:/.test(o) && /:n(:|$)/.test(o); });
+    if (num(l, 'under') === 1 || num(l, 'land') < AHEAD_LEAD || / v=lives /.test(l) || !ready) return;
+    var j = i + 1; while (j < ds.length && /^carry/.test(str(ds[j].l, 'play')) && str(ds[j].l, 'from').indexOf(ds[i].t + ':') === 0) j++;
+    if (j >= ds.length) return;
+    if (num(l, 'allow') - num(ds[j].l, 'allow') > BREAK_WALK) { firstMin.dear++; if (early) firstMin.dearLost++; } else { firstMin.cheap++; if (early) firstMin.cheapLost++; }
+    return;
+  }
+}
 fs.readdirSync(DIR).sort().forEach(function (g) {
   var rf = path.join(DIR, g, 'results.txt'), lf = path.join(DIR, g, 'survivor.log');
   if (!fs.existsSync(rf)) return;
@@ -171,6 +230,8 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
   // (a game stopped still playing, the headless run's BP_HANG: counted a game, never survived, and named apart from the lost)
   if (m[2] === 'survived') t.survived++; else if (m[2] === 'hung') (t.hung || (t.hung = [])).push(+m[3]); else t.lost.push(+m[3]);
   if (m[2] === 'lost' && fs.existsSync(lf)) causeOf(g, m[1], +m[3], fs.readFileSync(lf, 'utf8').split('\n'));
+  if (m[1] !== 'endless' && fs.existsSync(lf)) firstMinuteOf(m[2] === 'survived' ? null : +m[3], fs.readFileSync(lf, 'utf8').split('\n'));
+  if (m[1] !== 'endless' && fs.existsSync(lf)) materialOf(m[2] === 'survived' ? null : +m[3], fs.readFileSync(lf, 'utf8').split('\n'));
   if (m[2] === 'hung') m[2] = 'lost';   // (its play from here on summed with the games not survived)
   var over = /thinkOver=(\d+)/.exec(res), worst = /thinkWorstMs=([\d.]+)/.exec(res), drop = /inputDropped=(\d+)/.exec(res);
   budget.games++;
@@ -662,6 +723,16 @@ if (rule.n) console.log('the one rule: of ' + rule.n + ' lines played that met a
 if (rule.preKept) console.log('boards searched once: ' + rule.preHit + ' readiness checks answered by a board this decision had searched already (or a worker), of ' + rule.preKept + ' boards kept');
 if (sooner.dec) console.log('the order not one order: ' + beaten.n + ' of ' + sooner.dec + ' decisions played a line beaten head to head by one ranked under it (answer.c beaten=) -- ' + (Object.keys(beaten.by).sort(function (a, b) { return beaten.by[b] - beaten.by[a]; }).map(function (k) { return 'rule ' + k + ' x' + beaten.by[k]; }).join(', ') || '-'));
 if (sooner.dec) console.log('played a line lost sooner than one offered: ' + sooner.n + ' of ' + sooner.dec + ' decisions, by the rule of the order that put it first (rank.c compareJudged) -- ' + (Object.keys(sooner.by).sort(function (a, b) { return sooner.by[b] - sooner.by[a]; }).map(function (k) { return 'rule ' + k + ' x' + sooner.by[k]; }).join(', ') || '-'));
+if (matLoss.frames.some(Boolean)) { var mlAll = matLoss.frames.reduce(function (x, y) { return x + y; }, 0);
+  console.log('the panels under the garbage, and the loss: of the frames under garbage, ' + matLoss.frames.map(function (f, b) {
+    return (b ? MAT_BANDS[b - 1] : 0) + (b < MAT_BANDS.length ? '-' + (MAT_BANDS[b] - 1) : '+') + ' panels ' + Math.round(100 * f / mlAll) + '% (' +
+           (f ? (100 * matLoss.near[b] / f).toFixed(2) : '-') + '% of them within ' + NEAR_LOSS + ' frames of the loss)'; }).join(', ') +
+    '; below the floor in ' + matLoss.below + ' decisions, topped in ' + matLoss.topped + (matLoss.below ? ' (' + Math.round(100 * matLoss.topped / matLoss.below) + '%)' : '') +
+    ' -- a topped board takes no raise; the floor\'s raise asked ' + matLoss.asked + ', taken ' + matLoss.taken); }
+if (firstMin.games) console.log('the first minute: ' + firstMin.lost + ' of ' + firstMin.games + ' garbage games lost before ' + FIRST_MINUTE + '; the input window at frames 700-799 ' +
+  (firstMin.winN ? (firstMin.win / firstMin.winN).toFixed(1) + ' actions (at 5 or fewer in ' + firstMin.low + ' of ' + firstMin.winN + ' games)' : '-') +
+  '; the first break begun ' + AHEAD_LEAD + ' frames or more ahead of the landing beside a hold ready for it: over a break\'s walk in ' + firstMin.dear + ' games (' + firstMin.dearLost +
+  ' lost in the first minute), within it in ' + firstMin.cheap + ' (' + firstMin.cheapLost + ' lost); taken out as a break pressed ahead (aheadDear=): ' + firstMin.cuts + ' lines in ' + firstMin.cutGames + ' games');
 Object.keys(held).sort().forEach(function (k) { var h = held[k], all = h.survived.n + h.lost.n, got = h.survived.held + h.lost.held; if (!all) return;
   console.log('the next break held, ' + k + ': ' + got + ' of ' + all + ' landings (' + Math.round(100 * got / all) + '%); games survived ' + h.survived.held + ' of ' + h.survived.n + ', lost ' + h.lost.held + ' of ' + h.lost.n +
     (h.rnDec ? '; ready for the next block, asked of each line where none lives (' + h.rnDec + ' decisions under garbage): ' + h.rn[0] + ' a break, ' + h.rn[1] + ' none, ' + h.rn[2] + ' not answered' : ''));
