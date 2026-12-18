@@ -1404,7 +1404,9 @@ static int ranked(const Read *R, const Found *S) {
   if (pressAllowance >= 0 && !ruleNoEnemy && (garbageSeen || inOpener)) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
     // (a line that breaks garbage passes: the reserve is kept to break with -- a break is pressed when it is there, or once everything has
-    // landed, never held back to keep the window)
+    // landed, never held back to keep the window. After the opener, with no garbage on the board, what a line breaks is the first
+    // of what lands, and the reserve is what the rest of the landing is broken with: there it passes as a break only where it breaks
+    // a row (W cells) for each break's walk (BREAK_WALK) it presses -- BREAKS)
     // (and under garbage with no break offered, a line digging for one passes -- a toward, a ready, the garbage let down off its perch
     // (propose.c letDownCand) among them (rank.c digsForBreak): the break the reserve is kept for is not on the board, and the line that
     // digs for it is what the reserve is for -- run 16234 fill factory 3, the slab on one column for 450 frames, the let-down cut here
@@ -1416,7 +1418,8 @@ static int ranked(const Read *R, const Found *S) {
     // (and fill's chain falling, extended into its list: decide.c fillExtends)
     #define EXTENDS_OWN(J) fillExtends(J)
     #define CHAIN_SHORT(J) (rankFill && decF.under && pressAllowance < 2 * BREAK_WALK && !(J)->hold && !(J)->carried && !((J)->apBroke > 0) && fillChainLine(J) && !EXTENDS_OWN(J))
-    #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
+    #define BREAKS(J) ((J)->apBroke > 0 && (decF.under || inOpener || (J)->apBroke * BREAK_WALK >= W * lineWalk(J)))
+    #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !BREAKS(J) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
@@ -1426,6 +1429,7 @@ static int ranked(const Read *R, const Found *S) {
       order[m++] = order[i]; }
     n = m;
     #undef SPENDS
+    #undef BREAKS
     #undef CHAIN_SHORT
     #undef EXTENDS_OWN
   }
