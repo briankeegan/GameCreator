@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   b267fd2a: fill 27 on base 1557 (run 24147; 0 divergences, 3 swaps keyed late in 2 games) -- factory 7 at 19300 (window); 58% met its
+   aim (1041 of 1793); input spent for nothing 11.1%; 9 wasted threes, all saves. Next: finish them 931 on b267fd2a.
+
    Read: the board's saves of seven runs (37: fill 18, finish them 9, switching 10; combo_storm 19, factory 11, large_garbage 5,
    endless 2). 11 were pressed as saves (no line living without the three); 26 were threes a line set up and owed, let through as paid
    by their own line, then counted when that line was put down 3-73 frames later -- for a line lost a break's time later, or under
