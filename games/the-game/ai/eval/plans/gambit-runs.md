@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f20c97c0: finish them 28 on base 1001 (run 24979; 0 divergences, 0 keyed late) -- 56% met its aim (1622 of 2880); input spent for
+   nothing 12.3%; 5 wasted threes, all saves. f20c97c0: fill 27 (1687), finish them 28 (1001). Next: switching 1053, then fill 1697.
+
    f20c97c0: fill 27 on base 1687 (run 24954; 0 divergences, 0 keyed late) -- large_garbage 8 at 16187 (board); 57% met its aim (1016 of
    1775); input spent for nothing 12.0%; 7 wasted threes, all saves (no plain wasted three). Next: finish them 1001 on f20c97c0.
 
