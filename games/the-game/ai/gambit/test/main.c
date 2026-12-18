@@ -480,30 +480,19 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
   char path[4096]; static char line[1 << 17], rec[4096];
   snprintf(path, sizeof path, "%s/rules.words", dir);
   if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
-  int32_t gb_replay_top(int32_t *v); void gb_replay_opener(int over); void gb_replay_switch(int in, int to);
+  int32_t gb_replay_top(int32_t *v); void gb_replay_opener(int over);
   long n = 0, x3 = 0, x2 = 0, c4 = 0, cIn = 0, none = 0, hold = 0, met = 0, brk = 0;
-  // (MODE 0, a switching game's boards: each answered in the mode its decision logged, told the switch to come as the decisions' modes
-  // give it -- GC_AIM_BLIND=1: not told -- and each attack of the line put first counted in the mode in force on the frame it lands on,
-  // a combo as its last swap is pressed and a chain as it ends: [side 0 lands before the switch, 1 past it][the mode landed in: 0 a
-  // list of combos, 1 of chains]; near: the boards within AIM_NEAR frames of their switch)
-#define AIM_NEAR 240
-  static char names[16][64]; int nnames = 0, blind = getenv("GC_AIM_BLIND") && atoi(getenv("GC_AIM_BLIND"));
-  { FILE *w = fopen(path, "r"); while (w && fgets(line, sizeof line, w)) { int i; char nm[64]; if (sscanf(line, "name %d %63[^\n]", &i, nm) == 2 && i >= 0 && i < 16) { strcpy(names[i], nm); if (i >= nnames) nnames = i + 1; } } if (w) fclose(w); }
-  long sw[2][2][2][2], swBoards[2] = { 0, 0 }, swHold[2] = { 0, 0 }, swNone[2] = { 0, 0 }; memset(sw, 0, sizeof sw);
   for (int li = 0; li < nlog; li++) {
     FILE *f = fopen(logs[li], "r");
     if (!f) continue;
     // (each decision's enemy, by its frame)
-    static int32_t eAt[1 << 16], eTop[1 << 16], eOut[1 << 16], eStop[1 << 16], ePast[1 << 16], eMode[1 << 16]; int ne = 0;
+    static int32_t eAt[1 << 16], eTop[1 << 16], eOut[1 << 16], eStop[1 << 16], ePast[1 << 16]; int ne = 0;
     while (fgets(line, sizeof line, f)) {
       if (strncmp(line, "GAMBITD ", 8)) continue;
       const char *e = strstr(line, " enemy=");
       if (!e || ne >= (1 << 16)) continue;
       int t, o, s; if (sscanf(e + 7, "%d/%d/%d", &t, &o, &s) != 3) continue;
       { const char *m = strchr(line + 8, ' '); ePast[ne] = m && strncmp(m + 1, "opener ", 7) != 0; }   // (the decision's own mode: past the opener or in it)
-      eMode[ne] = -1;
-      { const char *m = strchr(line + 8, ' '), *pl = m ? strstr(m, " play=") : 0;
-        for (int i = 0; m && pl && i < nnames; i++) if ((int)strlen(names[i]) == (int)(pl - m - 1) && !strncmp(names[i], m + 1, strlen(names[i]))) eMode[ne] = i; }
       eAt[ne] = atoi(line + 8); eTop[ne] = t; eOut[ne] = o; eStop[ne] = s; ne++;
     }
     rewind(f);
@@ -517,26 +506,8 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
       const char *al = strstr(b, "] a");
       gb_replay_allow(al ? atoi(al + 3) : -1);
       int narr, nb = loadLine(b, &narr);
-      int32_t v[11];
-      int bm = mode, in = 0, to = -1;
-      if (!mode) {
-        if (k < 0 || eMode[k] < 0 || !ePast[k]) continue;
-        bm = eMode[k];
-        for (int i = k + 1; i < ne && to < 0; i++) if (eMode[i] >= 0 && eMode[i] != bm && eAt[i] > at) { in = eAt[i] - at; to = eMode[i]; }
-        if (to < 0) continue;
-        gb_replay_switch(blind ? 0 : in, to);
-      }
-      if (nb < 0 || gb_replay(nb, narr, bm, (int64_t)REPLAY_WORK, rec, sizeof rec) < 0 || gb_replay_top(v) < 0) continue;
-      gb_replay_switch(0, -1);
-      if (!mode) {
-        int near = in <= AIM_NEAR, ch = v[2] > v[1] ? v[2] : v[1], bChain = !strcmp(names[bm], "fill"), tChain = !strcmp(names[to], "fill");
-        swBoards[near]++;
-        if (v[5]) swHold[near]++; else if (ch < 2 && v[0] < 4) swNone[near]++;
-        // (a combo: no link of a chain, or the chain's first clear; a chain: two links or more)
-        if (!v[5] && v[0] >= 4 && v[1] < 2) { int side = v[8] >= in, lc = side ? tChain : bChain; sw[near][side][lc][!lc]++; }
-        if (!v[5] && ch >= 2) { int side = v[9] >= in, lc = side ? tChain : bChain; sw[near][side][lc][lc && ch >= 3]++; }
-        printf("%s %d in %d %s->%s play %d combo %d chain %d/%d broke %d fire %d done %d met %d out %d lives %d | %s\n", logs[li], at, in, names[bm], names[to], v[10], v[0], v[1], v[2], v[3], v[8], v[9], v[4], v[6], v[7], rec);
-      }
+      int32_t v[8];
+      if (nb < 0 || gb_replay(nb, narr, mode, (int64_t)REPLAY_WORK, rec, sizeof rec) < 0 || gb_replay_top(v) < 0) continue;
       n++;
       int chain = v[2] > v[1] ? v[2] : v[1];
       const char *kind = v[5] ? "hold" : chain >= 3 ? "x3+" : chain == 2 ? "x2" : v[0] >= 4 ? "c4+" : "none";
@@ -549,13 +520,6 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
     fclose(f);
   }
   gb_replay_enemy(-1, 0, 0); gb_replay_allow(-1); gb_replay_opener(0);
-  if (!mode) for (int near = 1; near >= 0; near--) {
-    long a = 0, r = 0; for (int sd = 0; sd < 2; sd++) for (int lc = 0; lc < 2; lc++) { a += sw[near][sd][lc][0] + sw[near][sd][lc][1]; r += sw[near][sd][lc][1]; }
-    printf("switching%s: %ld boards %s %d frames of their switch, %ld attacks, %ld on the aim of the mode they land in -- before the switch: finish them %ld of %ld, fill %ld of %ld; past it: finish them %ld of %ld, fill %ld of %ld; the hold %ld, nothing sent %ld\n",
-           blind ? " (not told the switch)" : "", swBoards[near], near ? "within" : "further than", AIM_NEAR, a, r,
-           sw[near][0][0][1], sw[near][0][0][0] + sw[near][0][0][1], sw[near][0][1][1], sw[near][0][1][0] + sw[near][0][1][1],
-           sw[near][1][0][1], sw[near][1][0][0] + sw[near][1][0][1], sw[near][1][1][1], sw[near][1][1][0] + sw[near][1][1][1], swHold[near], swNone[near]);
-  }
   printf("aim: %ld boards -- the line first sends a chain of 3+ on %ld, a 2x on %ld, a combo of 4+ alone on %ld, nothing on %ld, the hold %ld;"
          " a combo inside a chain %ld; meets the list %ld; breaks %ld\n", n, x3, x2, c4, none, hold, cIn, met, brk);
   return n ? 0 : 1;
