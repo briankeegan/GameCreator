@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   1480ffc9 (2c04e313's three rule; the survival search returning a line whose threes its own payoff follows, judge.c
+   threesFollowed; THE SWAP ADDED, decide.c; svcut= logged): fill 19 of 27 on base 1737 (run 25168; 0 divergences; one game not
+   reported) -- combo_storm 1 and 5, factory 1, 3, 5, 7 and 8, large_garbage 3 (board and reach); the search cut by the clock in up to
+   30 decisions before each loss against 0 to 5 in run 25145: THE SWAP ADDED's judgings, on the frame's own deadline, starve the
+   searches. 52% met its aim (786 of 1505); 99 wasted threes (0.74 a minute): 10 saves, 89 a payoff came after that did not use.
+   Factory 1's replay: the survival line reaches the decision (svw=1:3:2) and is cut by drainsWin (svcut=36), judged breaking nothing
+   where main judged 30. Not merged.
+
    2c04e313 (a three is a set-up only where its own line's payoff clears a panel it dropped -- pa.c wakeOf, judge.c payUsesOf, front.c
    planFollows and threeCells): fill 25 on base 1727 (run 25145; 0 divergences, 1 swap keyed a frame late) -- combo_storm 1 at 6791
    (board), combo_storm 2 at 18779 (order: a break lost no sooner passed over 3 times, held), factory 1 at 20710 (board); 52% met its
