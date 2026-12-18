@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a1f2c138: finish them 27 on base 891 (run 23949; 0 divergences, 5 swaps keyed late in 1 game) -- factory 6 at 12455 (reach); 57% met
+   its aim (1595 of 2814); input spent for nothing 11.6% of actions (09c4e294 on 871: 12.8%; 2a198171 on 881: 12.6%); 9 wasted threes,
+   all saves. Next: fill 1547 on a1f2c138.
+
    a1f2c138 (main's 09c4e294 and a combo in progress not put down for another combo of the list -- rank.c attackBegun; test combo):
    finish them 891 on it.
 
