@@ -620,32 +620,6 @@ EXPORT(gb_spend_first) int gb_spend_first(const int32_t *keep, int nkeep, int ke
   theBack = back; refusedA = ra; refusedB = rb;
   return r;
 }
-// THE BREAK PRESSED AHEAD (gb_ahead_last, after a replay): the decision was made with garbage on its way, none on the board and the
-// hold's board ready for the block (which 0); the lines taken out as breaks pressed ahead for more than a break's walk (which 1); the
-// line played is one such, fresh (which 2). And gb_ahead_named: a line of the game's own, judged on that board as the decision judges
-// a line -- 1 the cut names it, 0 not, -1 a line that does not judge -- decide.c breaksAheadDear
-EXPORT(gb_ahead_last) int gb_ahead_last(int which) {
-  const Judge *H = 0; for (int i = 0; i < orderN && !H; i++) if (order[i]->hold) H = order[i];
-  int ready = readyAhead(H);
-  if (!which) return ready;
-  if (which == 1) return dearAheadCut;
-  const Answer *A = &theAnswer;
-  if (A->d.kind != 1 || A->play == PLAY_CARRY || A->play == PLAY_CARRYWAIT || !(A->broke > 0) || !ready) return 0;
-  int w = 0, r = decQ.b->curRow, c = decQ.b->curCol;
-  for (int i = 0; i < A->nseq; i++) { w += actionsFor(r, c, CR(A->seq[i]), CC(A->seq[i]), HOLDTIGHT + 1); r = CR(A->seq[i]); c = CC(A->seq[i]); }
-  return w > BREAK_WALK;
-}
-EXPORT(gb_ahead_named) int gb_ahead_named(const int32_t *seq, int nseq) {
-  static Judge Sp; Cand c; Read R;
-  if (!readBoard_(&R)) return -1;
-  clockIgnore = 1;
-  Back back = theBack; int32_t ra = refusedA, rb = refusedB; memset(&theBack, 0, sizeof theBack); refusedA = refusedB = 0;
-  int ok = candOf(&c, PLAY_SURVIVE, seq, nseq, -1, 0);
-  if (ok) { c.settled = 0; ok = judgeWalkedIn(&R, &c, &Sp, c.nseq); }
-  clockIgnore = 0;
-  theBack = back; refusedA = ra; refusedB = rb;
-  return ok ? breaksAheadDear(&Sp) : -1;
-}
 // THE WAIT'S WINDOW (gb_wait_last, after a replay): the decision was made in the wait with the hold's own board standing a break's
 // time (which 0), and the line the order puts first breaks nothing, leaves the window under a break's walk at rest and, its walk
 // charged, is lost sooner than the hold (which 1): a walk the break at rest is not pressed after -- rank.c walkTurns
