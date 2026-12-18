@@ -49,10 +49,6 @@ EXPORT(gb_replay_doomed) void gb_replay_doomed(int on) { replayDoomed = on; }
 // are the opener's until a board tops out, and a calm board replayed as one is answered as the opener answers)
 static int32_t replayOpenerOver;
 EXPORT(gb_replay_opener) void gb_replay_opener(int over) { replayOpenerOver = over; }
-// (THE SWITCH TO COME, gb_replay_switch IN TO before a replay: the board is one a switching game asked IN frames before its switch to
-// the mode TO -- the schedule the question is answered on is that one switch; IN 0: no schedule)
-static int32_t replaySwitchIn, replaySwitchTo;
-EXPORT(gb_replay_switch) void gb_replay_switch(int in, int to) { replaySwitchIn = in; replaySwitchTo = to; }
 EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap) {
   if (gb_question_bytes(nbytes, replayLow ? 0 : narr) != 0) return -1;
   if (replayLow && !lowered(hostBoard, replayLow)) return -2;
@@ -61,8 +57,6 @@ EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, ch
   if (replayLow) gambitHit = garbageSeen = 1;   // (the boards are cut from garbage games: garbage has been on them -- with none ever, endless, no stack is raised)
   if (replayOpenerOver) openerOver = 1;
   modeRule = mode; svDoomed = replayDoomed;   // (a question replayed says nothing of the answer before it, unless told: gb_replay_doomed)
-  int32_t nsw = nswitch;
-  if (replaySwitchIn > 0) { nswitch = 2; switchAt[0] = 0; switchMode[0] = mode; switchAt[1] = replaySwitchIn; switchMode[1] = replaySwitchTo; openerOver = 1; }
   curQid = abortId + 1;
   replayWork = work; clockNowOf = work > 0 ? replayNow : 0; clockFrameOut = 0; clockWork = 0;
   int topped = fullTop(hostBoard) >= hostBoard->height;
@@ -73,7 +67,6 @@ EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, ch
   answerQuestion(1, 0, topped, opp, opp && replayOppOut, opp, opp ? replayOppTop : 0, opp && replayOppStop >= 0, opp ? replayOppStop : 0,
                  replayAllow >= 0, imax(0, replayAllow), -1, 0, (replayLow || replayRaise) && canRaiseOn(hostBoard), due, t0, 0);
   hostTaps = taps;   // (the raise asked of a low stack only)
-  if (replaySwitchIn > 0) nswitch = nsw;
   readyStop();   // (the readiness the workers search on past the decision taken back before its clock is: the next decision would)
   clockNowOf = 0;
   const Answer *A = &theAnswer;
@@ -776,13 +769,11 @@ EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *s
 }
 // (the key the order puts its first line before its second by, after a replay -- rank.c cmpKey; -1 fewer than two lines)
 // (the line the last replay put first: what it sends -- its combo, its own chain, the board's whole chain, the garbage cells it breaks, the
-// list's entry it meets (-1 none), the hold, outside the list, its board lives, the frames to its last swap and to its end, its play -- for
-// test DIR aim)
+// list's entry it meets (-1 none), the hold, outside the list, its board lives -- for test DIR aim)
 EXPORT(gb_replay_top) int gb_replay_top(int32_t *v) {
   if (orderN < 1 || !order[0]) return -1;
   const Judge *J = order[0];
   v[0] = J->apCombo; v[1] = J->apChain; v[2] = J->apChainAll; v[3] = J->apBroke; v[4] = J->met; v[5] = J->hold; v[6] = J->outside; v[7] = J->o.lives;
-  v[8] = J->apFire; v[9] = J->apDone; v[10] = J->hold ? -1 : J->k.play;
   return 0;
 }
 // THE BREAK THE LAST REPLAY'S SEARCH FOUND (gb_replay_break, for test breaks): whether the break search ran, its depth (1 a break), the

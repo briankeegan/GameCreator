@@ -4,6 +4,148 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   dd40185e: switching 28 on base 1043 (run 24913; 0 divergences, 0 keyed late) -- fill 50% (473 of 955), finish them 53% (735 of 1384),
+   51.6% of all its attacks (main's a1f2c138 on 943: 50.8%); 7 wasted threes, all saves. dd40185e is 28/28 in every mode, each on a base
+   it had not played: fill 1677 (58%), finish them 991 (56%), switching 1043 (50%, 53%). Merged to main.
+
+   dd40185e: switching 27 on base 1033 (run 24881; 0 divergences, 2 swaps keyed late) -- combo_storm 2 at 2008 (board); fill 50% (438
+   of 872), finish them 52% (709 of 1363); 7 wasted threes, all saves. dd40185e's switching: 27, 26, 27, 26, 22, 27. Next: switching
+   1043 on dd40185e.
+
+   dd40185e: switching 22 on base 1023 (run 24849; 0 divergences, 16 swaps keyed late in 2 games) -- combo_storm 1 at 12189, 3 at 11199,
+   6 at 12502, 7 at 9809, factory 7 at 5389, large_garbage 5 at 10664 (board, all); fill 52% (421 of 811), finish them 54% (656 of
+   1226); 3 wasted threes, all saves; runners as every run. dd40185e's switching: 27, 26, 27, 26, 22 (the builds before it: 28, 27, 28).
+   Next: switching 1033 on dd40185e.
+
+   dd40185e: switching 26 on base 1013 (run 24826; 0 divergences, 17 swaps keyed late in 2 games) -- combo_storm 1 at 13376, 7 at 13364
+   (board, both); fill 54% (447 of 833), finish them 52% (717 of 1381); 5 wasted threes, all saves. dd40185e: fill 28, finish them 28;
+   switching 27, 26, 27, 26. Next: switching 1023 on dd40185e.
+
+   dd40185e: finish them 28 on base 991 (run 24800; 0 divergences, 0 keyed late) -- 56% met its aim (1579 of 2827); input spent for
+   nothing 12.3%; 3 wasted threes, all saves. dd40185e: fill 28 (1677), finish them 28 (991); switching 27, 26, 27. Next: switching
+   1013 on dd40185e.
+
+   dd40185e: switching 27 on base 1003 (run 24771; 0 divergences, 3 swaps keyed late) -- large_garbage 5 at 5124 (board); fill 53% (484
+   of 907), finish them 52% (717 of 1384); 4 wasted threes, all saves. dd40185e: fill 27, 27, 28; finish them 27, 27, 27; switching 27,
+   26, 27. Next: finish them 991 on dd40185e.
+
+   dd40185e: finish them 27 on base 981 (run 24743; 0 divergences, 2 swaps keyed late) -- combo_storm 1 at 792 (window, the first
+   minute); 57% met its aim (1550 of 2738); input spent for nothing 11.7%; 8 wasted threes, all saves. dd40185e: fill 27, 27, 28;
+   finish them 27, 27, 27; switching 27, 26. Next: switching 1003 on dd40185e.
+
+   dd40185e: fill 28 on base 1677 (run 24717; 0 divergences, 0 keyed late) -- 58% met its aim (1040 of 1808); input spent for nothing
+   11.1%; 10 wasted threes, all saves. dd40185e: fill 27, 27, 28; finish them 27, 27; switching 27, 26. Next: finish them 981, then
+   switching 1003, on dd40185e.
+
+   Read, not changed: the four "reach" losses (24633, 24492 fill factory 6; 24598 switching factory 3; 24028 finish them factory 6) are
+   board losses -- of 138 boards after their last break, a break search of up to 512x a decision's work finds a break on 4, none
+   pressable before the loss (8-17 swaps, 50-125 frames left); the live break search has the decision's whole search share on a worker.
+   Each is a topped board on stop time: full-width garbage rows at the top, edge columns standing under them, a pit in the middle, 5-23
+   more blocks on their way. The summary's "reach" says only that the clock cut the search.
+
+   dd40185e: switching 26 on base 993 (run 24674; 0 divergences, 1 swap keyed late) -- factory 1 at 784, 7 at 20228 (window, both);
+   fill 51% (467 of 915), finish them 52% (694 of 1329); 7 wasted threes, all saves. dd40185e: fill 27, 27; finish them 27, 27;
+   switching 27, 26. Next: fill 1677 on dd40185e.
+
+   dd40185e: finish them 27 on base 971 (run 24657; 0 divergences, 0 keyed late) -- large_garbage 5 at 21539 (board), 61 frames before
+   the end; 57% met its aim (1629 of 2853); input spent for nothing 12.3%; 2 wasted threes, both saves. dd40185e: 27 in all five runs.
+   Next: switching 993 on dd40185e.
+
+   dd40185e: fill 27 on base 1667 (run 24633; 0 divergences, 15 swaps keyed late in 3 games) -- factory 6 at 17460 (reach: the search
+   cut by the clock in 22 of its last 25 decisions); 58% met its aim (1013 of 1758); input spent for nothing 11.1%; 9 wasted threes, all
+   saves. dd40185e: fill 27, 27; finish them 27; switching 27 -- one game lost in each. Next: finish them 971 on dd40185e.
+
+   dd40185e: switching 27 on base 983 (run 24598; 0 divergences, 12 swaps keyed late in 1 game) -- factory 3 at 17965 (reach); fill 49%
+   (451 of 926), finish them 53% (724 of 1371), 51.2% of all its attacks; 6 wasted threes, all saves. dd40185e: fill 27, finish them 27,
+   switching 27. Next: fill 1667 on dd40185e.
+
+   dd40185e: finish them 27 on base 961 (run 24565; 0 divergences, 0 keyed late) -- combo_storm 1 at 21386 (window), 38 frames before
+   the end; 57% met its aim (1657 of 2902); input spent for nothing 12.0%; 4 wasted threes, all saves. dd40185e: fill 27, finish them 27.
+   Next: switching 983 on dd40185e.
+
+   dd40185e: fill 27 on base 1657 (run 24547; 0 divergences, 1 swap keyed 1 frame late) -- combo_storm 1 at 20634 (board); 58% met its
+   aim (1045 of 1809); input spent for nothing 11.9%; 8 wasted threes, all saves. The case run24492_factory_1_fill from 2550 does not
+   tell df4fa15a and dd40185e apart: both survive at every rate, 900 to 1700. Next: finish them 961 on dd40185e.
+
+   df4fa15a: fill 27 on base 1647 (run 24536; 0 divergences, 12 swaps keyed late in 1 game) -- factory 3 at 14894 (window); 59% met its
+   aim (1030 of 1758); input spent for nothing 12.0%; 2 wasted threes, both saves. df4fa15a's fill: 26, 27, 26, 27, 27, 23, 26, 27.
+   Next: fill 1657 on dd40185e.
+
+   dd40185e (df4fa15a and the line in progress pressed straight through handed on from its own frames -- decide.c ranked: the copy of
+   carry_wait's candidate kept the wait's swap frames, so a straight-through line judged lost late was keyed from the wait's +14, after
+   the settle the wait died in): 24492 factory 1 (2620: judged lost at 357, handed on at +14, lost at 2638) and 23640 factory 4 (12132,
+   427, lost at 12151) are this; 2 of 18 losses read. Replayed on their boards, keyed from the judge's frames the swap goes down at +17
+   and +18 and the boards stand to +356 and +426. The case run24492_factory_1_fill from 2550, df4fa15a against dd40185e, is playing.
+
+   df4fa15a: fill 26 on base 1637 (run 24519; 0 divergences, 0 keyed late) -- combo_storm 5 at 8057, factory 6 at 1295 (window, both);
+   57% met its aim (965 of 1705); input spent for nothing 10.9%; 5 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27, 27, 23,
+   26. Next: fill 1647.
+
+   df4fa15a: fill 23 on base 1627 (run 24492; 0 divergences, 6 swaps keyed late) -- combo_storm 2 at 13652 (window), factory 1 at 2638,
+   6 at 11087 (reach), large_garbage 1 at 6480, 3 at 12995; 56% met its aim (925 of 1642); input spent for nothing 10.8%; 7 wasted
+   threes, all saves. Factory 1: the line carried at 2620 (4 swaps left, logged done=0) judged lost 357 frames on; at 2630 every line
+   dead within 9, held to the loss -- the same shape as finish them's factory 4 of run 23640 (12132 lost=427, 12149 all dead). Being read.
+   df4fa15a's fill: 26, 27, 26, 27, 27, 23. Next: fill 1637.
+
+   df4fa15a: fill 27 on base 1617 (run 24468; 0 divergences, 20 swaps keyed late in 3 games) -- factory 1 at 5176 (board); 57% met its
+   aim (989 of 1736); input spent for nothing 10.7%; 4 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27, 27. Next: fill 1627.
+
+   df4fa15a: fill 27 on base 1607 (run 24438; 0 divergences, 3 swaps keyed late) -- large_garbage 3 at 11872 (board); 57% met its aim
+   (1032 of 1814); input spent for nothing 11.6%; 8 wasted threes, all saves. df4fa15a's fill: 26, 27, 26, 27. Next: fill 1617.
+
+   df4fa15a: fill 26 on base 1597 (run 24406; 0 divergences) -- large_garbage lost at 12705; combo_storm 8, handed to its own run
+   (24416), played 44 minutes with no end and was cancelled: counted not survived; 56% met its aim (940 of 1683); input spent for
+   nothing 11.1%; 10 wasted threes, all saves. Next: fill 1607 on df4fa15a.
+
+   df4fa15a: switching 28 on base 973 (run 24370; 0 divergences, 1 swap keyed 1 frame late) -- fill 53% (489 of 917), finish them 53%
+   (763 of 1430), 53.3% of all its attacks; 7 wasted threes, all saves. df4fa15a: finish them 28 (951), switching 28 (973), fill 26, 27.
+   Next: fill 1597 on df4fa15a.
+
+   df4fa15a: finish them 28 on base 951 (run 24342; 0 divergences, 0 keyed late) -- 58% met its aim (1702 of 2928); input spent for
+   nothing 11.7%; 3 wasted threes, all saves. df4fa15a: finish them 24, 28; fill 26, 27; switching 27. Next: switching 973, then fill
+   1597, on df4fa15a.
+
+   df4fa15a: fill 27 on base 1587 (run 24311; 0 divergences, 5 swaps keyed late) -- combo_storm 5 at 5165 (window); 58% met its aim
+   (1009 of 1749); input spent for nothing 11.0%; 5 wasted threes, all saves. df4fa15a: fill 26, 27; finish them 24; switching 27.
+   Next: finish them 951 on df4fa15a.
+
+   df4fa15a: switching 27 on base 963 (run 24275; 0 divergences, 4 swaps keyed late) -- large_garbage 2 at 6361 (reach); fill 53% (451
+   of 851), finish them 53% (753 of 1420), 53.0% of all its attacks; 6 wasted threes, all saves. Next: fill 1587 on df4fa15a.
+
+   df4fa15a: finish them 24 on base 941 (run 24245; 0 divergences, 5 swaps keyed late) -- combo_storm 2 at 3853, large_garbage 3 at
+   17079, 8 at 6226 (board), factory 4 at 4244 (window); 56% met its aim (1465 of 2610); input spent for nothing 11.9%; 3 wasted threes,
+   all saves. The same fill and finish them code has played 24 to 28 a run: main's a1f2c138 fill 28, finish them 27, 27, 27, 28;
+   b267fd2a (the same code there) fill 27, 24, finish them 26. Next: switching 963 on df4fa15a.
+
+   27c34bb4 (build df4fa15a): fill 26 on base 1577 (run 24215; 0 divergences, 25 swaps keyed late in 2 games) -- factory 2 at 6051
+   (window), large_garbage 1 at 3713 (board); 57% met its aim (1001 of 1744); input spent for nothing 11.9%; 9 wasted threes, all saves
+   (main's code on 1547, 1557, 1567: 13, 9, 5). Next: finish them 941 on df4fa15a.
+
+   27c34bb4 (b267fd2a and a four or more before the board's save -- rank.c fourOverSave): fill 1577 on it.
+
+   b267fd2a: fill 24 on base 1567 (run 24197; 0 divergences, 0 keyed late) -- combo_storm 1 at 3654 (board), 5 at 2946 (window),
+   factory 8 at 17827, large_garbage 6 at 9754 (board); 57% met its aim (913 of 1602); input spent for nothing 11.4%; 5 wasted threes,
+   all saves. b267fd2a's fill and finish them are main's code: fill 27, 24, finish them 26.
+
+   b267fd2a: finish them 26 on base 931 (run 24175; 0 divergences, 2 swaps keyed late) -- combo_storm 3 at 17364, large_garbage 2 at
+   20558 (board, both); 57% met its aim (1615 of 2836); input spent for nothing 13.0%; 4 wasted threes, all saves. b267fd2a: switching
+   28 (953), fill 27 (1557), finish them 26 (931). Next: fill 1567 on b267fd2a.
+
+   b267fd2a: fill 27 on base 1557 (run 24147; 0 divergences, 3 swaps keyed late in 2 games) -- factory 7 at 19300 (window); 58% met its
+   aim (1041 of 1793); input spent for nothing 11.1%; 9 wasted threes, all saves. Next: finish them 931 on b267fd2a.
+
+   Read: the board's saves of seven runs (37: fill 18, finish them 9, switching 10; combo_storm 19, factory 11, large_garbage 5,
+   endless 2). 11 were pressed as saves (no line living without the three); 26 were threes a line set up and owed, let through as paid
+   by their own line, then counted when that line was put down 3-73 frames later -- for a line lost a break's time later, or under
+   garbage the break first. In 34 of 37 another line's swap broke garbage within 360 frames of the three. Held for the next build:
+   b551ae93 (a four or more goes before a three that pays nothing, where it lives as long -- rank.c fourOverSave; 5 of 7145 replayed
+   boards move from a wasted three to a four).
+
+   ea3bac4e (main's a1f2c138 without the switch-ahead judging; build b267fd2a): switching 28 on base 953 (run 24125; 0 divergences, 0
+   keyed late) -- fill 53% (508 of 954), finish them 53% (712 of 1333), 53.3% of all its attacks (with the switch-ahead judging 50.8-52.6%
+   over five runs); after a switch into fill 44% and later 57%, into finish them 46% and later 57%. 1 wasted three, a save. Next: fill
+   1557 on b267fd2a.
+
    a1f2c138: finish them 28 on base 921 (run 24098; 0 divergences, 28 swaps keyed late in 4 games, at most 39 frames) -- 56% met its aim
    (1599 of 2836); input spent for nothing 11.5%; 4 wasted threes, all saves. a1f2c138 is 28/28 in every mode, each on a base it had
    not played: fill 1547 (58%), switching 943 (47%, 53%), finish them 921 (56%); input spent for nothing 11.5-12.7% (main's 09c4e294

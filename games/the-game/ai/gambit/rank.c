@@ -87,21 +87,6 @@ typedef struct {
   int32_t aloneChain, aloneOut;
   int32_t rule;
 } Read;
-// SWITCHING, THE MODE AN ATTACK LANDS IN (answer.c answerQuestion; the schedule is the game's, known from its first frame): swIn, the
-// frames from the question to the switch to come (NOT_ASKED: none); swOther, the mode on the far side of it from the decision's own;
-// swAfter, whether that side is past the switch (the decision is the mode's in force) or before it (the decision is the coming mode's,
-// made ahead). An attack is its mode's by the frame it lands on -- a combo as its last swap is pressed, a chain as it ends: one landing
-// on the far side is held to swList, the other mode's list (decide.c read; judgeCand).
-static int32_t swIn = NOT_ASKED, swOther = -1, swAfter, swForce = -1;   // (swForce: the mode in force where the decision is the coming one's, -1 else -- the log's label)
-static List swList; static int32_t swListOn, swChain;   // (swChain: the other mode's list asks a chain)
-static int asksChain(const List *L) { for (int i = 0; i < L->n; i++) if (L->aim[i].chain.op) return 1; return 0; }
-// (WHAT A LINE MAKES AGAINST THE OTHER MODE'S LIST, decide.c swList: the entry it meets, its break not asked, -1 none -- in a list of
-// combos a combo of four or more with a chain of two at most meets by its combo, as it does in that mode's own decisions)
-static int swMet(Made m) {
-  if (!swChain && m.combo >= 4 && m.chain <= 2) m.chain = 0;
-  for (int i = 0; i < swList.n; i++) { Aim a = swList.aim[i]; a.brk = -1; if (meets(&a, m)) return i; }
-  return -1;
-}
 // (the decision's list as the order reads it, decide.c read: the index in R->asked of the one rule's three that breaks and of the first
 // entry asked without a break, -1 none; and whether the mode is fill -- decide.c fillList)
 static int32_t askedThree = -1, askedAttack0 = -1, rankFill, rankFillN;   // (rankFillN: the longest chain the room took, decide.c fillN)
@@ -214,13 +199,6 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // of three or more meets the list whatever its length, as a combo does in finish them)
   int fillChain = rankFill && rankFillN <= 3 && m.chain >= 3;
   if (!lengthens && !finishCombo && !fillChain && !(j ? fitsList(&R->list, m, j, 0) : fits(&R->list, m))) J->outside = 1;
-  // (SWITCHING: AN ATTACK IS THE MODE'S IN FORCE WHEN IT LANDS -- a combo as its last swap is pressed, a chain as it ends. One that
-  // lands on the far side of the switch to come (decide.c swIn) is within the list where the other mode's asks it and outside it where
-  // it does not, whatever this decision's list says of it, and the entry it meets is the other list's. Never a line that breaks garbage
-  // nor the survival search's: breaking and living are every mode's)
-  int32_t land = !j ? -1 : m.chain >= 2 || j->fire < 0 ? j->done : j->fire;
-  int far = j && swListOn && (m.combo >= 4 || m.chain >= 2) && !(m.broke > 0) && play != PLAY_SURVIVE && !lengthens && (land >= swIn) == (swAfter != 0);
-  if (far) J->outside = swMet(m) < 0;
   // (the opener's chain is never a spend -- the owner: no scenario is worth not throwing large chains at the start: a chain of three or
   // more, the opener in force, is what the panels are for)
   int openerChain = R->rule >= 0 && theTables.r[R->rule].table == 2 && m.chain >= 3;
@@ -233,7 +211,7 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // entries, then the one rule's three that breaks)
   // (read off what the board ends up making, the chain already under way included: a swap that cuts it short meets what is left of it,
   // and leaving it alone -- the hold -- meets what it makes)
-  int entry = far ? swMet((Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells }) : metOf(&R->asked, j ? (Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells } : m);
+  int entry = metOf(&R->asked, j ? (Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells } : m);
   J->met = j ? entry : -1;
   if (J->lengthens && J->met < 0) J->met = 0;   // (time attack: lengthening the chain is the mode's first entry, for every key)
   J->modeFirst = J->met == 0 || (R->topped && askedAttack0 > 0 && J->met == askedAttack0);   // (topped out, the first entry asked without a break is the mode's first too -- the owner: a three is for survival)
@@ -912,6 +890,17 @@ static int32_t landShape(const Judge *J) { return decF.under ? J->o.j.hollow : J
 static const Judge *flatHold;
 // (THE THREE OWED: the line in progress made a three and has not yet made what it was for -- front.c threeOwed, decide.c ranked)
 static int32_t threeOwed, carryOwed;
+// (A FOUR BEFORE THE BOARD'S SAVE -- the owner: zero wasted threes, the saves among them; a four is no wasted three: a line that clears
+// four or more at once and leaves no three of its own unpaid goes before a line whose three pays nothing and that breaks no garbage,
+// where its board lives, or the other's does not and it is lost no sooner. Both are in the order only because the board is lost without
+// them (decide.c isSave, the combo the mode does not ask); the four is the one the count takes for no waste. Never before the line in
+// progress owing a three it has made: that three is paid by its own line alone)
+static int fourOverSave(const Judge *o, const Judge *t) {
+  if (o->hold || t->hold || o->o.dead || t->o.dead || (t->carried && carryOwed)) return 0;
+  if (t->o.j.threes <= t->o.j.threesThrough || t->apBroke > 0) return 0;
+  if (o->apCombo < 4 || o->o.j.threes > o->o.j.threesThrough || o->o.j.riseMade || cutsShort(o)) return 0;
+  return o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t));
+}
 // (THE PANELS OUR SWAPS MOVED: those a swap of ours moved that the count still holds it to (front.c movesOn, MOVE_FOR) -- a three they
 // come to is the swap's, made by the rise or not: front.c ask, native.c)
 #define MOVED_MAX 64
@@ -1477,6 +1466,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     if (!g->o.dead && noSooner && imax(0, g->apBroke) >= imax(0, o->apBroke) && !towers)
       return (cmpKey = __LINE__, (g == x ? -1 : 1));
   }
+  if (fourOverSave(x, y)) return (cmpKey = __LINE__, -1);
+  if (fourOverSave(y, x)) return (cmpKey = __LINE__, 1);
   if (finishComboOverThree(x, y)) return (cmpKey = __LINE__, -1);
   if (finishComboOverThree(y, x)) return (cmpKey = __LINE__, 1);
   if (finishComboOverChain(x, y)) return (cmpKey = __LINE__, -1);
