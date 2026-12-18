@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f20c97c0 (main's dd40185e and a line in progress whose own payoff comes before its board is lost counted paid -- rank.c paysInTime:
+   it called any line whose board was lost while it was played out unpaid, so the no-wasted-three filter took out the line in progress
+   with no save exemption; paysLate, for the same swaps offered fresh, already excluded only payoffs at or after the loss). Over 10 runs
+   650 lines in progress were taken out so, 211 left the hold, 186 of those holds lost a break's time sooner; 3 of 19 losses ended on it
+   (24492 large_garbage 3, 23640 large_garbage 8, 24849 factory 7). test paid holds the 23640 pair. Fill 1687 on it.
+
    dd40185e: switching 28 on base 1043 (run 24913; 0 divergences, 0 keyed late) -- fill 50% (473 of 955), finish them 53% (735 of 1384),
    51.6% of all its attacks (main's a1f2c138 on 943: 50.8%); 7 wasted threes, all saves. dd40185e is 28/28 in every mode, each on a base
    it had not played: fill 1677 (58%), finish them 991 (56%), switching 1043 (50%, 53%). Merged to main.
