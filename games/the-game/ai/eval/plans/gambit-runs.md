@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Read, not changed (six runs, 144 garbage games, 22 lost): the board losses are boards with no break from any cell -- of the 22 losses'
+   last reveals 19 have no line outliving the hold by 100 frames from any of 60 cursor cells, at four times the work too; a cursor too far
+   for the reveal's break is as common in survived games as in lost (13.2% of 921 reveals, 15.5% of 129). The loss follows the panels
+   under the lowest garbage (gambit_summary.js "the panels under the garbage, and the loss"); a topped board takes no raise.
+
    a1f2c138: fill 28 on base 1547 (run 23978; 0 divergences, 0 keyed late) -- 58% met its aim (1029 of 1764); input spent for nothing
    11.8%; 13 wasted threes, all saves. a1f2c138: fill 28 (1547), finish them 27 (891). Next: switching 943 on a1f2c138.
 
