@@ -728,7 +728,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
               (d.kind == 0 && top && top->hold && top->o.lives && top->o.lostAt != FOREVER);
   // THE LOG LINE
   const Rule *rule = &theTables.r[R.rule];
-  L_s("GAMBITD "); L_i(at); L_s(" @"); L_i(rule->name); L_s(" play="); L_play(P.name);
+  // (its mode: the one in force on the question's frame -- a decision made for the coming mode, ahead= frames before the switch, says so)
+  L_s("GAMBITD "); L_i(at); L_s(" @"); L_i(swForce >= 0 && rule->name == modeRule ? swForce : rule->name); L_s(" play="); L_play(P.name);
+  if (swForce >= 0) { L_s(" ahead="); L_i(swIn); }
   if (ckKey) { L_s(" ck=k"); L_i(ckKey); L_s(":"); L_i(ckLost[0]); L_s("/"); L_i(ckLost[1]); }
   if (noReason) { L_s(" noreason="); L_i(noReason); if (nrKey) { L_s(" nrKey=k"); L_i(nrKey); L_s(":"); L_i(nrLost[0]); L_s("/"); L_i(nrLost[1]); } }
   // (THE GOAL, EVERY DECISION -- the owner: not only why, the intention -- the log's aim=: the line played, for the goal it was begun or chosen
@@ -1411,7 +1413,22 @@ static void answerQuestion(int qid, int at, int topped, int oppHas, int oppOut, 
   switchedNow = 0;
   // (A SWITCH OF MODE clears nothing: the board is the same board, and every line kept is ranked again by the new mode's keys, which
   // say whether it fits)
-  if (nswitch && openerOver) { int32_t m = modeAt(at - openerAt); if (m != modeRule) { if (modeRule >= 0) switchedNow = 1;  modeRule = m; } }
+  // (and THE SWITCH TO COME, rank.c swIn. A mode that asks chains gives way a link's frames before it -- FILL_LINK: no chain begun
+  // then ends before the switch, so the decision is the coming mode's and the lines that land before it are still the mode's in force.
+  // A mode of combos plays to the switch: a combo lands as it is pressed. Run 21867's boards replayed (test aim 0): of the lines put
+  // first in fill's last 60 frames 3 of 53 attacks landed on the aim of the mode in force, 11 of 54 decided so)
+  swIn = NOT_ASKED; swOther = -1; swAfter = 0; swForce = -1;
+  if (nswitch && openerOver) {
+    int32_t t = at - openerAt, k = 0, m;
+    while (k + 1 < nswitch && switchAt[k + 1] <= t) k++;
+    m = switchMode[k];
+    if (k + 1 < nswitch) {
+      swIn = switchAt[k + 1] - t; swOther = switchMode[k + 1]; swAfter = 1;
+      int mi = namedRule(m);
+      if (mi >= 0 && asksChain(&theTables.r[mi].list) && swIn <= FILL_LINK) { swForce = m; swOther = m; swAfter = 0; m = switchMode[k + 1]; }
+    }
+    if (m != modeRule) { if (modeRule >= 0) switchedNow = 1;  modeRule = m; }
+  }
   hostTopped = topped;
   Opp o = { oppHas, oppOut, oppTopKnown, oppTop, oppStopKnown, oppStop }; theOpp = o;
   canRaiseNow = canRaise;

@@ -4,6 +4,242 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   09c4e294: switching 28 on base 933 (run 23856; 0 divergences, 0 keyed late) -- fill 47% (461 of 974), finish them 55% (786 of 1424),
+   52% of all its attacks (main's 258f0c48 on 823: 51.5%); 2 wasted threes, both saves. 09c4e294 is 28/28 in every mode, each on a base
+   it had not played: fill 1527 (58%), finish them 871 (57%), switching 933 (47%, 55%). Merged to main.
+
+   09c4e294: switching 26 on base 923 (run 23828; 0 divergences, 1 swap keyed 1 frame late) -- factory 1 at 3635 (order), large_garbage 2
+   at 2976 (board), both in the first minute; fill 49% (454 of 928), finish them 55% (708 of 1294); 6 wasted threes, all saves.
+   09c4e294's switching: 27, 26, 26. Next: switching 933 on 09c4e294.
+
+   09c4e294: switching 26 on base 913 (run 23789; 0 divergences, 0 keyed late) -- large_garbage 5 at 4481, 7 at 9366 (board); fill 52%
+   (464 of 887), finish them 55% (737 of 1350); 4 wasted threes, all saves. 09c4e294's switching: 27, 26. Held for the next build:
+   87ad9ee3 (the opener's survive line not pressed a break's walk ahead of the landing beside a hold ready for the block -- decide.c
+   breaksAheadDear; 3 of the 11 fill games with one lost in the first minute, 0 of 28 without). Next: switching 923 on 09c4e294.
+
+   09c4e294: switching 27 on base 903 (run 23768; 0 divergences, 0 keyed late) -- factory 3 at 9251 (window); fill 47% (451 of 955),
+   finish them 56% (761 of 1355), 52.5% of all its attacks (main's 258f0c48 on 823: 51.5%); without the garbage's own chains 54% and 73%.
+   6 wasted threes, all saves. Next: switching 913 on 09c4e294.
+
+   09c4e294: finish them 28 on base 871 (run 23749; 0 divergences, 1 swap keyed 4 frames late) -- 57% met its aim (1628 of 2839), 76%
+   without the garbage's own chains; 4 wasted threes, all saves. 09c4e294: fill 28 (1527), finish them 28 (871). Next: switching 903.
+
+   09c4e294: fill 28 on base 1527 (run 23723; 0 divergences, 0 keyed late) -- 58% met its aim (1049 of 1812); 5 wasted threes, all
+   saves; the next break held at 80% of combo_storm's landings, 80% of factory's, 83% of large_garbage's. The case
+   run23581_large_garbage_6_fill from 19350 does not tell bd369c65 and a7ae0e07 apart: both survive at every rate, 900 to 1700.
+   Next: finish them 871, then switching 903, on 09c4e294.
+
+   09c4e294 (a7ae0e07 and, after the opener with no garbage on the board, a line passing the window's reserve as a break only where it
+   breaks a row a break's walk -- decide.c ranked, BREAKS): fill 1527 on it. In 12 fill runs 10 of 24 combo_storm losses had one such
+   line, 34-60 actions breaking 4 or 8 cells, 396-605 frames before the loss (by chance about 2).
+
+   a7ae0e07: fill 23 on base 1517 (run 23697; 0 divergences, 9 swaps keyed late in 3 games) -- combo_storm 7 at 9927, factory 1 at 13263,
+   5 at 796, large_garbage 1 at 16177, 3 at 12423; 59% met its aim (943 of 1586); 11 wasted threes, all saves. The case
+   run23581_combo_storm_5_fill from 2700 does not tell the builds apart: bd369c65 and a7ae0e07 both survive at 900, 1100 and 1700 and both
+   lose at 2950 at 1300 and 1465.
+
+   a7ae0e07 (97fb60c7 and a break begun kept over a fresh line whose walk leaves the window no break before its own loss -- rank.c
+   carriedKept): it changes the deciding decision of 2 of the 9 window losses of runs 23415-23581 (23581 combo_storm 5 at 2797, large_garbage
+   6 at 19419: the fresh line chosen was lost on the frame it was judged lost at); test begun holds both boards. Fill 1517 on it; the case
+   run23581_combo_storm_5_fill from 2700, bd369c65 against a7ae0e07.
+
+   97fb60c7: fill 26 on base 1507 (run 23667; 0 divergences, 16 swaps keyed late in 1 game) -- combo_storm 3 at 20056, factory 5 at 16325;
+   58% met its aim (1033 of 1790); 10 wasted threes, all saves. bd369c65's fill code: 26, 27, 26, 24, 25, 24, 26, 21, 26.
+
+   97fb60c7: finish them 25 on base 861 (run 23640; 0 divergences, 0 keyed late) -- factory 1 at 13790 (window), 4 at 12151, large_garbage
+   8 at 17311; 56% met its aim (1546 of 2738), 75% without the garbage's own chains; 4 wasted threes, all saves. Factory 4: the line
+   carried at 12132 was judged to live to 427 frames on; a block told before 12149 left every line dead within 3 frames, 50 panels on
+   the board. Next: fill 1507 on 97fb60c7.
+
+   97fb60c7 (bd369c65 and the switch-ahead aim): switching 28 on base 893 (run 23604; 0 divergences, 0 keyed late) -- fill 50% (450 of
+   893), finish them 56% (792 of 1422); without the garbage's own chains fill 56%, finish them 75% (820e30fa on 883: 60%, 73%). After a
+   switch into finish them its aim is met by 53% of the attacks in the first 300 frames (820e30fa 44%); into fill 41% (40%), fill's later
+   attacks 55% (61%). 13 wasted threes, all saves. Next: finish them 861 on 97fb60c7.
+
+   bd369c65: fill 21 on base 1497 (run 23581; 0 divergences, 1 swap keyed late) -- combo_storm 2 at 6060, 5 at 3177, factory 1 at 4935,
+   3 at 10854, 5 at 20913, large_garbage 6 at 19842, 8 at 21519; 59% met its aim (921 of 1558); 12 wasted threes, all saves. Over every
+   saved report the loss rate a game is 7.5-8.8% on each common runner CPU: fill loses ~9% of its games on every build, so a 28 is a
+   ~7% draw. bd369c65's fill: 26, 27, 26, 24, 25, 24, 26, 21. Next: switching 893 on 97fb60c7 (the switch-ahead aim).
+
+   bd369c65: fill 26 on base 1487 (run 23549; 0 divergences, 0 keyed late) -- combo_storm 6 at 20374, large_garbage 5 at 12839; 59%
+   met its aim (1045 of 1779); 16 wasted threes, all saves. bd369c65's fill: 26, 27, 26, 24, 25, 24, 26. Next: fill 1497 on bd369c65.
+
+   bd369c65: fill 24 on base 1477 (run 23527; 0 divergences) -- combo_storm 1 at 14161, 5 at 10194, 6 at 4723, large_garbage 5 at 18586;
+   59% met its aim (953 of 1617); 10 wasted threes, all saves. bd369c65's fill: 26, 27, 26, 24, 25, 24. Next: fill 1487 on bd369c65.
+
+   bd369c65: fill 25 on base 1467 (run 23502; 0 divergences) -- combo_storm 1 at 1717, factory 6 at 1791, large_garbage 6 at 1158, all in
+   the first minute; 58% met its aim (945 of 1626); 11 wasted threes, all saves. bd369c65's fill: 26, 27, 26, 24, 25. Next: fill 1477.
+
+   bd369c65: fill 24 on base 1457 (run 23468; 0 divergences) -- combo_storm 1 at 16672, 6 at 21154, factory 3 at 1971, 8 at 19181; 58% met
+   its aim (978 of 1689); 16 wasted threes, all saves. bd369c65's fill: 26, 27, 26, 24. Next: fill 1467 on bd369c65.
+
+   bd369c65: fill 26 on base 1447 (run 23434; 0 divergences) -- combo_storm 5 at 11761, factory 8 at 13743; 58% met its aim (995 of 1721);
+   5 wasted threes, all saves. bd369c65's fill: 26, 27, 26. Next: fill 1457 on bd369c65.
+
+   bd369c65: fill 27 on base 1437 (run 23415; 0 divergences) -- large_garbage 7 at 3390; 57% met its aim (990 of 1750); 9 wasted threes,
+   all saves. bd369c65's fill: 26, 27. Next: fill 1447 on bd369c65.
+
+   bd369c65: fill 26 on base 1427 (run 23389; 0 divergences) -- factory 4 at 7584, large_garbage 3 at 7130, none in the first minute; 58%
+   met its aim (981 of 1699); 9 wasted threes, all saves. From 280 of run 23218's combo_storm 4 a3b8e215 and bd369c65 both live at
+   900-1700 (run 50162209875): the takeover does not tell them apart. Next: fill 1437 on bd369c65.
+
+   a3b8e215: fill 25 on base 1417 (run 23351; 0 divergences) -- factory 2 at 10622, large_garbage 2 at 5665, 3 at 9378; 58% met its aim
+   (1010 of 1728); 5 wasted threes, all saves.
+   The opener's window in combo_storm (runs 23218, 23250): every game's first press is at 201-205, so nothing comes back to the window
+   before ~800; all sixteen combo_storm games are told 13 blocks at 224-248 with 65-71 actions left; the survivors reach 600 with 16-42,
+   the three lost with 11-15. In 13 of 16 the opener's entry is cut the decision the storm is told, 7-10 actions pressed for nothing.
+   combo_storm 4 (lost 738) turned at 306: fill's chain over plain (k1449) put a chain breaking 4, lost at 286, walk 20, over the break of
+   20 in progress, lost at 321, walk 14. bd369c65: with garbage on the board or on its way, fill's chain that does not live goes before
+   no line that breaks more and is lost no sooner (k1449 decided that way 31 of 377 times in the two runs).
+   Next: fill 1427 on bd369c65; a3b8e215 against bd369c65 from 280 of run 23218's combo_storm 4.
+
+   a3b8e215: fill 27 on base 1407 (run 23323; 0 divergences) -- factory 8 at 16195; 58% met its aim (1013 of 1733); 8 wasted threes, all
+   saves. a3b8e215's fill: 26, 26, 25, 24, 26, 26, 27, 27, 23, 25, 26, 27. Next: fill 1417 on a3b8e215.
+
+   a3b8e215: fill 26 on base 1397 (run 23287; 0 divergences) -- combo_storm 8 at 3458, large_garbage 5 at 11468; 57% met its aim (983 of
+   1723); 5 wasted threes, all saves. a3b8e215's fill: 26, 26, 25, 24, 26, 26, 27, 27, 23, 25, 26. Next: fill 1407 on a3b8e215.
+
+   a3b8e215: fill 25 on base 1387 (run 23250; 0 divergences) -- combo_storm 3 at 778, 5 at 2983, factory 3 at 11984; 57% met its aim (905
+   of 1586); 7 wasted threes, all saves. Three combo_storm games in two runs lost in the opener's wake (738, 778, 814), the window spent by
+   its long lines as the first garbage came. Next: fill 1397 on a3b8e215.
+
+   a3b8e215: fill 23 on base 1377 (run 23218; 0 divergences) -- combo_storm 4 at 738, 6 at 814, 8 at 16055, large_garbage 5 at 7515, 6
+   at 8331; 59% met its aim (925 of 1563); 4 wasted threes, all saves. combo_storm 4, lost at 738: the opener's x4 of 8 swaps (192) and a
+   break line of 9 (403) took the window 76 to 4 by 695; garbage told from 244, every line lost from then, the window at 2 when it landed.
+   Next: fill 1387 on a3b8e215.
+
+   a3b8e215: fill 27 on base 1367 (run 23197; 0 divergences) -- combo_storm 4 at 15282; 57% met its aim (1005 of 1751); 9 wasted threes,
+   all saves. a3b8e215's fill: 26, 26, 25, 24, 26, 26, 27, 27 -- three losses in its first minute in eight runs (large_garbage 8 at 3379 and
+   3542, factory 7 at 2287), against eleven in the fifteen fill runs before it. Next: fill 1377 on a3b8e215.
+
+   a3b8e215: fill 27 on base 1357 (run 23166; 0 divergences) -- large_garbage 7 at 13468; 57% met its aim (1021 of 1788); 6 wasted threes,
+   all saves. a3b8e215's fill: 26, 26, 25, 24, 26, 26, 27. Next: fill 1367 on a3b8e215.
+
+   a3b8e215: fill 26 on base 1347 (run 23135; 0 divergences) -- factory 1 at 20051, factory 8 at 14956; 58% met its aim (1008 of 1749);
+   8 wasted threes, all saves. a3b8e215's fill: 26, 26, 25, 24, 26, 26. Next: fill 1357 on a3b8e215.
+
+   a3b8e215: fill 26 on base 1337 (run 23107; 0 divergences) -- combo_storm 8 at 14159, factory 6 at 11404; 60% met its aim (1020 of
+   1702); 13 wasted threes, all saves. a3b8e215's fill: 26, 26, 25, 24, 26. Next: fill 1347 on a3b8e215.
+
+   a3b8e215: fill 24 on base 1327 (run 23085; 0 divergences) -- combo_storm 2 at 12115, factory 7 at 9057, large_garbage 5 at 18532, 8 at
+   3542; 60% met its aim (984 of 1643); 2 wasted threes, both saves. a3b8e215's fill: 26, 26, 25, 24. Next: fill 1337 on a3b8e215.
+
+   a3b8e215: fill 25 on base 1317 (run 23052; 0 divergences) -- combo_storm 3 at 21546, 5 at 18230, large_garbage 8 at 3379; 59% met its
+   aim (1025 of 1747); 9 wasted threes, all saves. a3b8e215's fill: 26, 26, 25. Next: fill 1327 on a3b8e215.
+
+   a3b8e215: fill 26 on base 1307 (run 23019; 0 divergences) -- factory 2 at 18557, factory 7 at 2287; 59% met its aim (988 of 1686); 6
+   wasted threes, all saves. From 3450 of run 22636's factory 8 ece6ca1a and a3b8e215 play alike (run 50124427942): both live at 900-1300
+   and are lost at 3594 at 1465 and 1700. Next: fill 1317 on a3b8e215.
+
+   a3b8e215: fill 26 on base 1297 (run 22992; 0 divergences) -- combo_storm 5 at 8464, large_garbage 2 at 17563, none in the first minute;
+   60% met its aim (1022 of 1713); 10 wasted threes, all saves. From 290 of run 22491's combo_storm 3 both 820e30fa and a3b8e215 live at
+   900-1700 (run 50120859156): a takeover there does not tell them apart. Next: fill 1307 on a3b8e215; ece6ca1a against a3b8e215 from
+   3450 of run 22636's factory 8.
+
+   820e30fa: fill 24 on base 1287 (run 22951; 0 divergences) -- combo_storm 3 at 8915, 4 at 16271, factory 3 at 17503, 5 at 14398; 58%
+   met its aim (948 of 1645); 1 wasted three, a save.
+   The questions short of the garbage told: the frame loop looks two reactions past the frame it asks for (front.c afterFrame), and that
+   look left the arrivals handed over with the question as of the frame it looked to -- every block landing inside the look dropped from
+   the question. In the day's fill logs about 4,100 of 8,800 decisions with a landing 2-24 frames on were asked without it; 97 of 192
+   games had such a decision just before their first landing, and 71 raised a row in it. Run 22491's combo_storm 3, lost at 412: the
+   questions for 332 and 350 came with none of the 13 blocks due at 351, raised the stack 36 to 42 and judged a line living. a3b8e215:
+   the board asked on predicted again after the look, so the question carries every block due after its frame (test/asked.txt).
+   Next: fill 1297 on a3b8e215, and 820e30fa against a3b8e215 from 290 of run 22491's combo_storm 3 at 900-1700.
+
+   820e30fa: fill 21 on base 1277 (run 22924; 0 divergences) -- combo_storm 2 at 5105, 3 at 19590, 6 at 1333, factory 4 at 15878, 6 at
+   7555, large_garbage 1 at 6649, 4 at 18526; 58% met its aim (897 of 1541); 4 wasted threes, all saves. Fill's code is main's on every
+   build since 258f0c48: its morning runs (bases 1067-1107) 25, 27, 27, 26, 28, the afternoon's (1127-1277) 26, 27, 26, 25, 26, 26, 25,
+   24, 26, 23, 24, 25, 24, 25, 21. The clock cut 44-48% of decisions in every one of those runs, the slowest frame 4-8 ms, no late move:
+   the runners did not slow. Next: fill 1287 on 820e30fa.
+
+   820e30fa: fill 25 on base 1267 (run 22892; 0 divergences) -- factory 2 at 6019, large_garbage 1 at 3116, 2 at 6870; 58% met its aim
+   (967 of 1659); 4 wasted threes, all saves. Next: fill 1277 on 820e30fa.
+
+   820e30fa: fill 24 on base 1257 (run 22870; 0 divergences) -- factory 2 at 2058, 6 at 13711, 7 at 10436, large_garbage 7 at 3814; 60%
+   met its aim (969 of 1625); 5 wasted threes, all saves. A third of the day's fill losses come in the first minute (412 to 3853).
+   Next: fill 1267 on 820e30fa.
+
+   820e30fa: fill 25 on base 1247 (run 22851; 0 divergences) -- combo_storm 2 at 14400, 8 at 3853, factory 3 at 11096; 62% met its aim
+   (983 of 1593); 11 wasted threes, all saves. Next: fill 1257 on 820e30fa.
+
+   820e30fa: finish them 28 on base 851 (run 22823; 0 divergences) -- 58% met its aim (1658 of 2854); 4 wasted threes, all saves.
+   820e30fa: switching 28 (883), finish them 28 (851). Next: fill 1247 on 820e30fa.
+
+   820e30fa: finish them 26 on base 841 (run 22787; 0 divergences) -- factory 3 at 2366, factory 4 at 14248; 57% met its aim (1555 of
+   2717); the endless games' combos 70% (358 of 508); 1 wasted three, a save. Next: finish them 851 on 820e30fa.
+
+   820e30fa: switching 28 on base 883 (run 22753; 0 divergences) -- fill 54% (482 of 888), finish them 54% (756 of 1399), against main's
+   52% and 51%; 7 wasted threes, all saves. Next: finish them 841 on 820e30fa.
+
+   ece6ca1a: switching 24 on base 873 (run 22727; 0 divergences) -- factory 4 at 12562, 7 at 19613, large_garbage 1 at 6975, 7 at 11487
+   (fill x1, finish them x3); fill 54% (449 of 838), finish them 52% (688 of 1329); 1 wasted three, a save. ece6ca1a's switching: 27, 23,
+   26, 24 against main's 28 -- calmCombo acts in every calm moment, the lulls of the garbage games' finish them phases among them.
+   820e30fa (ece6ca1a's calmCombo only in a game no garbage has reached, and the frame loop reading the switching schedule from the
+   opener's end): switching 883.
+
+   ece6ca1a: switching 26 on base 863 (run 22694; 0 divergences) -- factory 2 at 9809, large_garbage 4 at 3705 (fill x1, finish them x1);
+   fill 52% (430 of 828), finish them 52% (719 of 1396); 6 wasted threes, all saves. Next: switching 873 on ece6ca1a.
+
+   ece6ca1a: switching 23 on base 853 (run 22656; 0 divergences) -- combo_storm 3 at 1896, factory 3 at 6028, 6 at 17475, large_garbage 2
+   at 14649, 3 at 12355 (fill x2, finish them x3); fill 52% (440 of 845), finish them 55% (693 of 1260); 7 wasted threes, all saves. The
+   runners' processors and panel-game (5c6c323) are the morning's. Next: switching 863 on ece6ca1a.
+
+   ece6ca1a: fill 24 on base 1237 (run 22636; 0 divergences) -- combo_storm 6 at 15778, factory 8 at 3578, large_garbage 5 at 3738, 7 at
+   21420; 59% met its aim (960 of 1630); 11 wasted threes, all saves. No late move in any of these runs. Next: switching 853 on ece6ca1a.
+
+   ece6ca1a: fill 23 on base 1227 (run 22620; 0 divergences) -- combo_storm 7 at 3526, 8 at 6599, factory 4 at 21141, 5 at 9263,
+   large_garbage 3 at 16189; 60% met its aim (944 of 1584); 4 wasted threes, all saves. ece6ca1a's fill over ten runs: 26, 27, 26, 25,
+   26, 26, 25, 24, 26, 23. Run 22491's combo_storm 3, lost at 412: the opener raised the stack 30 to 42 panels (332, opgrew raise) with
+   every line already judged lost (from 223), judged a line living at 350, and an attack told after it landed on ten rows at 367.
+   Next: fill 1237 on ece6ca1a.
+
+   ece6ca1a: fill 26 on base 1217 (run 22596; 0 divergences) -- combo_storm 1 at 6676, combo_storm 2 at 7731; 58% met its aim (959 of
+   1652); 14 wasted threes, all saves. ece6ca1a's fill: 26, 27, 26, 25, 26, 26, 25, 24, 26. Next: fill 1227 on ece6ca1a.
+
+   ece6ca1a: fill 24 on base 1207 (run 22566; 0 divergences) -- factory 3 at 8084, factory 4 at 8355, factory 5 at 11173, large_garbage 5
+   at 4996; 58% met its aim (953 of 1642); 4 wasted threes, all saves. Next: fill 1217 on ece6ca1a.
+
+   ece6ca1a: fill 25 on base 1197 (run 22549; 0 divergences) -- combo_storm 7 at 3087, factory 3 at 8084, large_garbage 1 at 13335; 60%
+   met its aim (960 of 1603); 11 wasted threes, all saves. ece6ca1a's fill: 26, 27, 26, 25, 26, 26, 25 -- its fill is 258f0c48's (calmCombo
+   acts in finish them only): one 28 in twelve fill runs of the two. Next: fill 1207 on ece6ca1a.
+
+   0380413d: fill 26 on base 1187 (run 22532; 0 divergences) -- combo_storm 4 at 20425, factory 4 at 13008; 59% met its aim (1021 of
+   1744); 1 wasted three, a save. From 10751 of run 22429's combo_storm 6 (run 50062035568), ece6ca1a lives at 1100, 1300 and 1465 and
+   is lost at 900 and 1700; 0380413d lives at 900 and 1100 and is lost at 1300 and 1465 (at 10840) and 1700 -- no fix. The hold over a
+   few frames at k1887 taken out. Next: fill 1197 on ece6ca1a.
+
+   ece6ca1a: fill 26 on base 1167 (run 22458) -- combo_storm 6 at 11466, factory 7 at 7819; 59%; 12 wasted threes, all saves. Fill 26 on
+   base 1177 (run 22491) -- combo_storm 3 at 412, large_garbage 2 at 18050; 59%; 9 wasted threes, all saves. ece6ca1a's fill: 26, 27, 26,
+   25, 26, 26. Run 22429's combo_storm 6 found (run 50056086138): ece6ca1a lives from 10751 and dies from 10765. At 10751, the hold lost
+   at 89 and the window at 35, a toward of five swaps (10 actions, breaking nothing) lost at 93 went first by the board's own loss
+   (k1887) -- under a break's time no two losses are alike, so 4 frames decided it.
+   0380413d (ece6ca1a, the frame loop reading the switching schedule from the opener's end, and the hold not put down for a few frames
+   where neither board stands a break's time -- fewOverHold at k1887): fill 1187, and ece6ca1a against it from 10751 at 900-1700.
+
+   ece6ca1a: fill 25 on base 1157 (run 22429; 0 divergences) -- combo_storm 3 at 15401, 4 at 12870, 6 at 10886; 59% met its aim (995 of
+   1677); 2 wasted threes, both saves. ece6ca1a's fill: 26, 27, 26, 25. Next: fill 1167 on ece6ca1a; the three combo_storm losses made
+   cases.
+
+   ece6ca1a: fill 26 on base 1147 (run 22405; 0 divergences) -- combo_storm 6 at 16448, combo_storm 8 at 21059; 60% met its aim (1043
+   of 1738); 9 wasted threes, all saves; 23.2 blocks thrown a minute. ece6ca1a's fill: 26, 27, 26, each 60%. Next: fill 1157 on ece6ca1a.
+
+   ece6ca1a: fill 27 on base 1137 (run 22364; 0 divergences) -- factory 8 lost at 2957; 60% met its aim (1029 of 1717); 5 wasted threes,
+   all saves; 23.4 blocks thrown a minute. Next: fill 1147 on ece6ca1a.
+
+   ece6ca1a: finish them 28 on base 831 (run 22339; 0 divergences) -- 56% met its aim (1586 of 2825); 6 wasted threes, all saves; 21.6
+   blocks thrown a minute. ece6ca1a: finish them 28 (831), fill 26 (1127), switching 27 (843). Next: fill 1137 on ece6ca1a.
+
+   ece6ca1a: switching 27 on base 843 (run 22292; 0 divergences) -- large_garbage 8 lost at 6936, in finish them; fill 53% (481 of 905),
+   finish them 54% (732 of 1358), against 52% and 51% on main; 9 wasted threes, all saves. ece6ca1a: finish them 27 (57%), fill 26
+   (60%), switching 27 (53%, 54%). Next: finish them 831 on ece6ca1a.
+
+   ece6ca1a: fill 26 on base 1127 (run 22271; 0 divergences) -- large_garbage 4 at 3820, large_garbage 7 at 16480; 60% met its aim
+   (1054 of 1749); 5 wasted threes, all saves; 23.9 blocks thrown a minute. Next: switching 843 on ece6ca1a.
+
+   ece6ca1a (main's 258f0c48 and calmCombo): finish them 27 on base 821 (run 22241; 0 divergences) -- factory 6 lost at 20654; 57% met
+   its aim (1617 of 2856); the endless games' combos 74% of their attacks (382 of 517), against 65-67% on 258f0c48; 1 wasted three, a
+   save. Next: fill 1127 on ece6ca1a.
+
    258f0c48: finish them 28 on base 811 (run 22215; 0 divergences) -- 56% met its aim (1582 of 2827); 1 wasted three, a save; 21.1
    blocks thrown a minute. 258f0c48 is 28/28 in every mode, each on a base it had not played: fill 1107 (58%), switching 823 (fill 52%,
    finish them 51%), finish them 811 (56%). Merged to main.

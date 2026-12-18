@@ -87,6 +87,21 @@ typedef struct {
   int32_t aloneChain, aloneOut;
   int32_t rule;
 } Read;
+// SWITCHING, THE MODE AN ATTACK LANDS IN (answer.c answerQuestion; the schedule is the game's, known from its first frame): swIn, the
+// frames from the question to the switch to come (NOT_ASKED: none); swOther, the mode on the far side of it from the decision's own;
+// swAfter, whether that side is past the switch (the decision is the mode's in force) or before it (the decision is the coming mode's,
+// made ahead). An attack is its mode's by the frame it lands on -- a combo as its last swap is pressed, a chain as it ends: one landing
+// on the far side is held to swList, the other mode's list (decide.c read; judgeCand).
+static int32_t swIn = NOT_ASKED, swOther = -1, swAfter, swForce = -1;   // (swForce: the mode in force where the decision is the coming one's, -1 else -- the log's label)
+static List swList; static int32_t swListOn, swChain;   // (swChain: the other mode's list asks a chain)
+static int asksChain(const List *L) { for (int i = 0; i < L->n; i++) if (L->aim[i].chain.op) return 1; return 0; }
+// (WHAT A LINE MAKES AGAINST THE OTHER MODE'S LIST, decide.c swList: the entry it meets, its break not asked, -1 none -- in a list of
+// combos a combo of four or more with a chain of two at most meets by its combo, as it does in that mode's own decisions)
+static int swMet(Made m) {
+  if (!swChain && m.combo >= 4 && m.chain <= 2) m.chain = 0;
+  for (int i = 0; i < swList.n; i++) { Aim a = swList.aim[i]; a.brk = -1; if (meets(&a, m)) return i; }
+  return -1;
+}
 // (the decision's list as the order reads it, decide.c read: the index in R->asked of the one rule's three that breaks and of the first
 // entry asked without a break, -1 none; and whether the mode is fill -- decide.c fillList)
 static int32_t askedThree = -1, askedAttack0 = -1, rankFill, rankFillN;   // (rankFillN: the longest chain the room took, decide.c fillN)
@@ -199,6 +214,13 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // of three or more meets the list whatever its length, as a combo does in finish them)
   int fillChain = rankFill && rankFillN <= 3 && m.chain >= 3;
   if (!lengthens && !finishCombo && !fillChain && !(j ? fitsList(&R->list, m, j, 0) : fits(&R->list, m))) J->outside = 1;
+  // (SWITCHING: AN ATTACK IS THE MODE'S IN FORCE WHEN IT LANDS -- a combo as its last swap is pressed, a chain as it ends. One that
+  // lands on the far side of the switch to come (decide.c swIn) is within the list where the other mode's asks it and outside it where
+  // it does not, whatever this decision's list says of it, and the entry it meets is the other list's. Never a line that breaks garbage
+  // nor the survival search's: breaking and living are every mode's)
+  int32_t land = !j ? -1 : m.chain >= 2 || j->fire < 0 ? j->done : j->fire;
+  int far = j && swListOn && (m.combo >= 4 || m.chain >= 2) && !(m.broke > 0) && play != PLAY_SURVIVE && !lengthens && (land >= swIn) == (swAfter != 0);
+  if (far) J->outside = swMet(m) < 0;
   // (the opener's chain is never a spend -- the owner: no scenario is worth not throwing large chains at the start: a chain of three or
   // more, the opener in force, is what the panels are for)
   int openerChain = R->rule >= 0 && theTables.r[R->rule].table == 2 && m.chain >= 3;
@@ -211,7 +233,7 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // entries, then the one rule's three that breaks)
   // (read off what the board ends up making, the chain already under way included: a swap that cuts it short meets what is left of it,
   // and leaving it alone -- the hold -- meets what it makes)
-  int entry = metOf(&R->asked, j ? (Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells } : m);
+  int entry = far ? swMet((Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells }) : metOf(&R->asked, j ? (Made){ j->whole.combo, j->whole.chain, j->whole.broke, m.cells } : m);
   J->met = j ? entry : -1;
   if (J->lengthens && J->met < 0) J->met = 0;   // (time attack: lengthening the chain is the mode's first entry, for every key)
   J->modeFirst = J->met == 0 || (R->topped && askedAttack0 > 0 && J->met == askedAttack0);   // (topped out, the first entry asked without a break is the mode's first too -- the owner: a three is for survival)
@@ -842,11 +864,12 @@ static int finishComboOverThree(const Judge *o, const Judge *t) {
 }
 // (FINISH THEM THROWS COMBOS, NO CHAINS -- the owner: in finish them chains are not the mode's: a combo the list asks that sets off no
 // chain goes before a line that sets one off -- its own or the board's after it -- breaking garbage where it does, living as the other
-// does or lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
+// does, standing on a calm board (calmCombo) or lost no more than a break's time sooner, the window's reserve kept as reserveKeptOver says)
+static int calmCombo(const Judge *c, const Judge *o);
 static int finishComboOverChain(const Judge *o, const Judge *t) {
   return finishAsked() && !t->hold && imax(t->apChain, t->apChainAll) >= 2 && !o->hold && !o->o.dead && !o->outside && o->apCombo >= 4 &&
          o->apChainAll <= 1 && (o->apBroke > 0 || !(t->apBroke > 0)) &&
-         (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
+         (o->o.lives || calmCombo(o, t) || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && reserveKeptOver(o, t);
 }
 // (FILL BREAKS WITH CHAINS -- the owner: in fill no combos, the opposite of finish them: a line that fires a combo of four or more and no
 // chain of its own goes after one that fires no combo -- a chain, or a three where none is offered -- breaking garbage where it does,
@@ -860,6 +883,9 @@ static int fillNoComboOver(const Judge *o, const Judge *t) {
   return (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) && (o->hold || reserveKeptOver(o, t));
 }
 static int fillChainOverPlain(const Judge *o, const Judge *t) {
+  // (with garbage on the board or on its way, never over a line that breaks more of it and is lost no sooner -- the owner: survival
+  // first; under garbage, the break first: the chain's walk is the window the cells it leaves are broken from)
+  if ((decF.under || garbageComing()) && !o->o.lives && imax(0, t->apBroke) > imax(0, o->apBroke) && (t->o.lives || diesAt(t) >= diesAt(o))) return 0;
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
@@ -1153,6 +1179,17 @@ static int calmKept(const Judge *c, const Judge *o) {
   double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave;
   return !decF.under && !garbageComing() && c->carried && !c->hold && !c->o.dead && o->o.lives && diesAt(c) >= need && diesAt(c) < 1e299;
 }
+// (THE COMBO BEGUN ON A CALM BOARD -- the owner: finish them throws combos, no chains: in a game no garbage has reached, nothing can
+// land that the judge has not seen, so a combo the list asks that sets off no chain, its board standing a break's time past its own last
+// swap (NEAR_LOSS breaks' time at most, calmKept's measure), is begun before a line that lives by setting a chain off: the board has that
+// line's time once the combo is thrown. A lull in a game garbage has reached is no calm board: the next block comes unseen)
+static int32_t garbageSeen;   // (decide.c)
+static int calmCombo(const Judge *c, const Judge *o) {
+  if (!finishAsked() || garbageSeen || decF.under || garbageComing() || c->hold || c->o.dead || c->o.lives || c->outside || c->apCombo < 4 || c->apChainAll > 1) return 0;
+  if (o->hold || !o->o.lives || imax(o->apChain, o->apChainAll) < 2) return 0;
+  double need = c->apDone >= 0 ? imin(NEAR_LOSS * rankSave, c->apDone + rankSave) : NEAR_LOSS * rankSave, d = diesAt(c);
+  return d >= need && d < 1e299;
+}
 // THE SURVIVAL CREDIT of two lines, each beside the other: lives, or counted as living (the horizon, the finish's safe board), and
 // where it is taken back -- compareJudged's first step, and the log's cr=
 #define TOWER_ROWS 4   // (the flatness floor's tower: the tallest column of panels this many rows or more over the lowest -- key 1 below)
@@ -1223,6 +1260,9 @@ static void creditPair(const Judge *x, const Judge *y, int *lxo, int *lyo) {
     if (lx && !x->o.lives && !finishSafe(x) && !y->o.dead && diesAt(y) >= diesAt(x) && diesAt(y) < 1e299) lx = 0;
     if (ly && !y->o.lives && !finishSafe(y) && !x->o.dead && diesAt(x) >= diesAt(y) && diesAt(x) < 1e299) ly = 0;
   }
+  // (and on a calm board a combo that sets off no chain, its board standing, survives as the line living by a chain beside it does)
+  if (!lx && calmCombo(x, y)) lx = 1;
+  if (!ly && calmCombo(y, x)) ly = 1;
   *lxo = lx; *lyo = ly;
 }
 // (the line in progress c kept over n: neither living by its own judging, n not lost half a break's time later, not breaking more garbage with
@@ -1250,10 +1290,17 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // (a bigger break puts it down while the window holds two breaks' walks, and whatever the window where its board is lost no sooner --
   // the owner: the window is kept to break with, and the break that breaks more and lives as long is the one it is kept for)
   int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK || dn >= dc);
+  // (A LATER LOSS THE WINDOW MAKES FINAL puts it down by no margin, nor for the mode's earlier entry: under garbage, the line in progress
+  // breaks garbage, its board stands a break's time and its walk leaves the next break its walk within its own life; n's walk leaves the
+  // window no break's walk before n's own board is lost (windowDead) -- no decision after n can press a break against the loss n is
+  // judged to, where the frames the line in progress leaves are frames a break is pressed in. The attack whose window is dead goes first
+  // nowhere else either (attackFirst, W). n breaking more still puts it down)
+  int final = decF.under && !n->hold && c->apBroke > 0 && dc >= rankSave && windowDead(n) && !windowDead(c);
   // (and a line ending short of a break's time is kept only where its board outlives its end by a reaction: one whose board is lost
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
-  return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !earlier && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 && dn - dc < rankSave / 2;
+  return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
+         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
+         (dn - dc < rankSave / 2 || final);
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,

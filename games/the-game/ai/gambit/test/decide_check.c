@@ -45,13 +45,24 @@ EXPORT(gb_replay_ages) void gb_replay_ages(const int32_t *ages, int n) { hostWin
 // and judged nothing living -- the survival search on the decision's own thread beside the worker's: answer.c svMain)
 static int32_t replayDoomed;
 EXPORT(gb_replay_doomed) void gb_replay_doomed(int on) { replayDoomed = on; }
+// (THE OPENER OVER, gb_replay_opener 1 before a replay: the board is one its game asked past the opener -- a new game's first boards
+// are the opener's until a board tops out, and a calm board replayed as one is answered as the opener answers)
+static int32_t replayOpenerOver;
+EXPORT(gb_replay_opener) void gb_replay_opener(int over) { replayOpenerOver = over; }
+// (THE SWITCH TO COME, gb_replay_switch IN TO before a replay: the board is one a switching game asked IN frames before its switch to
+// the mode TO -- the schedule the question is answered on is that one switch; IN 0: no schedule)
+static int32_t replaySwitchIn, replaySwitchTo;
+EXPORT(gb_replay_switch) void gb_replay_switch(int in, int to) { replaySwitchIn = in; replaySwitchTo = to; }
 EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, char *out, int cap) {
   if (gb_question_bytes(nbytes, replayLow ? 0 : narr) != 0) return -1;
   if (replayLow && !lowered(hostBoard, replayLow)) return -2;
   if (replayLow) hostQ.narr = 0;
   gb_new_game();
   if (replayLow) gambitHit = garbageSeen = 1;   // (the boards are cut from garbage games: garbage has been on them -- with none ever, endless, no stack is raised)
+  if (replayOpenerOver) openerOver = 1;
   modeRule = mode; svDoomed = replayDoomed;   // (a question replayed says nothing of the answer before it, unless told: gb_replay_doomed)
+  int32_t nsw = nswitch;
+  if (replaySwitchIn > 0) { nswitch = 2; switchAt[0] = 0; switchMode[0] = mode; switchAt[1] = replaySwitchIn; switchMode[1] = replaySwitchTo; openerOver = 1; }
   curQid = abortId + 1;
   replayWork = work; clockNowOf = work > 0 ? replayNow : 0; clockFrameOut = 0; clockWork = 0;
   int topped = fullTop(hostBoard) >= hostBoard->height;
@@ -62,6 +73,7 @@ EXPORT(gb_replay) int gb_replay(int nbytes, int narr, int mode, int64_t work, ch
   answerQuestion(1, 0, topped, opp, opp && replayOppOut, opp, opp ? replayOppTop : 0, opp && replayOppStop >= 0, opp ? replayOppStop : 0,
                  replayAllow >= 0, imax(0, replayAllow), -1, 0, (replayLow || replayRaise) && canRaiseOn(hostBoard), due, t0, 0);
   hostTaps = taps;   // (the raise asked of a low stack only)
+  if (replaySwitchIn > 0) nswitch = nsw;
   readyStop();   // (the readiness the workers search on past the decision taken back before its clock is: the next decision would)
   clockNowOf = 0;
   const Answer *A = &theAnswer;
@@ -285,7 +297,19 @@ EXPORT(gb_reveal_apply) int gb_reveal_apply(void) {
 // THE FRAME LOOP ON ITS OWN (gb_front_sim, the checks' tool): the question's board played `frames` frames by the frame loop and Gambit's
 // thread as a game plays them -- the engine is the game: each frame's board is the one the frame loop predicted -- a frame each
 // `msPerFrame` of the wall clock, under the rule `mode` (-1: the profile's). Per frame into out: the clock, the keys. The frames played (the game lost: the last).
-EXPORT(gb_front_sim) int gb_front_sim(int frames, int msPerFrame, int mode, int32_t *out) {
+static int frontSim(int frames, int msPerFrame, int mode, int32_t *out, int told);
+EXPORT(gb_front_sim) int gb_front_sim(int frames, int msPerFrame, int mode, int32_t *out) { return frontSim(frames, msPerFrame, mode, out, 0); }
+// (and THE SAME WITH THE TELEGRAPH READ every frame, as a game's is (gb_front_told): the garbage on its way with the question is on its
+// way to the frame loop too. Into out: the questions asked in play, and those asked with fewer blocks on their way than the telegraph
+// showed past their frame. The frames played)
+EXPORT(gb_front_told) int gb_front_told(int frames, int msPerFrame, int mode, int32_t *out) {
+  static int32_t fo[2 * 4000];
+  askedN = askedShort = 0;
+  int k = frontSim(imin(frames, 4000), msPerFrame, mode, fo, 1);
+  out[0] = askedN; out[1] = askedShort;
+  return k;
+}
+static int frontSim(int frames, int msPerFrame, int mode, int32_t *out, int told) {
   paThreadId(MAXTHREADS - 1);
   gn_match();
   if (mode >= 0) modeRule = mode;
@@ -306,6 +330,7 @@ EXPORT(gb_front_sim) int gb_front_sim(int frames, int msPerFrame, int mode, int3
       for (int i = 0; i < na; i++) if (absAt[i] > F.truth->stopWatch) { w[x++] = absAt[i]; w[x++] = 1; w[x++] = hostQ.arr[i].width; w[x++] = hostQ.arr[i].height;
         w[x++] = hostQ.arr[i].isChain; w[x++] = hostQ.arr[i].isMetal; w[x++] = NUL; w[x++] = 1; nt++; }
       *ntAt = nt; w[x++] = 0; }
+    if (told) arrivalsOf(F.truth);
     int32_t clock = F.truth->clock, bits = frontFrame();
     afterFrame(bits);
     out[2 * k] = clock; out[2 * k + 1] = bits;
@@ -560,6 +585,9 @@ EXPORT(gb_carry_short) int gb_carry_short(const int32_t *rest, int n) {
 // line, and the order put on the two. `keep`: none (nkeep 0) the decision's hold; else a break the break search found on the board,
 // firing `keepAt` frames on. `spend`: a line of the game's own that clears panels for a later loss. 1 the spend is put first, 0 the
 // keep, -1 a line that does not judge
+// (gb_spend_begun 1: the keep is judged as the line in progress)
+static int spendBegun;
+EXPORT(gb_spend_begun) void gb_spend_begun(int on) { spendBegun = on; }
 // (gb_spend_toward 1: the spend is judged as the toward line it was played as, not as a survival line)
 static int spendToward;
 // (and with it, the digs let off the reserve: the toward judged digs for a break under garbage with none offered, the hold standing a
@@ -580,7 +608,7 @@ EXPORT(gb_spend_first) int gb_spend_first(const int32_t *keep, int nkeep, int ke
   else {
     ok = candOf(&c, PLAY_BREAKSEARCH, keep, nkeep, -1, 0);
     if (ok) { c.x.broke = W; c.xDone = c.xFire = keepAt; c.settled = 0; ok = judgeWalkedIn(&R, &c, &K, c.nseq); }
-    if (ok) { readyNextFor(&K); k = &K; }
+    if (ok) { readyNextFor(&K); K.carried = spendBegun; k = &K; }
   }
   if (ok) ok = candOf(&c, spendToward ? PLAY_TOWARD : PLAY_SURVIVE, spend, nspend, -1, 0);
   if (ok) { c.settled = 0; ok = judgeWalkedIn(&R, &c, &Sp, c.nseq); }
@@ -714,11 +742,13 @@ EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *s
 }
 // (the key the order puts its first line before its second by, after a replay -- rank.c cmpKey; -1 fewer than two lines)
 // (the line the last replay put first: what it sends -- its combo, its own chain, the board's whole chain, the garbage cells it breaks, the
-// list's entry it meets (-1 none), the hold, outside the list, its board lives -- for test DIR aim)
+// list's entry it meets (-1 none), the hold, outside the list, its board lives, the frames to its last swap and to its end, its play -- for
+// test DIR aim)
 EXPORT(gb_replay_top) int gb_replay_top(int32_t *v) {
   if (orderN < 1 || !order[0]) return -1;
   const Judge *J = order[0];
   v[0] = J->apCombo; v[1] = J->apChain; v[2] = J->apChainAll; v[3] = J->apBroke; v[4] = J->met; v[5] = J->hold; v[6] = J->outside; v[7] = J->o.lives;
+  v[8] = J->apFire; v[9] = J->apDone; v[10] = J->hold ? -1 : J->k.play;
   return 0;
 }
 // THE BREAK THE LAST REPLAY'S SEARCH FOUND (gb_replay_break, for test breaks): whether the break search ran, its depth (1 a break), the

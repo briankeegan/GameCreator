@@ -119,6 +119,11 @@ static Keep floorKeep; static int32_t floorKeepOn;
 #define FILL_FALL 15
 #define FILL_LINK (decQ.b->fFLASH + decQ.b->fFACE + 3 * decQ.b->fPOP + decQ.b->fHOVER + FILL_FALL)
 #define FILL_ROWS (decQ.b->height ? decQ.b->height : 12)   // (the enemy's rows: the level is both boards')
+// (a list that asks combos and no chain: its entries of exactly eight and of exactly four ask that many or more -- read)
+static void combosWidened(List *L) {
+  if (asksChain(L)) return;
+  for (int i = 0; i < L->n; i++) { Test *c = &L->aim[i].combo; if (c->op == OP_EQ && (c->n == 8 || c->n == 4)) c->op = OP_GE; }
+}
 static int32_t fillN = NOT_ASKED;   // (the longest chain the room took this decision, 0 none: the log's)
 static void fillList(List *L) {
   int at = -1;
@@ -252,11 +257,17 @@ static int readBoard_(Read *R) {
   // (EIGHT AND UP -- the owner: 8x plus, 9s and 10s alike: in a list that asks combos and no chain, an entry of exactly eight asks eight
   // or more -- a two-column eight of 11 or 12 panels is the attack asked, never a combo outside the list taken out as a wasted three;
   // set 86 combo_storm 1, 261 of 277 eights taken out so)
-  { int chain = 0; for (int i = 0; i < R->list.n; i++) if (R->list.aim[i].chain.op) chain = 1;
-    if (!chain) for (int i = 0; i < R->list.n; i++) { Test *c = &R->list.aim[i].combo; if (c->op == OP_EQ && c->n == 8) c->op = OP_GE; }
-    // (ANY COMBO BEFORE A THREE -- the owner: in finish them a three is the last resort, and every combo beats it: in a list that asks combos
-    // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
-    if (!chain) for (int i = 0; i < R->list.n; i++) { Test *c = &R->list.aim[i].combo; if (c->op == OP_EQ && c->n == 4) c->op = OP_GE; } }
+  // (ANY COMBO BEFORE A THREE -- the owner: in finish them a three is the last resort, and every combo beats it: in a list that asks combos
+  // and no chain, its entry of exactly four asks four or more, so a 7 meets the list as a 4 does and is never a combo outside it)
+  combosWidened(&R->list);
+  // (switching: the other mode's list, as its own decisions read it -- fill's a chain of three or more, whatever the room takes)
+  swListOn = 0;
+  { int si = swIn != NOT_ASKED && swOther >= 0 && openerOver && !openerPaused ? namedRule(swOther) : -1;
+    if (si >= 0) {
+      swList = theTables.r[si].list; combosWidened(&swList); swChain = asksChain(&swList);
+      for (int i = 0; i < swList.n; i++) { Test *t = &swList.aim[i].chain; if (t->op == OP_FILL) { t->op = OP_GE; t->n = 3; } }
+      swListOn = 1;
+    } }
   // (WHAT THE OPENER STILL NEEDS IS ASKED -- the owner: a 6 and a 3 are the eight: with chains thrown, the opener's list asks a chain of
   // what is still needed in its place among its own entries, where none of them asks it)
   // (and under tall garbage, a chain of two that breaks it after the rest of the eight: its link breaks the slab chaining, the chain lives
@@ -1393,7 +1404,9 @@ static int ranked(const Read *R, const Found *S) {
   if (pressAllowance >= 0 && !ruleNoEnemy && (garbageSeen || inOpener)) {
     int reserve = inOpener || pressAllowance < BREAK_WALK / 2 ? BREAK_WALK : BREAK_WALK / 2, keepLives = 0; double keptLost = -1;
     // (a line that breaks garbage passes: the reserve is kept to break with -- a break is pressed when it is there, or once everything has
-    // landed, never held back to keep the window)
+    // landed, never held back to keep the window. After the opener, with no garbage on the board, what a line breaks is the first
+    // of what lands, and the reserve is what the rest of the landing is broken with: there it passes as a break only where it breaks
+    // a row (W cells) for each break's walk (BREAK_WALK) it presses -- BREAKS)
     // (and under garbage with no break offered, a line digging for one passes -- a toward, a ready, the garbage let down off its perch
     // (propose.c letDownCand) among them (rank.c digsForBreak): the break the reserve is kept for is not on the board, and the line that
     // digs for it is what the reserve is for -- run 16234 fill factory 3, the slab on one column for 450 frames, the let-down cut here
@@ -1405,7 +1418,8 @@ static int ranked(const Read *R, const Found *S) {
     // (and fill's chain falling, extended into its list: decide.c fillExtends)
     #define EXTENDS_OWN(J) fillExtends(J)
     #define CHAIN_SHORT(J) (rankFill && decF.under && pressAllowance < 2 * BREAK_WALK && !(J)->hold && !(J)->carried && !((J)->apBroke > 0) && fillChainLine(J) && !EXTENDS_OWN(J))
-    #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !((J)->apBroke > 0) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
+    #define BREAKS(J) ((J)->apBroke > 0 && (decF.under || inOpener || (J)->apBroke * BREAK_WALK >= W * lineWalk(J)))
+    #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !BREAKS(J) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
     double margin = !keepLives && keptLost >= 0 && keptLost < rankSave ? 0 : inDanger(keepLives, keptLost) ? rankSave / 2 : rankSave;
@@ -1415,6 +1429,7 @@ static int ranked(const Read *R, const Found *S) {
       order[m++] = order[i]; }
     n = m;
     #undef SPENDS
+    #undef BREAKS
     #undef CHAIN_SHORT
     #undef EXTENDS_OWN
   }
