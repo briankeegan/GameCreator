@@ -585,6 +585,16 @@ static int comboKept(const char *dir) {
   printf("%s: the combo in progress kept -- %d pairs with a combo of the list in hand, put down on %ld\n", pairs > 0 && !down ? "ok" : "FAIL", pairs, down);
   return !(pairs > 0 && !down);
 }
+// THE LINE IN PROGRESS PAID BEFORE ITS LOSS, KEPT (test DIR paid, its own process, as combo: paid.txt, as putdown's FILE): pairs of boards
+// lost whatever is played, the line in hand owing a three its own break or combo pays before the frame its board is lost -- a break's
+// time or more after the hold's: every one is carried on, never taken out as a three unpaid for the hold (rank.c paysInTime)
+static int paidKept(const char *dir) {
+  char words[4096], file[4096]; long down;
+  snprintf(words, sizeof words, "%s/wait.words", dir); snprintf(file, sizeof file, "%s/paid.txt", dir);
+  int pairs = putDownsOn(words, file, BEGUN_WORK, 1, &down);
+  printf("%s: the line in progress paid before its loss, kept -- %d pairs with a line in hand paid before its board is lost, put down on %ld\n", pairs > 0 && !down ? "ok" : "FAIL", pairs, down);
+  return !(pairs > 0 && !down);
+}
 // THE BREAKS ON LOST GAMES' BOARDS (test DIR breaks WORDS [-v] [-w MULT] [-a ALLOW] LOG...): every board a lost game dumped (GAMBITL, its last decisions) whose own
 // decision was under garbage, answered as a new game asks it -- no frontier carried on, the game's profile (WORDS: words.js's output),
 // the mode, the allowance and the enemy its decision logged, a decision's work (MULT halves of it; ALLOW: an allowance in place of the game's, -1 none) -- and what the break search found:
@@ -677,6 +687,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "raise")) return raisePressed(dir);
   if (argc > 2 && !strcmp(argv[2], "spend")) return spendKept(dir);
   if (argc > 2 && !strcmp(argv[2], "combo")) return comboKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "paid")) return paidKept(dir);
   if (argc > 2 && !strcmp(argv[2], "design")) {
     int n = argc > 3 ? atoi(argv[3]) : 6, rows = argc > 4 ? atoi(argv[4]) : 10, cols = argc > 5 ? atoi(argv[5]) : 6, ms = argc > 6 ? atoi(argv[6]) : 2000;
     char path[4096]; snprintf(path, sizeof path, "%s/rules.words", dir); if (!loadWords(path)) return 1;   // (the setup: the workers)

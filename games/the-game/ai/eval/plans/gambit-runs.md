@@ -4,6 +4,39 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f20c97c0: fill 28 on base 1717 (run 25125; 0 divergences) -- 58% met its aim (1038 of 1800); 3 wasted threes by the old count, all
+   saves. f20c97c0 is 28/28 in every mode, each on a base it had not played: fill 1717 (58%), finish them 1001 (56%), switching 1063
+   (52%, 53%). Merged to main with 7629c5c6 (the count of set-up threes: the decisions the same, the golden unchanged), so the runs from
+   here count every three that sets nothing up as wasted.
+
+   f20c97c0: fill 26 on base 1707 (run 25099; 0 divergences, 0 keyed late) -- factory 2 at 20030, large_garbage 1 at 10005 (reach, both:
+   no break, the search cut by the clock); 58% met its aim (1025 of 1782); input spent for nothing 11.4%; 10 wasted threes, all saves;
+   374 more threes counted followed through. f20c97c0: fill 27, 26, 26; finish them 28; switching 28. Next: fill 1717 on f20c97c0.
+
+   f20c97c0: switching 28 on base 1063 (run 25069; 0 divergences, 14 swaps keyed late in 4 games) -- fill 52% (464 of 888), finish them
+   53% (761 of 1443), 52.7% of all its attacks; 5 wasted threes, all saves. f20c97c0: finish them 28 (1001), switching 28 (1063); fill
+   27, 26. Next: fill 1707 on f20c97c0.
+
+   f20c97c0: fill 26 on base 1697 (run 25036; 0 divergences, 22 swaps keyed late in 1 game) -- combo_storm 1 at 6881, factory 2 at 19397
+   (board, both); 59% met its aim (1009 of 1715); input spent for nothing 12.1%; 2 wasted threes, both saves. f20c97c0: fill 27, 26;
+   finish them 28; switching 27. Next: switching 1063 on f20c97c0.
+
+   f20c97c0: switching 27 on base 1053 (run 25008; 0 divergences, 0 keyed late) -- factory 2 at 814 (window, the first minute); fill
+   53% (452 of 858), finish them 53% (714 of 1354), 53.0% of all its attacks; 2 wasted threes, both saves. f20c97c0: fill 27, finish
+   them 28, switching 27. Next: fill 1697 on f20c97c0.
+
+   f20c97c0: finish them 28 on base 1001 (run 24979; 0 divergences, 0 keyed late) -- 56% met its aim (1622 of 2880); input spent for
+   nothing 12.3%; 5 wasted threes, all saves. f20c97c0: fill 27 (1687), finish them 28 (1001). Next: switching 1053, then fill 1697.
+
+   f20c97c0: fill 27 on base 1687 (run 24954; 0 divergences, 0 keyed late) -- large_garbage 8 at 16187 (board); 57% met its aim (1016 of
+   1775); input spent for nothing 12.0%; 7 wasted threes, all saves (no plain wasted three). Next: finish them 1001 on f20c97c0.
+
+   f20c97c0 (main's dd40185e and a line in progress whose own payoff comes before its board is lost counted paid -- rank.c paysInTime:
+   it called any line whose board was lost while it was played out unpaid, so the no-wasted-three filter took out the line in progress
+   with no save exemption; paysLate, for the same swaps offered fresh, already excluded only payoffs at or after the loss). Over 10 runs
+   650 lines in progress were taken out so, 211 left the hold, 186 of those holds lost a break's time sooner; 3 of 19 losses ended on it
+   (24492 large_garbage 3, 23640 large_garbage 8, 24849 factory 7). test paid holds the 23640 pair. Fill 1687 on it.
+
    dd40185e: switching 28 on base 1043 (run 24913; 0 divergences, 0 keyed late) -- fill 50% (473 of 955), finish them 53% (735 of 1384),
    51.6% of all its attacks (main's a1f2c138 on 943: 50.8%); 7 wasted threes, all saves. dd40185e is 28/28 in every mode, each on a base
    it had not played: fill 1677 (58%), finish them 991 (56%), switching 1043 (50%, 53%). Merged to main.
