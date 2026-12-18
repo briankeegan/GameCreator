@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   dd40185e: switching 28 on base 1043 (run 24913; 0 divergences, 0 keyed late) -- fill 50% (473 of 955), finish them 53% (735 of 1384),
+   51.6% of all its attacks (main's a1f2c138 on 943: 50.8%); 7 wasted threes, all saves. dd40185e is 28/28 in every mode, each on a base
+   it had not played: fill 1677 (58%), finish them 991 (56%), switching 1043 (50%, 53%). Merged to main.
+
    dd40185e: switching 27 on base 1033 (run 24881; 0 divergences, 2 swaps keyed late) -- combo_storm 2 at 2008 (board); fill 50% (438
    of 872), finish them 52% (709 of 1363); 7 wasted threes, all saves. dd40185e's switching: 27, 26, 27, 26, 22, 27. Next: switching
    1043 on dd40185e.
