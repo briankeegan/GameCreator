@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   97fb60c7: finish them 25 on base 861 (run 23640; 0 divergences, 0 keyed late) -- factory 1 at 13790 (window), 4 at 12151, large_garbage
+   8 at 17311; 56% met its aim (1546 of 2738), 75% without the garbage's own chains; 4 wasted threes, all saves. Factory 4: the line
+   carried at 12132 was judged to live to 427 frames on; a block told before 12149 left every line dead within 3 frames, 50 panels on
+   the board. Next: fill 1507 on 97fb60c7.
+
    97fb60c7 (bd369c65 and the switch-ahead aim): switching 28 on base 893 (run 23604; 0 divergences, 0 keyed late) -- fill 50% (450 of
    893), finish them 56% (792 of 1422); without the garbage's own chains fill 56%, finish them 75% (820e30fa on 883: 60%, 73%). After a
    switch into finish them its aim is met by 53% of the attacks in the first 300 frames (820e30fa 44%); into fill 41% (40%), fill's later
