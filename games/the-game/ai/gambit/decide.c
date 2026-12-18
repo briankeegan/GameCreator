@@ -1063,7 +1063,10 @@ static int ranked(const Read *R, const Found *S) {
     // (and, the board still moving, the same line pressed straight through -- each swap as soon as the board lets it, not once the
     // board has settled: a slab converting is frames the line can be pressed in)
     static Judge thru;
-    Cand k2 = ck; k2.settled = 0; k2.play = PLAY_CARRY;
+    // (its swaps' frames are its own judging's, never the wait's that ck carries (xAts, the board settled first): lost on its way, it is
+    // handed on from the frames this judging pressed it from (rank.c judgeCand) -- from the wait's, a swap the board stands by is keyed
+    // after the board is lost)
+    Cand k2 = ck; k2.settled = 0; k2.play = PLAY_CARRY; k2.xNats = 0;
     if (cwait && !carryAsAny && judgeCand(R, &k2, &thru)) { thru.carried = 1; order[n] = &thru; n++; }
   }
   if (carryOwnTime) { clockDue = carryDue; clockShare = carryShare; }
