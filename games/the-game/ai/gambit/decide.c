@@ -746,7 +746,14 @@ static int undoesLast(const Judge *J) {
 }
 // (THE LINES A FILTER TAKES OUT: every one it names, whatever the board -- the owner: everything is an emergency, that is not good enough.
 // The hold names nothing and is always kept. Returns the lines kept)
+// (each defense rule its own setting, by the code it cuts with: 0 leaves the rule out -- core/dials.h RULE_*)
+static int ruleOn(int why) {
+  switch (why) { case 30: return DIAL(RULE_STALL); case 39: return DIAL(RULE_AHEAD); case 31: return DIAL(RULE_SPEND); case 36: return DIAL(RULE_WINDOW);
+    case 35: return DIAL(RULE_STOCK); case 37: return DIAL(RULE_LANDING); case 33: return DIAL(RULE_TOWER); case 34: return DIAL(RULE_PERCH);
+    case 32: return DIAL(RULE_DEAR); default: return 1; }
+}
 static int cutAlways(Judge **ord, int n, int (*named)(const Judge *), int32_t *cut, int carryWhy) {
+  if (!ruleOn(carryWhy)) return n;
   int m = 0;
   for (int i = 0; i < n; i++) { Judge *J = ord[i];
     // (the line in progress owing its three (carryOwed) is taken out neither by the stall, the dear break and the perch cuts nor by the
@@ -1540,7 +1547,7 @@ static int ranked(const Read *R, const Found *S) {
   // (PRESS_FRAMES an action), before its board is lost, leaves a board that cannot save itself; where another line does, it is taken out.
   // The rise and the window both counted: the presses leaving the window by each frame (core/nodes.h allowLeftAt), the frame each line's
   // board is lost (diesAt). Endless on main: the deaths with 5-12 actions left; held whatever the rise, 21 of 28 (idea354)
-  if (!garbageSeen && pressAllowance >= 0) {
+  if (!garbageSeen && pressAllowance >= 0 && DIAL(RULE_TOP)) {
     int n0w = n;
     int ok[MAXCANDS + 5 + NINTENT + NROUTE + NSTRIP], anyOk = 0;
     for (int i = 0; i < n; i++) {
@@ -1584,7 +1591,7 @@ static int ranked(const Read *R, const Found *S) {
   // than that line's once the blocks have landed, the drop it puts off taken out (outcome.c putOff). However near the kept line's loss,
   // so long as its board is still there a reaction after the blocks drop, when the first move can answer them: no line breaks a block
   // before it lands, and the break after it is made of the panels kept. The line in progress is held to it like any other
-  if (n && !order[0]->o.lives && holdQueueAt() != NOT_ASKED) {
+  if (n && !order[0]->o.lives && holdQueueAt() != NOT_ASKED && DIAL(RULE_PUTOFF)) {
     const Judge *kept = 0;
     for (int i = 0; i < n; i++) { const Judge *J = order[i];
       if (J->spends || J->o.dead || J->o.matLeft < 0 || diesAt(J) < holdQueueAt() + rankReact) continue;
@@ -2773,20 +2780,24 @@ static Played playOf(const Read *R, int n) {
   // sooner than the hold or any line offered, wasting no three, cutting no chain short, and leaving the next break's reserve (the moves
   // being collected: spendsReserve) -- else one built for it: the eight's next swap, a zip, the stack levelled)
   idleFilled = 0;
-  if (!P.line && (!P.top || P.top->hold) && !R->up && !P.wait && !P.deferred && !clockOut() && chanceOf(DIAL(IDLE_PCT), decQ.b, 4)) {
+  // (the settings: idle_in_waits builds through the raise's wait and a timed combo's deferral too, idle_after_think after the search's
+  // time is spent, judged to the host's hard stop as below)
+  if (!P.line && (!P.top || P.top->hold) && !R->up && ((!P.wait && !P.deferred) || DIAL(IDLE_IN_WAIT)) && (!clockOut() || (DIAL(IDLE_CLOCK) && !clockAborted)) && chanceOf(DIAL(IDLE_PCT), decQ.b, 4)) {
     double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     // (a line lost in its own play is taken where the hold is lost too and no sooner: doing something beats holding to the same loss)
     // (and never one whose second swap swaps its first straight back (judge.c noops): pressed alone -- the line handed on or not -- its
     // first swap is half a flip, the board left as no line was judged to leave it)
-    #define DOES_OK(J) (!(J)->hold && (J)->k.nseq > 0 && !((J)->o.j.noops & 2) && (!(J)->o.dead || (H && !H->o.lives && diesAt(J) >= diesAt(H))) && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))) || ((J)->o.dead && diesAt(J) >= diesAt(H)))) && \
-                        !soonerThanOffered((J), order, n) && !wastesThree(J) && !cutsShort(J) && !spendsReserve(J) && !undoesLast(J) && !farForNothing(J) && !openingSpends(J))
-    for (int i = 0; i < n && !idleFilled; i++) if (DOES_OK(order[i])) { P.line = P.top = order[i]; idleFilled = 1; }
+    // (the settings: idle_no_sooner_loss, idle_no_wasted_three, idle_keeps_reserve and idle_keeps_reach, each 0 leaving its test out)
+    #define DOES_OK(J) (!(J)->hold && (J)->k.nseq > 0 && !((J)->o.j.noops & 2) && (!DIAL(IDLE_SAFE) || ((!(J)->o.dead || (H && !H->o.lives && diesAt(J) >= diesAt(H))) && (!H || (H->o.lives ? (J)->o.lives : ((J)->o.lives || ((J)->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))) || ((J)->o.dead && diesAt(J) >= diesAt(H)))) && \
+                        !soonerThanOffered((J), order, n))) && (!DIAL(IDLE_THREES) || !wastesThree(J)) && !cutsShort(J) && (!DIAL(IDLE_RESERVE) || !spendsReserve(J)) && !undoesLast(J) && (!DIAL(IDLE_REACH) || !farForNothing(J)) && !openingSpends(J))
+    for (int i = 0; i < n && !idleFilled && chanceOf(DIAL(IDLE_SEARCHED), decQ.b, 5); i++) if (DOES_OK(order[i])) { P.line = P.top = order[i]; idleFilled = 1; }
     if (!idleFilled) {
       static Cand built[16]; static Judge BJ[16]; int nb = 0; int32_t sw, lv[MAXLINE];
-      if (twinNextSwap(decQ.b, &sw) && candOf(&built[nb], PLAY_SETUP, &sw, 1, -1, 0)) { built[nb].settled = 0; built[nb].twin = 2; nb++; }
-      nb = zipLines(R, built, nb, 12);
-      { int nl = levelLine(decQ.b, lv, 1); if (nl > 0 && candOf(&built[nb], PLAY_LEVEL, lv, nl, -1, 0)) { built[nb].settled = 1; nb++; } }
+      // (the settings: idle_eight_pct, idle_zip_pct with idle_zips -- how many -- and idle_flatten_pct, each drawn once a decision)
+      if (chanceOf(DIAL(IDLE_EIGHT), decQ.b, 6) && twinNextSwap(decQ.b, &sw) && candOf(&built[nb], PLAY_SETUP, &sw, 1, -1, 0)) { built[nb].settled = 0; built[nb].twin = 2; nb++; }
+      if (chanceOf(DIAL(IDLE_ZIP_PCT), decQ.b, 7)) nb = zipLines(R, built, nb, imin(12, nb + DIAL(IDLE_ZIPS)));
+      if (chanceOf(DIAL(IDLE_FLAT), decQ.b, 8)) { int nl = levelLine(decQ.b, lv, 1); if (nl > 0 && candOf(&built[nb], PLAY_LEVEL, lv, nl, -1, 0)) { built[nb].settled = 1; nb++; } }
       for (int i = 0; i < nb && !idleFilled && !clockOut(); i++) {
         if (!judgeCand(R, &built[i], &BJ[i])) continue;
         if (DOES_OK(&BJ[i])) { P.line = P.top = &BJ[i]; idleFilled = 2 + (built[i].play == PLAY_ZIP) + 2 * (built[i].play == PLAY_LEVEL); }

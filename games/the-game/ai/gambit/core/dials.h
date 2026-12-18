@@ -57,12 +57,36 @@
   X(POINTLESS_PCT, "pointless_pct", 0, 0, 100) \
   X(ABANDON_PCT, "abandon_pct", 0, 0, 100) \
   X(IDLE_PCT, "idle_pct", 100, 0, 100) \
+  X(IDLE_SEARCHED, "idle_search_pct", 100, 0, 100) \
+  X(IDLE_EIGHT, "idle_eight_pct", 100, 0, 100) \
+  X(IDLE_ZIP_PCT, "idle_zip_pct", 100, 0, 100) \
+  X(IDLE_ZIPS, "idle_zips", 10, 1, 10) \
+  X(IDLE_FLAT, "idle_flatten_pct", 100, 0, 100) \
+  X(IDLE_REASON, "idle_needs_reason", 1, 0, 1) \
+  X(IDLE_THREES, "idle_no_wasted_three", 1, 0, 1) \
+  X(IDLE_RESERVE, "idle_keeps_reserve", 1, 0, 1) \
+  X(IDLE_REACH, "idle_keeps_reach", 1, 0, 1) \
+  X(IDLE_SAFE, "idle_no_sooner_loss", 1, 0, 1) \
+  X(IDLE_IN_WAIT, "idle_in_waits", 0, 0, 1) \
+  X(IDLE_CLOCK, "idle_after_think", 0, 0, 1) \
   X(REPAIR, "repair", 1, 0, 1) \
   X(PROTECT_CHAIN, "protect_own_chain", 1, 0, 1) \
   X(FLIP_BACK, "flip_back", 0, 0, 1) \
   X(NO_TWO, "no_two_chains", 1, 0, 1) \
   X(NEEDS_REASON, "needs_reason", 1, 0, 1) \
   X(ATTACK_OVER_LIFE, "attack_over_living", 0, 0, 1800) \
+  X(ATTACK_OVER_HOLD, "attack_over_holding", 0, 0, 1) \
+  X(RULE_STALL, "def_no_stall_under", 1, 0, 1) \
+  X(RULE_AHEAD, "def_keep_next_break", 1, 0, 1) \
+  X(RULE_SPEND, "def_keep_window", 1, 0, 1) \
+  X(RULE_WINDOW, "def_keep_window_under", 1, 0, 1) \
+  X(RULE_STOCK, "def_keep_panels_under", 1, 0, 1) \
+  X(RULE_LANDING, "def_keep_landing_window", 1, 0, 1) \
+  X(RULE_TOWER, "def_no_tower", 1, 0, 1) \
+  X(RULE_PERCH, "def_no_perch", 1, 0, 1) \
+  X(RULE_DEAR, "def_no_dear_break", 1, 0, 1) \
+  X(RULE_TOP, "def_window_before_top", 1, 0, 1) \
+  X(RULE_PUTOFF, "def_wait_for_landing", 1, 0, 1) \
   X(SURVIVE_LINE, "survival_line", 1, 0, 1) \
   X(SAVING_BELOW, "saving_below", 24, 0, 72) \
   X(SAVING_UNTIL, "saving_until", 48, 0, 72) \

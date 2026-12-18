@@ -1635,8 +1635,8 @@ static int frontFrame(void) {
       // down is (commitVoid 2) -- the line is the board's save now)
       for (int i = 0; i < F.nw3; i++) if (F.w3[i].open && (F.guardSpoil || sameLine(F.w3[i].lid, lid))) F.w3[i].save = 1; }
     // (THREES FOR NOTHING LET THROUGH -- the custom bot's pointless_pct: the decision's draw lets them into its lines, decide.c, and
-    // the press lets through what the decision played)
-    if (wasted && DIAL(POINTLESS_PCT) > 0) wasted = 0;
+    // the press's own draw, the same share of presses, lets one through)
+    if (wasted && chanceOf(DIAL(POINTLESS_PCT), t, 2)) wasted = 0;
     // (the plan's keys played out on the board as it is and seen to pay the three off: the colours shown by now are the ones it stands
     // on -- a panel among them coming to a clear is no colour the plan was made without (revealClears), and its line is pressed on)
     if (guard == 2 && F.nunseen && (follows || planFollows(t, bits, lid))) unseenOf(t);
