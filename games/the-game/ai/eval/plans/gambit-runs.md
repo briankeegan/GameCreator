@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   a7ae0e07 (97fb60c7 and a break begun kept over a fresh line whose walk leaves the window no break before its own loss -- rank.c
+   carriedKept): it changes the deciding decision of 2 of the 9 window losses of runs 23415-23581 (23581 combo_storm 5 at 2797, large_garbage
+   6 at 19419: the fresh line chosen was lost on the frame it was judged lost at); test begun holds both boards. Fill 1517 on it; the case
+   run23581_combo_storm_5_fill from 2700, bd369c65 against a7ae0e07.
+
+   97fb60c7: fill 26 on base 1507 (run 23667; 0 divergences, 16 swaps keyed late in 1 game) -- combo_storm 3 at 20056, factory 5 at 16325;
+   58% met its aim (1033 of 1790); 10 wasted threes, all saves. bd369c65's fill code: 26, 27, 26, 24, 25, 24, 26, 21, 26.
+
    97fb60c7: finish them 25 on base 861 (run 23640; 0 divergences, 0 keyed late) -- factory 1 at 13790 (window), 4 at 12151, large_garbage
    8 at 17311; 56% met its aim (1546 of 2738), 75% without the garbage's own chains; 4 wasted threes, all saves. Factory 4: the line
    carried at 12132 was judged to live to 427 frames on; a block told before 12149 left every line dead within 3 frames, 50 panels on
