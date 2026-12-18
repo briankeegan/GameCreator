@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   dd40185e: finish them 27 on base 961 (run 24565; 0 divergences, 0 keyed late) -- combo_storm 1 at 21386 (window), 38 frames before
+   the end; 57% met its aim (1657 of 2902); input spent for nothing 12.0%; 4 wasted threes, all saves. dd40185e: fill 27, finish them 27.
+   Next: switching 983 on dd40185e.
+
    dd40185e: fill 27 on base 1657 (run 24547; 0 divergences, 1 swap keyed 1 frame late) -- combo_storm 1 at 20634 (board); 58% met its
    aim (1045 of 1809); input spent for nothing 11.9%; 8 wasted threes, all saves. The case run24492_factory_1_fill from 2550 does not
    tell df4fa15a and dd40185e apart: both survive at every rate, 900 to 1700. Next: finish them 961 on dd40185e.
