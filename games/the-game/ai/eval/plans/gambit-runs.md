@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f20c97c0: fill 26 on base 1707 (run 25099; 0 divergences, 0 keyed late) -- factory 2 at 20030, large_garbage 1 at 10005 (reach, both:
+   no break, the search cut by the clock); 58% met its aim (1025 of 1782); input spent for nothing 11.4%; 10 wasted threes, all saves;
+   374 more threes counted followed through. f20c97c0: fill 27, 26, 26; finish them 28; switching 28. Next: fill 1717 on f20c97c0.
+
    f20c97c0: switching 28 on base 1063 (run 25069; 0 divergences, 14 swaps keyed late in 4 games) -- fill 52% (464 of 888), finish them
    53% (761 of 1443), 52.7% of all its attacks; 5 wasted threes, all saves. f20c97c0: finish them 28 (1001), switching 28 (1063); fill
    27, 26. Next: fill 1707 on f20c97c0.
