@@ -216,7 +216,7 @@ static LOCAL int batchN;
 static void stepBatch(Ctx *x, const int32_t *parents, const int32_t *moves, int kind, int n) {
   batchN = 0;
   if (!inJob && pool.nworkers > 0) { if (__atomic_load_n(&poolBusy, __ATOMIC_ACQUIRE)) batBusy += n; else if (n < 8) batSmall += n; }
-  if (inJob || __atomic_load_n(&poolBusy, __ATOMIC_ACQUIRE) || pool.nworkers <= 0 || n < 8 || clockOut() || !vreserve(&batchTasks, 4 * n) || !vreserve(&batchRes, n) || !vreserve(&batchDead, n)) return;
+  if (inJob || __atomic_load_n(&poolBusy, __ATOMIC_ACQUIRE) || pool.nworkers <= 0 || n < 8 || clockOut() || __atomic_load_n(&stepSolo, __ATOMIC_RELAXED) || !vreserve(&batchTasks, 4 * n) || !vreserve(&batchRes, n) || !vreserve(&batchDead, n)) return;
   // (played BATCH_CHUNK steps at a time, the clock asked between: the threads play a phase to its end, and a batch of a wide beam's
   // kids -- up to PLAN_KIDS -- is hundreds of ms the decision's thread does not ask the clock in. A step left unplayed stays UNBATCHED,
   // made when it is taken.)

@@ -683,6 +683,14 @@ static int soonerThanOffered(const Judge *J, Judge **order, int n) {
 static int32_t fourOffered;   // (the nearest four offered where nothing lives this decision: the log's)
 static const Judge *fourOf;   // (and its judging, while the order holds it: the log's four= -- 2 kept by the waste cut, its combo, its threes owed, its loss)
 static int32_t fourLog[4];
+// (why each waiting-time move was turned down, counted: 0 none built, 1 judged no move, 2 lost sooner or dead, 3 a wasted three, 4 a
+// chain cut short, 5 the reserve spent, 6 a swap back, 7 past the reach, 8 the opening's reserve, 9 not judged in time, 10 its walk past
+// the actions left, 11 its swap not there to make, 12 its first swap waiting past the reaction (judge.c cutWhy) -- the log's idleWhy=
+// when none passed; and for a line's wait, 1 not ahead of the line's own swaps, 3 makes less, 4 lives less, 5 a wasted
+// three, 6 the reserve, 7 the reach, 8 not judged (10-12 as above, why), 9 its first swap due now -- the log's lineWhy=)
+#define IDLE_WHYS 13
+static int32_t idleWhy[IDLE_WHYS], lineWhy[IDLE_WHYS];
+static int32_t lineFilled;   // (a line in progress played with a waiting-time swap before it: 2 the eight's step, 3 a zip -- the log's lineFill=, decide.c THE LINE'S WAIT FILLED)
 static int32_t idleFilled;   // (the hold given way to: 1 a line the order kept, 2 the eight's next swap, 3 a zip, 4 the stack levelled, -1 none that does something passed: the log's)
 static int32_t riseBroke;   // (the rise's three this decision: 1 a swap breaking it up pressed, -2 left alone it begins a chain, -3 to -8 each swap turned down (decide.c), 0 not asked: the log's)
 // (the board left alone till the column's three is made and the board is still again: the chain its fall makes, 0 when it is not made
@@ -2779,7 +2787,7 @@ static Played playOf(const Read *R, int n) {
   // timed, no line in progress waiting for the board), the best line the order kept that does something is played instead -- lost no
   // sooner than the hold or any line offered, wasting no three, cutting no chain short, and leaving the next break's reserve (the moves
   // being collected: spendsReserve) -- else one built for it: the eight's next swap, a zip, the stack levelled)
-  idleFilled = 0;
+  idleFilled = 0; memset(idleWhy, 0, sizeof idleWhy); memset(lineWhy, 0, sizeof lineWhy);
   // (the settings: idle_in_waits builds through the raise's wait and a timed combo's deferral too, idle_after_think after the search's
   // time is spent, judged to the host's hard stop as below)
   if (!P.line && (!P.top || P.top->hold) && !R->up && ((!P.wait && !P.deferred) || DIAL(IDLE_IN_WAIT)) && (!clockOut() || (DIAL(IDLE_CLOCK) && !clockAborted)) && chanceOf(DIAL(IDLE_PCT), decQ.b, 4)) {
@@ -2796,23 +2804,65 @@ static Played playOf(const Read *R, int n) {
       static Cand built[16]; static Judge BJ[16]; int nb = 0; int32_t sw, lv[MAXLINE];
       // (the settings: idle_eight_pct, idle_zip_pct with idle_zips -- how many -- and idle_flatten_pct, each drawn once a decision)
       if (chanceOf(DIAL(IDLE_EIGHT), decQ.b, 6) && twinNextSwap(decQ.b, &sw) && candOf(&built[nb], PLAY_SETUP, &sw, 1, -1, 0)) { built[nb].settled = 0; built[nb].twin = 2; nb++; }
-      if (chanceOf(DIAL(IDLE_ZIP_PCT), decQ.b, 7)) nb = zipLines(R, built, nb, imin(12, nb + DIAL(IDLE_ZIPS)));
+      if (chanceOf(DIAL(IDLE_ZIP_PCT), decQ.b, 7)) { zipPopOk = DIAL(IDLE_IN_WAIT); nb = zipLines(R, built, nb, imin(12, nb + DIAL(IDLE_ZIPS))); zipPopOk = 0; }
       if (chanceOf(DIAL(IDLE_FLAT), decQ.b, 8)) { int nl = levelLine(decQ.b, lv, 1); if (nl > 0 && candOf(&built[nb], PLAY_LEVEL, lv, nl, -1, 0)) { built[nb].settled = 1; nb++; } }
-      // (idle_after_think with the time already out: the first of each kind -- the eight's step, the best zip, the levelling -- judged
-      // whatever the clock says, a fixed piece of work as moveWhy's; the answer comes that much later)
-      int late = DIAL(IDLE_CLOCK) && clockOut(), lateZip = 0;
+      // (idle_after_think: the first of each kind -- the eight's step, the best zip, the levelling -- judged whatever the clock says, a
+      // fixed piece of work as moveWhy's, so none is dropped half judged; the answer comes that much later)
+      int late = DIAL(IDLE_CLOCK), lateZip = 0;
+      if (!nb) idleWhy[0]++;
       for (int i = 0; i < nb && !idleFilled && (late || !clockOut()); i++) {
         if (late && built[i].play == PLAY_ZIP && lateZip++) continue;
-        if (late) __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED);
-        int judged = judgeCand(R, &built[i], &BJ[i]);
-        if (late) __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED);
-        if (!judged) continue;
+        if (late) { __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 1, __ATOMIC_RELAXED); }
+        lastCutWhy = 0; int judged = judgeCand(R, &built[i], &BJ[i]);
+        if (late) { __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 0, __ATOMIC_RELAXED); }
+        if (!judged) { idleWhy[lastCutWhy >= 1 && lastCutWhy <= 3 ? 9 + lastCutWhy : 9]++; continue; }
+        { const Judge *J = &BJ[i];
+          idleWhy[(J->hold || J->k.nseq <= 0 || (J->o.j.noops & 2)) ? 1 : (DIAL(IDLE_SAFE) && !(((!J->o.dead || (H && !H->o.lives && diesAt(J) >= diesAt(H))) && (!H || (H->o.lives ? J->o.lives : (J->o.lives || (J->o.lostAt != NOT_ASKED && diesAt(J) >= diesAt(H))) || (J->o.dead && diesAt(J) >= diesAt(H))))) && !soonerThanOffered(J, order, n))) ? 2 :
+                  (DIAL(IDLE_THREES) && wastesThree(J)) ? 3 : cutsShort(J) ? 4 : (DIAL(IDLE_RESERVE) && spendsReserve(J)) ? 5 : undoesLast(J) ? 6 : (DIAL(IDLE_REACH) && farForNothing(J)) ? 7 : openingSpends(J) ? 8 : 0]++; }
         if (DOES_OK(&BJ[i])) { P.line = P.top = &BJ[i]; idleFilled = 2 + (built[i].play == PLAY_ZIP) + 2 * (built[i].play == PLAY_LEVEL); }
       }
       if (!idleFilled) idleFilled = -1;
     }
     #undef DOES_OK
     if (idleFilled > 0) { P.wait = 0; P.deferred = 0; }
+    clockDue = pd; clockShare = ps;
+  }
+  // THE LINE'S WAIT FILLED (the custom bot's idle_in_waits): a line in progress whose own swaps leave time before the first of them is
+  // played with one waiting-time swap ahead of them -- the eight's next swap or a zip -- where the line judged with it makes as much (chain, combo, break, the list's entry: a swap that makes it late shows there)
+  // and keeps the waiting-time rules that are on (idle_no_sooner_loss: lives as long). With idle_after_think the first of each kind only, judged whatever
+  // the clock says
+  lineFilled = 0;
+  if (DIAL(IDLE_IN_WAIT) && P.line && P.line->carried && !P.line->hold && P.line->k.nseq > 0 && P.line->k.nseq < MAXLINE &&
+      P.line->apNats == P.line->k.nseq && !R->up && chanceOf(DIAL(IDLE_PCT), decQ.b, 9) && (!clockOut() || (DIAL(IDLE_CLOCK) && !clockAborted))) {
+    const Judge *CL = P.line;
+    double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
+    static Cand wc[16]; static Judge WJ[16]; int nw = 0, late = DIAL(IDLE_CLOCK), lateZip = 0; int32_t sw;
+    lineWhy[0] = -1;   // (the step ran: logged even where nothing was built)
+    if (chanceOf(DIAL(IDLE_EIGHT), decQ.b, 6) && twinNextSwap(decQ.b, &sw) && candOf(&wc[nw], PLAY_SETUP, &sw, 1, -1, 0)) nw++;
+    if (chanceOf(DIAL(IDLE_ZIP_PCT), decQ.b, 7)) { zipPopOk = 1; nw = zipLines(R, wc, nw, imin(12, nw + DIAL(IDLE_ZIPS))); zipPopOk = 0; }
+    if (!nw) lineWhy[0] = 1;
+    if (CL->apAts[0] <= 0) { lineWhy[9]++; nw = 0; }
+    for (int i = 0; i < nw && !lineFilled && (late || !clockOut()); i++) {
+      if (late && wc[i].play == PLAY_ZIP && lateZip++) continue;
+      int32_t s = wc[i].seq[0];
+      int32_t seq[MAXLINE]; seq[0] = s; for (int q = 0; q < CL->k.nseq; q++) seq[q + 1] = CL->k.seq[q];
+      Cand k;
+      if (!candOf(&k, CL->k.play, seq, CL->k.nseq + 1, CL->k.aim, CL->k.extend)) continue;
+      k.settled = CL->k.settled; k.way = CL->k.way;
+      if (late) { __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 1, __ATOMIC_RELAXED); }
+      lastCutWhy = 0; int judged = judgeCand(R, &k, &WJ[i]);
+      if (late) { __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 0, __ATOMIC_RELAXED); }
+      if (!judged) { lineWhy[lastCutWhy >= 1 && lastCutWhy <= 3 ? 9 + lastCutWhy : 8]++; continue; }
+      const Judge *J = &WJ[i];
+      if ((J->o.dead && !CL->o.dead)) { lineWhy[4]++; continue; }
+      if (J->apNats != CL->apNats + 1 || J->apAts[0] >= CL->apAts[0]) { lineWhy[1]++; continue; }
+      if (J->apChain < CL->apChain || J->apCombo < CL->apCombo || J->apBroke < CL->apBroke || (CL->met >= 0 && (J->met < 0 || J->met > CL->met))) { lineWhy[3]++; continue; }
+      if (DIAL(IDLE_SAFE) && (CL->o.lives ? !J->o.lives : (!J->o.lives && diesAt(J) < diesAt(CL)))) { lineWhy[4]++; continue; }
+      if (DIAL(IDLE_THREES) && J->o.j.threes > CL->o.j.threes) { lineWhy[5]++; continue; }
+      if (DIAL(IDLE_RESERVE) && spendsReserve(J) && !spendsReserve(CL)) { lineWhy[6]++; continue; }
+      if (DIAL(IDLE_REACH) && farForNothing(J)) { lineWhy[7]++; continue; }
+      WJ[i].carried = 1; P.line = P.top = &WJ[i]; lineFilled = wc[i].play == PLAY_ZIP ? 3 : 2;
+    }
     clockDue = pd; clockShare = ps;
   }
   // (THE RISE'S THREE BROKEN UP -- the owner: zero wasted threes: a column whose two lowest panels share the colour of the rising row's

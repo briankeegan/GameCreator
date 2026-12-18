@@ -840,6 +840,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (comboTimed) { L_s(" timed="); L_i(comboTimed); }
   if (fourOffered) { L_s(" four="); L_i(fourLog[0]); L_s("/"); L_i(fourLog[1]); L_s("/"); L_i(fourLog[2]); L_s("/"); L_i(fourLog[3]); }   // (2 kept by the waste cut, 1 cut; its combo; threes owed; lost at)
   if (idleFilled) { L_s(" noIdle="); L_i(idleFilled); }
+  if (lineFilled) { L_s(" lineFill="); L_i(lineFilled); }
+  if (idleFilled < 0) { L_s(" idleWhy="); for (int i = 0; i < IDLE_WHYS; i++) { if (i) L_s("/"); L_i(idleWhy[i]); } }
+  if (lineWhy[0] && !lineFilled) { L_s(" lineWhy="); for (int i = 0; i < IDLE_WHYS; i++) { if (i) L_s("/"); L_i(i ? lineWhy[i] : lineWhy[0] > 0); } }
   if (riseBroke) { L_s(" rise="); L_i(riseBroke); }
   if (riseRaiseHeld) { L_s(" riseRaise="); L_s(riseRaiseHeld == 1 ? "held" : "raised"); }
   if (freeSetup) { L_s(" free8="); L_i(freeSetup); if (twinKeptSet) { L_s("/"); L_i(twinKept.cost); } }

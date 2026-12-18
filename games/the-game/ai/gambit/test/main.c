@@ -654,8 +654,14 @@ static int breaksOn(const char *words, int nlog, char **logs) {
          n, ran, found, n ? 100.0 * found / n : 0, found ? (double)swaps / found : 0, found ? (double)cells / found : 0, wide, built, lineup, cut, n ? (double)ms / n : 0, liveFound, both, onlyLive);
   return n ? 0 : 1;
 }
+int gn_set(const char *key, int value);
 int main(int argc, char **argv) {
   const char *dir = argc > 1 ? argv[1] : "test";
+  // (GC_GAMBIT_SET="key=value,key=value": the custom bot's settings, set before Gambit begins -- every check then runs on them)
+  { const char *e = getenv("GC_GAMBIT_SET"); char kv[64];
+    while (e && *e) { int n = (int)strcspn(e, ","); if (n > 0 && n < (int)sizeof kv) { memcpy(kv, e, (size_t)n); kv[n] = 0; char *eq = strchr(kv, '=');
+        if (eq) { *eq = 0; if (gn_set(kv, atoi(eq + 1)) != 1) { fprintf(stderr, "GC_GAMBIT_SET: %s refused\n", kv); return 2; } } }
+      e += n; if (*e == ',') e++; } }
   if (argc > 4 && !strcmp(argv[2], "board")) return drawBoard(argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "replay")) return replayLoss(dir, argv[3], atoi(argv[4]));
   if (argc > 4 && !strcmp(argv[2], "breaks")) return breaksOn(argv[3], argc - 4, argv + 4);
