@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   09c4e294: switching 27 on base 903 (run 23768; 0 divergences, 0 keyed late) -- factory 3 at 9251 (window); fill 47% (451 of 955),
+   finish them 56% (761 of 1355), 52.5% of all its attacks (main's 258f0c48 on 823: 51.5%); without the garbage's own chains 54% and 73%.
+   6 wasted threes, all saves. Next: switching 913 on 09c4e294.
+
    09c4e294: finish them 28 on base 871 (run 23749; 0 divergences, 1 swap keyed 4 frames late) -- 57% met its aim (1628 of 2839), 76%
    without the garbage's own chains; 4 wasted threes, all saves. 09c4e294: fill 28 (1527), finish them 28 (871). Next: switching 903.
 
