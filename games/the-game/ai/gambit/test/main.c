@@ -529,8 +529,10 @@ static int aimOn(const char *dir, int mode, int nlog, char **logs) {
 // second board on the next line) -- the first answered, the game's line handed on, the second answered with it in hand at
 // GC_PUTDOWN_WORK decisions' work (1) -- and what became of the line: carried on, or put down, by which key of the order or end code,
 // for a line lost how much later. The same pairs on two builds: a change to what puts a line down
+static long putWaste;   // (of the pairs, those put down for a three wasted: decide.c carryNone 20)
 static int putDownsOn(const char *words, const char *file, int mult, int quiet, long *down) {
   static char line[1 << 17], rec[4096];
+  putWaste = 0;
   if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return -1; }
   void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed);
   long pairs = 0, ranked = 0, on = 0;
@@ -559,7 +561,7 @@ static int putDownsOn(const char *words, const char *file, int mult, int quiet, 
     have = 0;
     int r = gb_replay_on(n, narr, mode, (int64_t)REPLAY_WORK * mult); int32_t v[28];
     if (r < 0 || !(r & 1)) continue;
-    gb_putdown_last(v); pairs++; ranked += v[0]; if (v[1] == 1) on++; else (*down)++;
+    gb_putdown_last(v); pairs++; ranked += v[0]; if (v[1] == 1) on++; else (*down)++; if (v[1] == 20) putWaste++;
     if (!quiet || v[1] != 1)
       printf("%s%s %d ended %d ranked %d top %d allow %d under %d hand %d/%d/%d/%d/%d/%d/%d first %d/%d/%d/%d/%d/%d/%d save %d hand+ %d/%d/%d/%d first+ %d/%d/%d/%d\n", quiet ? "  " : "", tag, atoi(b + 8), v[1], v[0], v[2], v[3], v[18],
              v[4], v[5], v[6], v[7], v[8], v[9], v[10], v[11], v[12], v[13], v[14], v[15], v[16], v[17], v[19], v[20], v[21], v[22], v[23], v[24], v[25], v[26], v[27]);
@@ -578,6 +580,17 @@ static int putDowns(const char *dir, const char *file) {
 // a combo of the list in hand between them (combo.txt, as putdown's FILE), each put down there for another combo of the list under
 // eight that breaks no more garbage and is lost less than a break's time later -- every one is carried on (rank.c attackBegun)
 #define BEGUN_WORK 4
+// THE THREE ITS PAYOFF USES NOTHING OF (test DIR unused, its own process: the game's own profile, wait.words): pairs of a game's boards
+// with a line in hand between them (unused.txt) that makes a three its payoff clears no panel of -- the chain comes off another three --
+// each put down there for that three (decide.c carryNone 20; judge.c payUsesOf: the owner, a three is no waste only where it sets up what
+// comes after)
+static int unusedDown(const char *dir) {
+  char words[4096], file[4096]; long down;
+  snprintf(words, sizeof words, "%s/wait.words", dir); snprintf(file, sizeof file, "%s/unused.txt", dir);
+  int pairs = putDownsOn(words, file, BEGUN_WORK, 1, &down);
+  printf("%s: the three its payoff uses nothing of -- %d pairs with such a line in hand, put down for it on %ld\n", pairs > 0 && putWaste == pairs ? "ok" : "FAIL", pairs, putWaste);
+  return !(pairs > 0 && putWaste == pairs);
+}
 static int comboKept(const char *dir) {
   char words[4096], file[4096]; long down;
   snprintf(words, sizeof words, "%s/wait.words", dir); snprintf(file, sizeof file, "%s/combo.txt", dir);
@@ -687,6 +700,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "raise")) return raisePressed(dir);
   if (argc > 2 && !strcmp(argv[2], "spend")) return spendKept(dir);
   if (argc > 2 && !strcmp(argv[2], "combo")) return comboKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "unused")) return unusedDown(dir);
   if (argc > 2 && !strcmp(argv[2], "paid")) return paidKept(dir);
   if (argc > 2 && !strcmp(argv[2], "design")) {
     int n = argc > 3 ? atoi(argv[3]) : 6, rows = argc > 4 ? atoi(argv[4]) : 10, cols = argc > 5 ? atoi(argv[5]) : 6, ms = argc > 6 ? atoi(argv[6]) : 2000;

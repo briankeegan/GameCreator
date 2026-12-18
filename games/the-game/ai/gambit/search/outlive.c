@@ -87,8 +87,10 @@ static int riseLaterOf(Ctx *x, int root, const int32_t *seq, int nseq) {
 }
 // (A SAVE THE DECISION WOULD DROP AS A THREE WASTED IS NO SAVE: the line judged as the decision judges the survival line -- pressed
 // straight through, its walks waiting for the window under garbage, re-judged settled where a swap is not there while the board moves
-// (rank.c judgeCand) -- and its threes held to the decision's test (rank.c wastesThree: a three not followed through, a three left for
-// the rise). Dropped here, the beam searches on for a line that wastes none. A line the judge cannot play out, or not in the time, is
+// (rank.c judgeCand) -- and dropped where a three of it has no payoff of its own after it, or is left for the rise. A three its own
+// payoff follows without using what it dropped is wasted all the same (judge.c threesThrough), but the line is the board's save where
+// it outlives every clean line by a break's time, and the decision keeps it so (decide.c isSave): the search returns it. Dropped here,
+// the beam searches on for a line that wastes none. A line the judge cannot play out, or not in the time, is
 // left to the decision)
 static int outWastes(const Question *q, const int32_t *seq, int nseq) {
   JudgeOpts jo = { 0, q->tight, NOT_ASKED, 0, 0, -1, 0, 0 };
@@ -97,7 +99,7 @@ static int outWastes(const Question *q, const int32_t *seq, int nseq) {
   judge(q, seq, nseq, &jo, &j);
   if (!j.dead && !j.late && j.cut >= 0 && j.cutWhy == 2) { jo.settled = 1; judge(q, seq, nseq, &jo, &j); }
   if (j.dead || j.late || j.cut >= 0) return 0;
-  return j.threes > j.threesThrough || j.riseMade;
+  return j.threes > j.threesFollowed || j.riseMade;
 }
 // THE LINE PLAYED FROM THE ROOT as the beam steps it -- each swap one the board has there, its walk one the window pays for, its step
 // held to the list, the first never the swap back: the node it ends on and the actions it walks (*acts), or -1.
