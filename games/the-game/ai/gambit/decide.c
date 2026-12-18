@@ -2798,8 +2798,15 @@ static Played playOf(const Read *R, int n) {
       if (chanceOf(DIAL(IDLE_EIGHT), decQ.b, 6) && twinNextSwap(decQ.b, &sw) && candOf(&built[nb], PLAY_SETUP, &sw, 1, -1, 0)) { built[nb].settled = 0; built[nb].twin = 2; nb++; }
       if (chanceOf(DIAL(IDLE_ZIP_PCT), decQ.b, 7)) nb = zipLines(R, built, nb, imin(12, nb + DIAL(IDLE_ZIPS)));
       if (chanceOf(DIAL(IDLE_FLAT), decQ.b, 8)) { int nl = levelLine(decQ.b, lv, 1); if (nl > 0 && candOf(&built[nb], PLAY_LEVEL, lv, nl, -1, 0)) { built[nb].settled = 1; nb++; } }
-      for (int i = 0; i < nb && !idleFilled && !clockOut(); i++) {
-        if (!judgeCand(R, &built[i], &BJ[i])) continue;
+      // (idle_after_think with the time already out: the first of each kind -- the eight's step, the best zip, the levelling -- judged
+      // whatever the clock says, a fixed piece of work as moveWhy's; the answer comes that much later)
+      int late = DIAL(IDLE_CLOCK) && clockOut(), lateZip = 0;
+      for (int i = 0; i < nb && !idleFilled && (late || !clockOut()); i++) {
+        if (late && built[i].play == PLAY_ZIP && lateZip++) continue;
+        if (late) __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED);
+        int judged = judgeCand(R, &built[i], &BJ[i]);
+        if (late) __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED);
+        if (!judged) continue;
         if (DOES_OK(&BJ[i])) { P.line = P.top = &BJ[i]; idleFilled = 2 + (built[i].play == PLAY_ZIP) + 2 * (built[i].play == PLAY_LEVEL); }
       }
       if (!idleFilled) idleFilled = -1;

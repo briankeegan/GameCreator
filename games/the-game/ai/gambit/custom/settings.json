@@ -22,7 +22,7 @@
    "max": 600,
    "step": 1,
    "default": 12,
-   "help": "Frames the bot waits after deciding before it moves (60 frames = 1 second)."
+   "help": "Frames between the board it sees and its move (60 frames = 1 second). It is also its think time: each decision must be ready by then. At 0 a decision gets about one frame to search; most run out before finding much, and it holds unless 'Waiting time: also after its think time ran out' is on. Ranmaru: 12."
   },
   {
    "key": "swap_gap",
@@ -8759,7 +8759,7 @@
    "label": "Waiting time: also after its think time ran out",
    "type": "bool",
    "default": false,
-   "help": "Off, a decision whose think time ran out holds. On, it still tries waiting-time moves, judged until the game's frame stop; in the browser bot only the search's lines are tried.",
+   "help": "Off, a decision whose think time ran out holds. On, it still tries the waiting-time moves: the lines its search already judged, then one of each built kind (a step toward an eight, the best zip, flattening), judged past the deadline, so that move comes a few frames later. At reaction 0 most decisions run out of time, so this is the setting that lets it fill them.",
    "set": true
   },
   {
