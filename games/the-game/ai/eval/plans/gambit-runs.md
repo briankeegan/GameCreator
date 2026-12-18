@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   09c4e294 (a7ae0e07 and, after the opener with no garbage on the board, a line passing the window's reserve as a break only where it
+   breaks a row a break's walk -- decide.c ranked, BREAKS): fill 1527 on it. In 12 fill runs 10 of 24 combo_storm losses had one such
+   line, 34-60 actions breaking 4 or 8 cells, 396-605 frames before the loss (by chance about 2).
+
+   a7ae0e07: fill 23 on base 1517 (run 23697; 0 divergences, 9 swaps keyed late in 3 games) -- combo_storm 7 at 9927, factory 1 at 13263,
+   5 at 796, large_garbage 1 at 16177, 3 at 12423; 59% met its aim (943 of 1586); 11 wasted threes, all saves. The case
+   run23581_combo_storm_5_fill from 2700 does not tell the builds apart: bd369c65 and a7ae0e07 both survive at 900, 1100 and 1700 and both
+   lose at 2950 at 1300 and 1465.
+
    a7ae0e07 (97fb60c7 and a break begun kept over a fresh line whose walk leaves the window no break before its own loss -- rank.c
    carriedKept): it changes the deciding decision of 2 of the 9 window losses of runs 23415-23581 (23581 combo_storm 5 at 2797, large_garbage
    6 at 19419: the fresh line chosen was lost on the frame it was judged lost at); test begun holds both boards. Fill 1517 on it; the case
