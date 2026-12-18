@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   dd40185e: switching 26 on base 993 (run 24674; 0 divergences, 1 swap keyed late) -- factory 1 at 784, 7 at 20228 (window, both);
+   fill 51% (467 of 915), finish them 52% (694 of 1329); 7 wasted threes, all saves. dd40185e: fill 27, 27; finish them 27, 27;
+   switching 27, 26. Next: fill 1677 on dd40185e.
+
    dd40185e: finish them 27 on base 971 (run 24657; 0 divergences, 0 keyed late) -- large_garbage 5 at 21539 (board), 61 frames before
    the end; 57% met its aim (1629 of 2853); input spent for nothing 12.3%; 2 wasted threes, both saves. dd40185e: 27 in all five runs.
    Next: switching 993 on dd40185e.
