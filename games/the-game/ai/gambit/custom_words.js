@@ -92,6 +92,13 @@ function customWords(raw) {
   process.env.GC_SURVIVOR_PROFILE = BASE;
   var SH = require(path.join(EVAL, 'survivor_shared.js')), W = require('./words.js');
   var got = settingsOf(raw), s = got.s, notes = [];
+  // (A SLOWER BOT KEEPS LESS BACK: below Ranmaru's actions, what it holds for the next break, that reserve's margin and the actions its
+  // calm pause needs are capped to their share of its own actions -- 30, 5 and 60 of 76 -- so a slow bot still moves; the page caps the
+  // reserve the same way)
+  if (s.actions < DEF.actions) {
+    var cap = function (k, of) { var c = Math.floor(s.actions * of / DEF.actions); if (s[k] > c) { s[k] = c; notes.push(k + ' capped at ' + c + ' for ' + s.actions + ' actions'); } };
+    cap('break_reserve', 30); cap('reserve_margin', 5); cap('calm_needs_actions', 60);
+  }
   var p = SH.profile(), gp = p.gambit = Object.assign({}, p.gambit || {});
   if (changed(s, ['reaction'])) p.reaction = s.reaction;
   if (changed(s, ['swap_gap'])) p.swapGap = s.swap_gap;

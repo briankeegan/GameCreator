@@ -700,34 +700,6 @@ static void clearChainingFlags(Board *b) {
       }
     }
 }
-// THE THREE'S WAKE: a clear of three that is no link of a chain and joins no garbage marks the panels it drops -- above each of its
-// cells, up to the first garbage -- with a mark of its own (WAKE_MARKS of them, reused oldest first). Every clear records the marks
-// of the panels it clears (sUses): a payoff that set out from a three clears a panel that three dropped (gambit judge.c, front.c).
-static int32_t wakeOf(const Board *b, int32_t id) {
-  for (int k = 0; k < b->wkN; k++) if (b->wk[k].id == id) return b->wk[k].marks;
-  return 0;
-}
-static void wakeAdd(Board *b, int32_t id, int32_t m) {
-  if (id == NUL) return;
-  for (int k = 0; k < b->wkN; k++) if (b->wk[k].id == id) { b->wk[k].marks |= m; return; }
-  // (full: the panels no mark is left on let go, then those no longer on the board, then the oldest)
-  if (b->wkN >= WAKES) {
-    int n = 0;
-    for (int k = 0; k < b->wkN; k++) if (b->wk[k].marks) b->wk[n++] = b->wk[k];
-    b->wkN = n;
-  }
-  if (b->wkN >= WAKES) {
-    int n = 0;
-    for (int k = 0; k < b->wkN; k++) {
-      int on = 0;
-      for (int r = 0; r < b->nrows && !on; r++) for (int c = 1; c <= W; c++) if (P(b, r, c)->f[ID] == b->wk[k].id) { on = 1; break; }
-      if (on) b->wk[n++] = b->wk[k];
-    }
-    b->wkN = n;
-  }
-  if (b->wkN >= WAKES) { __builtin_memmove(b->wk, b->wk + 1, sizeof(Wake) * (WAKES - 1)); b->wkN = WAKES - 1; }
-  b->wk[b->wkN].id = id; b->wk[b->wkN].marks = m; b->wkN++;
-}
 static void checkMatches(Board *b) {
   Cells matching, garbage;
   getMatchingPanels(b, &matching);
@@ -755,23 +727,7 @@ static void checkMatches(Board *b) {
     b->preStopTime = imax(b->preStopTime, b->fFLASH + b->fFACE + b->fPOP * (comboSize + onScreen));
     int32_t stopTime = calculateStopTime(b, comboSize, b->wasToppedOut, isChainLink, b->chainCounter);
     if (stopTime > b->stopTime) b->stopTime = stopTime;
-    int32_t uses = 0, three = 0;
-    for (i = 0; i < comboSize; i++) uses |= wakeOf(b, P(b, CR(matching.at[i]), CC(matching.at[i]))->f[ID]);
-    if (comboSize == 3 && !isChainLink && !touched) {
-      int32_t m = 1 << b->wkNext;
-      three = b->wkNext + 1; b->wkNext = (b->wkNext + 1) & (WAKE_MARKS - 1);
-      for (int k = 0; k < b->wkN; k++) b->wk[k].marks &= ~m;
-      for (i = 0; i < comboSize; i++) {
-        int c0 = CC(matching.at[i]);
-        for (int r = CR(matching.at[i]) + 1; r < b->nrows; r++) {
-          const Panel *q = P(b, r, c0);
-          if (q->f[ISGARBAGE]) break;
-          int own = 0; for (int t = 0; t < comboSize; t++) if (matching.at[t] == r * 8 + c0) own = 1;
-          if (q->f[COLOR] > 0 && !own) wakeAdd(b, q->f[ID], m);
-        }
-      }
-    }
-    if (b->sNCombo < MAXCOMBOS) { b->sCombo[b->sNCombo] = comboSize; b->sChainAt[b->sNCombo] = b->chainCounter; b->sLink[b->sNCombo] = isChainLink; b->sTouch[b->sNCombo] = touched; b->sThree[b->sNCombo] = three; b->sUses[b->sNCombo] = uses; b->sNCombo++; }
+    if (b->sNCombo < MAXCOMBOS) { b->sCombo[b->sNCombo] = comboSize; b->sChainAt[b->sNCombo] = b->chainCounter; b->sLink[b->sNCombo] = isChainLink; b->sTouch[b->sNCombo] = touched; b->sNCombo++; }
     b->sCleared += comboSize;
     if (stopTime > b->sEarned) b->sEarned = stopTime;
     int32_t bonus = b->chainCounter > 13 ? 0 : b->chainCounter;
@@ -1241,7 +1197,7 @@ EXPORT(nb_load) int nb_load(Board *b) {
   for (i = 0; i < b->nlanded; i++) b->landed[i] = *x++;
   b->dropColumnIndex[0] = 0;
   for (i = 1; i <= 6; i++) b->dropColumnIndex[i] = *x++;
-  b->quiet = 0; b->noQuiet = 0; b->hi = MAXROWS; b->cdLeft = 0; b->wkN = b->wkNext = 0;
+  b->quiet = 0; b->noQuiet = 0; b->hi = MAXROWS; b->cdLeft = 0;
   return b->err;
 }
 EXPORT(nb_save) int nb_save(Board *b) {
@@ -1359,7 +1315,6 @@ EXPORT(pa_lib_board) Board *paLibBoard(void) { if (!PAB) PAB = nb_new(); return 
 static Board *PRE[PREN]; static int preAt[PREN], preN; static Board *preOf;
 static void paOutcomeStart(Board *b) {
   copyBoard(b, PAB);
-  b->wkN = b->wkNext = 0;
   b->ninc = 0; b->health = 1 << 20; b->noQuiet = 1; b->quiet = 0;
   b->sNCombo = b->sCleared = b->sBroke = b->sEarned = 0;
 }

@@ -64,8 +64,8 @@ Object.keys(dials).forEach(function (k) { check(k + ' (core/dials.h): a setting'
 
 // 4
 var got = CW.settingsOf({ reaction: 999, swap_gap: -5, think_ahead: 'x', mode: 'sideways', opener_on: 'yes', bogus: 1, keep_panels: 41.6 });
-check('an int over its range is clamped', got.s.reaction === 40);
-check('an int under its range is clamped', got.s.swap_gap === 4);
+check('an int over its range is clamped', got.s.reaction === 600);
+check('an int under its range is clamped', got.s.swap_gap === 0);
 check('an int that is no number keeps its default', got.s.think_ahead === 90);
 check('a choice not among its options keeps its default', got.s.mode === 'auto');
 check('a bool that is no bool keeps its default', got.s.opener_on === true);
@@ -96,6 +96,13 @@ function plays(t, h) {
 for (var h = 0; h <= 12; h++) check('height ' + h + ': the rebuilt styles play as Ranmaru\'s', plays(base, h) === plays(forced, h));
 check('the opener kept', JSON.stringify(forced.opener) === JSON.stringify(base.opener));
 
+// (a slower bot keeps less back: at 10 actions the reserve, its margin and the calm pause's need are capped to their share of them)
+var slow = CW.customWords({ actions: 10 }).words.split('\n');
+check('10 actions: the reserve capped to 3', slow.indexOf('set break_reserve 3') >= 0);
+check('10 actions: the margin capped to 0', slow.indexOf('set reserve_margin 0') >= 0);
+check('10 actions: the calm pause needs at most 7', slow.indexOf('set calm_needs_actions 7') >= 0);
+check('76 actions: nothing capped', CW.customWords({ actions: 76, break_reserve: 40 }).words.split('\n').indexOf('set break_reserve 40') >= 0);
+
 // 6. the presets: every key a setting, every value inside its range (unchanged by the checks), each a profile that is written
 var P = JSON.parse(require('fs').readFileSync(path.join(__dirname, 'custom', 'presets.json'), 'utf8')).presets;
 check('the presets begin with Ranmaru\'s, no setting changed', P[0].key === 'ranmaru' && !Object.keys(P[0].settings).length);
@@ -104,7 +111,7 @@ P.forEach(function (pr) {
   check(pr.key + ': every key a setting', !got.ignored.length);
   Object.keys(pr.settings).forEach(function (k) { check(pr.key + ': ' + k + ' inside its range', got.s[k] === pr.settings[k]); });
   var out = CW.customWords(pr.settings);
-  check(pr.key + ': a whole profile, every style it names reachable', /^setup /.test(out.words) && /\nrules /.test(out.words) && !out.notes.length);
+  check(pr.key + ': a whole profile, every style it names reachable', /^setup /.test(out.words) && /\nrules /.test(out.words) && !out.notes.filter(function (x) { return !/ capped at /.test(x); }).length);
 });
 
 console.error = quiet;

@@ -331,7 +331,7 @@ static int readBoard_(Read *R) {
   {
     int32_t colours = decQ.b->colors > 0 ? decQ.b->colors : 1, panels = panelsOn(decQ.b), big = 3;
     for (int i = 0; i < R->list.n; i++) { const Test *t = &R->list.aim[i].combo; if (t->op == OP_GE || t->op == OP_EQ || t->op == OP_GT) big = imax(big, t->n + (t->op == OP_GT)); }
-    int32_t low = 4 * W, high = imax((big - 1) * colours + 1, 8 * W);
+    int32_t low = DIAL(SAVING_BELOW), high = imax((big - 1) * colours + 1, DIAL(SAVING_UNTIL));   // (4 and 8 rows of W: the settings' saving_below, saving_until)
     if (!savingPanels && R->topped && panels <= low) savingPanels = 1;
     else if (savingPanels && panels >= high) savingPanels = 0;
     R->saving = savingPanels;
@@ -340,11 +340,11 @@ static int readBoard_(Read *R) {
     // (never under tall garbage, on the board or on its way: a slab of OP_TALL rows or more comes off a row a break, and the panels are
     // what each break is made of -- set 147 large_garbage 7 fill, 39 panels cleared to 17 under a twelve-row slab, no break left in them)
     int tallOn = tallGarbage(&decQ);
-    R->full = !savingPanels && !tallOn && panels > lifePeakOf();
+    R->full = DIAL(FULL_ON) && !savingPanels && !tallOn && panels > lifePeakOf();
     // (and a board the garbage told of fills: the panels' rows, the rows of garbage on it and a row for each row of every block on its way
     // or queued, FULL_ROOM rows or fewer short of the top -- set 143 combo_storm 8 switching, 33 panels and seven blocks four wide told,
     // the board lost 102 frames on while the list's lines held and cut)
-    if (!savingPanels && !tallOn && !R->full) R->full = filledRows(&decQ, panels) >= (decQ.b->height ? decQ.b->height : 12) - FULL_ROOM;
+    if (DIAL(FULL_ON) && !savingPanels && !tallOn && !R->full) R->full = filledRows(&decQ, panels) >= (decQ.b->height ? decQ.b->height : 12) - FULL_ROOM;
   }
   if (R->under || R->topped) R->by = NOT_ASKED;
   // (ready: garbage on its way and none on the board -- the frames until the next block lands, 0 for one queued to drop once settled)
@@ -470,8 +470,7 @@ static int fairShare(Cand *c, int n, int cap) {
   for (int i = 0; i < k; i++) c[i] = kept[i];
   return k;
 }
-#define NSTRIP 24   // the lines judged again with one swap left out, moved aside or added that waste no three (THE THREE TAKEN OUT)
-static int32_t addedSwap;   // (this decision's lines kept with a swap added before their three: THE SWAP ADDED -- the log's added=)
+#define NSTRIP 24   // the lines judged again with one swap left out or moved aside that waste no three (THE THREE TAKEN OUT)
 #define STRIP_LINES 3   // the best lines that waste a three, each judged again so
 #define STRIP_TAIL 3    // and each ended short, a swap fewer at a time, at most this many times (THE LINE ENDED SHORT)
 #define STRIP_MS 16     // (the judging's time for each line judged so: a line's judging, its life with it, takes about this)
@@ -994,7 +993,6 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
   clockDue = due; clockShare = share; return ok;
 }
 static int ranked(const Read *R, const Found *S) {
-  svJudge = 0; svCutBy = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
   forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
@@ -1149,7 +1147,7 @@ static int ranked(const Read *R, const Found *S) {
   // (the survival search's line, the backup where nothing lives: the worker's whenever it has finished -- it was searched beside the
   // decision, in the searches' time -- else searched here in what time the decision has left)
   int svDone = __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE);
-  if (!(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
+  if (DIAL(SURVIVE_LINE) && !(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
     surviveAsked = 1;
     Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, OUT_WIDTH);
     // (and the decision's own, where it searched one: the one that lives, else the one lost later)
@@ -1170,7 +1168,7 @@ static int ranked(const Read *R, const Found *S) {
             for (int a2 = 0; a2 < sv.nalt; a2++) { Cand ak; if (!candOf(&ak, PLAY_SURVIVE, sv.alt[a2], sv.altN[a2], -1, 0)) continue; ak.settled = 0;
               if (judgeWalkedIn(R, &ak, &svAltJ, ak.nseq) && !svAltJ.o.dead && !wastesThree(&svAltJ) && !extraAttack(&svAltJ) && svAltJ.met >= s0->met && (svAltJ.o.lives || (!live0 && lostOf(&svAltJ) >= l0))) {
                 readyNextFor(&svAltJ); theJudged[n + 1] = svAltJ; svAltUsed = 100 + a2 + 1; break; } } }
-          svJudge = &theJudged[n + 1]; order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
+          order[n] = &theJudged[n + 1]; n++; sortJudged(order, n); } }
     clockDue = svDue; clockShare = svShare;
     if (sv.set) svLost = sv.lostAt == FOREVER ? 1e9 : sv.lostAt;
   }
@@ -1296,7 +1294,7 @@ static int ranked(const Read *R, const Found *S) {
   }
   // THE THREE TAKEN OUT: each of the best lines that waste a three, judged again with one of its swaps left out at a time -- the line
   // without the swap that makes the three, where it does as well, is a line the order below keeps
-  strippedCarry = 0; addedSwap = 0;
+  strippedCarry = 0;
   { int ns = 0, tried = 0, none = !(n && order[0]->o.lives), n0 = n;
     // (the line in progress first, whatever its place: without the swap that makes its three it is still the line in progress -- carried,
     // its swaps pressed so far not for nothing -- where otherwise the order puts it down whole as a wasted three)
@@ -1356,28 +1354,6 @@ static int ranked(const Read *R, const Found *S) {
           if (none) readyNextFor(&stripped[ns]);
           order[n++] = &stripped[ns++];
         }
-      // (THE SWAP ADDED -- the owner: there is always a way to adjust the line, an extra swap or a move slightly different, so it makes no
-      // three: before the swap whose three no payoff of the line uses (judge.c w3Step, or the swap before it, whose clear a straight-through
-      // step counts), one more swap beside it -- a row up or down, a column or two over -- that slides a panel into the line or out of it,
-      // the rest as they were, judged again; one that wastes no three is kept)
-      static const int AR[6] = { 1, -1, 0, 0, 0, 0 }, AC[6] = { 0, 0, 1, -1, 2, -2 };
-      for (int b = 0; b < 2 && J->o.j.w3Step >= 0 && J->k.nseq < MAXLINE && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); b++) {
-        int s = J->o.j.w3Step - b;
-        if (s < 0 || s >= J->k.nseq) continue;
-        for (int d = 0; d < 6 && ns < NSTRIP && (brk ? stripTime() : leftMs() > 0); d++) {
-          int r = CR(J->k.seq[s]) + AR[d], c = CC(J->k.seq[s]) + AC[d];
-          if (r < 1 || r >= decQ.b->nrows || c < 1 || c + 1 > W) continue;
-          int32_t seq[MAXLINE]; int m = 0;
-          for (int q = 0; q < J->k.nseq; q++) { if (q == s) seq[m++] = r * 8 + c; seq[m++] = J->k.seq[q]; }
-          Cand k;
-          if (!candOf(&k, J->k.play, seq, m, J->k.aim, J->k.extend)) continue;
-          k.settled = J->k.settled; k.way = J->k.way;
-          if (!(brk ? stripJudge(R, &k, &stripped[ns]) : judgeCand(R, &k, &stripped[ns])) || wastesThree(&stripped[ns])) continue;
-          if (J == carriedJ && !asksChain && !strippedCarry) { stripped[ns].carried = 1; strippedCarry = &stripped[ns]; }
-          if (none) readyNextFor(&stripped[ns]);
-          order[n++] = &stripped[ns++]; addedSwap++;
-        }
-      }
     }
     if (ns) sortJudged(order, n);
   }

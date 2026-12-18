@@ -996,8 +996,8 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke);
 // that breaks nothing and is no link of a chain waits FOLLOW_FOR frames for its line's payoff -- a break by a swap of its own line (the line
 // it was pressed in, or one that line was carried on as), a chain a three of its own line begins, or a chain or a combo of four or more
 // its line's swap makes. It set that payoff up only where the payoff's clears -- a chain's with the clear that began it -- hold a panel the
-// three dropped: one above its cells when it cleared, under no garbage (pa.c wakeOf, the search's own test) -- through. A payoff of another
-// line, or one that holds no panel the three dropped, leaves it unused, and a three no payoff comes for is wasted; both are wasted threes. A three that begins a chain is a link (open ones
+// three dropped: one above its cells when it cleared, under no garbage (threeCells) -- through. A payoff of another line, or one that holds
+// no panel the three dropped, leaves it unused, and a three no payoff comes for is wasted; both are wasted threes. A three that begins a chain is a link (open ones
 // dropped). Which threes wait, and when they stop waiting, is the same whatever they are counted: the line owing its three is pressed as before
 static int sameLine(int32_t from, int32_t lid) {
   const LineRec *r = lineRec(from);
@@ -1032,7 +1032,7 @@ static void threeOpen(int32_t lid, int32_t now, int32_t save) {
   if (F.nw3 == 16) { if (F.w3[0].save) F.st.saved++; else F.st.wasted++; memmove(F.w3, F.w3 + 1, sizeof F.w3[0] * 15); F.nw3--; }
   F.w3[F.nw3].lid = lid; F.w3[F.nw3].until = now + FOLLOW_FOR; F.w3[F.nw3].open = 1; F.w3[F.nw3].save = !!save; F.w3[F.nw3].log[0] = 0; F.nw3++;
 }
-// (the three just opened: its panels, and the panels it drops -- above each of its cells up to the first garbage, as pa.c wakeOf marks them)
+// (the three just opened: its panels, and the panels it drops -- above each of its cells up to the first garbage)
 static void threeCells(const Board *b, const int32_t *ids) {
   int i = F.nw3 - 1;
   for (int t = 0; t < 3; t++) F.w3[i].tid[t] = ids[t];
@@ -1050,8 +1050,17 @@ static int threesSettle(void) {
   for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) { F.w3[i].open = 0; took = 1; }
   return took;
 }
-static void threeThrough(int32_t lid, const int32_t *pay, int npay) {
-  int k = 0; for (int i = 0; i < F.nw3; i++) { if (sameLine(F.w3[i].lid, lid)) { if (usedBy(i, pay, npay)) F.st.through++; else F.st.unused++; } else F.w3[k++] = F.w3[i]; } F.nw3 = k;
+// (an unused three is logged as a wasted one is, its line ending " unused=<the payoff's frame>:<x a chain, b a break>:<the panels it
+// dropped>" -- 0 dropped: no payoff could have used it)
+static void threeThrough(int32_t lid, const int32_t *pay, int npay, char kind) {
+  int k = 0;
+  for (int i = 0; i < F.nw3; i++) {
+    if (!sameLine(F.w3[i].lid, lid)) { F.w3[k++] = F.w3[i]; continue; }
+    if (usedBy(i, pay, npay)) { F.st.through++; continue; }
+    F.st.unused++;
+    if (F.w3[i].log[0] && F.loggedWasted < 400) { char l[sizeof F.w3[0].log + 48]; snprintf(l, sizeof l, "%s unused=%d:%c:%d", F.w3[i].log, F.now, kind, F.w3[i].ngap); flog(l); F.loggedWasted++; }
+  }
+  F.nw3 = k;
   if (F.commitUntil && sameLine(F.commitLine + 1, lid)) F.commitUntil = 0;   // (paid off: the line is the decisions' again)
 }
 static void threesDue(int32_t now) {
@@ -1102,7 +1111,7 @@ static void countAttacks(const Board *b) {
     for (int q = 0; q < fresh; q++) pay[np++] = freshIds[q];
     for (int i = 0; i < F.nw3 && nl < 16; i++) if (F.w3[i].open) { lids[nl++] = F.w3[i].lid; for (int t = 0; t < 3; t++) pay[np++] = F.w3[i].tid[t]; }
     threesOpenDrop();
-    for (int i = 0; i < nl; i++) threeThrough(lids[i], pay, np);
+    for (int i = 0; i < nl; i++) threeThrough(lids[i], pay, np, 'x');
   }
   threesDue(b->clock);
   if (cc == 0 && (F.pendThree || F.pendThreeAlone || F.pendSave) && !hasActivePanels((Board *)b)) {
@@ -1238,7 +1247,7 @@ static int movesOn(const Board *b, const int32_t *fresh, int nfresh, int broke) 
       if (!m->moved[j] && b->clock - m->at <= MOVE_FALL && (st == HOVERING || st == FALLING)) m->moved[j] = 1;
       if (m->moved[j]) for (int q = 0; q < nfresh && !done; q++) done = fresh[q] == m->ids[j];
     }
-    if (done) { bySwap = 1; F.matchLid = m->lid; if (broke) threeThrough(m->lid, fresh, nfresh); F.matchAt = m->at; F.matchAfter = m->swapsAfter; F.matchSave = m->save; F.matchGuard = m->guard; if (broke) F.st.moveBreak++; else if (!m->swapsAfter) F.st.moveClear++; else F.st.moveSetup++; moveLog(m, broke ? 'b' : !m->swapsAfter ? 'c' : 's'); continue; }
+    if (done) { bySwap = 1; F.matchLid = m->lid; if (broke) threeThrough(m->lid, fresh, nfresh, 'b'); F.matchAt = m->at; F.matchAfter = m->swapsAfter; F.matchSave = m->save; F.matchGuard = m->guard; if (broke) F.st.moveBreak++; else if (!m->swapsAfter) F.st.moveClear++; else F.st.moveSetup++; moveLog(m, broke ? 'b' : !m->swapsAfter ? 'c' : 's'); continue; }
     if (!alive || b->clock - m->at > MOVE_FOR) { noneOf(m); continue; }
     if (k != i) F.moves[k] = *m;
     k++;
@@ -1313,7 +1322,6 @@ static int32_t payerOf(int32_t lid) { return lid > 0 && !lineGoesOn(lid) && F.ha
 // from the frame the judge began its walk, as follow keys it. One swap and no more: a three owed to a swap further on is a line the
 // board may yet put down before it pays -- a three the board needs not to die is let through as its save (threeSaves))
 #define LINE_LOOK 120   // (the frames of the line's next swap after the press the guard plays)
-#define THREE_SEEN 30   // (the frames after the press the swap's three is cleared within: its swap, and its panels let fall)
 #define LINE_SWAPS DIAL(LINE_SWAPS)
 static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   copyBoard(guardBoard, t); copyBoard(aloneBoard, t);
@@ -1327,21 +1335,9 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   int32_t payer = payerOf(lid);
   int ownLine = payer > 0 && F.haveLineOf && F.lineN > 0 && sameLine(payer, F.lineOfId + 1);
   static Keys lk; int li = 0, lkAt = -1, keyEnd = lastPlan;
-  // (THE PAYOFF USES THE THREE: the swap's three -- the first three the board left alone does not make with it -- marks the panels it drops
-  // (pa.c wakeOf), and the payoff pays it only where one of its clears -- one that joins garbage, of four or more, a link of a chain or the
-  // clear that began it -- clears a panel it dropped: judge.c payUsesOf, the count's threeCells)
-  int32_t mk = -1; int paid = 0, startHas = 0;
-  guardBoard->wkN = guardBoard->wkNext = 0;
   for (int f = 0; f < LINE_LOOK + THREE_SETTLE && guardBoard->gameOverClock <= 0; f++) {
     if (guardOut(f)) return 0;
-    guardBoard->sNCombo = aloneBoard->sNCombo = 0;
     run(guardBoard); if (aloneBoard->gameOverClock <= 0) run(aloneBoard);
-    for (int j = 0; j < guardBoard->sNCombo; j++) {
-      const Board *g = guardBoard;
-      if (mk < 0 && g->sThree[j] && f < THREE_SEEN && !aloneBoard->sNCombo) mk = g->sThree[j] - 1;
-      else if (mk >= 0 && (((g->sUses[j] >> mk & 1) && (g->sCombo[j] >= 4 || g->sLink[j] || g->sTouch[j])) || (g->sLink[j] && startHas))) paid = 1;
-      if (!g->sLink[j]) startHas = mk >= 0 && ((g->sUses[j] >> mk & 1) || g->sThree[j] == mk + 1);
-    }
     guardLand(guardBoard, aloneBoard);
     int32_t k = f < PLAN_LOOK ? planKeyAt(f) : 0;
     // (the plan's keys done and the line's next swap's walk due: keyed on the board as the guard has played it)
@@ -1370,7 +1366,7 @@ static int planFollows(const Board *t, int32_t bits, int32_t lid) {
   }
   // (a line other than the three's own pays it only with a chain or a combo of four or more: the count pays a three by any line's
   // chain or four, by its own line's break alone)
-  return paid && ((gc >= 2 && gc > ac) || big || (payer == lid && (guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard))));
+  return (gc >= 2 && gc > ac) || big || (payer == lid && (guardBoard->unseenBreaks > aloneBoard->unseenBreaks || garbageCells(guardBoard) < garbageCells(aloneBoard)));
 }
 // THE SAVE: the board played on for GUARD_DIE frames, the garbage on its way landing as the game lands it -- with the swap not pressed
 // and nothing after it (livesFor 0), or with it pressed and the plan's keys after it as they will be pressed (livesFor 1). A three the
