@@ -4,6 +4,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   f20c97c0: fill 27 on base 1687 (run 24954; 0 divergences, 0 keyed late) -- large_garbage 8 at 16187 (board); 57% met its aim (1016 of
+   1775); input spent for nothing 12.0%; 7 wasted threes, all saves (no plain wasted three). Next: finish them 1001 on f20c97c0.
+
    f20c97c0 (main's dd40185e and a line in progress whose own payoff comes before its board is lost counted paid -- rank.c paysInTime:
    it called any line whose board was lost while it was played out unpaid, so the no-wasted-three filter took out the line in progress
    with no save exemption; paysLate, for the same swaps offered fresh, already excluded only payoffs at or after the loss). Over 10 runs
