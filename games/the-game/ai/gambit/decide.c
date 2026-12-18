@@ -951,6 +951,17 @@ static int fillKeepsWindow(const Judge *J) { return fillChainLine(J) && pressAll
 // hold's board has one, has spent what that block's break is made of; one that lives is kept)
 static int32_t aheadCut;   // (lines so taken out this decision: the log's ahead=)
 static int spendsAhead(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && J->o.j.clearedPanels > 0 && J->readyNext == 0; }
+// (THE BREAK PRESSED AHEAD, DEAR -- the owner: it's all about efficiency; the window is kept to break with: garbage on its way and none
+// on the board, the hold's board standing with a break in reach once the block lands (readyNext), a fresh line that breaks the block as
+// it lands, does not live, meets no entry of the mode's list and walks more than a break's walk (BREAK_WALK) presses ahead what a
+// break's walk presses once the block is down -- and what it presses leaves the window only a window later, after the blocks told
+// behind it have landed. Taken out: the hold collects the moves, a break within a break's walk is pressed as it is found, the mode's
+// own attack is the order's to rank, and the line in progress is pressed to its end)
+static int32_t dearAheadCut;   // (lines so taken out this decision: the log's aheadDear=)
+static int breaksAheadDear(const Judge *J) { return !J->hold && !J->carried && !J->o.dead && !J->o.lives && J->met < 0 && J->apBroke > 0 && pressAllowance >= 0 && lineWalk(J) > BREAK_WALK; }
+// (the hold beside which both cuts ahead are made: garbage on its way and none on the board, its own board standing with a break in
+// reach once the block lands)
+static int readyAhead(const Judge *H) { return !decF.under && garbageComing() && H && !H->o.dead && H->readyNext == 1; }
 // (FILL'S CHAIN FALLING, EXTENDED INTO ITS LIST: a line of the extension's search, the board's own chain under way, that makes it a chain
 // fill's list asks -- a link or two on a chain already falling: the mode's attack, never a stall, and keeping no window reserve)
 static int fillExtends(const Judge *J) { return rankFill && !J->hold && J->met >= 0 && (J->k.play == PLAY_LINEUP || (J->k.play == PLAY_EXTEND && cascadeLive(decQ.b))); }
@@ -1005,7 +1016,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 }
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
+  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; dearAheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1480,7 +1491,7 @@ static int ranked(const Read *R, const Found *S) {
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     if (decF.under && !turnFull && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) n = cutAlways(order, n, stallsUnder, &stallCut, 30); }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
-    if (!decF.under && garbageComing() && H && !H->o.dead && H->readyNext == 1) n = cutAlways(order, n, spendsAhead, &aheadCut, 39); }
+    if (readyAhead(H)) { n = cutAlways(order, n, spendsAhead, &aheadCut, 39); n = cutAlways(order, n, breaksAheadDear, &dearAheadCut, 40); } }
   { const Judge *H = 0; for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
     overHold = 0;
     if ((decF.under || garbageComing()) && !ruleNoEnemy && H && !H->o.dead && (H->o.lives || diesAt(H) >= rankSave)) {

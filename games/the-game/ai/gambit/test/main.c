@@ -288,6 +288,50 @@ static int waitWindow(const char *dir) {
   printf("%s: the wait's window -- %d boards in the wait, %d walked the window out for no break\n", spent || !waits ? "FAIL" : "ok", waits, spent);
   return spent || !waits;
 }
+// THE BREAK PRESSED AHEAD (test DIR ahead, its own process on GC_GAMBIT_WORKERS workers: the game's own profile, wait.words): the
+// opener's boards of games lost in their first minute, the first blocks told and none on the board yet (ahead.txt: the mode, whether
+// the line is taken out, the line, the frames ago each key inside the input window went down, then the board with the allowance the
+// game gave). Each is answered with AHEAD_WORK decisions' work, asked as the frame loop asks after an answer with nothing living (the
+// survival search beside the decision, as in the game), and the game's own line judged on it: the hold's board is found with a break
+// in reach once the blocks land; the line the game began there, breaking them as they land for more than a break's walk, is taken
+// out; what was left of it decisions later, within a break's walk, is not; and no break is played ahead for more than a break's walk.
+// With two workers or more the survival search offers the game's line on each of those boards, and the decision takes it out --
+// decide.c breaksAheadDear
+#define AHEAD_WORK 32   // the decisions' work the boards are answered with: the hold's readiness is found on every one
+int gb_ahead_last(int which);
+int gb_ahead_named(const int32_t *seq, int nseq);
+static int aheadKept(const char *dir) {
+  char path[4096]; static char line[1 << 17], rec[4096], aged[2048];
+  snprintf(path, sizeof path, "%s/wait.words", dir);
+  if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
+  snprintf(path, sizeof path, "%s/ahead.txt", dir);
+  FILE *f = fopen(path, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", path); return 2; }
+  int boards = 0, ready = 0, dear = 0, wrong = 0, played = 0, taken = 0;
+  int workers = getenv("GC_GAMBIT_WORKERS") ? atoi(getenv("GC_GAMBIT_WORKERS")) : 0;
+  while (fgets(line, sizeof line, f)) {
+    int mode, want; char sq[256];
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b || sscanf(line, "%d %d %255s %2047s", &mode, &want, sq, aged) != 4) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    { int32_t ages[512]; int na = 0; for (const char *q = aged; *q && na < 512; ) { ages[na++] = atoi(q); q = strchr(q, ','); if (!q) break; q++; } gb_replay_ages(ages, na); }
+    gb_replay_doomed(1);
+    int ran = n < 0 ? -1 : gb_replay(n, narr, mode, (int64_t)REPLAY_WORK * AHEAD_WORK, rec, sizeof rec);
+    gb_replay_doomed(0);
+    if (ran < 0) continue;
+    int32_t ss[64]; int ns = seqOf(sq, ss, 64), r = gb_ahead_named(ss, ns);
+    boards++; ready += gb_ahead_last(0); dear += want; taken += want && gb_ahead_last(1) > 0;
+    if (r != want) { wrong++; printf("  the line %s (board %d): %s, asked %s\n", sq, atoi(b + 8), r < 0 ? "does not judge" : r ? "taken out" : "kept", want ? "taken out" : "kept"); }
+    if (gb_ahead_last(2)) { played++; printf("  a break played ahead for more than a break's walk (board %d): %s\n", atoi(b + 8), rec); }
+  }
+  fclose(f);
+  int bad = wrong || played || !boards || !dear || ready < boards || (workers >= 2 && taken < dear);
+  printf("%s: the break pressed ahead -- %d boards, the hold ready for the blocks on %d, %d lines judged otherwise than asked, the decision's own taken out on %d of %d, a dear break played ahead on %d\n",
+         bad ? "FAIL" : "ok", boards, ready, wrong, taken, dear, played);
+  return bad;
+}
 // THE FLIPS KEYED AS JUDGED (test DIR flips, its own process: the game's own profile, wait.words): boards where the line put first
 // swaps a pair and straight back, and the swaps left without the flips could not be keyed as judged (flips.txt: the mode, the enemy
 // TOP/OUT/STOP, the ages of the presses in the window, then the board with the allowance the game gave). Each is answered with
@@ -645,6 +689,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "reason")) return reasonKept(dir);
   if (argc > 2 && !strcmp(argv[2], "flips")) return flipsKeyed(dir);
   if (argc > 2 && !strcmp(argv[2], "windead")) return windowKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "ahead")) return aheadKept(dir);
   if (argc > 2 && !strcmp(argv[2], "begun")) return begunKept(dir);
   if (argc > 2 && !strcmp(argv[2], "toward")) return towardKept(dir);
   if (argc > 2 && !strcmp(argv[2], "carry")) return carryClock(dir);
