@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   684216e5 (main's play, the set-up count: each unused three logged, front.c threeThrough): fill 26 on base 1747 (run 25205;
+   0 divergences) -- factory 3 at 2301, factory 7 at 9671. 58% met its aim (970 of 1666); 23.1 blocks and 134 garbage cells a minute;
+   269 wasted threes (1.70 a minute): 5 saves, 264 a payoff of their own line came after that cleared no panel they dropped, 0 followed
+   by nothing; 93 set-ups. Of the 94 unused logged in the 13 games whose logs came back: 90 before a break, 4 before a chain; 40
+   dropped no panel at all. The waste is the dig lines' threes: a break pays them by the old count and uses nothing they dropped.
+
    1480ffc9 (2c04e313's three rule; the survival search returning a line whose threes its own payoff follows, judge.c
    threesFollowed; THE SWAP ADDED, decide.c; svcut= logged): fill 19 of 27 on base 1737 (run 25168; 0 divergences; one game not
    reported) -- combo_storm 1 and 5, factory 1, 3, 5, 7 and 8, large_garbage 3 (board and reach); the search cut by the clock in up to
