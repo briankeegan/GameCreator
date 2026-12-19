@@ -36,6 +36,9 @@ on:
       games:
         description: 'The games of each pattern played, a JSON list of their numbers (one game worked on alone: [4]); endless has 1 to 4'
         default: '[1,2,3,4,5,6,7,8]'
+      fixed:
+        description: 'Units of work a millisecond each Gambit thread thinks at (gambit/breakpoint_tell.py): the game waits on the decision, the same moves on any runner; empty: the clock'
+        default: ''
       gambit_from:
         description: 'A commit whose Gambit (games/the-game/ai/gambit) is played instead of this one, on these seeds and this harness -- a build before measured again on the same games; empty for this commit'
         default: ''
@@ -118,13 +121,15 @@ jobs:
           I_BLIND: ${{ inputs.blind }}
           I_ENEMY: ${{ inputs.enemy }}
           I_STOP: ${{ inputs.stop_after }}
+          I_FIXED: ${{ inputs.fixed }}
         run: |
           model=$(lscpu | sed -n 's/^Model name: *//p' | head -1)
           echo "runner: $model, dispatched again $HOPS times"
-          if echo "$model" | grep -qiE '8573C|7763|9V74'; then
+          # (thinking on work, fixed: every runner plays the same moves, none is skipped)
+          if [ -z "$I_FIXED" ] && echo "$model" | grep -qiE '8573C|7763|9V74'; then
             for i in 1 2 3; do gh workflow run gambit-24.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
               -f profile="$I_PROFILE" -f frames="$I_FRAMES" -f panel_ref="$I_PANEL" -f workers="$I_WORKERS" -f bot="$I_BOT" -f seed="$I_SEED" \
-              -f gambit_from="$I_GAMBIT" -f fight="$I_FIGHT" -f blind="$I_BLIND" -f enemy="$I_ENEMY" -f stop_after="$I_STOP" \
+              -f gambit_from="$I_GAMBIT" -f fight="$I_FIGHT" -f blind="$I_BLIND" -f enemy="$I_ENEMY" -f stop_after="$I_STOP" -f fixed="$I_FIXED" \
               -f patterns="[\"$M_PATTERN\"]" -f games="[$M_GAME]" -f rounds="[$M_ROUND]" -f then="[\"$M_THEN\"]" \
               -f parent_run="$PARENT" -f hops="$((HOPS + 1))" && break; sleep 10; done
             echo "skipped runner: $model -- $M_PATTERN $M_GAME dispatched again for run $PARENT" >> "$GITHUB_STEP_SUMMARY"
@@ -202,7 +207,10 @@ jobs:
           GC_GAMBIT_FIGHT: ${{ inputs.fight }}
           GC_GAMBIT_BLIND: ${{ inputs.blind }}
           GC_GAMBIT_ENEMY: ${{ inputs.enemy }}
+          GC_GAMBIT_FIXED: ${{ inputs.fixed }}
         run: |
+          # (fixed: Gambit built thinking on work, as the replays think -- gambit/breakpoint_tell.py; a Gambit it does not fit is not played)
+          if [ -n "$GC_GAMBIT_FIXED" ]; then python3 games/the-game/ai/gambit/breakpoint_tell.py games/the-game/ai/gambit || { echo "::error title=fixed::breakpoint_tell.py does not fit this Gambit"; exit 1; }; fi
           # (rotate: game g gives way to the g-th of the four modes in turn, so the 28 games try each mode seven times)
           if [ "$GC_GAMBIT_THEN" = rotate ]; then M=(finish_them big_chain pressure build); export GC_GAMBIT_THEN=${M[$(( (${{ matrix.game }} - 1) % 4 ))]}; fi
           if [ -n "$SEED_BASE" ]; then
