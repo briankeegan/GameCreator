@@ -121,7 +121,7 @@ jobs:
         run: |
           model=$(lscpu | sed -n 's/^Model name: *//p' | head -1)
           echo "runner: $model, dispatched again $HOPS times"
-          if echo "$model" | grep -qiE '8573C|7763|9V74'; then
+          if echo "$model" | grep -qiE '8573C|7763|9V74|9V45'; then
             for i in 1 2 3; do gh workflow run gambit-24.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" \
               -f profile="$I_PROFILE" -f frames="$I_FRAMES" -f panel_ref="$I_PANEL" -f workers="$I_WORKERS" -f bot="$I_BOT" -f seed="$I_SEED" \
               -f gambit_from="$I_GAMBIT" -f fight="$I_FIGHT" -f blind="$I_BLIND" -f enemy="$I_ENEMY" -f stop_after="$I_STOP" \
