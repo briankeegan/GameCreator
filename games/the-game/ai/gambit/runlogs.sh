@@ -18,9 +18,9 @@ ids="$pid $(echo "$all" | awk -v t="Gambit 28, a game for $pid" '{ id = $2; $1 =
 dl=runlogs/$num; mkdir -p $dl
 for id in $ids; do get "$API/runs/$id/artifacts?per_page=100" | python3 -c "
 import json,sys
-for a in json.load(sys.stdin)['artifacts']: print(a['name'], a['archive_download_url'])"; done | while read name url; do
+for a in json.load(sys.stdin)['artifacts']: print(a['name'] + '\t' + a['archive_download_url'])"; done | while IFS=$'\t' read -r name url; do
   case "$name" in gambit-report) continue;; gambit-*) ;; *) continue;; esac
-  d=$dl/$name; [ -f "$d/.got" ] && continue
+  d=$dl/${name// /_}; [ -f "$d/.got" ] && continue
   mkdir -p "$d" && curl -sSfL "${H[@]}" -o "$d/a.zip" "$url" && (cd "$d" && unzip -oq a.zip survivor.log results.txt "*.txt" 2>/dev/null; rm -f a.zip; touch .got)
 done
 ls $dl | wc -l
