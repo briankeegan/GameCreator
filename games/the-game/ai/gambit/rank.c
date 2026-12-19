@@ -1570,7 +1570,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *c = x->carried ? x : y, *o = c == x ? y : x;
     // (but under garbage the break first -- the owner's first rule: a line that breaks garbage and is lost no sooner goes before the line
     // in progress that breaks none, its three let go)
-    int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
+    // (a break the clock stopped the judge on is no dead line: its board stands at least to the frame it was judged alive to -- only the
+    // judge's own death puts it out. Runs 25384 large_garbage 1, 15766, and 25442 large_garbage 6, 8754: a break of 6 judged alive past
+    // the line in progress's loss put after it, the board lost)
+    int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.j.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
     if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c) && !breakFirst)
       return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
