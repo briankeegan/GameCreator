@@ -2983,7 +2983,7 @@ static Played playOf(const Read *R, int n) {
 // during it (rank.c judgeCand): the rest of such a line is read on it too, carriedCand)
 enum { WHY_NONE, WHY_CHAIN, WHY_COMBO, WHY_BREAK, WHY_TWIN, WHY_FLAT, WHY_ZIP, WHY_DROP, WHY_LIVE, WHY_READY };   // (WHY_NONE: no reason -- a bug)
 typedef struct { int32_t kind, a, b; } Why;
-typedef struct { int32_t set, id, nrest, rest[MAXLINE], risen[MAXLINE], at[MAXLINE], settled, hasAim, broke, popping, ready, anchorRow, anchorCol, anchorId, waits, rule; Aim aim; Made made; Why why; } Carry;   // (rule: the mode it was begun in; why: the reason it was begun, the log's aim=)
+typedef struct { int32_t set, id, nrest, rest[MAXLINE], risen[MAXLINE], at[MAXLINE], settled, hasAim, broke, popping, ready, anchorRow, anchorCol, anchorId, waits, rule, prev; Aim aim; Made made; Why why; } Carry;   // (rule: the mode it was begun in; why: the reason it was begun, the log's aim=; prev: the line's swap before rest[0], named as rest is, -1 none)
 static Carry theCarry;
 static int carryHeld(void) { return theCarry.set; }
 static int carryOpener(void) { return theCarry.set && theCarry.rule >= 0 && theCarry.rule < theTables.n && theTables.r[theCarry.rule].table == 2; }
@@ -3057,6 +3057,7 @@ static int carryInto(Carry *C, const Read *R, const Judge *k, int32_t qid, int f
   // board it is pressed on, so the rows risen by then are taken off, and only the rows risen since the line began beyond those are put
   // back when it is carried on -- a rise foreseen is never counted twice)
   C->set = 1; C->id = qid; C->nrest = k->k.nseq - first;
+  C->prev = first > 0 && first <= k->k.nseq ? (CR(k->k.seq[first - 1]) - (first - 1 < MAXLINE ? k->o.j.risen[first - 1] : 0)) * 8 + CC(k->k.seq[first - 1]) : -1;
   for (int i = first; i < k->k.nseq; i++) { int32_t up = i < MAXLINE ? k->o.j.risen[i] : 0; C->rest[i - first] = (CR(k->k.seq[i]) - up) * 8 + CC(k->k.seq[i]); C->risen[i - first] = up;
     // (and the clock each swap's walk was judged to begin on: the carried line is judged pressing it no sooner)
     C->at[i - first] = i < k->o.j.nats && i < MAXLINE ? decQ.b->clock + k->o.j.ats[i] : 0; }
@@ -3330,8 +3331,11 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   // the line was handed on from was posted, and not pressed again (front.c staleBack: its other keys go on, on the board with the swap
   // made) -- taken as pressed, never judged as a swap back: headless fill 28 of 37419d03's endless games, 124 of the 141 lines in
   // progress dropped as swaps back were dropped for the pair swapped last, none of their swaps counted pressed)
+  // (but never a swap of the pair the line's swap before it swapped, at the same cell: the line swaps that pair twice, and the pair
+  // swapped last is its first swap of it -- headless fill 28 at 900, combo_storm 3, 18883: 4,1;5,1;5,1 breaking 32, its second 5,1
+  // taken as made and the line ended a swap short of its break)
   carryStale = 0;
-  while (skip < C->nrest && swappedBack(CR(C->rest[skip]) + dr, CC(C->rest[skip]))) { skip++; carryStale++; }
+  while (skip < C->nrest && swappedBack(CR(C->rest[skip]) + dr, CC(C->rest[skip])) && C->rest[skip] != (skip > 0 ? C->rest[skip - 1] : C->prev)) { skip++; carryStale++; }
   if (C->nrest <= skip) { carryNone = 18; return 0; }
   int32_t rest[MAXLINE], nrest = C->nrest - skip;
   // (each swap named on the board as it is now: the rows risen since; the judge presses it where its panels have risen to by the frame
