@@ -484,7 +484,11 @@ static double lostOf(const Judge *x) {
   if (x->hold || own >= 1e299 || own < 0 || waitWalks(x)) return own;
   int walk = lineWalk(x);
   double charge = (double)WALK_FRAMES * walk, delay = nextBreakDelay(walk);
-  return own - (delay > charge ? delay : charge);
+  // (never below the frame of the decision: the charge is the order's preference for the nearer, and a board judged to stand is never
+  // read lost sooner than a hold no one judged -- run 25610 large_garbage 8, 16151: a break of 6 lost at 30, charged 15 actions to -90,
+  // put after a hold the clock left unjudged, the board lost at 16350)
+  double v = own - (delay > charge ? delay : charge);
+  return v < 0 ? 0 : v;
 }
 // A LINE'S TIER AS THE ORDER READS IT: a line that must wait for the board ranks with the hold (at the hold's tier, or its own when that
 // is lower for the line in progress, waitMax), before the hold itself; a line that clears nothing and does no better than holding
