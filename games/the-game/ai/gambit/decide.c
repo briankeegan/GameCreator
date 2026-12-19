@@ -1074,6 +1074,7 @@ static int ranked(const Read *R, const Found *S) {
   // every line is judged again up to the move's own frame, the host's hard stop (clockFrameOut): a board is never held for want of a
   // look at its lines. The line in progress and the hold are judged in that time too.)
   double rescueDue = clockDue, rescueShare = clockShare; int rescue = 0;
+  judgeStarved = !n && nc;
   if (!n && nc && clockFrameOut && clockOut()) {
     rescue = 1; clockDue = 0; clockShare = 0;
     // (its hard stop RESCUE_FRAMES sooner, for the rest of the decision -- the line in progress and the hold judged after it, the ranking
