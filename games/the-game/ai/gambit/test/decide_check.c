@@ -748,13 +748,15 @@ EXPORT(gb_engine_bench) int gb_engine_bench(int frames, int32_t *out) {
 // THE CHAIN AS THE ENGINE SENDS IT (gb_chain_trace, test DIR chaintrace): the question's board with the line's swaps queued at their
 // frames (no walk), the garbage shown landing as the game lands it, run `frames` frames; each chain sent as the frame loop counts one
 // (front.c GAMBITA: the chain counter's highest before it falls to 0) into out as frame, chain pairs -- their count returned
+static int traceEnd = -1, traceClock;   // (the frame the board was lost on, -1 alive at the end, and the board's own clock: test DIR chaintrace)
+EXPORT(gb_trace_end) int gb_trace_end(int *clock) { *clock = traceClock; return traceEnd; }
 EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *seq, const int32_t *ats, int n, int frames, int32_t *out, int cap) {
   if (gb_question_bytes(nbytes, narr) != 0) return -1;
   static Board *b; if (!b) b = nb_new();
-  cloneBoard(b, hostBoard);
+  cloneBoard(b, hostBoard); traceClock = b->clock;
   Arr pend[MAXARR]; int np = 0; for (int i = 0; i < hostQ.narr; i++) pend[np++] = hostQ.arr[i];
-  int k = 0, chainMax = 0, no = 0;
-  for (int t = 0; t < frames && b->gameOverClock <= 0; t++) {
+  int k = 0, chainMax = 0, no = 0, t = 0;
+  for (; t < frames && b->gameOverClock <= 0; t++) {
     while (k < n && ats[k] <= t) { b->curRow = CR(seq[k]); b->curCol = CC(seq[k]); int ok = tryQueueSwap(b, CR(seq[k]), CC(seq[k])); if (no + 1 < cap) { out[no++] = -1000 - t; out[no++] = ok; } k++; }
     b->input = 0; run(b);
     int q = 0;
@@ -765,6 +767,7 @@ EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *s
     if (cc == 0 && chainMax >= 2) { if (no + 1 < cap) { out[no++] = t; out[no++] = chainMax; } chainMax = 0; }
     if (cc == 0) chainMax = 0;
   }
+  traceEnd = b->gameOverClock > 0 ? t : -1;
   return no / 2;
 }
 // (the key the order puts its first line before its second by, after a replay -- rank.c cmpKey; -1 fewer than two lines)

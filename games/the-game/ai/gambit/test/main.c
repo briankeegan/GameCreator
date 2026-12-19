@@ -677,7 +677,8 @@ int main(int argc, char **argv) {
     while (*s && n < 64) { int r = atoi(s); const char *c = strchr(s, ','); if (!c) break; seq[n] = r * 8 + atoi(c + 1); ats[n] = atoi(a); n++; s = strchr(c, ';'); a = strchr(a, '/'); if (!s || !a) break; s++; a++; }
     int narr, nb = loadLine(strstr(line, "GAMBITL "), &narr); int32_t out[64];
     int k = gb_chain_trace(nb, narr, seq, ats, n, argc > 7 ? atoi(argv[7]) : 600, out, 64);
-    printf("%d swaps; chains sent: %d\n", n, k); for (int i = 0; i < k; i++) printf("  at +%d: x%d\n", out[2 * i], out[2 * i + 1]);
+    int gb_trace_end(int *); int clk, e = gb_trace_end(&clk);
+    printf("board clock %d; %d swaps; chains sent: %d; %s %d\n", clk, n, k, e >= 0 ? "lost at" : "alive past", e >= 0 ? e : (argc > 7 ? atoi(argv[7]) : 600)); for (int i = 0; i < k; i++) printf("  at +%d: x%d\n", out[2 * i], out[2 * i + 1]);
     return 0;
   }
   if (argc > 4 && !strcmp(argv[2], "enginebench")) return engineBench(argv[3], atoi(argv[4]));

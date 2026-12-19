@@ -3241,6 +3241,7 @@ static int routeJudged(const Read *R, int n) {
 static int carryDrop;
 static int32_t carryLandWait;   // (lines in progress whose last swap waits for the block on its way to land, breaking more: the log's cland=)
 static int32_t carryHeldWait;   // (lines in progress the board held at their next pair, kept waiting for it this decision: the log's cwait=)
+static int32_t carrySoonest;   // (lines in progress begun for a break, judged again pressed as soon as they can be: the log's csoon=)
 static int carryLate;   // (the line in progress dropped only because the clock stopped its judging: answer.c gives no answer then)
 // (and for the log, the line dropped: the steps it had left, and for 2 how the judge ended it -- cut at, the steps it pressed)
 static int32_t carryDropN, carryDropRest[MAXLINE], carryDropDead, carryDropCut, carryDropWhy, carryDropNats;
@@ -3306,7 +3307,7 @@ static void pvCheck(int32_t skip) {
 }
 static int carriedCand(const Read *R, Cand *k, int *wait) {
   Carry *C = &theCarry;
-  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLandWait = 0;
+  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLandWait = 0; carrySoonest = 0;
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
@@ -3358,6 +3359,19 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   if (!j.dead && j.cutWhy == 1 && j.cut > 0 && j.cut < nrest) {
     carryShort = nrest - j.cut; nrest = j.cut; jo.nNotBefore = nrest; carryNBn = imin(nrest, 64);
     judge(&decQ, rest, nrest, &jo, &j);
+  }
+  // (A BREAK IN PROGRESS PRESSED AS SOON AS IT CAN BE: a line begun for a break whose rest, pressed in the frames it was judged in, breaks
+  // nothing -- a swap of it pressed later than judged moves the frames the next swaps break in, sooner as often as later -- is judged
+  // again with each swap pressed as soon as it can be; where that breaks garbage, that is the line in progress, its frames these)
+  if (C->broke > 0 && !(!j.dead && j.nats == nrest && j.made.broke > 0)) {
+    int32_t none[MAXLINE] = { 0 };
+    JudgeOpts js = jo; js.notBefore = none; Judged k;
+    judge(&decQ, rest, nrest, &js, &k);
+    if (!k.dead && k.nats == nrest && k.made.broke > 0) {
+      j = k; for (int i = 0; i < nrest; i++) notBefore[i] = 0;
+      for (int i = 0; i < carryNBn; i++) carryNB[i] = 0;
+      carrySoonest++;
+    }
   }
   // (A LINE IN PROGRESS WHOSE NEXT PAIR THE BOARD HOLDS -- a fall or a clear of the board's own, past the press's wait (core/nodes.h
   // PRESS_WAIT) -- waits for the board as a settled line does, judged on the board settled and offered as carry_wait, ranked as any
