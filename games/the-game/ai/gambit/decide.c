@@ -847,6 +847,19 @@ static int keepsWin(const Judge *K) {
   int w = lineWalk(K); return allowLeftAt(overNeedAt(), w) >= BREAK_WALK && pressAllowance - w >= BREAK_WALK;
 }
 static const Judge *leastOrd[MAXCANDS + 5 + NINTENT + NROUTE + NSTRIP]; static int leastN; static int32_t leastCut;
+// (BREAK AND SURVIVE, SMALLEST FIRST -- the custom bot's def_smallest_clear 2: a big move is a combo of four or more, a chain, a set-up
+// or a zip; under garbage every line not dead on its own play counts, elsewhere the lines alive at the horizon (o.lives, safe_if_alive))
+static int32_t smallCut; static int smallHoldOnly, smallBig, smallBreak; static int32_t smallMin;
+static int bigMove(const Judge *J) { return !J->hold && (J->apCombo >= 4 || J->apChain >= 2 || J->k.play == PLAY_SETUP || J->k.play == PLAY_ZIP); }
+static int notSmallest(const Judge *J) {
+  if (J->hold) return 0;
+  if (smallHoldOnly) return 1;                                   // (no garbage on the board and holding lives: it holds)
+  if (J->o.dead || (!decF.under && !J->o.lives)) return 0;      // (outside the lines counted: the order keeps it)
+  if (smallBig && bigMove(J)) return 1;                          // (a big move where a smaller one lives)
+  if (smallBreak) return !(J->apBroke > 0) ? J->o.j.clearedPanels > 0 : J->o.j.clearedPanels > smallMin;   // (under garbage: the smallest living break)
+  return J->o.j.clearedPanels > smallMin;                        // (otherwise: the living line that clears least)
+}
+
 static int clearsMore(const Judge *J) {
   if (J->hold || J->o.dead || J->met >= 0 || J->o.j.clearedPanels <= 0) return 0;
   for (int i = 0; i < leastN; i++) { const Judge *K = leastOrd[i];
@@ -1018,7 +1031,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 }
 static int ranked(const Read *R, const Found *S) {
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; leastCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
+  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1562,7 +1575,24 @@ static int ranked(const Read *R, const Found *S) {
   // THE SMALLEST CLEAR (the custom bot's def_smallest_clear): a line that meets none of the style's aims and clears panels is taken out
   // where another line offered clears fewer, breaks garbage if it does, and lives as long or is lost no sooner -- what survives alike
   // is played with the least it can clear
-  if (DIAL(CLEAR_LEAST)) { leastN = 0; for (int i = 0; i < n; i++) leastOrd[leastN++] = order[i]; n = cutAlways(order, n, clearsMore, &leastCut, 40); }
+  if (DIAL(CLEAR_LEAST) == 1) { leastN = 0; for (int i = 0; i < n; i++) leastOrd[leastN++] = order[i]; n = cutAlways(order, n, clearsMore, &leastCut, 40); }
+  // BREAK AND SURVIVE, SMALLEST FIRST (def_smallest_clear 2): with no garbage on the board and holding alive at the horizon, it holds;
+  // otherwise of the lines counted (under garbage every one not dead on its own play, elsewhere those alive at the horizon) a big one (a combo of four or more, a chain, a set-up or a zip) is taken out where a
+  // smaller one lives, and of those left under garbage the breaks clearing fewest panels are kept and the clears that break nothing
+  // taken out, elsewhere the lines clearing fewest. Where none is counted the order is as it was
+  if (DIAL(CLEAR_LEAST) == 2) {
+    const Judge *H = 0; int anySmall = 0, anyBreak = 0; int32_t minAll = 1 << 30, minBrk = 1 << 30;
+    for (int i = 0; i < n; i++) { const Judge *J = order[i]; if (J->hold) H = J; }
+    smallHoldOnly = !decF.under && H && !H->o.dead && H->o.lives;
+    #define SMALL_COUNTS(J) (!(J)->o.dead && (decF.under || (J)->o.lives))
+    for (int i = 0; i < n; i++) { const Judge *J = order[i]; if (!SMALL_COUNTS(J)) continue; if (!bigMove(J)) anySmall = 1; }
+    for (int i = 0; i < n; i++) { const Judge *J = order[i]; if (!SMALL_COUNTS(J) || (anySmall && bigMove(J))) continue;
+      if (J->apBroke > 0) { anyBreak = 1; if (J->o.j.clearedPanels < minBrk) minBrk = J->o.j.clearedPanels; }
+      if (J->o.j.clearedPanels < minAll) minAll = J->o.j.clearedPanels; }
+    smallBig = anySmall; smallBreak = decF.under && anyBreak; smallMin = smallBreak ? minBrk : minAll;
+    n = cutAlways(order, n, notSmallest, &smallCut, 41);
+    #undef SMALL_COUNTS
+  }
   // THE WINDOW BACK BEFORE THE TOP (no garbage: the board is lost to its own rise, and saved only by a clear the window has the actions
   // for): a line -- the hold too -- after which the window does not hold a break's walk (BREAK_WALK) again, with the frames to press it
   // (PRESS_FRAMES an action), before its board is lost, leaves a board that cannot save itself; where another line does, it is taken out.

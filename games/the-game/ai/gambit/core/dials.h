@@ -87,7 +87,7 @@
   X(RULE_DEAR, "def_no_dear_break", 1, 0, 1) \
   X(RULE_TOP, "def_window_before_top", 1, 0, 1) \
   X(RULE_PUTOFF, "def_wait_for_landing", 1, 0, 1) \
-  X(CLEAR_LEAST, "def_smallest_clear", 0, 0, 1) \
+  X(CLEAR_LEAST, "def_smallest_clear", 0, 0, 2) \
   X(SURVIVE_LINE, "survival_line", 1, 0, 1) \
   X(SAVING_BELOW, "saving_below", 24, 0, 72) \
   X(SAVING_UNTIL, "saving_until", 48, 0, 72) \
