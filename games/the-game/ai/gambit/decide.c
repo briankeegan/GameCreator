@@ -480,6 +480,7 @@ static int32_t phaseMs[3];
 static Outlived svJob; static int32_t svJobDone;   // (the survival search already searched on a worker: answer.c breakJob)
 static Outlived svMain; static int32_t svMainSet, svDoomed;   // (and searched on the decision's own thread where the question says the last answer found nothing living: answer.c)
 static int carriedCand(const Read *R, Cand *k, int *wait);
+static int32_t carryFree;   // (the line in progress judged whatever the clock says, this decision: the log's cfree=)
 static int carryAsAny;   // (the line in progress begun for a break its rest no longer makes: offered as any line, not carried -- carryNone 38)
 static void pvKeep(const Judge *k, int first, int32_t qid); static int32_t pvSet, pvId, pvNew, pvKind, pvV[5];   // (pvKind: 0 not asked, 1 same, 2 not played, 3 the line ends past this frame, 4 lost, 5 clock, 6 rows, 9 a cell -- pvV its row, column, field, foreseen, real -- 10 a head field -- its index in pa.c HEAD from 1, foreseen, real -- 11 the rise timer, thousandths)
 static int32_t carryRule(void);   // (the mode the line in progress was begun in)
@@ -1049,7 +1050,13 @@ static int ranked(const Read *R, const Found *S) {
   carryNone = 21; carryHistUsed = 0; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0; carryWasted = 0; carryDanger = 0;
   rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
-    if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) { lastDrop = -1; swapBackWhy = 0; carryPreOk = judgeCand(R, &ckPre, &carryPre); if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; carryBackWhy = swapBackWhy; } }
+    carryFree = 0;
+    if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) {
+      lastDrop = -1; swapBackWhy = 0;
+      if (carryFree) { __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 1, __ATOMIC_RELAXED); }
+      carryPreOk = judgeCand(R, &ckPre, &carryPre);
+      if (carryFree) { __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 0, __ATOMIC_RELAXED); }
+      if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; carryBackWhy = swapBackWhy; } }
     clockDue = pd; clockShare = ps; }
   carryUnpaid = ccPre && carryPreOk && !paysInTime(&carryPre);
   enOn = 0;
@@ -3356,6 +3363,14 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   carryNBn = imin(nrest, 64); for (int i = 0; i < carryNBn; i++) carryNB[i] = notBefore[i];   // (and the line's ranking judged so: rank.c judgeCand)
   Judged j;
   judge(&decQ, rest, nrest, &jo, &j);
+  // (NEVER LET GO FOR THE CLOCK: a judging of it the clock stopped before it pressed every swap is no reading of the line -- its swaps
+  // are on the board. It is judged again whatever the clock says, and so is every judging of it after: one line of a few swaps.
+  // Headless fill 28 at 900, factory 7, 1921: the searches took the decision's time, the break of 18 in progress was judged with
+  // none of its last swap pressed and let go, the board lost at 2067)
+  if (j.late && !j.dead && j.nats < nrest && !carryFree) {
+    carryFree = 1; __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 1, __ATOMIC_RELAXED);
+    judge(&decQ, rest, nrest, &jo, &j);
+  }
   // (THE WINDOW SHORT AT A LATER SWAP: the judge pressed the line's next swaps and cut it where a walk is over what the input window
   // holds then (judge.c cutWhy 1) -- the swaps before the cut are still the line's, pressable as they were judged, and what they make
   // was begun for with the swaps already on the board. The line in progress is those swaps, judged as its own line and ranked on what
@@ -3415,6 +3430,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   }
   for (int i = 0; i < j.nats && i < nrest; i++) rest[i] = (CR(rest[i]) + j.risen[i]) * 8 + CC(rest[i]);
   carryJ = j;
+  if (carryFree) { __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 0, __ATOMIC_RELAXED); }
   carryDropN = nrest; for (int i = 0; i < nrest; i++) carryDropRest[i] = rest[i];
   // (a step no longer legal: the judge pressed fewer than the line has. A line the board is lost on is offered all the same -- judged
   // lost, as any line is, and ranked by its loss: where every line is lost, the line in progress may be lost latest)
