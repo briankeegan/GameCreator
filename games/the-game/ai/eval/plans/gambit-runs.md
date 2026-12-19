@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c22f1a47 (8cabf348's play, lines judged late counted): finish them 27 on base 1011 (run 25553, panel_ref 0fddef19; 0 divergences;
+   as judged 0) -- combo_storm 3 at 4668: an 8-swap break of 4 cells carried from 4432, then from 4550 the hold put over lines lost
+   15-27 frames later by the walk's charge (k1947, the window at 9-14 actions: walkTurns leaves the charge to decide where the later
+   line spends the reserve), no break after; case run25553_combo_storm_3_finish. 57% met its aims (1555 of 2744; main's 56%); 21.1
+   blocks a minute; 325 wasted threes (2.01 a minute). Switching on 1073 next (run 25610).
+
    8cabf348 (7e56a012 and a break the clock stopped the judge on goes before the three owed): fill 28 on base 1837 (run 25512,
    panel_ref 0fddef19; 0 divergences) -- 58% met its aim (1044 of 1802); 22.9 blocks and 132 garbage cells a minute; 317 wasted threes
    (1.90 a minute; main's f20c97c0 play 1.70 on 1747, run 25205). large_garbage 8 of 8. The report's as judged: 4 swaps keyed up to 4
