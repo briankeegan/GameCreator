@@ -1302,8 +1302,10 @@ static int carriedKept(const Judge *c, const Judge *n) {
   int final = decF.under && !n->hold && c->apBroke > 0 && dc >= rankSave && windowDead(n) && !windowDead(c);
   // (and a line ending short of a break's time is kept only where its board outlives its end by a reaction: one whose board is lost
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
+  // (and one that walks the window below its reserve is never kept beside the hold or a line that keeps it: there the moves are the next
+  // break's)
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
-         !(n->hold && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
+         !((n->hold || !spendsReserve(n)) && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
          (dn - dc < (DIAL(CARRY_MARGIN) == 50 ? rankSave / 2 : ofBreak(DIAL(CARRY_MARGIN))) || final);
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
