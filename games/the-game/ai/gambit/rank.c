@@ -1286,6 +1286,10 @@ static int attackBegun(const Judge *c, const Judge *n) {
 static int carriedKept(const Judge *c, const Judge *n) {
   if (abandonNow) return 0;
   double dc = playedOnLost(c), dn = n->o.lives ? 1e300 : playedOnLost(n);
+  // (each line's next moves counted as diesAt counts them (extCounts): a line whose promise stands a break's time past the line in
+  // progress's puts it down, however near their own losses)
+  if (!n->o.lives && extCounts(n)) { double e = lostAtOf(n->extLost, 0); if (e > dn) dn = e; }
+  if (extCounts(c)) { double e = lostAtOf(c->extLost, 0); if (e > dc) dc = e; }
   int32_t ww = wasteWhy; int cw = wastesThree(c); wasteWhy = ww;
   // (the mode's earlier entry, and the hold collecting moves, put it down only where they are not lost a break's time sooner than it:
   // the mode gives way to survival, and moves collected on a board lost first are no next break's)
