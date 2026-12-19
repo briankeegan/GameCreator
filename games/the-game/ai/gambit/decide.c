@@ -481,6 +481,7 @@ static Outlived svJob; static int32_t svJobDone;   // (the survival search alrea
 static Outlived svMain; static int32_t svMainSet, svDoomed;   // (and searched on the decision's own thread where the question says the last answer found nothing living: answer.c)
 static int carriedCand(const Read *R, Cand *k, int *wait);
 static int32_t carryFree;   // (the line in progress judged whatever the clock says, this decision: the log's cfree=)
+static int32_t carryCommitted;   // (the frame loop presses the line in progress on whatever this decision answers: the question's committed)
 static int carryAsAny;   // (the line in progress begun for a break its rest no longer makes: offered as any line, not carried -- carryNone 38)
 static void pvKeep(const Judge *k, int first, int32_t qid); static int32_t pvSet, pvId, pvNew, pvKind, pvV[5];   // (pvKind: 0 not asked, 1 same, 2 not played, 3 the line ends past this frame, 4 lost, 5 clock, 6 rows, 9 a cell -- pvV its row, column, field, foreseen, real -- 10 a head field -- its index in pa.c HEAD from 1, foreseen, real -- 11 the rise timer, thousandths)
 static int32_t carryRule(void);   // (the mode the line in progress was begun in)
@@ -3321,6 +3322,10 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   }
   carryHistUsed = 0;
   if (C->set && C->id != carryFrom) for (int i = 0; i < CARRY_HIST; i++) if (carryHist[i].set && carryHist[i].id == carryFrom) { *C = carryHist[i]; carryHistUsed = 1; break; }
+  // (THE LINE THE FRAME LOOP PRESSES ON: committed to the line in progress for its three's payoff, the frame loop passes over a hold that
+  // put it down -- the next decision finds it again, by the line the frame loop says it is on, and judges the board it is pressed on.
+  // Headless fill 28 at 900, combo_storm 2, 1361-1407: four holds judged on a board without the lineup's last three swaps, all pressed)
+  if (!C->set && carryCommitted && carryFrom >= 0) for (int i = 0; i < CARRY_HIST; i++) if (carryHist[i].set && carryHist[i].id == carryFrom) { *C = carryHist[i]; carryHistUsed = 2; break; }
   carryNone = !C->set ? 16 : C->id != carryFrom ? 17 : 0;
   int skip = C->id == carryFrom ? carryPressed : 0;
   carrySkipLog[0] = skip; carrySkipLog[1] = C->set ? C->nrest : -1; carrySkipLog[2] = C->id == carryFrom; carrySkipLog[3] = carryPressed;
