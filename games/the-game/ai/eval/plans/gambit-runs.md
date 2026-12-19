@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   7e56a012 (70456308 and a hold no swap of the pair swapped last): fill 26 on base 1827 (run 25442, panel_ref 0fddef19; 0
+   divergences) -- large_garbage 6 at 9006 (8754: the line in progress owing its three, breaking nothing, lost at 192, kept over a
+   break of 6 judged alive to 199 -- the clock had stopped its judge, and a line so judged is ranked dead: the break first skipped it;
+   8cabf348), large_garbage 8 at 14383 (600 frames with no break in reach after a break of 6); 56% met its aim (1007 of 1791); 23.2
+   blocks and 134 garbage cells a minute; 265 wasted threes (1.65 a minute). combo_storm, factory and endless 20 of 20 in this run and
+   25384; large_garbage 12 of 16. Not merged: under 28.
+
    70456308 (c5baf1e8 and the line the frame loop presses on for its three found again by the next decision): fill 26 on base 1817
    (run 25384, panel_ref 0fddef19; 0 divergences) -- large_garbage 3 at 6211 (a 7-swap break of one row, then no break), large_garbage 1
    at 16088 (a line in progress breaking nothing kept over a break of 6 lost 25 frames later, k1575 THE THREE OWED); 57% met its aim
