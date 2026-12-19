@@ -704,8 +704,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   int pairKnown = d.kind == 1 ? (pa != NUL && pb != NUL) : !!lastA;
   int32_t na = d.kind == 1 ? pa : lastA, nb = d.kind == 1 ? pb : lastB;
   int same = pairKnown && lastA && samePair(na, nb, lastA, lastB);
-  pairRuns = same ? pairRuns + 1 : 0;
-  if (pairRuns >= 2) { blockA = na; blockB = nb; blockUntil = at + DIAL(PAIR_BLOCK); }
+  // (a hold swaps no pair: the runs are the pair's swaps, counted on the answers that swap it)
+  if (d.kind == 1) pairRuns = same ? pairRuns + 1 : 0;
+  if (d.kind == 1 && pairRuns >= 2) { blockA = na; blockB = nb; blockUntil = at + DIAL(PAIR_BLOCK); }
   if (pairKnown) { lastA = na; lastB = nb; } else { lastA = lastB = 0; }
   gb_back(lastA, lastB, pairRuns, blockA, blockB, blockUntil, at);
   C2.idle = d.kind == 0 || (!R.up && !P.wait && !n);   // (held, or nothing was wanted)
