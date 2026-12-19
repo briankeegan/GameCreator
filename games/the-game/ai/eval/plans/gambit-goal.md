@@ -130,26 +130,6 @@ where it meets the new mode's first entry or breaks garbage.
 | build | the enemy's stack under 9 rows | steady medium attacks, no combos | 5-chain | 3-chain, 4-chain |
 | pressure | the enemy's stack 9 rows or more | keep it high with quick 4-chains, no combos | 4-chain | 3-chain |
 
-## The process
-
-What the record shows (gambit-runs.md):
-- **A run is noise of about 2 games.** A build plays about 27 of 28 a run: dd40185e fill 27, 27, 28; switching 27, 26, 27, 28. A 28
-  or a 26 on one base says little about the change; the runner and the base say most of it.
-- **A live loss does not come back in a replay.** The games think on the wall clock, the replays on work: of six losses replayed
-  from a second before, five lived. A fix cannot be checked against a loss that does not happen again.
-- **The headless 28 is the one exact test** (gambit-breakpoint `whole_run`: fill 19983, switching 20031): the same moves every run on
-  any runner, so two builds on it differ only by the change. It thinks on work, so its survival is not live survival.
-
-So, in this order:
-1. **The games think on work** (the infra below, "the games as the replays play them"): every decision's thinking measured in units
-   of work, the wall clock only a cap, the frame loop asking on the frames the game's own clock fixes. Until it is in, no survival
-   fix can be told from noise, and none is merged for survival.
-2. **A loss, then:** its case replays as it happened (one gambit-breakpoint job, `find`, rates 900 to 1700); the fix counts when the
-   case survives at every rate; then gambit-24 on a new base beside main on the same base.
-3. **Offense and waste:** the headless 28 against main's on the same games, its logs counted by cause first; a change merges when the
-   aim share rises (to 60%, then on) and its 28 games survive as main's did.
-- **Runners: the headless 28 (30 jobs) and gambit-24 (29) never together; a gambit-breakpoint job (one) beside either.**
-
 ## How -- infra, not patches
 
 - **Next infra: the games as the replays play them.** The games think on the wall clock, the replays on work (breakpoint_tell.py
