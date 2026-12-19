@@ -20,3 +20,10 @@
 2026-12-18T23:31:52Z	CPU_Turtle	not-a-loss	r6163: unfinished (res U), a custom bot test against GM ended from the page after 420s; no loss to replay
 2026-12-18T23:34:35Z	CPU_Turtle	not-a-loss	r6164: unfinished (res U), a custom bot test against GM ended from the page after 136s; no loss to replay
 2026-12-18T23:43:28Z	CPU_Turtle	not-a-loss	r6165: unfinished (res U), a custom bot test against GM ended from the page after 69s; no loss to replay
+2026-12-18T23:23:51Z	CPU_Turtle	duplicate	r6816: the same game as r6161 (unfinished, 532s, listed again by the stats site under a second id); worked as r6161 (not a loss)
+2026-12-18T23:24:10Z	CPU_Turtle	duplicate	r6817: the same game as r6162 (unfinished, 9s, listed again by the stats site under a second id); worked as r6162 (not a loss)
+2026-12-18T23:31:46Z	CPU_Turtle	duplicate	r6818: the same game as r6163 (unfinished, 420s, listed again by the stats site under a second id); worked as r6163 (not a loss)
+2026-12-18T23:34:33Z	CPU_Turtle	duplicate	r6819: the same game as r6164 (unfinished, 136s, listed again by the stats site under a second id); worked as r6164 (not a loss)
+2026-12-18T23:43:13Z	CPU_Turtle	duplicate	r6820: the same game as r6165 (unfinished, 69s, listed again by the stats site under a second id); worked as r6165 (not a loss)
+2026-12-19T00:16:31Z	CPU_vs_CPU_BRAMP	not-a-loss	r6833: unfinished (res U), a custom bot test against GM ended from the page after 85s; no loss to replay
+2026-12-19T00:28:04Z	CPU_Turtle	not-a-loss	r6834: unfinished (res U), a custom bot test against GM ended from the page after 96s; no loss to replay
