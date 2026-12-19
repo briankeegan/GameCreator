@@ -1371,7 +1371,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
     double dh = lostAtOf(h->o.lostAt, 1), dl = l->o.lives ? 1e300 : l->o.lostAt == NOT_ASKED ? -1 : lostAtOf(l->o.lostAt, 0);
     // (a break lost no sooner than the hold by any margin: the garbage it converts is the board's next panels, never churn -- beatsHold)
-    if (!h->o.lives && !l->o.dead && dh >= 0 && dl >= 0 && (dl - dh >= rankSave || (l->apBroke > 0 && dl > dh)) && !spendsReserve(l) &&
+    // (a line the clock stopped the judge on stands at least to the frame it was judged alive to: only the judge's own death puts it out)
+    if (!h->o.lives && !l->o.j.dead && dh >= 0 && dl >= 0 && (dl - dh >= rankSave || (l->apBroke > 0 && dl > dh)) && !spendsReserve(l) &&
         !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
     // (and THE HOLD COLLECTS THE MOVES -- the owner: holding only makes sense when you're trying to collect enough moves: a line that
