@@ -4,6 +4,19 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 25351's games headless on work at 900 (the live pace), losses each worked off its own game's log:
+   cae65806 (a break in progress whose rest breaks nothing in the frames it was judged in, judged again pressed as soon as it can be):
+   23/28 and factory 3 stopped still playing; 59% met its aim (949 of 1600), 237 wasted threes, 23.2 blocks a minute. It fired once in
+   these games (combo_storm 4, 921) -- factory 7's line was let go for the clock, not its frames.
+   c5baf1e8 (and a pair swapped twice running never taken as made; the break that pays keeps panels only where the cheaper break's
+   board stands two breaks' time; the line in progress judged whatever the clock says once its judging stops short): factory 7,
+   combo_storm 3, combo_storm 4 and large_garbage 3 now survive; lost combo_storm 1 at 14559, combo_storm 2 at 1532, factory 3 at
+   14312, large_garbage 2 at 16910 (27 of 28 read; factory 8 still playing). dbcaafb0 on the same games: 24/28.
+   The losses: factory 7 -- the 18-cell break's last swap judged with none pressed after the searches took the decision's time;
+   combo_storm 3 -- 4,1;5,1;5,1, the second 5,1 taken as made; combo_storm 2 -- four holds judged on a board without the lineup the
+   frame loop pressed on for its three (70456308: the next decision finds it again); combo_storm 1 -- 42 extend lines a decision
+   refused as swaps back for 250 frames: every hold counted as another swap of the pair swapped last (5a1a4f71).
+
    Run 25368's games played headless on work at 1465 (the same 28 every time): dbcaafb0 27/28 (factory 6 at 2960), 59% met its aim,
    251 wasted threes, 23.8 blocks a minute; 2ba548b6 26/28 and one stopped still playing (factory 8 at 11381), 59%, 258 wasted. None
    of the live run's four losses happens on work with either build. With run 25351's games: dbcaafb0 55 of 56, 2ba548b6 53 of 56.
