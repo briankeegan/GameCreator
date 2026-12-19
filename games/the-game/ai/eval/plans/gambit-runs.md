@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2ba548b6 (main's play; THE LAST CHANCE never for a clear that breaks nothing below the floor; a line in progress that spends the
+   reserve not kept beside a line that keeps it): fill 27 on base 1797 (run 25351, panel_ref 0fddef19: every game's replay saved;
+   0 divergences) -- large_garbage 5 at 8929. 58% met its aim (1020 of 1750); 23.3 blocks and 135 garbage cells a minute; 314 wasted
+   threes (1.93 a minute). Not merged: under 28.
+
+   b543b43b: fill 24 of 26 on base 1777 (run 25275; 0 divergences; combo_storm 1 and 6 never played, the runner's fetch timed out)
+   -- factory 8 at 13348, large_garbage 7 at 1597. 59% met its aim (910 of 1550); 255 wasted threes. Not merged.
+
    271f6ea5 (main's play; the waiting-time step past a spent deadline and through waits, idle_after_think and idle_in_waits on):
    fill 27 on base 1767 (run 25252; 0 divergences) -- factory 7 at 6078. 57% met its aim (1003 of 1749); 23.3 blocks and 135
    garbage cells a minute; 303 wasted threes (1.87 a minute): 8 saves. Not merged: under 28, aim under 60%.
