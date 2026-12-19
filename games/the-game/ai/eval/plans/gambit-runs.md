@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 25368's games played headless on work at 1465 (the same 28 every time): dbcaafb0 27/28 (factory 6 at 2960), 59% met its aim,
+   251 wasted threes, 23.8 blocks a minute; 2ba548b6 26/28 and one stopped still playing (factory 8 at 11381), 59%, 258 wasted. None
+   of the live run's four losses happens on work with either build. With run 25351's games: dbcaafb0 55 of 56, 2ba548b6 53 of 56.
+
    dbcaafb0 (2ba548b6 and a line in progress put down for a line whose next moves stand a break's time later -- carriedKept weighs
    extCounts): headless 28 of run 25351 on work at 1465, 28/28 (2ba548b6 27/28: large_garbage 5 at 20463, its breakpoint 19825..19857);
    57% met its aim (1023 of 1784; 2ba548b6 58%, 1033 of 1771); 259 wasted threes (2ba548b6 251). Live, fill 24 on base 1807 (run
