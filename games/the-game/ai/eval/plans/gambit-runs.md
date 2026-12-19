@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   c22f1a47: switching 23 on base 1073 (run 25610, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 1 at 6000, factory 5
+   at 6163, factory 3 at 11207, large_garbage 3 at 13915, large_garbage 8 at 16349; four turned on the line in progress kept over an
+   entry lost no sooner or under a break's time later (k1396 twice, k1580 twice). Fill 53%, finish them 55% of attacks met their aims;
+   315 wasted threes (2.08 a minute). Its games headless at 900: main's build (095f1a77) lost 1 of 26 read (large_garbage 8 at 9701);
+   c22f1a47 next. Finish them's combo_storm 3 (run 25553) lives from 4609 at 600, 750, 900, 1100 and 1300: a live-timing loss.
+
    c22f1a47 (8cabf348's play, lines judged late counted): finish them 27 on base 1011 (run 25553, panel_ref 0fddef19; 0 divergences;
    as judged 0) -- combo_storm 3 at 4668: an 8-swap break of 4 cells carried from 4432, then from 4550 the hold put over lines lost
    15-27 frames later by the walk's charge (k1947, the window at 9-14 actions: walkTurns leaves the charge to decide where the later

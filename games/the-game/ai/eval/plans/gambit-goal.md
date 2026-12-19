@@ -13,7 +13,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 | --- | --- | --- | --- |
 | finish them | 1011 | c22f1a47 27/28, 325 wasted threes, aim 57% (run 25553) | breakpoint of combo_storm 3 |
 | fill | 1837 | 8cabf348 28/28, 317 wasted threes, aim 58% (run 25512) | -- |
-| switching | 1063 | f20c97c0 28/28, wasted threes uncounted (no run on the set-up count, front.c threeCells), aim 52% and 53% (run 25069) | c22f1a47 on 1073 (run 25610) |
+| switching | 1073 | c22f1a47 23/28, 315 wasted threes, aim 53%/55% (run 25610) | its games headless: main against c22f1a47 |
 
 Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up threes added, the decisions the same): 28/28 in every mode, each on a base it had not played (fill 1717, switching 1063, finish them 1001).
 
