@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   8cabf348 (7e56a012 and a break the clock stopped the judge on goes before the three owed): fill 28 on base 1837 (run 25512,
+   panel_ref 0fddef19; 0 divergences) -- 58% met its aim (1044 of 1802); 22.9 blocks and 132 garbage cells a minute; 317 wasted threes
+   (1.90 a minute; main's f20c97c0 play 1.70 on 1747, run 25205). large_garbage 8 of 8. The report's as judged: 4 swaps keyed up to 4
+   frames late in one game -- the frame loop's commitment waiting for its pair (GAMBITCP). Finish them on 1011 next (c22f1a47: the
+   same play, lines judged late counted).
+
    7e56a012 (70456308 and a hold no swap of the pair swapped last): fill 26 on base 1827 (run 25442, panel_ref 0fddef19; 0
    divergences) -- large_garbage 6 at 9006 (8754: the line in progress owing its three, breaking nothing, lost at 192, kept over a
    break of 6 judged alive to 199 -- the clock had stopped its judge, and a line so judged is ranked dead: the break first skipped it;
