@@ -1346,10 +1346,12 @@ static int compareJudged(const Judge *x, const Judge *y) {
   int lx, ly; creditPair(x, y, &lx, &ly);
   // THE LAST CHANCE: the hold lost inside a break's time, beside a line lost no sooner whose next moves promise a break's time more (the
   // readiness break, the survival search after it): the line first -- holding is the loss for certain. Only against the hold: the
-  // promise is never weighed against another line's own life. 244 of 419 lost games held, dying, over such a line.
+  // promise is never weighed against another line's own life. 244 of 419 lost games held, dying, over such a line. Under garbage below
+  // the floor, never for a line that breaks nothing: the panels it clears are the next break's (as the hold's rule after it)
   if (x->hold != y->hold && rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && rankHoldOwn < rankSave) {
     const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
-    if (!l->o.dead && !l->o.lives && l->extLost != NOT_ASKED && lostAtOf(l->o.lostAt, 0) >= rankHoldOwn && lostAtOf(l->extLost, 0) - rankHoldOwn >= rankSave)
+    if (!l->o.dead && !l->o.lives && l->extLost != NOT_ASKED && lostAtOf(l->o.lostAt, 0) >= rankHoldOwn && lostAtOf(l->extLost, 0) - rankHoldOwn >= rankSave &&
+        !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
   }
   // THE HOLD ONLY COLLECTS MOVES (the owner: holding is a really dumb move -- it could be setting, making, flattening, zipping; it only
