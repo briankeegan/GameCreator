@@ -7,3 +7,16 @@
 2026-12-16T01:11:38Z	Yyza	duplicate	r5889: the same game as r5850 (the same 14695 frames and swaps, GM 16217e87, lost at 14695), listed twice by the stats site; worked as r5850.
 2026-12-17T06:02:58Z	Tai	not-a-loss	r6040 (U): GM (07aa1e14) on its feet at the stop -- its last decision (7565, fill, carry) a line lost 242 frames on, the hold 195; under garbage and judged dying at every decision since 5682 and breaking out each time; the game stopped unfinished at 7577, the opponent's attacks past it unrecorded, so no window reaches a loss
 2026-12-17T06:02:52Z	Tai	duplicate	r6046: the same game as r6040 (the same 7577 frames, decisions and swaps, GM 9188c7c7, stopped unfinished at 7577), listed twice by the stats site; worked as r6040 (not a loss)
+2026-12-18T19:34:38Z	CPU_vs_CPU_BRAMP	not-a-loss	r6751: unfinished (res U), a custom bot test against GM ended from the page after 2292s; no loss to replay
+2026-12-18T20:45:52Z	CPU_vs_CPU_BRAMP	not-a-loss	r6755: unfinished (res U), a custom bot test against GM ended from the page after 215s; no loss to replay
+2026-12-18T20:49:01Z	CPU_vs_CPU_BRAMP	not-a-loss	r6756: unfinished (res U), a custom bot test against GM ended from the page after 161s; no loss to replay
+2026-12-18T20:56:52Z	CPU_vs_CPU_BRAMP	not-a-loss	r6757: unfinished (res U), a custom bot test against GM ended from the page after 189s; no loss to replay
+2026-12-18T21:13:07Z	CPU_vs_CPU_BRAMP	not-a-loss	r6759: unfinished (res U), a custom bot test against GM ended from the page after 321s; no loss to replay
+2026-12-18T21:14:31Z	CPU_vs_CPU_BRAMP	not-a-loss	r6760: unfinished (res U), a custom bot test against GM ended from the page after 74s; no loss to replay
+2026-12-18T21:20:37Z	CPU_vs_CPU_BRAMP	not-a-loss	r6761: unfinished (res U), a custom bot test against GM ended from the page after 138s; no loss to replay
+2026-12-18T21:49:50Z	CPU_vs_CPU_BRAMP	not-a-loss	r6763: unfinished (res U), a custom bot test against GM ended from the page after 623s; no loss to replay
+2026-12-18T23:23:57Z	CPU_Turtle	not-a-loss	r6161: unfinished (res U), a custom bot test against GM ended from the page after 532s; no loss to replay
+2026-12-18T23:25:14Z	CPU_Turtle	not-a-loss	r6162: unfinished (res U), a custom bot test against GM ended from the page after 9s; no loss to replay
+2026-12-18T23:31:52Z	CPU_Turtle	not-a-loss	r6163: unfinished (res U), a custom bot test against GM ended from the page after 420s; no loss to replay
+2026-12-18T23:34:35Z	CPU_Turtle	not-a-loss	r6164: unfinished (res U), a custom bot test against GM ended from the page after 136s; no loss to replay
+2026-12-18T23:43:28Z	CPU_Turtle	not-a-loss	r6165: unfinished (res U), a custom bot test against GM ended from the page after 69s; no loss to replay
