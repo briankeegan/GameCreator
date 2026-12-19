@@ -53,6 +53,7 @@ static int32_t aloneChain; static int ruleNoEnemy;   // (below: the chain the bo
 // why a candidate was dropped, counted per decision for the log (DROP_CODE: b back, o list, t late, f floor, r ready, u unbroken, c a swap
 // the judge could not press, w a wasted three, j the clock stopped its judging, 2 a 2x not taken to three)
 static int32_t lastCut = -1, lastCutWhy, lastCutRisen, lastCutClock, lastCutCell, lastCutStates;
+static int32_t lateDead, lateDeadBreaks;   // (lines this decision the clock stopped the judge on, ranked lost where it stopped -- and of them, breaks: the log's late=)
 static char lastCutRows[200];
 static int32_t lastPA[16], lastPT[16], lastPR[16], lastPressedN;   // (each swap of the last opening plan that made no chain: where and when the judge pressed it, the rows risen -- the log's opPressed=)   // (the board the cut swap was to be pressed on, rows bottom up: the log's opCut=)
 static void boardRows(const Board *b, char *out, int cap);   // (the swap the judge cut the last line dropped at, why, and the rows risen by the swap before it: decide.c's opTries log)
@@ -171,6 +172,7 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // what it makes on the search's word: never a board that lasts, and never dropped for a hold that dies sooner)
   if (oc.late) {
     if (oc.j.aliveTo <= 0) { dropAs(play, DROP_UNJUDGED); return 0; }
+    lateDead++; if (k->x.broke > 0) lateDeadBreaks++;
     oc.late = 0; oc.dead = 1; oc.lives = 0; oc.lostAt = oc.j.aliveTo; oc.ready = NOT_ASKED;
     // (its threes followed through on the frames the judge pressed its swaps on -- where the search's word gives none, the swaps past the
     // judge's cut have no frames and the payoff the judge saw is not the line it plays: none of them paid)
