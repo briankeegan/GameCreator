@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ba4496f9: finish them 27 on base 1021 (run 25686, panel_ref 0fddef19; 0 divergences; as judged 1 swap a frame late) -- factory 2 at
+   13723: lives from 13664 at 900 on work; live, the line in progress kept at 13647 (lost at 77 beside a set-up at 113, k1401 under a
+   break's time) was pressed out to 13695 with no question between -- its second swap a walk of 6 actions -- and the question for 13695,
+   given 767 ms, found every line lost at 29. 56% met its aims (1580 of 2807; main's 56%); 21.4 blocks a minute; 305 wasted threes (1.86
+   a minute). Switching's factory 3 of run 25632 lives from 1863 at 600, 750, 900, 1100 and 1300: a live-timing loss. Fill on 1847 next
+   (run 25751).
+
    ba4496f9 (c22f1a47, the walk's charge never below now, and half a decision's time kept for judging after one that judged nothing):
    switching 27 on base 1083 (run 25632, panel_ref 0fddef19; 0 divergences; as judged 0) -- factory 3 at 1922 (case
    run25632_factory_3_switch); fill 51%, finish them 54% of attacks met their aims; 22.5 blocks a minute; 309 wasted threes (1.92 a
