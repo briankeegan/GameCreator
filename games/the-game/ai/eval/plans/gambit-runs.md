@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   541ddc71: finish them 27 on base 1031 (run 25871, panel_ref 0fddef19; 0 divergences; as judged 2 swaps 2 frames late in one game) --
+   factory 4 at 12912: lives from 12853 at 900 on work (a live-timing loss); live, the window ran 14, 8, 6, 3 actions from 12738 as a
+   break of 6 was pressed out, then 1 from 12814 to the loss, every line cut by it (the one of the last ten live losses so ended:
+   allow 3 or under on 43 of its last 52 decisions, 0 in the others'). 56% met its aims (1578 of 2802); 21.5 blocks a minute; 317
+   wasted threes (1.93 a minute). Switching on 1093 next (run 25911).
+
    541ddc71 (ba4496f9, the line in progress paid too late kept where it is the board's save, and a break the clock stopped the judge on
    taking the horizon's credit from a line that breaks nothing): fill 28 on base 1857 (run 25811, panel_ref 0fddef19; 0 divergences;
    as judged 0) -- 57% met its aim (1018 of 1787); 22.9 blocks and 132 garbage cells a minute; 310 wasted threes (1.86 a minute).
