@@ -404,7 +404,7 @@ static int setupKind(const Judge *J), landingAt(void);
 // board levelled past the survival line the hold finds at 12960, and lost at 13073)
 static int lineWalk(const Judge *J);
 static int fewOverHold(const Judge *later, const Judge *sooner, double soonAt, double d) {
-  return sooner->hold && !later->hold && d >= 0 && d < rankSave / 3 && d <= (double)WALK_FRAMES * lineWalk(later) && soonAt >= rankSave;
+  return sooner->hold && !later->hold && d >= 0 && d < rankSave / 3 && d <= (double)WALK_FRAMES * lineWalk(later) && soonAt >= rankSave / 3;
 }
 static int walkTurns(const Judge *x, const Judge *y) {
   if (x->o.lives || y->o.lives) return 0;
