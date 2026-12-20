@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   541ddc71 (ba4496f9, the line in progress paid too late kept where it is the board's save, and a break the clock stopped the judge on
+   taking the horizon's credit from a line that breaks nothing): fill 28 on base 1857 (run 25811, panel_ref 0fddef19; 0 divergences;
+   as judged 0) -- 57% met its aim (1018 of 1787); 22.9 blocks and 132 garbage cells a minute; 310 wasted threes (1.86 a minute).
+   Finish them on 1031 next (run 25871).
+
    Switching (run 25632's games) headless at 900 on 87b8ff1b: 25/28 -- factory 1 at 1434, large_garbage 5 at 6884, large_garbage 6 at
    17601; fill 55%, finish them 54% of attacks met their aims; 285 wasted threes (1.83 a minute). Factory 1: from 1018 to 1300 eight
    breaks and carries spent the window; a block telegraphed at 1313 landed on the board at 1431 with 4 actions left (allow=4 from 1313),
