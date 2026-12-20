@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The headless 28 at 900 on 87b8ff1b: fill (run 25751's games) 24/28 -- factory 1 at 20114, factory 5 at 18330, factory 6 at 20619,
+   large_garbage 5 at 6733 (ba4496f9 26/28 on the same games); 59% met its aim; 228 wasted threes (1.42 a minute). Finish them (run
+   25686's games) 28/28 (its logs lost to the space in "finish them": gambit-breakpoint's case id, fixed). Factory 1's breakpoint
+   (19931/19934): at 20016 a level lost at 97 put over a toward lost at 145 -- the level's board standing exactly a break's time, the
+   walk's charge decides (walkTurns); the takeover that lived played the toward at 20021 beside a level at 93, then a break of 30.
+   541ddc71: a break the clock stopped the judge on takes the horizon's credit from a line that breaks nothing (creditPair).
+
    Run 25751's games headless at 900 on ba4496f9: 26/28 -- factory 6 at 20619 (lives from 20444, loses from 20457: the decision after a
    rescued one found no line in progress, c16, and held; the lineup's last swap of a break of 24 was never pressed), large_garbage 5
    at 6619 (lives from 6499, loses from 6502: at 6566 a toward lost at 164 was taken out as the line in progress paid too late --
