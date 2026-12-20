@@ -194,7 +194,7 @@ jobs:
           curl -sSfL -H "Authorization: Bearer $GH_TOKEN" -o "$W/art/a.zip" "https://api.github.com/repos/$REPO/actions/artifacts/$ART/zip" && (cd "$W/art" && unzip -oq a.zip)
           [ -f "$W/art/replay-1.json.gz" ] || { echo "::warning title=whole::$NAME: no replay kept"; exit 0; }
           pat=$(echo "$NAME" | sed -E 's/^gambit-([a-z_]+)-[0-9]+.*/\1/')
-          id=whole_$(echo "${NAME#gambit-}" | tr '-' '_')
+          id=whole_$(echo "${NAME#gambit-}" | tr -- '- ' '__')
           (cd gc/games/the-game/ai/eval/breakpoints && python3 make_case.py --saved "$W/art/replay-1.json.gz" "$id" 2 "$build" > /dev/null)
           cd gc/games/the-game/ai/gambit
           sudo renice -n -10 -p $$ > /dev/null || true
