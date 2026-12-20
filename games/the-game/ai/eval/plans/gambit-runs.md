@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ba4496f9 (c22f1a47, the walk's charge never below now, and half a decision's time kept for judging after one that judged nothing):
+   switching 27 on base 1083 (run 25632, panel_ref 0fddef19; 0 divergences; as judged 0) -- factory 3 at 1922 (case
+   run25632_factory_3_switch); fill 51%, finish them 54% of attacks met their aims; 22.5 blocks a minute; 309 wasted threes (1.92 a
+   minute). Tried and taken out (3ed58f9e): the hold not put down for a few frames only where its board stands a break's time --
+   combo_storm 1 of 25610 lost sooner from 5470 (6035). Finish them on 1021 next (run 25686).
+
    Run 25610's switching losses, each with a breakpoint at 900 on work: combo_storm 1 (survives from 5461, loses from 5470), factory 3
    (11043/11067), factory 5 (5920/5924), large_garbage 3 (13436/13441), large_garbage 8 (16128/16142). Two families: decisions the clock
    starved (rescued, every line unjudged) where the hold -- judged by no one, read lost now -- went before a line in progress the walk's
