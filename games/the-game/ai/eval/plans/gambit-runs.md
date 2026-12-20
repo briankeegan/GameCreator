@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Fill's factory 8 of run 25751 lives from 8032 at 900 on work: a live-timing loss, as every loss of ba4496f9's three runs is (finish
+   factory 2, switching factory 3, and finish combo_storm 3 of c22f1a47). Here the replay's decision at 8030 found a survival line lost
+   at 306 (its searches 287 ms and 183 ms); the live one at 8020 found a level lost at 47 (270 ms in all), and from 8034 the board was
+   lost within a break's time and the searches found nothing in their reach (8034, 8045: 49 and 13 ms). The headless 28 of run 25751 at
+   900 on ba4496f9 next.
+
    ba4496f9: fill 27 on base 1847 (run 25751, panel_ref 0fddef19; 0 divergences; as judged 1 swap a frame late) -- factory 8 at 8091
    (case run25751_factory_8_fill); 57% met its aim (997 of 1734); 23.2 blocks and 134 garbage cells a minute; 285 wasted threes (1.75
    a minute). ba4496f9 in every mode: 27 of 28 (fill 1847, finish them 1021, switching 1083).
