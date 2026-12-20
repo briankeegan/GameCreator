@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   ba4496f9: fill 27 on base 1847 (run 25751, panel_ref 0fddef19; 0 divergences; as judged 1 swap a frame late) -- factory 8 at 8091
+   (case run25751_factory_8_fill); 57% met its aim (997 of 1734); 23.2 blocks and 134 garbage cells a minute; 285 wasted threes (1.75
+   a minute). ba4496f9 in every mode: 27 of 28 (fill 1847, finish them 1021, switching 1083).
+
    ba4496f9: finish them 27 on base 1021 (run 25686, panel_ref 0fddef19; 0 divergences; as judged 1 swap a frame late) -- factory 2 at
    13723: lives from 13664 at 900 on work; live, the line in progress kept at 13647 (lost at 77 beside a set-up at 113, k1401 under a
    break's time) was pressed out to 13695 with no question between -- its second swap a walk of 6 actions -- and the question for 13695,
