@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 25610's switching losses, each with a breakpoint at 900 on work: combo_storm 1 (survives from 5461, loses from 5470), factory 3
+   (11043/11067), factory 5 (5920/5924), large_garbage 3 (13436/13441), large_garbage 8 (16128/16142). Two families: decisions the clock
+   starved (rescued, every line unjudged) where the hold -- judged by no one, read lost now -- went before a line in progress the walk's
+   charge read below now (large_garbage 8 16151: a break of 6 lost at 30, charged 15 actions to -90; combo_storm 1 5489; factory 5
+   5951-5959, the searches' 212 ms of 377 spent); and the search's reach at a frame (factory 3: an extend found asked at 11067, not at
+   11072; large_garbage 3: a break of 10 swaps found at 13555, none at 13551). e13cc8dd: the walk's charge never below now; ba4496f9:
+   after a decision that judged nothing in time, the next keeps half its time for judging. From the breakpoints, ba4496f9 against
+   c22f1a47: factory 5 and large_garbage 8 survive; combo_storm 1 lost at 6060 (5979); factory 3 and large_garbage 3 as before.
+   The headless 28 of run 25610 at 900: main 25/28 and 2 stopped still playing, c22f1a47 25/27 and 1 stopped. Switching on 1083 next
+   (ba4496f9, run 25632).
+
    c22f1a47: switching 23 on base 1073 (run 25610, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 1 at 6000, factory 5
    at 6163, factory 3 at 11207, large_garbage 3 at 13915, large_garbage 8 at 16349; four turned on the line in progress kept over an
    entry lost no sooner or under a break's time later (k1396 twice, k1580 twice). Fill 53%, finish them 55% of attacks met their aims;
