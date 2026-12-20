@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 25751's games headless at 900 on ba4496f9: 26/28 -- factory 6 at 20619 (lives from 20444, loses from 20457: the decision after a
+   rescued one found no line in progress, c16, and held; the lineup's last swap of a break of 24 was never pressed), large_garbage 5
+   at 6619 (lives from 6499, loses from 6502: at 6566 a toward lost at 164 was taken out as the line in progress paid too late --
+   every other line lost at 53, forgone=carry:164:53). 87b8ff1b: the line in progress paid too late kept where it is the board's save
+   (the save test every other line gets): large_garbage 5 from 6502 lost at 6730 (6619); factory 6 as before. The headless 28 of run
+   25751 on 87b8ff1b next.
+
    Fill's factory 8 of run 25751 lives from 8032 at 900 on work: a live-timing loss, as every loss of ba4496f9's three runs is (finish
    factory 2, switching factory 3, and finish combo_storm 3 of c22f1a47). Here the replay's decision at 8030 found a survival line lost
    at 306 (its searches 287 ms and 183 ms); the live one at 8020 found a level lost at 47 (270 ms in all), and from 8034 the board was
