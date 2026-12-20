@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Switching (run 25632's games) headless at 900 on 87b8ff1b: 25/28 -- factory 1 at 1434, large_garbage 5 at 6884, large_garbage 6 at
+   17601; fill 55%, finish them 54% of attacks met their aims; 285 wasted threes (1.83 a minute). Factory 1: from 1018 to 1300 eight
+   breaks and carries spent the window; a block telegraphed at 1313 landed on the board at 1431 with 4 actions left (allow=4 from 1313),
+   every line cut by the window, the hold alone offered for 90 frames. Fill on 1857 next (541ddc71, run 25811).
+
    The headless 28 at 900 on 87b8ff1b: fill (run 25751's games) 24/28 -- factory 1 at 20114, factory 5 at 18330, factory 6 at 20619,
    large_garbage 5 at 6733 (ba4496f9 26/28 on the same games); 59% met its aim; 228 wasted threes (1.42 a minute). Finish them (run
    25686's games) 28/28 (its logs lost to the space in "finish them": gambit-breakpoint's case id, fixed). Factory 1's breakpoint
