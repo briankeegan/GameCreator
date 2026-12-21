@@ -6,7 +6,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
    13e4cadb against factory 4 (26097) from 5043 and factory 5 (26043) from 17675 and 17649: as their losing builds at every rate; the
    overspend's new pass never fired there (overBought 0: the hold lost within a break's time, the reserve not asked). The finish them
-   factory boards slide for 600 frames and more before the loss; finish them on 1071 next (run 26229).
+   factory boards slide for 600 frames and more before the loss; finish them on 1071 next (run 26229). Factory 8 (26165): from 10073
+   both builds lived at 900 and lost at the rest; from 10002 acfa8524 lived at 900, 1100 and 1465, 13e4cadb at 1100 and 1465.
 
    acfa8524: finish them 27 on base 1061 (run 26165, panel_ref 0fddef19; 0 divergences; as judged 23 swaps up to 38 frames late in
    one game) -- factory 8 at 10181 (reach: no break found in 44 decisions after 9488, the search cut by the clock in 30, panels 53 to
