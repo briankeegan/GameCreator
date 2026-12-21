@@ -976,9 +976,10 @@ static int fillKeepsWindow(const Judge *J) { return fillChainLine(J) && pressAll
 // the owner: holding makes sense only to collect the moves; a set-up, a level or a zip that leaves the break its walk is something done)
 // (THE MATERIAL FLOOR, AHEAD -- the owner: not breaking the blocks, spending too many when low: garbage on its way and none on the
 // board, a line that clears panels and breaks nothing, after which the next block lands with no break in reach (readyNext) where the
-// hold's board has one, has spent what that block's break is made of; one that lives is kept)
+// hold's board has one, has spent what that block's break is made of; one that lives is kept, and so is the opener's line in progress
+// (opCarried: the opener is one continuous string -- its plan pressed out before the block lands is never put down for the block's break)
 static int32_t aheadCut;   // (lines so taken out this decision: the log's ahead=)
-static int spendsAhead(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && J->o.j.clearedPanels > 0 && J->readyNext == 0; }
+static int spendsAhead(const Judge *J) { return !J->hold && !J->o.lives && !(J->apBroke > 0) && J->o.j.clearedPanels > 0 && J->readyNext == 0 && J != opCarried; }
 // (FILL'S CHAIN FALLING, EXTENDED INTO ITS LIST: a line of the extension's search, the board's own chain under way, that makes it a chain
 // fill's list asks -- a link or two on a chain already falling: the mode's attack, never a stall, and keeping no window reserve)
 static int fillExtends(const Judge *J) { return rankFill && !J->hold && J->met >= 0 && (J->k.play == PLAY_LINEUP || (J->k.play == PLAY_EXTEND && cascadeLive(decQ.b))); }
