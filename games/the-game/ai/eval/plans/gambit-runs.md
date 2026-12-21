@@ -8,6 +8,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    combo_storm 5 at 775: the opener spent the window, 74 actions from 192 to 578 breaking 16-20 cells each time (allow 37, 30, 25, 20,
    16, 14, 9, 2 by 578, 0 by 770), the presses aging out only from 792; large_garbage 7 at 14790 (16 panels, topped in its last 82
    decisions, no break found). Fill 54%, finish them 53% met their aims; 324 wasted threes (2.04 a minute).
+   Combo_storm 5 as a case (`run25911_combo_storm_5_switch`): 541ddc71 survives from 150 and 225 at 900-1465 and loses every run
+   from 476 (survives from 450): the live 450 put the break in progress (8,1, b8, walk 6) down for a 6-swap extend of it (b16, walk 23
+   of the 25 left: carriedKept let it go as the bigger break, k1471 put it first, judged lost 324 against 173) and the window ran 20, 16, 14, 9, 2 to the loss; the takeover from 450
+   pressed the 8,1 and lived with 7 actions at 671. Upstream, at 232 the ahead cut (39) took out the opener's own 5-chain in progress
+   (fires at 602, its board lost at 656 alone; the level played, 388) -- `05216418` keeps it (carried at 232, 250, 268 from 225).
 
    541ddc71: finish them 27 on base 1031 (run 25871, panel_ref 0fddef19; 0 divergences; as judged 2 swaps 2 frames late in one game) --
    factory 4 at 12912: lives from 12853 at 900 on work (a live-timing loss); live, the window ran 14, 8, 6, 3 actions from 12738 as a
