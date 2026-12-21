@@ -8,7 +8,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    -- combo_storm 8 at 3094 (window: at 5 or fewer through its last 33 decisions), factory 1 at 7490 (board, window min 2), factory 4
    at 19570 (order: a break lost no sooner passed over for the hold); the overspend's new pass taken in none of their last 700 frames
    (187 decisions in the run). 56% met its aim (944 of 1672); 22.7 blocks and 131 garbage cells a minute; 272 wasted threes (1.73 a
-   minute). Cases run26278_*; the run's games headless on 13e4cadb and acfa8524 next.
+   minute). Cases run26278_*; the run's games headless on 13e4cadb and acfa8524 next. Found: factory 1 and factory 4 live from 60
+   frames before their losses at every rate (live-timing); combo_storm 8 loses every run from 2909 (2837 at 900), lives from 2891 --
+   a survival line of 9 swaps breaking 8 begun at 2733 with the window at 19 took it to 5 or 6 through 2909; from 2891 the takeover
+   pressed a break of 16 in 3 swaps at 2905 and lived; from 2909 it pressed no key, every line's walk past what the window held.
 
    13e4cadb (acfa8524 and, with no break offered under garbage, the overspend keeping no reserve from a line that buys a break's time):
    finish them 28 on base 1071 (run 26229, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one game) --
