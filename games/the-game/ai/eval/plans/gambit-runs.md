@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 26278's fill games headless at 900: 13e4cadb 23/28 (2 hung), acfa8524 23/28 (1 hung) -- combo_storm 3 at 3335, combo_storm 7
+   at 2054 and large_garbage 1 at 9865 lost alike on both (board: no break found, the search cut by the clock; acfa8524 large_garbage
+   3 at 18908 besides); 59% met its aim on both; 1.74 and 1.67 wasted threes a minute; 135 garbage cells a minute on both. The
+   overspend's pass is no part of these: the base is hard for the branch either way. Cases whole26278_*_fill_900.
+
    13e4cadb: fill 25 on base 1867 (run 26278, panel_ref 0fddef19; 0 divergences; as judged 22 swaps up to 22 frames late in one game)
    -- combo_storm 8 at 3094 (window: at 5 or fewer through its last 33 decisions), factory 1 at 7490 (board, window min 2), factory 4
    at 19570 (order: a break lost no sooner passed over for the hold); the overspend's new pass taken in none of their last 700 frames
