@@ -11,7 +11,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 
 | mode | base | last result | going |
 | --- | --- | --- | --- |
-| finish them | 1051 | 4db58e04 27/28, 307 wasted threes, aim 55% (run 26097) | acfa8524 on 1061 (run 26165) |
+| finish them | 1061 | acfa8524 27/28, 342 wasted threes, aim 56% (run 26165) | -- |
 | fill | 1857 | 541ddc71 28/28, 310 wasted threes, aim 57% (run 25811) | -- |
 | switching | 1103 | 05216418 28/28, 330 wasted threes, aim 51%/53% (run 25976) | -- |
 

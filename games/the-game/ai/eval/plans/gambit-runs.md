@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   acfa8524: finish them 27 on base 1061 (run 26165, panel_ref 0fddef19; 0 divergences; as judged 23 swaps up to 38 frames late in
+   one game) -- factory 8 at 10181 (reach: no break found in 44 decisions after 9488, the search cut by the clock in 30, panels 53 to
+   34, drops played 0; the next block's reserve (overspends) took out 11 to 25 lines a decision, the hold all that was left; case
+   run26165_factory_8_finish). 56% met its aims (1555 of 2773); 21.3 blocks and 106 garbage cells a minute; 342 wasted threes (2.09 a
+   minute). The third finish them loss of this kind in a row (26043 factory 5, 26097 factory 4). `13e4cadb`: with no break offered
+   under garbage, a line buying a break's time past the hold passes the overspend.
+
    acfa8524 (4db58e04 and a perched block let down read as a dig for the break) against the U cases, as their losing builds at every
    rate: factory 4 (26097) from 5043 lost at 900/1100/1465, lived at 1300; factory 5 (26043) from 17675 lost at every rate, from 17649
    lost at 900 and lived at the rest. Finish them on 1061 next (run 26165).
