@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   THE FINISH THEM CASES NEVER PLAYED: a case's settings went to `env` split on spaces, so `GC_GAMBIT_THEN=finish them` became two
+   words, env refused `them`, and no takeover of a finish them case played -- the find, counting LOST lines only, read each as survived,
+   and the builds runs printed it as an unreadable line. Every finish them verdict from a replay is void: run25553 combo_storm 3,
+   run25686 factory 2, run25871 factory 4 and run26043 factory 5 were called live-timing losses on it. `breakpoint.sh` now passes each
+   setting as one word and stops a find whose takeover gives no result; the four are found again.
+
    772879fb (05216418 and the attack first never puts down the line in progress owing its three): finish them 27 on base 1041 (run
    26043, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) -- factory 5 at 17738 (reach: no break found in
    66 decisions after 16552, the search cut by the clock in 51, panels 44 to 23; case run26043_factory_5_finish). 55% met its aims (1567
