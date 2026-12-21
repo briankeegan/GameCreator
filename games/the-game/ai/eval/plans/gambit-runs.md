@@ -13,6 +13,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    of the 25 left: carriedKept let it go as the bigger break, k1471 put it first, judged lost 324 against 173) and the window ran 20, 16, 14, 9, 2 to the loss; the takeover from 450
    pressed the 8,1 and lived with 7 actions at 671. Upstream, at 232 the ahead cut (39) took out the opener's own 5-chain in progress
    (fires at 602, its board lost at 656 alone; the level played, 388) -- `05216418` keeps it (carried at 232, 250, 268 from 225).
+   Large_garbage 7 as a case (`run25911_large_garbage_7_switch`): 541ddc71 loses every run from 14314, survives from 14311 at all four
+   rates. From 14311 the takeover played a cut at 14383 over the hold by 1 frame (213 against 212), a set-up at 14409 and a break of 6 at
+   14435 judged to 374; live held from 14314 to 14467 on 20-29 panels under 9 slabs of 12 on their way, then broke 6 at 14489 with 14.
 
    541ddc71: finish them 27 on base 1031 (run 25871, panel_ref 0fddef19; 0 divergences; as judged 2 swaps 2 frames late in one game) --
    factory 4 at 12912: lives from 12853 at 900 on work (a live-timing loss); live, the window ran 14, 8, 6, 3 actions from 12738 as a
