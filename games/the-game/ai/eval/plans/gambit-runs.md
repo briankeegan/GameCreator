@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   4db58e04 against the three finish them cases, from the takeovers their losing builds die from: factory 4 lost from 12738 and 12687
+   at every rate, as 541ddc71 (12899); factory 5 lost from 17675 at every rate, as 772879fb; combo_storm 3 from 4429 lost at every rate,
+   from 4185 lived at 1100 and 1465 and lost at 1300 (c22f1a47 lost at 1300 and 1465). It fixes none of them; it goes on as the clock's
+   judge read the same as the three rules before it. Finish them on 1051 next (run 26097).
+
    THE FINISH THEM CASES NEVER PLAYED: a case's settings went to `env` split on spaces, so `GC_GAMBIT_THEN=finish them` became two
    words, env refused `them`, and no takeover of a finish them case played -- the find, counting LOST lines only, read each as survived,
    and the builds runs printed it as an unreadable line. Every finish them verdict from a replay is void: run25553 combo_storm 3,
