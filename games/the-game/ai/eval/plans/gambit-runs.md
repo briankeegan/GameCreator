@@ -7,7 +7,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    4db58e04: finish them 27 on base 1051 (run 26097, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one
    game) -- factory 4 at 5128 (reach: no break found in 43 decisions after 4528, the search cut by the clock in 29, panels 55 to 37;
    case run26097_factory_4_finish). 55% met its aims (1513 of 2746); 21.5 blocks and 108 garbage cells a minute; 307 wasted threes
-   (1.90 a minute).
+   (1.90 a minute). The case: 4db58e04 loses every run from 5043 (5062 at 1300), lives from 5029 -- from 5029 the takeover held, then
+   played survival lines at 5063 (judged 164 to the hold's 66), 5099 and 5117 (a break of 18); live pressed a toward at 5029 (1,5;1,4;1,5)
+   that walked the cursor to row 1, and from then the survival line offered was past the reach (reach=1) and the level lines that
+   would walk the cursor toward it were cut by the floor: held to the loss, no key pressed after 5057. The board from 4817 a U: the
+   edge columns to row 11, the middle hollow from row 5, the slab perched on them; the let-down lines offered (level) cut by the
+   floor and overspends where the window was under 25.
 
    4db58e04 against the three finish them cases, from the takeovers their losing builds die from: factory 4 lost from 12738 and 12687
    at every rate, as 541ddc71 (12899); factory 5 lost from 17675 at every rate, as 772879fb; combo_storm 3 from 4429 lost at every rate,
