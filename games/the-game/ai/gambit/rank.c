@@ -1322,10 +1322,15 @@ static int carriedKept(const Judge *c, const Judge *n) {
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
 // G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
-// garbage, lost sooner with its board standing less than two breaks' time: survival first, B the other a combo in progress (attackBegun))
+// garbage, lost sooner with its board standing less than two breaks' time: survival first, B the other a combo in progress (attackBegun), O the other the line in progress owing its three (owedCarried))
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
 // in finish them a chain)
 static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->apCombo >= 4 || J->apChain >= 2); }
+static int owedCarried(const Judge *c, const Judge *o) {
+  if (!carryOwed || !c->carried || o->carried || c->hold || c->o.dead || !(c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4)) return 0;
+  int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.j.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
+  return !outlives(o, c) && !breakFirst;
+}
 static int attackFirst(const Judge *x, const Judge *y, char *why) {
   char w = '-';
   int r = 0;
@@ -1350,6 +1355,9 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     else if (spendsReserve(a) && !spendsReserve(b)) w = 'R';
     else if (windowDead(a)) w = 'W';
     else if (!byExtra && attackBegun(b, a)) w = 'B';
+    // (O: never over the line in progress owing a three its own break or chain still in it is to pay, where it outlives that line by
+    // no break's time -- THE THREE OWED, CARRIED THROUGH: let go, the three is wasted; under garbage a break lost no sooner still first)
+    else if (owedCarried(b, a)) w = 'O';
     else r = a == x ? -1 : 1;
   }
   if (why) *why = w;
