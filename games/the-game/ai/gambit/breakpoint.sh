@@ -9,7 +9,7 @@
 #                                                      (breakpoint_tell.py); -f 0: the clock, four runs, this machine's rate printed; and
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
-#   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
+#   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame (or differs first at the case's rebuildsTo), or where not
 #   ./breakpoint.sh [-n RUNS] find CASE BUILD          the breakpoint: the takeover bisected back from the loss, a second at a time,
 #                                                      BUILD (the one that lost it) playing each RUNS times, then over the game's
 #                                                      decision frames in the second it lived from, to the earliest from which it loses
@@ -210,7 +210,10 @@ case "$1" in
     findBreak "$2" "$3"; exit $? ;;
   check)
     out=$(cd "$PANEL" && BP_REBUILD=1 luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$2.json" 2>&1 | tail -1); code=$?
-    echo "$out"; [[ "$out" == *matches* ]] ;;
+    # (a live case rebuilt from our recorded boards and the enemy's attacks that parts from the replay where the replay holds what they
+    # cannot give -- its `rebuildsTo`: the frame it differs at, recorded -- passes while it differs at exactly that frame and nowhere sooner)
+    to=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('rebuildsTo', ''))" "$CASES/$2.json")
+    echo "$out"; [[ "$out" == *matches* ]] || { [ -n "$to" ] && [[ "$out" == *"differs at frame $to,"* ]]; } ;;
   all)
     fail=0
     for f in "$CASES"/*.json; do window "$(basename "$f" .json)" "$2" || fail=1; done
