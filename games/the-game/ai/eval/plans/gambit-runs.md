@@ -8,7 +8,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    words, env refused `them`, and no takeover of a finish them case played -- the find, counting LOST lines only, read each as survived,
    and the builds runs printed it as an unreadable line. Every finish them verdict from a replay is void: run25553 combo_storm 3,
    run25686 factory 2, run25871 factory 4 and run26043 factory 5 were called live-timing losses on it. `breakpoint.sh` now passes each
-   setting as one word and stops a find whose takeover gives no result; the four are found again.
+   setting as one word and stops a find whose takeover gives no result; the four found again, at 900/1100/1300/1465: run25553
+   combo_storm 3 (c22f1a47) loses every run from 4185/4429/4429/4185; run25871 factory 4 (541ddc71) from 12738/12738/12687/12687;
+   run26043 factory 5 (772879fb) from 17649/17675/-/17675 (1300 lives from 17679); run25686 factory 2 (ba4496f9) lives from 13664 at
+   all four -- the one live-timing loss of the four. Factory 4 live: at 12715 the break of 6 in progress (2 of 7 swaps pressed,
+   judged lost at 159) put down for a new break of 6 lost at 155 by the walk's charge (k1953), and that one at 12738 for another: the
+   break in progress not put down for a sooner loss passed the pair over where either line read dead. `4db58e04` reads the judge's
+   own death there.
 
    772879fb (05216418 and the attack first never puts down the line in progress owing its three): finish them 27 on base 1041 (run
    26043, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) -- factory 5 at 17738 (reach: no break found in
