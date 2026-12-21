@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   4db58e04: finish them 27 on base 1051 (run 26097, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one
+   game) -- factory 4 at 5128 (reach: no break found in 43 decisions after 4528, the search cut by the clock in 29, panels 55 to 37;
+   case run26097_factory_4_finish). 55% met its aims (1513 of 2746); 21.5 blocks and 108 garbage cells a minute; 307 wasted threes
+   (1.90 a minute).
+
    4db58e04 against the three finish them cases, from the takeovers their losing builds die from: factory 4 lost from 12738 and 12687
    at every rate, as 541ddc71 (12899); factory 5 lost from 17675 at every rate, as 772879fb; combo_storm 3 from 4429 lost at every rate,
    from 4185 lived at 1100 and 1465 and lost at 1300 (c22f1a47 lost at 1300 and 1465). It fixes none of them; it goes on as the clock's
