@@ -15,7 +15,7 @@ n=$#; for t in $(seq 1 20); do sleep 20
 echo "runs: $ids"
 for r in $ids; do
   until [ "$(curl -s --max-time 120 "${H[@]}" "$API/runs/$r" | python3 -c "import json,sys; print(json.load(sys.stdin).get('status'))")" = completed ]; do sleep 30; done
-  j=$(curl -s --max-time 120 "${H[@]}" "$API/runs/$r/jobs" | python3 -c "import json,sys; print(json.load(sys.stdin)['jobs'][0]['id'])")
+  j=$(curl -s --max-time 120 "${H[@]}" "$API/runs/$r/jobs" | python3 -c "import json,sys; j=json.load(sys.stdin)['jobs']; print(([x for x in j if x['name'] == 'play'] or j)[0]['id'])")
   curl -sL --max-time 300 "${H[@]}" "$API/jobs/$j/logs" > bp-$r.log
   echo "== run $r $(grep -m1 '  CASE:' bp-$r.log | awk '{print $NF}')"; grep -E "##\[notice\]" bp-$r.log | sed 's/.*##\[notice\]//' | cut -c1-170
 done
