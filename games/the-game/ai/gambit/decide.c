@@ -505,6 +505,7 @@ static const Judge *strippedCarry;   // (the line in progress without the swap t
 static int32_t saveAsked, saveNot, saveOk;   // (saves asked of the survival search this decision, the threes it found not needed, and whether it found one needed: the log's, and the frame loop's count)
 static int32_t saveBlind;   // (a three kept as the save because the save check gave no answer this decision: the log's)
 static double saveCw = -1, saveCk = -1;
+static Judge svEarlyJ; static int32_t svEarly;   // (the survival line judged before the lines proposed, on a dying board: the log's svFirst=)
 static Judge svAltJ; static int32_t svAltUsed;   // (the survival search's next answer judged in the first's place: which, 0 none -- the log's svAlt=)
 static double svLost = -1; static int32_t svClean, svWaste[3];   // (svWaste: the survival line dropped as a three wasted -- rank.c wasteWhy, its threes, those followed through: the log's svw=)   // (the survival search's loss from now this decision, and whether its line wastes no three: the save's other side)
 static double saveRoomMs(void) { return C2.due ? C2.due - C2.margin - nowMs() : 1e9; }
@@ -1040,7 +1041,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   lateDead = 0; lateDeadBreaks = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
+  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1075,13 +1076,24 @@ static int ranked(const Read *R, const Found *S) {
     if (gr > 1) { int bc = -1; for (int c = 1; c <= W; c++) if (b->p[gr][c].f[ISGARBAGE] && (bc < 0 || iabs(c - b->curCol) < iabs(bc - b->curCol))) bc = c;
       enR = gr - 1; enC = imin(bc, W - 1); enOn = 1; }
   }
+  // (THE SURVIVAL LINE FIRST ON A DYING BOARD: the worker's survival line, searched beside the decision, judged before the lines proposed,
+  // to the host's hard stop -- judged after them, a decision the clock starved let it go unread and held the board to its loss; it
+  // takes its place there and is not judged again)
+  int nEarly = 0; svEarly = 0;
+  if (DIAL(SURVIVE_LINE) && R->dying && __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE) && svJob.set && svJob.nseq) {
+    Cand ek; double ed = clockDue, es = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
+    if (candOf(&ek, PLAY_SURVIVE, svJob.seq, svJob.nseq, -1, 0)) { ek.settled = 0;
+      if (judgeWalkedIn(R, &ek, &svEarlyJ, ek.nseq) && !wastesThree(&svEarlyJ)) { order[n++] = &svEarlyJ; nEarly = 1; svEarly = 1; } }
+    clockDue = ed; clockShare = es;
+    if (svEarly) { offered[PLAY_SURVIVE] = 1; svClean = 1; svLost = svJob.lostAt == FOREVER ? 1e9 : svJob.lostAt; }
+  }
   for (int i = 0; i < nc; i++) if (judgeWalked(R, &theCands[i], &theJudged[n])) { order[n] = &theJudged[n]; n++; }
   // (NOTHING JUDGED IN TIME: the searches and the proposing took the decision's time and the clock stopped the judge on every line --
   // every line is judged again up to the move's own frame, the host's hard stop (clockFrameOut): a board is never held for want of a
   // look at its lines. The line in progress and the hold are judged in that time too.)
   double rescueDue = clockDue, rescueShare = clockShare; int rescue = 0;
-  judgeStarved = !n && nc;
-  if (!n && nc && clockFrameOut && clockOut()) {
+  judgeStarved = n == nEarly && nc;
+  if (n == nEarly && nc && clockFrameOut && clockOut()) {
     rescue = 1; clockDue = 0; clockShare = 0;
     // (its hard stop RESCUE_FRAMES sooner, for the rest of the decision -- the line in progress and the hold judged after it, the ranking
     // and the answer are frames too: native.c frameOut; the host clears it at the next question)
@@ -1200,7 +1212,7 @@ static int ranked(const Read *R, const Found *S) {
   // (the survival search's line, the backup where nothing lives: the worker's whenever it has finished -- it was searched beside the
   // decision, in the searches' time -- else searched here in what time the decision has left)
   int svDone = __atomic_load_n(&svJobDone, __ATOMIC_ACQUIRE);
-  if (DIAL(SURVIVE_LINE) && !(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
+  if (DIAL(SURVIVE_LINE) && !svEarly && !(n && order[0]->o.lives) && (svDone || leftMs() > 0)) {
     surviveAsked = 1;
     Outlived sv = svDone ? svJob : outliveSave(&decQ, HORIZON + REST, REST, leftMs(), OUT_DEPTH, OUT_WIDTH);
     // (and the decision's own, where it searched one: the one that lives, else the one lost later)
