@@ -792,7 +792,7 @@ static int32_t overNeedAt(void) {
 // factory -- and every lost game of runs 5607-5746 but one had the window at 6 actions or fewer in its last 600 frames)
 #define OVER_MARGIN DIAL(OVER_MARGIN)
 static double landLife(const Judge *X);
-static int32_t overBegun;
+static int32_t overBegun, overBought;   // (lines the overspend let through: the line in progress outliving the hold, and with no break offered one buying a break's time)
 static int fillExtends(const Judge *J);   // (below: a link on fill's chain falling, into its list)
 static int overspends(const Judge *J) {
   if (!overHold || J->hold || J->o.dead) return 0;
@@ -800,6 +800,11 @@ static int overspends(const Judge *J) {
   // its board stands a break's time longer than the hold's -- the swaps it pressed are spent either way, the rest buys the life, and the
   // life is the window's refill. Beside a hold that lives, it is held to them as any line is)
   if (J->carried && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave)) { overBegun++; return 0; }
+  // (NO BREAK OFFERED, THE LIFE BOUGHT KEPT: under garbage where no line of the decision breaks any (rank.c breakOffered), the reserve is
+  // kept for a break that is not there -- a line whose board stands a break's time past the hold's is not taken out for the window it
+  // spends: the life it buys is the window's refill, and the hold collects moves for no break. Never in the wait (rank.c waitOf): a
+  // slab popping or the board's own chain falling, the board at rest is what the next break is set up on)
+  if (decF.under && !breakOffered && !waitOf() && !overHold->o.lives && (J->o.lives || landLife(J) >= landLife(overHold) + rankSave)) { overBought++; return 0; }
   // (A BREAK THAT DOES NOT PAY -- the owner: keep enough panels to break the garbage: a break that clears more panels along its length than
   // the cells it converts is held to the material floor as any line is; one that pays its panels back is never held to it)
   if (J->apBroke > 0 && J->o.j.clearedPanels <= J->apBroke) return 0;
@@ -1035,7 +1040,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   lateDead = 0; lateDeadBreaks = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
+  forgone[0] = 0;   xdN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;

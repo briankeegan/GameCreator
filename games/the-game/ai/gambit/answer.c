@@ -858,6 +858,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (turnFull) L_s(" turnFull=1");
   if (overCut) { L_s(" over="); L_i(overCut); }
   if (overBegun) { L_s(" overBegun="); L_i(overBegun); }   // (the line in progress let through the window's floor: it outlives the hold)
+  if (overBought) { L_s(" overBought="); L_i(overBought); }   // (and with no break offered, the lines buying a break's time past the hold's)
   if (dearCut) { L_s(" dear="); L_i(dearCut); }
   if (leastCut) { L_s(" least="); L_i(leastCut); }
   if (smallCut) { L_s(" small="); L_i(smallCut); }   // (lines taken out by break and survive, smallest first: decide.c)   // (lines taken out for clearing more than one that survives alike: decide.c THE SMALLEST CLEAR)
