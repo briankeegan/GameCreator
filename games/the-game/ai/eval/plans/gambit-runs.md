@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   13e4cadb (acfa8524 and, with no break offered under garbage, the overspend keeping no reserve from a line that buys a break's time):
+   finish them 28 on base 1071 (run 26229, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one game) --
+   the pass taken in 705 decisions (overBought=). 54% met its aims (1538 of 2824); 21.4 blocks and 107 garbage cells a minute; 328
+   wasted threes (1.97 a minute). Fill on 1867 next (run 26278), then switching on 1113, the same build.
+
    13e4cadb against factory 4 (26097) from 5043 and factory 5 (26043) from 17675 and 17649: as their losing builds at every rate; the
    overspend's new pass never fired there (overBought 0: the hold lost within a break's time, the reserve not asked). The finish them
    factory boards slide for 600 frames and more before the loss; finish them on 1071 next (run 26229). Factory 8 (26165): from 10073
