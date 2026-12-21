@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   05216418 (the ahead cut keeps the opener's line in progress): run 25911's switching games headless at 900, 28/28 -- fill 53%,
+   finish them 52% met their aims; 287 wasted threes (1.72 a minute); 23.3 blocks and 126 garbage cells a minute; 0 divergences.
+   Switching on 1103 next (run 25976).
+
    541ddc71: switching 26 on base 1093 (run 25911, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) --
    combo_storm 5 at 775: the opener spent the window, 74 actions from 192 to 578 breaking 16-20 cells each time (allow 37, 30, 25, 20,
    16, 14, 9, 2 by 578, 0 by 770), the presses aging out only from 792; large_garbage 7 at 14790 (16 panels, topped in its last 82
