@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   MAIN AND THE BRANCH ON THE SAME GAMES (run 25811's fill games, headless at 900): main's 095f1a77 25/28 (factory 3 at 19715 and
+   factory 6 at 14820 by reach, the search cut by the clock; large_garbage 7 at 11948), 59% met its aim (1037 of 1758), 285 wasted threes
+   (1.77 a minute), 23.8 blocks and 138 garbage cells a minute; 4db58e04 28/28, 59% (1067 of 1812), 261 wasted threes (1.57 a minute),
+   23.6 blocks and 137 garbage cells a minute. 0 divergences in each.
+
    4db58e04: finish them 27 on base 1051 (run 26097, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one
    game) -- factory 4 at 5128 (reach: no break found in 43 decisions after 4528, the search cut by the clock in 29, panels 55 to 37;
    case run26097_factory_4_finish). 55% met its aims (1513 of 2746); 21.5 blocks and 108 garbage cells a minute; 307 wasted threes
