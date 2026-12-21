@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   772879fb (05216418 and the attack first never puts down the line in progress owing its three): finish them 27 on base 1041 (run
+   26043, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) -- factory 5 at 17738 (reach: no break found in
+   66 decisions after 16552, the search cut by the clock in 51, panels 44 to 23; case run26043_factory_5_finish). 55% met its aims (1567
+   of 2836); 21.5 blocks and 107 garbage cells a minute; 330 wasted threes (1.99 a minute). Lines owing a three ended before their
+   payoff: by the attack first 13 (16 in 25871), by the board's own loss 38 (30) -- the waste moved, not cut.
+
    05216418: switching 28 on base 1103 (run 25976, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game; the
    checks' old cases r5207, r5484, r5541 not rebuilt, as in 25911) -- fill 51%, finish them 53% met their aims; 330 wasted threes (1.98
    a minute); 22.4 blocks and 121 garbage cells a minute. Finish them on 1041 next (772879fb, run 26043).
