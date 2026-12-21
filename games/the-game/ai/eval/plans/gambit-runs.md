@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   541ddc71: switching 26 on base 1093 (run 25911, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) --
+   combo_storm 5 at 775: the opener spent the window, 74 actions from 192 to 578 breaking 16-20 cells each time (allow 37, 30, 25, 20,
+   16, 14, 9, 2 by 578, 0 by 770), the presses aging out only from 792; large_garbage 7 at 14790 (16 panels, topped in its last 82
+   decisions, no break found). Fill 54%, finish them 53% met their aims; 324 wasted threes (2.04 a minute).
+
    541ddc71: finish them 27 on base 1031 (run 25871, panel_ref 0fddef19; 0 divergences; as judged 2 swaps 2 frames late in one game) --
    factory 4 at 12912: lives from 12853 at 900 on work (a live-timing loss); live, the window ran 14, 8, 6, 3 actions from 12738 as a
    break of 6 was pressed out, then 1 from 12814 to the loss, every line cut by it (the one of the last ten live losses so ended:
