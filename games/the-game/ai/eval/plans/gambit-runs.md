@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   acfa8524 (4db58e04 and a perched block let down read as a dig for the break) against the U cases, as their losing builds at every
+   rate: factory 4 (26097) from 5043 lost at 900/1100/1465, lived at 1300; factory 5 (26043) from 17675 lost at every rate, from 17649
+   lost at 900 and lived at the rest. Finish them on 1061 next (run 26165).
+
    MAIN AND THE BRANCH ON THE SAME GAMES (run 25811's fill games, headless at 900): main's 095f1a77 25/28 (factory 3 at 19715 and
    factory 6 at 14820 by reach, the search cut by the clock; large_garbage 7 at 11948), 59% met its aim (1037 of 1758), 285 wasted threes
    (1.77 a minute), 23.8 blocks and 138 garbage cells a minute; 4db58e04 28/28, 59% (1067 of 1812), 261 wasted threes (1.57 a minute),
