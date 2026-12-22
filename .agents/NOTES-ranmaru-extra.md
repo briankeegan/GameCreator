@@ -95,3 +95,4 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Posted #36 7971705233, and the table after it.
 
 - 00:40Z lg3 SPLIT: probe (scratch /tmp/gambit-work/scratch-gambit, test probe LOG FRAME SEQ ALLOW via gb_judge_line) -- the line 2,2;2,3;3,3;3,4;3,5;3,4;5,1;5,4 breaks 6 (combo 6, ats 0..113) on BOTH the 3468 and 3474 boards. The search misses it at 3468: fix is in search/break.c beam, not pacing. Next: trace the prefix of that line through the wide beam level by level on both boards. Posted #36.
+- 01:00Z local beam trace (scratch probe2/probe3) only reaches level 3 here (clock-bound engine stepping); prefix rank 2 of 224 at level 3 on both boards. PLAN: env-driven trace GC_GAMBIT_TRACE_LINE on brlog branch + case copy with env on my branch, replay from 3361 and 3332 at 1465. Not built yet.
