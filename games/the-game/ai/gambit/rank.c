@@ -453,9 +453,11 @@ static int walkTurns(const Judge *x, const Judge *y) {
   // (nor the hold put down for a few frames -- fewOverHold: the walk's charge decides between the two)
   if (fewOverHold(dx > dy ? x : y, dx > dy ? y : x, dx < dy ? dx : dy, dx > dy ? dx - dy : dy - dx)) return 0;
   // (nor where the later one buys less than a break's time with the window the next breaks are pressed from: the actions it spends come
-  // back only a window later, and a board kept a few frames on them is a board left with none when it needs them)
+  // back only a window later, and a board kept a few frames on them is a board left with none when it needs them -- never beside a hold
+  // whose own board is lost inside a break's time: no break is pressed from the actions it keeps before that board is lost, and the
+  // few frames over it are fewOverHold's -- run 26479 combo_storm 3, 19890: a level of 8 lost at 86 put after the hold lost at 65)
   { const Judge *l = dx > dy ? x : y, *s = dx > dy ? y : x;
-    if ((dx > dy ? dx - dy : dy - dx) < rankSave && spendsReserve(l) && !spendsReserve(s)) return 0; }
+    if ((dx > dy ? dx - dy : dy - dx) < rankSave && spendsReserve(l) && !spendsReserve(s) && !(s->hold && (dx < dy ? dx : dy) < rankSave)) return 0; }
   return (dx > dy) != (lostOf(x) > lostOf(y));
 }
 // (THE FINISH'S EIGHT: in finish them, a line that fires an eight or more beside one that does not, lost within a break's time of it or
