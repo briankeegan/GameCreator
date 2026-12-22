@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   22b8b546: fill 25 on base 1947 (run 26660, panel_ref 0fddef19; 0 divergences; as judged 18 swaps late in 2 games, at most 17
+   frames) -- combo_storm 5 at 14430 (board, a break lost no sooner passed over), factory 1 at 17318 (reach), large_garbage 3 at 4111
+   (reach). 57% met its aim (997 of 1747); 23.5 blocks and 135 garbage cells a minute; 284 wasted threes (1.79 a minute). No ALTSTALE
+   line: the move in hand was never let go in the 28.
+
    22b8b546 (318d64d5 and the frame loop letting go of the move in hand once a swap is pressed from the frame it was judged for --
    front.c ALTSTALE; run 26602 combo_storm 1 at 7000 pressed a move in hand made on 6986's board, its first swap the break's own first,
    taken back): run 26278's fill games headless at 900 (gambit-breakpoint 1462), 26/28 with factory 5 hung (alive at 2700 s) --
