@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   318d64d5 (the board's save read on each board's own loss, no walk charged): fill 24 on base 1937 (run 26602, panel_ref 0fddef19;
+   0 divergences; as judged 0) -- combo_storm 1 at 7018, factory 7 at 17481, factory 8 at 14934 (reach), large_garbage 1 at 3910, each
+   no break found. 56% met its aim (974 of 1742); 23.4 blocks and 134 garbage cells a minute; 236 wasted threes (1.53 a minute).
+   Headless first, run 26278's fill games at 900 (gambit-breakpoint 1456): 26/28 with factory 7 hung (alive at 2700 s) -- only
+   combo_storm 6 lost (4567, window); factory 6 kept; 59% met its aim; 211 wasted threes (1.33 a minute) against cedb83f1's 1.65.
+
    whole26278_factory_6_fill_cedb's turn at 10349: the toward of 7 played at 10329 (lost at 185) and handed on was dropped as waste --
    its three paid after its board is lost (carryUnpaid, decide.c 1456), kept only as the board's save (isSave: lostOf, the walk charged,
    a reaction past the latest kept line's with the board in danger); the fresh toward was cut (a swap not there to press), and a ready
