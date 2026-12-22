@@ -6,7 +6,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
    cedb83f1: fill 26 on base 1927 (run 26542, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 1 game, at most 2 frames)
    -- combo_storm 3 at 9749, factory 6 at 7557, each board (no break found). 59% met its aim (985 of 1673); 23.0 blocks and 133
-   garbage cells a minute; 248 wasted threes (1.56 a minute), 661 threes that broke garbage. Cases and finds next.
+   garbage cells a minute; 248 wasted threes (1.56 a minute), 661 threes that broke garbage. Finds (gambit-breakpoint 1450-1451):
+   combo_storm 3 lives from 9390 and loses from 9408 at 1465 (9312 at 900 and 1300) -- from 9390 the takeover carries a break of 12 at
+   9438, from 9408 it plays an 8-chain fill line breaking 4 at 9444, lost 300 frames later; factory 6 lives from 7455 and loses from
+   7473 at 1465 (7378-7395 at 1100 and 1300) -- live, every decision 7455-7552 held, every line it judged lost with the hold (103, 85,
+   67, 48, 30), 15 of its last searches cut by the clock; 7491 asked again with twice the work finds a toward living to 119 (185 at four
+   times), and the takeover from 7455 walks toward at 7473 and finds a survival line of 348 at 7493.
 
    cedb83f1 (fewOverHold's few frames also under an eighth of the hold's own life, FEW_OF_LIFE 8; f7a73d72's clause taken out):
    run26479_combo_storm_3_fill from 19849 survives at 900, 1100, 1300 and 1465, where 4cb3740d loses at all four (19997-20001);
