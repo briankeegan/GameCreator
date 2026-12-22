@@ -93,3 +93,5 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Left: beam contents vs timing of a chain link (c6:x8). Next: judge the line 2,2;2,3;3,3;3,4;3,5;3,4;5,1;5,4 on the 3468 and 3474
   boards locally (gb_replay_hand / spend-style check). Boards: /tmp/gambit-work/lg3/b3468.log, b3474.log (ephemeral; from find logs).
 - Posted #36 7971705233, and the table after it.
+
+- 00:40Z lg3 SPLIT: probe (scratch /tmp/gambit-work/scratch-gambit, test probe LOG FRAME SEQ ALLOW via gb_judge_line) -- the line 2,2;2,3;3,3;3,4;3,5;3,4;5,1;5,4 breaks 6 (combo 6, ats 0..113) on BOTH the 3468 and 3474 boards. The search misses it at 3468: fix is in search/break.c beam, not pacing. Next: trace the prefix of that line through the wide beam level by level on both boards. Posted #36.
