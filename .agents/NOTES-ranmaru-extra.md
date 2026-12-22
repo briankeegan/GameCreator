@@ -48,3 +48,24 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   slab-swap ban (no amid=), not the window-back cut (garbageSeen). Candidates vanish without a letter somewhere before the order --
   survive and one setup do too in both logs (duplicates?). Not found yet.
 - factory 8: offered to build answer.c 566 (alternatives held to the hold) with a case from 14906; waiting for the word.
+
+## 22:30Z -- state
+
+- combo_storm 6 at 900 (find 51182705026): lives 4147, 4267; loses 4299 on. Turn = live 4299: carry of 4265's survive (5,3; 237, broke 0)
+  kept by rank.c 1421 over break_search b6 (34; hold 32). Takeover from 4267 broke 6 / 8 / 24 by 4353 and lived. Posted #36 7969796243.
+- Clause built: branch claude/ranmaru-extra-breakfirst (worktree /home/user/gc-bf, off 22b8b546): carriedKept returns 0 under garbage
+  where c breaks nothing, n breaks garbage and dn > the hold's loss. build.sh test ok, golden same as base here (sha 79a7797d; the
+  committed golden shows 44 moves changed on this machine on the untouched base too). tsan not yet run. NOT pushed yet.
+- Local putdown pair /tmp/gambit-work/cs6/pair.txt (4265 -> 4299, hand 2,1;5,3 pressed 1, mode 2): old and new both carry on -- the
+  local replay never offers the b6, so only the runner tests it.
+- Running: run 51186137022 = cs6 at 900 from t0 4285 on 22b8b546 (want: survive kept in hand at 4299 and a loss). Then old vs clause
+  from that frame 900-1465; then carriedKept's old cases (git log -S carriedKept: 92d5ff20 only shows here; Ranmaru names 630a9e2c,
+  run26395) and run26479_combo_storm_3_fill from 19849.
+- Log change built: branch claude/ranmaru-extra-cutlog, commit e23f7e53 local (cut=play:lostAt:wN before opts=). test ok, golden same
+  as base; tsan running (task bpl9t3m89). NOT pushed yet.
+- factory 8 old vs new (51184148124): both builds survive from 14907 at all four rates, same decisions, no noreason= -- no verdict.
+- factory 7's missing toward: cut by drainsWin / spendsLanding (winKept=2 landKept=1), decide.c 1561-1568, 1592. Recorded, not built.
+- Live #26660 (22b8b546, base 1947): 25/28 -- combo_storm 5 14430, factory 1 17318, large_garbage 3 4111. large_garbage 3 is mine
+  when Ranmaru's find ends. Up to 3 jobs of mine at once now.
+- Owed later: front.c proposal (ASKNOW every frame once the board is predicted lost): run 26602's four losses end on 14 / 7 / 21 / 6
+  such frames.
