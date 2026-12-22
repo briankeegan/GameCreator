@@ -674,8 +674,11 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
          (!base->o.dead && !base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
       A->commitVoid = 2;
     // (and UNDER GARBAGE THE BREAK FIRST -- the owner's first rule: a line that breaks garbage, its board lost no sooner, over the line in
-    // progress that breaks none (rank.c THE THREE OWED))
-    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 && !(base->apBroke > 0) &&
+    // progress that breaks none (rank.c THE THREE OWED) -- or that breaks a row (W cells) or more less: run 26660 combo_storm 5, 14139, a
+    // survive breaking 24 lost at 386 over the extend in progress breaking 4 lost at 251, its three made; the commitment stood, the frame
+    // loop pressed the extend's next swap on the survive's board, and the break of 24 came to 4)
+    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 &&
+        (!(base->apBroke > 0) || T->apBroke >= base->apBroke + W) &&
         (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0)))
       A->commitVoid = 2; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
