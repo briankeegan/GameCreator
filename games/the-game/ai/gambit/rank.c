@@ -402,9 +402,13 @@ static int setupKind(const Judge *J), landingAt(void);
 // costs (WALK_FRAMES an action), the hold's board standing a third of a break's time or more -- the two losses are one guess, and the
 // walk is the next break's actions: run 20679 combo_storm 2, 12931, a level of 17 actions lost at 92 over the hold lost at 87, the
 // board levelled past the survival line the hold finds at 12960, and lost at 13073)
+// (a few frames as the guess is wide: under a FEW_OF_LIFE-th of the hold's own life -- the further off a loss, the wider its guess;
+// run 26479 combo_storm 3, 19875 and 19896: levels of 8 lost 11 frames past the hold lost at 80 and 17 past the hold lost at 59, held
+// twice, the board lost at 20001)
+#define FEW_OF_LIFE 8
 static int lineWalk(const Judge *J);
 static int fewOverHold(const Judge *later, const Judge *sooner, double soonAt, double d) {
-  return sooner->hold && !later->hold && d >= 0 && d < rankSave / 3 && d <= (double)WALK_FRAMES * lineWalk(later) && soonAt >= rankSave / 3;
+  return sooner->hold && !later->hold && d >= 0 && d < rankSave / 3 && d < soonAt / FEW_OF_LIFE && d <= (double)WALK_FRAMES * lineWalk(later) && soonAt >= rankSave / 3;
 }
 static int walkTurns(const Judge *x, const Judge *y) {
   if (x->o.lives || y->o.lives) return 0;
@@ -453,11 +457,9 @@ static int walkTurns(const Judge *x, const Judge *y) {
   // (nor the hold put down for a few frames -- fewOverHold: the walk's charge decides between the two)
   if (fewOverHold(dx > dy ? x : y, dx > dy ? y : x, dx < dy ? dx : dy, dx > dy ? dx - dy : dy - dx)) return 0;
   // (nor where the later one buys less than a break's time with the window the next breaks are pressed from: the actions it spends come
-  // back only a window later, and a board kept a few frames on them is a board left with none when it needs them -- never beside a hold
-  // whose own board is lost inside a break's time: no break is pressed from the actions it keeps before that board is lost, and the
-  // few frames over it are fewOverHold's -- run 26479 combo_storm 3, 19890: a level of 8 lost at 86 put after the hold lost at 65)
+  // back only a window later, and a board kept a few frames on them is a board left with none when it needs them)
   { const Judge *l = dx > dy ? x : y, *s = dx > dy ? y : x;
-    if ((dx > dy ? dx - dy : dy - dx) < rankSave && spendsReserve(l) && !spendsReserve(s) && !(s->hold && (dx < dy ? dx : dy) < rankSave)) return 0; }
+    if ((dx > dy ? dx - dy : dy - dx) < rankSave && spendsReserve(l) && !spendsReserve(s)) return 0; }
   return (dx > dy) != (lostOf(x) > lostOf(y));
 }
 // (THE FINISH'S EIGHT: in finish them, a line that fires an eight or more beside one that does not, lost within a break's time of it or
