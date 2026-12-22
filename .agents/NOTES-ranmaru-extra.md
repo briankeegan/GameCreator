@@ -69,3 +69,8 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   when Ranmaru's find ends. Up to 3 jobs of mine at once now.
 - Owed later: front.c proposal (ASKNOW every frame once the board is predicted lost): run 26602's four losses end on 14 / 7 / 21 / 6
   such frames.
+
+## 22:50Z
+- breakfirst clause (81404ef0, pushed, test+tsan clean): old vs new from 4285 (51186980379) -- both lose at 900 (4567), both live 1100-1465, both play the carry at 4299; the takeover offers no break there (given=149, break_search:4-f3u2w2). Not put forward. Posted #36.
+- cutlog e23f7e53 pushed, tsan clean; Ranmaru folds it into the next build with acb85f55.
+- Next: large_garbage 3 of #26660 when Ranmaru posts its find id; or why break_search is dropped at 4299.
