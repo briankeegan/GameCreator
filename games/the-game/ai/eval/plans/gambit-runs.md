@@ -6,7 +6,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
    22f3c008 (630a9e2c and the flatness floor's no sooner read on each board's own loss) against run 26395's cases: as 630a9e2c at
    every rate -- factory 1 from 10353 lost at 1100 only, large_garbage 4 from 7200 lived at 900 only; the flatness floor's decision at
-   7041 is before either takeover. Fill on 1907 next (run 26446).
+   7041 is before either takeover. Fill on 1907 next (run 26442).
 
    630a9e2c: fill 26 on base 1897 (run 26395, panel_ref 0fddef19; 0 divergences; as judged 0) -- factory 1 at 10593 (reach: no break
    found in 32 decisions after 10146, panels 36 to 21), large_garbage 4 at 7284 (board: a break lost no sooner passed over for the
