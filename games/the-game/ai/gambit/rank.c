@@ -1323,6 +1323,15 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
   // (and one that walks the window below its reserve is never kept beside the hold or a line that keeps it: there the moves are the next
   // break's)
+  // (UNDER GARBAGE, THE BREAK FIRST -- the owner's first rule: a line in progress that breaks no garbage is not kept over a line that
+  // breaks some and outlives the hold, however much later its own board is lost: the frames it buys are frames with the garbage whole,
+  // and the break put down for them is the first of the breaks that clear the board. Whole 26278 fill combo_storm 6, 4299: a survive's
+  // last swap, lost at 237 breaking nothing, kept over a break of six lost at 34 beside a hold lost at 32 -- the game taken over a
+  // decision earlier, no line in hand, broke 6, 8 and 24 in the next 54 frames and lived; the game broke 8 at 4353 and no more. The
+  // order after this weighs the two as any two lines)
+  int breakFirst = decF.under && !(c->apBroke > 0) && n->apBroke > 0 && !n->hold && !n->o.dead && rankHold && !rankHold->o.dead && !rankHold->o.lives &&
+                   dn > lostAtOf(rankHold->o.lostAt, 1);
+  if (breakFirst) return 0;
   return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
          !((n->hold || !spendsReserve(n)) && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
          (dn - dc < (DIAL(CARRY_MARGIN) == 50 ? rankSave / 2 : ofBreak(DIAL(CARRY_MARGIN))) || final);
