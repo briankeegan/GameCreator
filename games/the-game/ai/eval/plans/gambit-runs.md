@@ -9,6 +9,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    no break found. 56% met its aim (974 of 1742); 23.4 blocks and 134 garbage cells a minute; 236 wasted threes (1.53 a minute).
    Headless first, run 26278's fill games at 900 (gambit-breakpoint 1456): 26/28 with factory 7 hung (alive at 2700 s) -- only
    combo_storm 6 lost (4567, window); factory 6 kept; 59% met its aim; 211 wasted threes (1.33 a minute) against cedb83f1's 1.65.
+   Finds (gambit-breakpoint 1457-1460): factory 7 loses from 16971 at 1465 and 900 (16997 at 1300, 17002 at 1100); combo_storm 1
+   lives from its first takeover, 6959, at all four rates, as factory 8 does from 14875; large_garbage 1 lives from 3851 at 1300 and
+   1465, loses from 3828 and 3850 at 900 and 1100. Combo_storm 1 live: a break of 16 (break_search, 5 swaps, lost at 347) from 6936,
+   carried to 7003 (2 swaps left, 8,2 then 2,2, lost at 281) with the board on its stop (dies=1 from 7001); the answer to the question
+   of 7000 (judged 7006) reads the carry lost at 3 and levels (13), its swap due at 7018; meanwhile the line in hand keys 8,2, 8,3 and
+   8,2 on 7009-7011, one key each; lost at 7018.
 
    whole26278_factory_6_fill_cedb's turn at 10349: the toward of 7 played at 10329 (lost at 185) and handed on was dropped as waste --
    its three paid after its board is lost (carryUnpaid, decide.c 1456), kept only as the board's save (isSave: lostOf, the walk charged,
