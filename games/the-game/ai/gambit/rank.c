@@ -1974,6 +1974,18 @@ static int compareJudged(const Judge *x, const Judge *y) {
     double dc = lostAtOf(c->o.lostAt, 0), dn = lostAtOf(o->o.lostAt, 0);
     if (c->apBroke > 0 && imax(0, o->apBroke) <= c->apBroke && dn >= 0 && dc < 1e299 && dc > dn) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
+  // (THE WALK'S CHARGE NEVER PUTS A DYING HOLD OVER A DIG LOST NO SOONER: under garbage, neither living, the hold lost within a break's
+  // time and a line that digs for a break, or the line in progress, whose own board -- no walk charged -- is lost no sooner than the
+  // hold's: the line first. The charge is the order's preference for the nearer, not a loss (lostAtOf), and against a hold that is
+  // itself the loss it was read as one: run 26660 fill factory 1, 17252: a toward in progress and the hold both lost at 65, the
+  // toward charged its walk of 11 to 0 and put down, the board held 38 of its last 67 frames and lost at 17319 -- taken over with the
+  // hold unjudged a decision later, the same dig went on to a break of 24 lost at 510)
+  if (!lx && !ly && decF.under && x->hold != y->hold) {
+    const Judge *h = x->hold ? x : y, *o = h == x ? y : x;
+    double dh = lostAtOf(h->o.lostAt, 1), dl = lostAtOf(o->o.lostAt, 0);
+    if (!h->o.dead && !o->o.dead && !h->o.lives && !o->o.lives && dh >= 0 && dh < rankSave && dl < 1e299 && dl >= dh && (digsForBreak(o) || o->carried))
+      return (cmpKey = __LINE__, (o == x ? -1 : 1));
+  }
   if (!lx && !lostAlike(x, y) && !boughtWithPanels(x, y) && !goalNoSooner && lostOf(x) != lostOf(y)) return (cmpKey = __LINE__, (lostOf(y) > lostOf(x) ? 1 : -1));
   // (NO THREE FOR NOTHING WHERE AN EQUAL LINE MAKES NONE -- the owner: no wasted threes, a three only where it is used: of two that live,
   // or are lost alike, the one whose swaps make fewer threes that are no link and break nothing (judge.c wastedThree, Outcome.j.threes)
