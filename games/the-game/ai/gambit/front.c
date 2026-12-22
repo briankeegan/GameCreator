@@ -176,7 +176,8 @@ static struct {
   int32_t deferUntil, deferRow, deferCol, deferSave, deferPlay, deferLid, deferIdx, deferred, deferPressed;   // (a swap held for the garbage beside its three to come to rest: GUARD_DEFER)
   int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB, swapRow, swapCol, swapFrame, swapKeyed, swapLid, loggedBack;
   int32_t keyQAt, lineQAt;   // (the frame the question of the keys being planned was asked for, and of the line in hand: Planned.qat)
-  int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
+  int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)
+  int32_t altAt, lastPressAt, loggedAltStale;   // (the frame the move in hand was judged for, the last swap's press, ALTSTALE lines logged)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
 
 static double fNow(void) { return clock_ms(); }
@@ -775,6 +776,14 @@ static void take(void) {
     if (a.kind == 0 && a.empty) {
       F.st.starved++;
       if (F.nalt && F.altMode != modeOn(at)) F.nalt = 0;
+      // (and never on a board that is gone: a swap pressed from the frame the move in hand was judged for on -- its own answer's, or the
+      // line in progress's -- leaves a board that move was never judged on, its first swap perhaps one already pressed: run 26602
+      // combo_storm 1, 7000, a break of 16 three swaps in, the move in hand of 6986 pressed from 8,4 -- the break's own first swap, taken
+      // back -- the break lost at 3, the board at 7018)
+      if (F.nalt && F.lastPressAt >= F.altAt) {
+        if (F.loggedAltStale < 20) { char l[96]; snprintf(l, sizeof l, "ALTSTALE %d judged=%d pressed=%d", at, F.altAt, F.lastPressAt); flog(l); F.loggedAltStale++; }
+        F.nalt = 0;
+      }
       if (!F.lineN && F.nalt) { F.lineMode = F.altMode; F.lineGuardAll = F.altGuardAll; F.lineTap = 0; F.lineKept = 0; F.lineN = F.nalt; F.lineAsked = F.altAsked; F.lineQAt = 0; for (int i = 0; i < F.nalt; i++) { F.line[i] = F.alt[i]; F.lineAt[i] = 0; } F.nalt = 0; F.haveLineOf = 0; }
       if (F.lineN) { if (F.nextAt < at) F.nextAt = at; if (follow()) { F.st.inHand++; continue; } }
       // (and nothing in hand to follow: the keys already planned -- the rest of the line in progress, every swap of it made keys -- are
@@ -782,7 +791,7 @@ static void take(void) {
       { int planned = 0; for (int32_t t = at; t < at + F.window && !planned; t++) { Planned *p = planOf(t); planned = p && p->bits; }
         if (planned) { F.st.inHand++; continue; } }
     }
-    if (!a.empty) { F.altMode = modeOn(a.at); F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
+    if (!a.empty) { F.altMode = modeOn(a.at); F.altAt = a.at; F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
     int kind = a.kind == 1 ? MK_SWAP : a.kind == 2 ? MK_RAISE : MK_HOLD;
     // (A RAISE PUT OFF: nothing pressed until the frame the stack takes it, then the raise held for its rows -- the keys made here, as a
     // raise's are, on the board as it will be then. The questions go on meanwhile, from the frame after this answer's: the wait is the
@@ -1210,6 +1219,7 @@ static void noneOf(const MoveOpen *m) {
   }
 }
 static void moveBegin(const Board *b, int32_t save, int32_t guard, int32_t play, int32_t lid, int32_t idx) {
+  F.lastPressAt = b->clock;
   { int i = swapRingN++ % SWAPRING; if (!swapRing[i]) swapRing[i] = nb_new(); if (swapRing[i]) { cloneBoard(swapRing[i], b); swapRingAt[i] = b->clock; } }
   for (int i = 0; i < F.nmoves; i++) F.moves[i].swapsAfter++;
   if (F.nmoves == MOVE_OPEN) { noneOf(&F.moves[0]); memmove(F.moves, F.moves + 1, sizeof(MoveOpen) * (MOVE_OPEN - 1)); F.nmoves--; }
