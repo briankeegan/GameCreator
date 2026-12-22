@@ -1159,6 +1159,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       double v = j->o.lives ? 1e9 : lostAtOf(j->o.lostAt, 0); if (v >= tl && imax(0, j->apBroke) >= imax(0, top->apBroke)) cj = j; }
     if (cj) { int32_t keepKey = cmpKey; int c = compareJudged(top, cj);
       L_s(" chainBy=k"); L_i(c < 0 ? cmpKey : 0); L_s(":"); L_play(cj->k.play); L_s(":x"); L_i(cj->apChainAll); cmpKey = keepKey; } }
+  if (cutLogN) { L_s(" cut="); for (int i = 0; i < cutLogN; i++) { if (i) L_s(",");   // (the lines the order's cuts took out: rank.c xdCutBy)
+      L_play(cutLogPlay[i]); L_s(":"); if (cutLogLost[i] == -2) L_s("d"); else if (cutLogLost[i] == -1) L_s("L"); else if (cutLogLost[i] == FOREVER) L_s("inf"); else L_i(cutLogLost[i]);
+      L_s(":w"); L_i(cutLogWhy[i]); } }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];
