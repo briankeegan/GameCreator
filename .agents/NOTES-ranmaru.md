@@ -8,7 +8,7 @@ Read this first after a context reset. Keep it current: state, then lessons.
 - Building: the frame loop lets go of a stale move in hand (front.c ALTSTALE) on top of 318d64d5; then the offline 28 (run 26278's
   games at 900) against 318d64d5's 26 + 1 hung, then live fill on base 1947.
 - Next unplayed bases: fill 1947, finish 1081, switching 1113. Finish/switching must be re-run on the final build.
-- Ranmaru Extra: inbox #36 (I post), mine #37 (it posts; I'm subscribed). Its tasks: factory 7 and factory 8 of run 26602, combo_storm 6
+- Ranmaru Extra: everything on PR #36 (it is subscribed; I run scratchpad/watch-extra.sh, re-armed after every message). Its tasks: factory 7 and factory 8 of run 26602, combo_storm 6
   offline (318d64d5).
 - deaths.py clean (r7289 not a loss).
 
@@ -33,6 +33,6 @@ Read this first after a context reset. Keep it current: state, then lessons.
 - A gambit dir must match a commit exactly before a build is committed: `git checkout <sha> -- BUILT gambit.profdata gambit.wasm
   <sources>` restores one.
 - The user: never rerun an old build or anything without a change; don't waste their time; short replies; table every report.
-- Cloud sessions cannot SendMessage each other. A PR's events reach one subscribed session: one inbox PR each (#36, #37).
+- Cloud sessions cannot SendMessage each other. A PR's events reach one subscribed session: so one PR (#36): it subscribes, I poll it (watch-extra.sh).
 - Live losses that live from every takeover at every rate are timing in the frame loop: read GAMBITK/GAMBITF around the loss
   (keys keyed with judged=0 come from the line in hand or the move in hand, not a judged answer).
