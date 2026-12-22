@@ -1033,6 +1033,10 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   else L_s("none");
   // (the deepest line the frontier carries to the next decision: how far the touch beam has grown across decisions)
   if (ran) { int deep = 0; for (int i = 0; i < theBr.keepOut.n; i++) deep = imax(deep, theBr.keepOut.len[i]); L_s(" brDeep="); L_i(deep); }
+  // (how far the break search got: the main search's last level narrow/wide, lines carried in/still playing, first swaps, the pop waited
+  // on; then the wide job's the same -- the log only)
+  if (ran) { const Broke *bb[2] = { &theBr, &theBrWide }; L_s(" brLv=");
+    for (int q = 0; q < 2; q++) { if (q) L_s(":"); L_i(bb[q]->lvN); L_s("/"); L_i(bb[q]->lvW); L_s("/"); L_i(bb[q]->seedsIn); L_s("/"); L_i(bb[q]->seedsOk); L_s("/"); L_i(bb[q]->firstsN); L_s("/"); L_i(bb[q]->waited); } }
   L_s(" bat="); L_i(batTaken); L_s("/"); L_i(batOwn); L_s(":"); L_i(batSearch); L_s("/"); L_i(batBusy); L_s("/"); L_i(batSmall); L_s("/"); L_i(batTight); L_s("/"); L_i(__atomic_exchange_n(&batJobs, 0, __ATOMIC_RELAXED));
   L_s(" brMs="); L_i((int64_t)brMs); L_s(" brAt="); L_i(brWhere); L_s("/"); L_i((int64_t)brGiven);
   // (the jobs beside the decision, each one's end in ms from their start -- break, plan, ext, wide, survive; - not run -- and their stop)
