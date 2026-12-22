@@ -9,6 +9,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    ahead each frame), factory 6 at 10664 (reach), large_garbage 3 at 19463 (reach). 58% met its aim (961 of 1670); 23.3 blocks and
    135 garbage cells a minute; 218 wasted threes (1.40 a minute). Neither noreason=4 nor ALTSTALE came in the 28: 22b8b546's and
    40fe493c's changes have not yet met a board live. Fill live on this branch's last ten: 28, 25, 24, 27, 26, 24, 25, 26, 24, 25, 24.
+   Finds (gambit-breakpoint 1473-1477): combo_storm 8 lives from its first takeover (14427) at every rate; large_garbage 3 lives
+   from 19173, loses from 19203 at 1465 only; factory 6 and combo_storm 3 to come. Combo_storm 8 live, an as-judged loss: from 14390
+   the extend in progress (line 695, its three made, the frame loop committed) had 4,3, 4,2, 5,1 to press; the frame loop keys each
+   from the frame the judge of q=14350 pressed it from and paces the walk to the input window (allow 9) -- 4,2 keyed at 14469 with 14
+   keys, pressed 14482; 5,1 keyed at 14483, pressed 14486 -- while the decision of 14461 judged the same carry pressed at 14461 and
+   14475 (ats 0/14), lost at 254, and kept it over an entry breaking the same 20 lost at 468 (rank.c 1445, the break that pays: the
+   carry spends fewer panels). The board was lost at 14486. The run's as-judged count, 32 swaps in 2 games, at most 19 frames.
+
 
    40fe493c (22b8b546, where the hold is lost inside a break's time a line put down for no reason giving way to the best that
    outlives the hold -- answer.c noreason=4, run 26602 factory 8 at 14918 -- and the order's cuts named in the log, cut=): run 26278's
