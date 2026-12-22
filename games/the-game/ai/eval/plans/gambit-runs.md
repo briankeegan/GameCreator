@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   40fe493c: fill 24 on base 1957 (run 26728, panel_ref 0fddef19; 0 divergences; as judged 32 swaps late in 2 games, at most 19
+   frames) -- combo_storm 3 at 2243 (window), combo_storm 8 at 14486 (its last frames ASKNOW, a board predicted lost asked a frame
+   ahead each frame), factory 6 at 10664 (reach), large_garbage 3 at 19463 (reach). 58% met its aim (961 of 1670); 23.3 blocks and
+   135 garbage cells a minute; 218 wasted threes (1.40 a minute). Neither noreason=4 nor ALTSTALE came in the 28: 22b8b546's and
+   40fe493c's changes have not yet met a board live. Fill live on this branch's last ten: 28, 25, 24, 27, 26, 24, 25, 26, 24, 25, 24.
+
    40fe493c (22b8b546, where the hold is lost inside a break's time a line put down for no reason giving way to the best that
    outlives the hold -- answer.c noreason=4, run 26602 factory 8 at 14918 -- and the order's cuts named in the log, cut=): run 26278's
    fill games headless at 900 (gambit-breakpoint 1470), 26/28 -- combo_storm 6 at 4567 as on 318d64d5 and 22b8b546, factory 2 at
