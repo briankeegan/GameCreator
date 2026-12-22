@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   4cb3740d (22f3c008 and the last chance taking a line ready for the next block below the floor): run 26278's fill games headless at
+   900, 27/28 (factory 7 at 5424, as 22f3c008) against 22f3c008's 26 -- large_garbage 1 kept; 59% met its aim (1048 of 1763); 256
+   wasted threes (1.58 a minute); 23.8 blocks and 137 garbage cells a minute. Factory 7's case (900b) loses from 5209: from 5191 the
+   takeover extended to a 4-chain in 2 swaps at 5209, the losing one to a 3-chain in 3 with the window at 12. Fill on 1917 next (run 26479).
+
    Run 26278's fill games headless at 900 on 22f3c008: 26/28 (factory 7 at 5424, large_garbage 1 at 7253), as 359c28fb's 26 (1 hung)
    -- 59% met its aim (1031 of 1736); 250 wasted threes (1.58 a minute); 24.0 blocks and 139 garbage cells a minute. Cases
    whole26278_*_fill_900b.
