@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 26278's fill games headless at 900 on 22f3c008: 26/28 (factory 7 at 5424, large_garbage 1 at 7253), as 359c28fb's 26 (1 hung)
+   -- 59% met its aim (1031 of 1736); 250 wasted threes (1.58 a minute); 24.0 blocks and 139 garbage cells a minute. Cases
+   whole26278_*_fill_900b.
+
    22f3c008: fill 24 on base 1907 (run 26442, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 2 at 15787, combo_storm 8
    at 13183, factory 3 at 6853, large_garbage 1 at 6372, every one board (no break found, panels 14-47). 57% met its aim (974 of
    1708); 23.3 blocks and 134 garbage cells a minute; 271 wasted threes (1.76 a minute). Fill since 541ddc71's 28 on 1857: 25, 24, 27,
