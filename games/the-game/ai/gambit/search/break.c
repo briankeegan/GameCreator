@@ -42,6 +42,7 @@ typedef struct {
   int32_t depth, nmoves, moves[MAXROWS * W];
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
+  int32_t lvN, lvW, seedsIn, seedsOk, firstsN, waited;   // (the log's brLv=: the touch beam's last level, narrow and wide; the lines carried in and those that still play; the first swaps; the pop waited on -- read by no decision)
   int32_t pathLen, path[MAXPATH];
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
   int32_t pairs[MAXROWS * W][2];                    // lines, beside moves (lineup 2 and 4)
@@ -479,6 +480,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     nact = nn;
   }
   if (nseeds && !(cont && SEARCH_OUT())) keepPaths(&o->keepOut, seeds, nseeds);
+  o->seedsIn = s->resume ? s->resume->n : 0; o->seedsOk = nseeds; o->firstsN = nfirsts; o->waited = s->wait;
   for (int i = 0; i < nseeds; i++)
     if (breaksAt(s, seeds[i]->n, seeds[i]->path, seeds[i]->len)) {
       found(o, seeds[i]->key); o->touch = 1; o->carried = 1; setPath(o, seeds[i]->path, seeds[i]->len); o->at = NODE(x, seeds[i]->n)->t;
@@ -502,6 +504,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     for (int i = 0; i < n0; i++) tl[i] = tl0[i];
     for (int td = 2; td <= TOUCH_DEPTH && ntl && !tpath && !SEARCH_OUT(); td++) {
       ntx = 0;
+      if (tb) o->lvW = td; else o->lvN = td;
       // (how near a break each line's board is, read on the board once what the line cleared has fallen -- settled a batch at a
       // time while the clock allows: past it the rest are scored as they stand)
       // (the settles stepped on every thread first, then taken in this order: core/nodes.h stepBatch)
