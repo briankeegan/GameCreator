@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   whole26278_factory_6_fill_cedb's turn at 10349: the toward of 7 played at 10329 (lost at 185) and handed on was dropped as waste --
+   its three paid after its board is lost (carryUnpaid, decide.c 1456), kept only as the board's save (isSave: lostOf, the walk charged,
+   a reaction past the latest kept line's with the board in danger); the fresh toward was cut (a swap not there to press), and a ready
+   of one swap (97, then 126) was played; the takeover from 10349 walks toward (165) and breaks 24 at 10448.
+
    0d43bbd3 (after a hold on a board lost inside a break's time, nothing judged outliving it, the next decision's searches keep an
    eighth for judging): plays every case as cedb83f1 does -- run26542_factory_6_fill from 7473 lost at 7558 at 1300 and 1465 (lives at
    900 and 1100 on both), run26542_combo_storm_3_fill from 9408 lost at 9725-9756, whole26278_factory_6_fill_cedb from 10383 at
