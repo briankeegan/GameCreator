@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   22f3c008: fill 24 on base 1907 (run 26442, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 2 at 15787, combo_storm 8
+   at 13183, factory 3 at 6853, large_garbage 1 at 6372, every one board (no break found, panels 14-47). 57% met its aim (974 of
+   1708); 23.3 blocks and 134 garbage cells a minute; 271 wasted threes (1.76 a minute). Fill since 541ddc71's 28 on 1857: 25, 24, 27,
+   26, 24 on five builds and bases.
+
    22f3c008 (630a9e2c and the flatness floor's no sooner read on each board's own loss) against run 26395's cases: as 630a9e2c at
    every rate -- factory 1 from 10353 lost at 1100 only, large_garbage 4 from 7200 lived at 900 only; the flatness floor's decision at
    7041 is before either takeover. Fill on 1907 next (run 26442).
