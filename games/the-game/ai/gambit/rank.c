@@ -1305,7 +1305,10 @@ static int carriedKept(const Judge *c, const Judge *n) {
   int earlier = n->met >= 0 && (c->met < 0 || n->met < c->met) && !sooner && !attackBegun(c, n);
   // (a bigger break puts it down while the window holds two breaks' walks, and whatever the window where its board is lost no sooner --
   // the owner: the window is kept to break with, and the break that breaks more and lives as long is the one it is kept for)
-  int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK || dn >= dc);
+  // (but with the window short, never one whose own walk leaves the window no break's walk before its board is lost (windowDead): each
+  // bigger break begun and put down for the next is the window spent twice -- run 26357 fill factory 4, from 552 a break of 6 put down
+  // for 18, 18 for 24, the window 48 to 9 with none pressed out and the board lost at 784)
+  int bigger = imax(0, n->apBroke) > imax(0, c->apBroke) && (pressAllowance < 0 || pressAllowance >= 2 * BREAK_WALK || (dn >= dc && !windowDead(n)));
   // (A LATER LOSS THE WINDOW MAKES FINAL puts it down by no margin, nor for the mode's earlier entry: under garbage, the line in progress
   // breaks garbage, its board stands a break's time and its walk leaves the next break its walk within its own life; n's walk leaves the
   // window no break's walk before n's own board is lost (windowDead) -- no decision after n can press a break against the loss n is
