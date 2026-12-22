@@ -25,7 +25,7 @@ Read this first after a context reset. Keep it current: state, then lessons.
 ## Lessons
 
 - Every wait is harness-tracked: `run_in_background: true`, `timeout: 7200000`. No `&`, no foreground sleeps over ~9 min.
-- Waiting on a gambit-24 run: find it by `run_number` in `workflows/gambit-24.yml/runs`, not "the latest" -- per-game runs
+- Waiting on a gambit-24 run: `scratchpad/wait28.sh RUN#` (finds it by run_number on any page; per-game runs flood page 1).
   ("a game for ...") are also gambit-24 runs.
 - Two `bp-dispatch.sh` at once attach to the same run; stagger them 2 minutes apart.
 - A rule change can be dead: trace the comparator on the logged board (`gambit-test DIR replay`, with a temporary fprintf) before
