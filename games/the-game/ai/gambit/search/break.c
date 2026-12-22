@@ -42,6 +42,7 @@ typedef struct {
   int32_t depth, nmoves, moves[MAXROWS * W];
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
+  int32_t trLen[2][TOUCH_DEPTH + 1], trRank[2][TOUCH_DEPTH + 1], trOf[2][TOUCH_DEPTH + 1], trKept[2][TOUCH_DEPTH + 1], trCar[2][TOUCH_DEPTH + 1];   // (the log's brTr=, a line traced through the beam: gbTrace)
   int32_t lvN, lvW, seedsIn, seedsOk, firstsN, waited;   // (the log's brLv=: the touch beam's last level, narrow and wide; the lines carried in and those that still play; the first swaps; the pop waited on -- read by no decision)
   int32_t pathLen, path[MAXPATH];
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
@@ -51,6 +52,11 @@ typedef struct {
   Paths keepOut;                                    // what the next decision carries on
 } Broke;
 
+// (A LINE TRACED THROUGH THE TOUCH BEAM, the log only: the host names a line (native: GC_GAMBIT_TRACE_LINE, host.c), and each level of
+// each beam says the longest prefix of it among the level's lines, its rank of how many, the carried lines beside it, and the prefix
+// left once the beam is cut -- where a break the judge finds on a board is lost by the search. Unset: nothing traced; no decision
+// reads it)
+int32_t gbTraceN, gbTrace[MAXPATH];
 static LOCAL Ctx *breakCtx;
 // THE LINES' ROOM: a line carries its own path, so a level's lines are let go once the next level is made -- two arenas a level at a time
 // (arena 0 and 1, in turn), and one for what lives through the whole search (the carried lines, the first swaps, the line-ups). A line
@@ -528,6 +534,9 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       for (int i = 0; i < ntl; i++) tl[i] = tn[i];
       // (the line nearest a break the beam has seen: TOWARD, returned when no break is found)
       if (ntl && (!s->haveToward || tl[0]->s > s->towardS)) { s->haveToward = 1; s->towardS = tl[0]->s; s->towardLen = tl[0]->len; for (int k = 0; k < tl[0]->len; k++) s->toward[k] = tl[0]->path[k]; }
+      if (gbTraceN) { int best = -1, bl = 0, nc = 0;
+        for (int i = 0; i < ntl; i++) { Line *l = tl[i]; nc += l->carried; if (l->len > gbTraceN || l->len <= bl) continue; int m = 1; for (int k = 0; k < l->len && m; k++) m = l->path[k] == gbTrace[k]; if (m) { bl = l->len; best = i; } }
+        o->trLen[tb][td] = bl; o->trRank[tb][td] = best; o->trOf[tb][td] = ntl; o->trCar[tb][td] = nc; o->trKept[tb][td] = -1; }
       keepPaths(&o->keepOut, tl, ntl < KEEPN ? ntl : KEEPN);
       // Swaps made in another order often leave the same board: each board is kept once, its best-scoring line.
       // (THE BOARD AS IT IS, ITS SHARE OF THE BEAM: lines grown from the ones the last decision carried on take at most half the beam
@@ -551,6 +560,8 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         }
       ntl = nk;
       for (int i = 0; i < nk; i++) tl[i] = kept[i];
+      if (gbTraceN) { int bl = 0; for (int i = 0; i < ntl; i++) { Line *l = tl[i]; if (l->len > gbTraceN || l->len <= bl) continue; int m = 1; for (int k = 0; k < l->len && m; k++) m = l->path[k] == gbTrace[k]; if (m) bl = l->len; }
+        o->trKept[tb][td] = bl; }
       // (THE DIVE: each of the beam's first lines played on along its own board's nearest break -- breakNear's line, its panels walked to
       // it -- k steps where the level grows every swap of every line)
       int64_t diveB = -1; int32_t diveKey = 0, diveLen = 0, diveAt = 0, diveCarried = 0, divePath[MAXPATH];

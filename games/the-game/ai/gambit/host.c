@@ -238,6 +238,9 @@ int hostIdleThread(void *(*fn)(void *), const char *name) {
   return r;
 }
 int hostWorkers(void *(*fn)(void *), int most) {
+  // (a line to trace through the break search's beam, the log only: search/break.c gbTrace)
+  { extern int32_t gbTraceN, gbTrace[]; const char *t = getenv("GC_GAMBIT_TRACE_LINE"); gbTraceN = 0;
+    while (t && *t && gbTraceN < 24) { int r = atoi(t); const char *c = strchr(t, ','); if (!c) break; gbTrace[gbTraceN++] = r * 8 + atoi(c + 1); t = strchr(c, ';'); if (t) t++; } }
   const char *e = getenv("GC_GAMBIT_WORKERS");
   int n = e && *e ? atoi(e) : 0;
   if (n > most) n = most;

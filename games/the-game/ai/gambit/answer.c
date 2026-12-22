@@ -1044,6 +1044,11 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // on; then the wide job's the same -- the log only)
   if (ran) { const Broke *bb[2] = { &theBr, &theBrWide }; L_s(" brLv=");
     for (int q = 0; q < 2; q++) { if (q) L_s(":"); L_i(bb[q]->lvN); L_s("/"); L_i(bb[q]->lvW); L_s("/"); L_i(bb[q]->seedsIn); L_s("/"); L_i(bb[q]->seedsOk); L_s("/"); L_i(bb[q]->firstsN); L_s("/"); L_i(bb[q]->waited); } }
+  // (the line traced through the beam, search/break.c gbTrace: for the main search and the wide job, each beam b and level d reached --
+  // bN.d=prefix@rank/lines/carried>prefix kept)
+  if (ran && gbTraceN) { const Broke *bb[2] = { &theBr, &theBrWide }; L_s(" brTr=");
+    for (int q = 0; q < 2; q++) { if (q) L_s(":"); for (int tb = 0; tb < 2; tb++) for (int td = 2; td <= TOUCH_DEPTH; td++) { if (!bb[q]->trOf[tb][td]) continue;
+      L_s("b"); L_i(tb); L_s("."); L_i(td); L_s("="); L_i(bb[q]->trLen[tb][td]); L_s("@"); L_i(bb[q]->trRank[tb][td]); L_s("/"); L_i(bb[q]->trOf[tb][td]); L_s("/"); L_i(bb[q]->trCar[tb][td]); L_s(">"); L_i(bb[q]->trKept[tb][td]); L_s(";"); } } }
   L_s(" bat="); L_i(batTaken); L_s("/"); L_i(batOwn); L_s(":"); L_i(batSearch); L_s("/"); L_i(batBusy); L_s("/"); L_i(batSmall); L_s("/"); L_i(batTight); L_s("/"); L_i(__atomic_exchange_n(&batJobs, 0, __ATOMIC_RELAXED));
   L_s(" brMs="); L_i((int64_t)brMs); L_s(" brAt="); L_i(brWhere); L_s("/"); L_i((int64_t)brGiven);
   // (the jobs beside the decision, each one's end in ms from their start -- break, plan, ext, wide, survive; - not run -- and their stop)
