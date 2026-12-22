@@ -22,3 +22,14 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Proposed (PR #36 comment 7966053902): FEW_OF_LIFE not applied while unseen cells of a popping slab show before the hold's loss.
   Not built. Waiting on Ranmaru's word whether I build it. Check against run26479_combo_storm_3_fill from 19849.
 - Not read: the 900/1100 turn (4267-4327) at its own rate -- the artifact keeps the last rate's logs only.
+
+## Run 26602 (fill, 318d64d5, base 1937, 24/28) -- mine: factory 7 and factory 8. Findings go to PR #37 (Ranmaru's inbox); #36 is mine.
+
+- factory 7 (find 51163524126): lives from 16942, loses from 16971 at 1465. Live game 16915-17147: three survive chains (x2, broke 0)
+  on mat 23 (floor 40), panels 23 to 11, slab perched on towers in columns 1 and 6; takeover plays toward (9 swaps, 155) at 16970 then
+  break_search b30 at 17032. Keys: k1680 at 16915, k1421 (carriedKept) at 16941 over toward:103. Posted: #37 comment 7967856830.
+  Proposed: below the floor, under garbage, no break offered -- a line that clears and breaks nothing goes after a dig.
+- factory 8 (find 51163940185, lives from 14875 at every rate): live 14918 noreason=2 put the hold (17) over carry 91 / survive 85
+  (answer.c 566: alternatives held to the line given up); and from 14913 ASKNOW every frame, given=-64 (front.c 1798-1806, soonerLast).
+  Posted to #37. Proposed: both, separately.
+- Logs: runlogs.sh 26602 into /tmp/gambit-work/runlogs/26602; find artifacts in /tmp/gambit-work/f7, f8.
