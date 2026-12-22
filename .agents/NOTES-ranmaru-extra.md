@@ -85,3 +85,11 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   none at 3468 (pop=8) or 3491. Boards 3468 and 3474 identical panel for panel. Local `test breaks test/wait.words -w N` finds 0 on all
   three (cut by its share at 111 ms whatever -w) -- no frontier carried in the tool. Next read: search/break.c carry-over (r60, fresh, tN).
 - breakfirst withdrawn (no difference from 4285). cutlog e23f7e53 is in Ranmaru's 40fe493c.
+
+## 00:10Z (23 Dec)
+- lg3: w1/fresh at 3474 = the WIDE JOB (answer.c 387), a non-carried line. Instrumented build claude/ranmaru-extra-brlog 21e8119e
+  (brLv=lvN/lvW/seedsIn/seedsOk/firsts/wait : same for wide job; log only, golden same as base, no tsan). Find on it 51197199719:
+  wide job reaches level 8 at 3468 (pop 8) and at 3474 (pop 2); finds b8 only at 3474. Not budget, not frontier depth.
+  Left: beam contents vs timing of a chain link (c6:x8). Next: judge the line 2,2;2,3;3,3;3,4;3,5;3,4;5,1;5,4 on the 3468 and 3474
+  boards locally (gb_replay_hand / spend-style check). Boards: /tmp/gambit-work/lg3/b3468.log, b3474.log (ephemeral; from find logs).
+- Posted #36 7971705233, and the table after it.
