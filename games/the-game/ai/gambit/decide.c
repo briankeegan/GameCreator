@@ -1480,7 +1480,11 @@ static int ranked(const Read *R, const Found *S) {
     // (and fill's chain falling, extended into its list: decide.c fillExtends)
     #define EXTENDS_OWN(J) fillExtends(J)
     #define CHAIN_SHORT(J) (rankFill && decF.under && pressAllowance < 2 * BREAK_WALK && !(J)->hold && !(J)->carried && !((J)->apBroke > 0) && fillChainLine(J) && !EXTENDS_OWN(J))
-    #define BREAKS(J) ((J)->apBroke > 0 && (decF.under || inOpener || (J)->apBroke * BREAK_WALK >= W * lineWalk(J)))
+    // (and under garbage with the window under two breaks' walks, a break passes only where it breaks a row for each break's walk it
+    // presses, as it must with the garbage still on its way: a break walking the window out for a few cells leaves the next break none --
+    // run 26309 fill factory 7, 14460: a break of 6 in 13 swaps begun with 31 actions, the window at 2 to the loss. Held to the reserve,
+    // it is still the line the board keeps where it is lost a break's time later than every line that keeps the reserve)
+    #define BREAKS(J) ((J)->apBroke > 0 && ((decF.under && pressAllowance >= 2 * BREAK_WALK) || inOpener || (J)->apBroke * BREAK_WALK >= W * lineWalk(J)))
     #define SPENDS(J) (CHAIN_SHORT(J) || (!EXTENDS_OWN(J) && !(J)->hold && !((J)->carried && !decF.under) && !BREAKS(J) && !(decF.under && !breakOffered && digsForBreak(J)) && allowAtLanding(lineWalk(J)) < reserve))
     for (int i = 0; i < n; i++) { if (SPENDS(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
     // (the reserve is for the garbage to come, never the board's life now -- the opener's own rule, openingSpends)
