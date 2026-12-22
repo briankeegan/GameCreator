@@ -2,15 +2,15 @@
 
 Read this first after a context reset. Keep it current: state, then lessons.
 
-## State (2026-12-22 20:00 UTC)
+## State (2026-12-22 21:15 UTC)
 
-- Branch `claude/newsey-game-ask-qa8u5e`. HEAD Gambit build `318d64d5` (isSave on diesAt). Nothing merged to main yet.
-- Live: gambit-24 #26602, fill base 1937, 318d64d5. Then record it (gambit-runs.md top + gambit-goal.md table), cases of its losses
-  (`from_run.sh 26602 318d64d5...`), finds.
+- Branch `claude/newsey-game-ask-qa8u5e`. Nothing merged to main yet.
+- Building: the frame loop lets go of a stale move in hand (front.c ALTSTALE) on top of 318d64d5; then the offline 28 (run 26278's
+  games at 900) against 318d64d5's 26 + 1 hung, then live fill on base 1947.
 - Next unplayed bases: fill 1947, finish 1081, switching 1113. Finish/switching must be re-run on the final build.
-- Death r7289 (BunfriendNinja, unfinished, 37 s, set 51094412483:2 = panel-game live run, still in progress): work it once that run
-  ends and its artifacts exist -- verdict line in deaths.tsv.
-- Ranmaru Extra (session_01BmeqmQ3ZQbG8UFXwnp6j5r) works losses via the board PR; first task: combo_storm 6 offline (318d64d5).
+- Ranmaru Extra: inbox #36 (I post), mine #37 (it posts; I'm subscribed). Its tasks: factory 7 and factory 8 of run 26602, combo_storm 6
+  offline (318d64d5).
+- deaths.py clean (r7289 not a loss).
 
 ## Builds this stretch (fill)
 
@@ -19,7 +19,8 @@ Read this first after a context reset. Keep it current: state, then lessons.
 | 4cb3740d | the last chance | 25 (1917) | 27 |
 | cedb83f1 | fewOverHold: few frames < 1/8 of the hold's life | 26 (1927) | 26 |
 | 0d43bbd3 | searches' eighth after a dying hold | taken out | -- |
-| 318d64d5 | isSave on each board's own loss | #26602 (1937) | 26 + 1 hung (1.33 wasted/min) |
+| 318d64d5 | isSave on each board's own loss | 24 (1937) | 26 + 1 hung (1.33 wasted/min) |
+| (building) | stale move in hand let go (front.c) | -- | -- |
 
 ## Lessons
 
@@ -32,4 +33,6 @@ Read this first after a context reset. Keep it current: state, then lessons.
 - A gambit dir must match a commit exactly before a build is committed: `git checkout <sha> -- BUILT gambit.profdata gambit.wasm
   <sources>` restores one.
 - The user: never rerun an old build or anything without a change; don't waste their time; short replies; table every report.
-- Cloud sessions cannot SendMessage each other; this PR is the channel.
+- Cloud sessions cannot SendMessage each other. A PR's events reach one subscribed session: one inbox PR each (#36, #37).
+- Live losses that live from every takeover at every rate are timing in the frame loop: read GAMBITK/GAMBITF around the loss
+  (keys keyed with judged=0 come from the line in hand or the move in hand, not a judged answer).
