@@ -4,6 +4,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Ranmaru Extra's reads (agent board PR #36): combo_storm 6 offline (318d64d5) -- at 1300 and 1465 decided at 4484 (a toward lost 18
+   frames past the hold, the question asked at 4455 with three cells of a popping slab unseen), but takeovers that play the same
+   toward live; at 900 the turn is 4299 (lives from 4267, loses from 4299), and from 4285 both 22b8b546 and a rank.c carriedKept
+   clause (under garbage, the line in progress that breaks nothing not kept over a break that outlives the hold) lose at 900 and
+   live at 1100-1465, alike: at 900 the break search finds no break in 74 ms (1000 boards, br=0) where a break of 6 is three swaps
+   away -- a search budget, not a rule. Clause withdrawn. Factory 7 of 26602 -- 16915-16997 survival chains that broke nothing
+   kept over a toward below the floor (rank.c 1421, 1680); the toward at 16971 cut by the window's reserve (decide.c drainsWin, no
+   exception for a dig with no break offered); no takeover sets old against new. Factory 8 of 26602 -- a timing loss: 14918 put a
+   set-up for no reason down for the hold lost at 17 over a carry at 91 (answer.c, now noreason=4 in 40fe493c), and from 14913 every
+   frame an ASKNOW on a negative budget (front.c, not yet changed); the takeover never meets either. The log now names each order
+   cut's lines (cut=, e23f7e53).
+
    22b8b546: fill 25 on base 1947 (run 26660, panel_ref 0fddef19; 0 divergences; as judged 18 swaps late in 2 games, at most 17
    frames) -- combo_storm 5 at 14430 (board, a break lost no sooner passed over), factory 1 at 17318 (reach), large_garbage 3 at 4111
    (reach). 57% met its aim (997 of 1747); 23.5 blocks and 135 garbage cells a minute; 284 wasted threes (1.79 a minute). No ALTSTALE
