@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   359c28fb: fill 24 on base 1877 (run 26309, panel_ref 0fddef19; 0 divergences; as judged 1 swap up to 9 frames late in one game) --
+   factory 1 at 13021 (board), factory 7 at 15022 (window: a break of 6 in 13 swaps begun at 14460 with 31 actions, the window at 5
+   or fewer through its last 19 decisions), factory 8 at 20817 (window), large_garbage 5 at 16193 (board); the survival line judged
+   first in 48-71 decisions of each loss's last 1200 frames and played in 0-3. 56% met its aim (976 of 1744); 23.3 blocks and 135
+   garbage cells a minute; 260 wasted threes (1.62 a minute). Fill on 1887 next (9c6e9257, run 26357).
+
    359c28fb (13e4cadb and, on a dying board, the survival line judged before the lines proposed): run 26278's fill games headless at
    900, 26/28 (1 hung; large_garbage 8 at 8525) against 13e4cadb's 23 -- combo_storm 3, combo_storm 7 and large_garbage 1 kept; 59% met
    its aim (1011 of 1713); 270 wasted threes (1.70 a minute); 23.7 blocks and 137 garbage cells a minute; the line judged first in
