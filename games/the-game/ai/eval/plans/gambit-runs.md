@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   40fe493c (22b8b546, where the hold is lost inside a break's time a line put down for no reason giving way to the best that
+   outlives the hold -- answer.c noreason=4, run 26602 factory 8 at 14918 -- and the order's cuts named in the log, cut=): run 26278's
+   fill games headless at 900 (gambit-breakpoint 1470), 26/28 -- combo_storm 6 at 4567 as on 318d64d5 and 22b8b546, factory 2 at
+   13684 (reach); 59% met its aim; 219 wasted threes (1.37 a minute); 23.5 blocks and 136 garbage cells a minute. noreason=4 never
+   came headless. Fill on 1957 next (run 26728).
+
    Ranmaru Extra's reads (agent board PR #36): combo_storm 6 offline (318d64d5) -- at 1300 and 1465 decided at 4484 (a toward lost 18
    frames past the hold, the question asked at 4455 with three cells of a popping slab unseen), but takeovers that play the same
    toward live; at 900 the turn is 4299 (lives from 4267, loses from 4299), and from 4285 both 22b8b546 and a rank.c carriedKept
