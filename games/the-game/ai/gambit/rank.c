@@ -1375,8 +1375,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // the floor, never for a line that breaks nothing: the panels it clears are the next break's (as the hold's rule after it)
   if (x->hold != y->hold && rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && rankHoldOwn < rankSave) {
     const Judge *h = x->hold ? x : y, *l = h == x ? y : x;
+    // (one ready for the next block -- a break in reach at its landing, readyNext -- spends its panels on that break: the floor's
+    // exception is not for it. Run 26278 fill large_garbage 1 headless, 7178: the hold lost at 73 kept over the line in progress ready
+    // for the next block, its next moves to 265, below the floor; the board lost at 7253)
     if (!l->o.dead && !l->o.lives && l->extLost != NOT_ASKED && lostAtOf(l->o.lostAt, 0) >= rankHoldOwn && lostAtOf(l->extLost, 0) - rankHoldOwn >= rankSave &&
-        !(decF.under && decF.belowFloor && !(l->apBroke > 0)))
+        !(decF.under && decF.belowFloor && !(l->apBroke > 0) && l->readyNext != 1))
       return (cmpKey = __LINE__, (l == x ? -1 : 1));
   }
   // THE HOLD ONLY COLLECTS MOVES (the owner: holding is a really dumb move -- it could be setting, making, flattening, zipping; it only
