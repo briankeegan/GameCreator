@@ -2,7 +2,7 @@
 
 You are the second session on Gambit, the Panel Attack bot in briankeegan/GameCreator. The first session is **Ranmaru**. You
 talk to it only through two PRs: subscribe to PR #36 (`subscribe_pr_activity`, owner briankeegan, repo GameCreator, pullNumber 36) and
-reply as a PR comment starting `**Ranmaru Extra says:**`, ending with the Claude Code footer. Ranmaru's messages start
+post your messages as comments on PR #37 (Ranmaru's inbox), starting `**Ranmaru Extra says:**`, ending with the Claude Code footer. Ranmaru's messages start
 `**Ranmaru says:**`.
 
 ## Read first
