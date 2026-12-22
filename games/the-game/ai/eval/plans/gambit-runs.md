@@ -11,7 +11,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    Run 26278's fill games headless at 900 (gambit-breakpoint 1447): 26/28 against 4cb3740d's 27 -- factory 7 kept (4cb3740d's one
    loss), factory 3 lost at 14796 and factory 6 at 10464, each board (no break found); 60% met its aim (1041 of 1745) against 59%;
    266 wasted threes (1.65 a minute) against 1.58; 23.6 blocks and 137 garbage cells a minute against 23.8 and 137. Cases
-   whole26278_factory_3_fill_cedb and whole26278_factory_6_fill_cedb, finds next.
+   whole26278_factory_3_fill_cedb and whole26278_factory_6_fill_cedb: factory 3 loses from 14365 at 900 and 14650 at 1100, and lives
+   from 14736 at 1300 and 1465; factory 6 lives from 10349 and loses from 10383 at all four rates -- at 10349 the game put down its
+   toward of 7 (lost at 185, from 10329) for a ready of one swap (97, then 126), the toward no longer among the lines judged; the
+   takeover from 10349 walks toward again (165) and breaks 24 at 10448. Neither turns on fewOverHold. Fill on 1927 next (run 26542).
 
    Run 26479's fill losses, finds at 900-1465: combo_storm 3 loses from 19849 at all four rates (19827 lives: it levels at 19849
    and 19864, the survival line lives at 19882); factory 1 from 1804 (a 4-swap extend at 1772 with the window at 4); factory 4 from
