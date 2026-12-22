@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Run 26479's fill losses, finds at 900-1465: combo_storm 3 loses from 19849 at all four rates (19827 lives: it levels at 19849
+   and 19864, the survival line lives at 19882); factory 1 from 1804 (a 4-swap extend at 1772 with the window at 4); factory 4 from
+   11072 (a 12-swap toward). Combo_storm 3 live held at 19875 (lost at 80) and 19890 (65) over levels of 8 lost at 91 and 86 -- each by
+   fewOverHold (rank.c): a few frames are anything under a third of a break's time (97) for any walk of 4 or more. f7a73d72 (the
+   window's reserve not kept beside a hold lost inside a break's time) never reached its clause there: from 19849, 1804 and 11072 it
+   loses where 4cb3740d does, the same frames at every rate (gambit-breakpoint 1441-1443). Taken out with the next change: fewOverHold's
+   few frames also under an eighth of the hold's own life.
+
    4cb3740d: fill 25 on base 1917 (run 26479, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 3 at 20000, factory 1 at
    1928, factory 4 at 11253, every one board (no break found). 56% met its aim (970 of 1718); 23.4 blocks and 135 garbage cells a minute;
    270 wasted threes (1.71 a minute). Fill live since 541ddc71's 28 on 1857: 25, 24, 27, 26, 24, 25 -- the runs' measures (held
