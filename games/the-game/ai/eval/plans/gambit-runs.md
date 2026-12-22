@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   9c6e9257 (359c28fb and, under garbage with the window short, a break walking more than a break's walk a row held to the reserve):
+   fill 27 on base 1887 (run 26357, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one game) -- factory 4
+   at 784 (window: the opener's chain of 10 swaps, then from 552 a break of 6 put down for 18, 18 for 24, the window 48 to 9 with none
+   pressed out; lives from 725 at every rate, a live-timing loss). 60% met its aim (1025 of 1715); 23.5 blocks and 136 garbage cells a
+   minute; 255 wasted threes (1.59 a minute). Fill on 1897 next (630a9e2c: with the window short, a bigger break puts the line in
+   progress down only where its walk leaves the next break its walk; run 26395).
+
    359c28fb: fill 24 on base 1877 (run 26309, panel_ref 0fddef19; 0 divergences; as judged 1 swap up to 9 frames late in one game) --
    factory 1 at 13021 (board), factory 7 at 15022 (window: a break of 6 in 13 swaps begun at 14460 with 31 actions, the window at 5
    or fewer through its last 19 decisions), factory 8 at 20817 (window), large_garbage 5 at 16193 (board); the survival line judged
