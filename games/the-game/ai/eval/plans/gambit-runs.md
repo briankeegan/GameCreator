@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cedb83f1: fill 26 on base 1927 (run 26542, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 1 game, at most 2 frames)
+   -- combo_storm 3 at 9749, factory 6 at 7557, each board (no break found). 59% met its aim (985 of 1673); 23.0 blocks and 133
+   garbage cells a minute; 248 wasted threes (1.56 a minute), 661 threes that broke garbage. Cases and finds next.
+
    cedb83f1 (fewOverHold's few frames also under an eighth of the hold's own life, FEW_OF_LIFE 8; f7a73d72's clause taken out):
    run26479_combo_storm_3_fill from 19849 survives at 900, 1100, 1300 and 1465, where 4cb3740d loses at all four (19997-20001);
    run25610_combo_storm_1_switch from 5470 plays the same game as 4cb3740d (lost at 6009-6052); run20679_combo_storm_2_fill from 12891
