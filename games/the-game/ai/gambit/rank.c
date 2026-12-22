@@ -107,7 +107,16 @@ static void breakSeen(const Judge *J);
 // 6 a clear for blocks not landed)
 #define XDN 8
 static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XDN], xdMet[XDN], xdDrop[XDN];
-static void xdCutBy(const Judge *J, int why) { for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why; }
+// (THE LINES THE ORDER'S CUTS TAKE OUT, NAMED: each judged line a cut takes out of the order, with the cut that took it -- its play, the
+// frame its board is lost and the cut's number (decide.c cutAlways' carryWhy; 2 the floor, 3 the window back, 5 amid the garbage, 6 the
+// spend put off): the log's cut=. The cuts' own counts (winKept=, landKept=, reach= ...) say how many, not which: a judged line missing
+// from opts= reads off this. The log only: no decision reads it)
+#define CUTN 12
+static int32_t cutLogN, cutLogPlay[CUTN], cutLogLost[CUTN], cutLogWhy[CUTN];
+static void xdCutBy(const Judge *J, int why) {
+  if (cutLogN < CUTN) { cutLogPlay[cutLogN] = J->hold ? PLAY_HOLD : J->k.play; cutLogLost[cutLogN] = J->o.dead ? -2 : J->o.lives ? -1 : J->o.lostAt; cutLogWhy[cutLogN] = why; cutLogN++; }
+  for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why;
+}
 static int judgeCandIn(const Read *R, const Cand *k0, Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   int32_t d0 = lastDrop; lastDrop = -1;
