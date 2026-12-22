@@ -74,3 +74,14 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - breakfirst clause (81404ef0, pushed, test+tsan clean): old vs new from 4285 (51186980379) -- both lose at 900 (4567), both live 1100-1465, both play the carry at 4299; the takeover offers no break there (given=149, break_search:4-f3u2w2). Not put forward. Posted #36.
 - cutlog e23f7e53 pushed, tsan clean; Ranmaru folds it into the next build with acb85f55.
 - Next: large_garbage 3 of #26660 when Ranmaru posts its find id; or why break_search is dropped at 4299.
+
+## 23:30Z -- run #26660 (22b8b546, base 1947, 25/28): mine factory 1 and large_garbage 3
+- factory 1 (find 51185609828; lives 17252, loses 17259 at 1465 only): live 17252 hold over carry*/toward all lost at 65, rank.c 1977
+  (lostOf charges the carry's walk: 65/0/w11 vs 65/65/w0). Living takeover kept the dig because its hold was unjudged at 17266.
+  dig-first clause (claude/ranmaru-extra-digfirst b269b064): fails the answers check (A->sooner uses lostOf), and old vs new
+  (51194120522) is identical: both lose at 1465. Ranmaru: CLAUDE.md "the bot does not prefer digging" -- not for a build. Withdrawn.
+  cont= at 17252: cont=5, rn=0/10/0 -- continuation and readiness asked, no break in sight. No fix proposed.
+- large_garbage 3 (find 51186003586; 1465 lives 3332, loses 3361): break search finds b6 (c6:x8) at 3474 (pop=2, br=1/8/cut/r60/w1/fresh),
+  none at 3468 (pop=8) or 3491. Boards 3468 and 3474 identical panel for panel. Local `test breaks test/wait.words -w N` finds 0 on all
+  three (cut by its share at 111 ms whatever -w) -- no frontier carried in the tool. Next read: search/break.c carry-over (r60, fresh, tN).
+- breakfirst withdrawn (no difference from 4285). cutlog e23f7e53 is in Ranmaru's 40fe493c.
