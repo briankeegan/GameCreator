@@ -1635,7 +1635,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int differ = (tx >= TOWER_ROWS) != (ty >= TOWER_ROWS) || (tx >= TOWER_ROWS && ty >= TOWER_ROWS && iabs(tx - ty) >= (tall ? 1 : TOWER_STEP));
     if (differ) {
       const Judge *f = tx < ty ? x : y, *t = tx < ty ? y : x;
-      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f) &&
+      // ("no sooner" on each board's own loss, no walk charged: the charge is a preference, never a loss -- lostAlike; run 26395 fill
+      // large_garbage 4, 7041: the hold lost at 123 put over a lineup of a 5-chain lost at 256, no sooner on the walk charged, the board
+      // lost at 7284)
+      if (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 &&
+          (lostAlike(f, t) || lostAtOf(f->o.lostAt, f->hold) >= lostAtOf(t->o.lostAt, t->hold)) && !keptOverFloor(t, f) &&
           (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
           (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
         return (cmpKey = __LINE__, (f == x ? -1 : 1));
