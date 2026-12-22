@@ -20,6 +20,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    frames) -- combo_storm 5 at 14430 (board, a break lost no sooner passed over), factory 1 at 17318 (reach), large_garbage 3 at 4111
    (reach). 57% met its aim (997 of 1747); 23.5 blocks and 135 garbage cells a minute; 284 wasted threes (1.79 a minute). No ALTSTALE
    line: the move in hand was never let go in the 28.
+   Finds (gambit-breakpoint 1464-1466): combo_storm 5 lives from 14139, loses from 14157 at 1465 (14121 at 1100, 14028 at 900);
+   factory 1 lives from 17252, loses from 17259 at 1465 only; large_garbage 3 loses from 3361 at 1465 (3325 at 900 and 1100, 3600
+   at 1300). Combo_storm 5 live: at 14139 a survive breaking 24 (lost at 386) chosen over the extend in progress breaking 4 (251),
+   whose three was made; the answer left the frame loop's commitment standing (answer.c: the break-first void asks a line in progress
+   that breaks nothing; the danger void a carry lost within DANGER_BREAKS breaks), so the frame loop pressed the extend's next swap,
+   3,3, on the survive's board (GAMBITCP, GAMBITM 14144) and the break of 24 came to 4 at 14157; the takeover from 14139 starts with
+   no commitment and presses the survive's 3,4. Factory 1 (Ranmaru Extra): at 17252 the hold and the toward in progress both lost at
+   65, the toward charged its walk to 0 (rank.c 1977) -- held; the takeover that lives keeps the toward and breaks 24 (510).
+
 
    22b8b546 (318d64d5 and the frame loop letting go of the move in hand once a swap is pressed from the frame it was judged for --
    front.c ALTSTALE; run 26602 combo_storm 1 at 7000 pressed a move in hand made on 6986's board, its first swap the break's own first,
