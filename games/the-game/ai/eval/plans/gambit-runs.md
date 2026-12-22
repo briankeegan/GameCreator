@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0d43bbd3 (after a hold on a board lost inside a break's time, nothing judged outliving it, the next decision's searches keep an
+   eighth for judging): plays every case as cedb83f1 does -- run26542_factory_6_fill from 7473 lost at 7558 at 1300 and 1465 (lives at
+   900 and 1100 on both), run26542_combo_storm_3_fill from 9408 lost at 9725-9756, whole26278_factory_6_fill_cedb from 10383 at
+   10462-10464, run26479_combo_storm_3_fill from 19849 lives at all four (gambit-breakpoint 1452-1455). Factory 6's hold at 7512 was
+   beaten by a carry lost one frame later, so the share came in only from 7531 (lost at 27). Taken out. A toward lost no sooner than a
+   hold lost inside a break's time put before it (rank.c) failed the answers test (2 questions playing a line lost a break's time sooner
+   than one offered) and at 7473 the dig waits (digWaits) held anyway; not run.
+
    cedb83f1: fill 26 on base 1927 (run 26542, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 1 game, at most 2 frames)
    -- combo_storm 3 at 9749, factory 6 at 7557, each board (no break found). 59% met its aim (985 of 1673); 23.0 blocks and 133
    garbage cells a minute; 248 wasted threes (1.56 a minute), 661 threes that broke garbage. Finds (gambit-breakpoint 1450-1451):

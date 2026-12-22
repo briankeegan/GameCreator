@@ -405,7 +405,6 @@ static void L_d(double v) {
 }
 static void L_mv(int32_t mv) { L_i(CR(mv)); L_s(","); L_i(CC(mv)); }
 static void L_play(int p) { const char *s = p == -2 ? "raise" : PLAY_NAME[p]; for (; *s; s++) { char c[2] = { *s == ' ' ? '_' : *s, 0 }; L_s(c); } }
-static int32_t hdUsed;   // (answer.c answerTurn: the decision's searches took an eighth's share -- propose.c heldDying)
 static int32_t tsplit[6], tjudge[5];   // (the decision's time: answer.c answerTurn, the log's tsplit= and tjudge=)
 static const char DROP_CHAR[NDROPS] = { 'b', 'o', 't', 'f', 'r', 'u', 'c', 'w', 'j', '2' };
 
@@ -484,7 +483,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   batTaken = batOwn = batBusy = batSmall = batTight = 0;
   double brMs;
   // (THE SEARCHES' SHARE: the decision's time but the judging's quarter -- propose.c searchesEnd -- every search within it)
-  hdUsed = heldDying;   // (the searches' share after a hold on a dying board: the log's hd=)
   double searchShare = clockShareBegin(searchesEnd());
   static Found S;
   searchPrep(&R, &S);
@@ -627,14 +625,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (d.kind == 0) for (int i = 0; i < n && !A->aim; i++) if (!order[i]->hold && order[i]->k.nseq > 0) A->aim = order[i]->k.seq[0];
   const Judge *top = R.up ? 0 : P.top;
   A->verdict = R.up ? 3 : top ? (top->o.lives ? 1 : 2) : 0;
-  // (a hold on a board lost inside a break's time, nothing judged outliving it: the next decision's searches keep an eighth for judging
-  // -- propose.c searchesEnd)
-  heldDying = 0;
-  if (d.kind == 0 && top && top->hold && !top->o.lives) {
-    double dh = diesAt(top); int beat = 0;
-    for (int i = 0; i < n && !beat; i++) beat = !order[i]->hold && (order[i]->o.lives || diesAt(order[i]) > dh);
-    heldDying = dh >= 0 && dh < rankSave && !beat;
-  }
   // (CALM, FOR THE FRAME LOOP'S PACE (front.c calmGap: the next line waits the profile's gap and a jitter, a player's pause): the hold
   // lives -- or, the owner's slower play, the line played lives, with no garbage on the board or on its way, nothing falling and the input
   // window at PACE_WINDOW or more: nothing then can need an answer inside the pause)
@@ -1053,7 +1043,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   L_s(" cof="); L_i(carrySkip);
   if (A->ended == 16) { L_s(" c16="); L_i(carryClr); }
   L_s(" tsplit="); for (int q = 0; q < 6; q++) { if (q) L_s("/"); L_i(tsplit[q]); }
-  if (hdUsed) L_s(" hd=1");
   L_s(" tjudge="); for (int q = 0; q < 5; q++) { if (q) L_s("/"); L_i(tjudge[q]); }
   L_s(" ms="); L_i((int64_t)brMs); L_s("/"); L_i((int64_t)S.searchMs); L_s("/"); L_i(phaseMs[0]); L_s("/"); L_i(phaseMs[1]); L_s("/"); L_i(phaseMs[2]);
   L_s(" cands=");
@@ -1351,7 +1340,7 @@ static void modeLeft(void) {
 EXPORT(gb_new_game) void gb_new_game(void) {
   modeLeft(); taReset(); undoFresh = 0; lifeDumps = 0; livedPrev = 0; openerOver = 0; openerPaused = 0; opKeepOn = 0; opKeepHeld = 0; openerChained = 0; openerThrown = 0; openerSum = 0; openerAt = 0; openingReset(); opLineOn = 0; opFalling = 0; opFiredAt = -1;
   if (thenRule >= 0) modeRule = C2.GP.mode;   // (the opener named again: the mode it gave way to was this game's)
-  lastA = lastB = pairRuns = blockA = blockB = blockUntil = 0; emptyAt = NUL; judgeStarved = 0; heldDying = 0; gambitHit = 0; garbageSeen = 0; savingPanels = 0;
+  lastA = lastB = pairRuns = blockA = blockB = blockUntil = 0; emptyAt = NUL; judgeStarved = 0; gambitHit = 0; garbageSeen = 0; savingPanels = 0;
   C2.idle = 1;   // (the board left alone until play begins: the opening is idle time, planned with the whole of the searches' share)
   readyStop(); readyKeptClear();   // (a new game's boards are its own)
   memset(theIntents, 0, sizeof theIntents);

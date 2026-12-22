@@ -21,11 +21,7 @@ static Ctx2 C2;
 // that judged nothing in time (decide.c, rescued), half is kept: lines found and never judged are no lines -- run 25610's switching
 // factory 5, 5951-5959: every decision rescued, the searches' 212 ms of 377 spent and every line found left unjudged
 static int32_t judgeStarved;   // (the last decision judged nothing in time: decide.c)
-// (AFTER A HOLD ON A DYING BOARD, an eighth: the last decision held a board lost inside a break's time, nothing it judged outliving the
-// hold -- the judging had nothing to choose among, and the line the board needs is one the searches did not reach: run 26542 factory
-// 6, 7455-7539, held six times with every line lost with the hold, 7491's lines found with twice the searching living to 119)
-static int32_t heldDying;      // (answer.c answerTurn)
-static double searchesEnd(void) { return C2.due ? C2.due - C2.margin - (C2.due - C2.t0) / (judgeStarved ? 2 : heldDying ? 8 : 4) : 0; }
+static double searchesEnd(void) { return C2.due ? C2.due - C2.margin - (C2.due - C2.t0) / (judgeStarved ? 2 : 4) : 0; }
 static double leftMs(void) { return C2.due ? searchesEnd() - nowMs() : 1e9; }
 static double leftMsOf(void) { return leftMs(); }
 static int32_t brFoundNone;   // (this decision's break search ran and found no break: answer.c, set before the proposers run)
