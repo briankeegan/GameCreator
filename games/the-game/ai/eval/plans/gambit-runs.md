@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   cedb83f1 (fewOverHold's few frames also under an eighth of the hold's own life, FEW_OF_LIFE 8; f7a73d72's clause taken out):
+   run26479_combo_storm_3_fill from 19849 survives at 900, 1100, 1300 and 1465, where 4cb3740d loses at all four (19997-20001);
+   run25610_combo_storm_1_switch from 5470 plays the same game as 4cb3740d (lost at 6009-6052); run20679_combo_storm_2_fill from 12891
+   survives at 900 on both and is lost by both at 1100-1465 (13093/13093, 13061/13083, 13060/13067) -- gambit-breakpoint 1444-1446.
+   Run 26278's fill games headless at 900 next, against 4cb3740d's 27.
+
    Run 26479's fill losses, finds at 900-1465: combo_storm 3 loses from 19849 at all four rates (19827 lives: it levels at 19849
    and 19864, the survival line lives at 19882); factory 1 from 1804 (a 4-swap extend at 1772 with the window at 4); factory 4 from
    11072 (a 12-swap toward). Combo_storm 3 live held at 19875 (lost at 80) and 19890 (65) over levels of 8 lost at 91 and 86 -- each by
