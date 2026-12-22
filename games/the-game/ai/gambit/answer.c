@@ -553,24 +553,31 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (NO MOVE WITHOUT ITS REASON -- the owner: a move made for nothing is a bug. The line chosen that makes nothing, shapes nothing and leaves
   // nothing one swap on gives way to the best after it in the order that has a reason and is lost no sooner -- of the next WHY_TRIES --
   // else to the hold, where the hold is lost no sooner: a swap for nothing spends the window the next break is pressed from; the log's
-  // noreason=3 is a line kept that outlives the hold)
+  // noreason=3 is a line kept that outlives the hold, 4 the best that outlives a hold lost inside a break's time)
   noReason = 0; whyPlayed = (Why){ WHY_NONE, 0, 0 };
   if (!R.up && P.line && !P.line->hold && !P.line->carried) whyPlayed = moveWhy(P.line);
   // (a waiting-time move, decide.c NEVER IDLE, held to it only where idle_needs_reason is on)
   if (DIAL(NEEDS_REASON) && (DIAL(IDLE_REASON) || idleFilled <= 0) && !R.up && P.line && !P.line->hold && !P.line->carried && whyPlayed.kind == WHY_NONE) {
     const Judge *alt = 0, *H = 0;
     for (int i = 0; i < n && !H; i++) if (order[i]->hold) H = order[i];
+    // (WHERE THE HOLD IS NO PLACE TO FALL TO -- its own board lost inside a break's time: the line given up gives way to the best after it
+    // that outlives the hold, lost sooner than the line given up or not, a reason named or not (noreason=4) -- run 26602 factory 8,
+    // 14918: a set-up for nothing lost at 134 put down for the hold lost at 17, the line in progress lost at 91 never asked)
+    int holdDying = H && !H->o.lives && !H->o.dead && diesAt(H) >= 0 && diesAt(H) < rankSave;
+    const Judge *outH = 0;
     for (int i = 0, tries = 0; i < n && !alt && tries < WHY_TRIES; i++) {
       const Judge *J = order[i];
       if (J == P.line || J->hold || J->wait || J->o.dead) continue;
-      if (!(J->o.lives || (!P.line->o.lives && diesAt(J) >= diesAt(P.line)))) continue;
+      if (!(J->o.lives || (!P.line->o.lives && (holdDying || diesAt(J) >= diesAt(P.line))))) continue;
       // (and later than the hold with its walk charged: a line no better than the hold left alone is a walk for nothing)
       if (H && !H->o.dead && !H->o.lives && !J->o.lives && !(lostOf(J) > lostOf(H))) continue;
+      if (holdDying && !outH) outH = J;
       tries++;
       Why wj = moveWhy(J);
       if (wj.kind != WHY_NONE) { alt = J; whyPlayed = wj; }
     }
     noReason = alt ? 1 : 2;
+    if (!alt && outH) { alt = outH; noReason = 4; }
     // (the key that ranked the line given up first, before the best lost later -- the log's nrKey=kKEY:lost/lost)
     nrKey = 0; nrLost[0] = nrLost[1] = 0;
     for (int i = 0; i < n; i++) { const Judge *J = order[i];
