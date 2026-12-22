@@ -33,3 +33,6 @@
 2026-12-21T21:02:03Z	CPU_Overkill	no-play	r7184: GM made no decision in the whole game -- the replay holds 200000 frames (capped) and an empty decision list, 0 garbage sent, pace 3.33 against 0.3-0.4 in the set's other games; the first game of live session 50867468994 (panel-game, CPU_BRAMP_GM, sha 5c7ae09e), r7185 after it 4297 decisions. No Gambit decision to replay: the session's log is read once the job ends
 2026-12-21T21:28:32Z	CPU_Overkill	not-a-loss	r7185: unfinished (res U), 1582s, GM alive at the end -- its last decision at 94901 of 94906 a hold with 174 frames to its loss, the top row empty; no loss to replay
 2026-12-21T21:59:27Z	CPU_Overkill	not-a-loss	r7186: unfinished (res U), 1759s, GM alive at the end -- its last decision at 105521 of 105547 a break with 146 frames to its loss, the top row empty; no loss to replay
+2026-12-21T21:01:57Z	CPU_Overkill	duplicate	r7190: the same game as r7184 (set 50867468994:1, 7667s, listed again by the stats site under a second id); worked as r7184 (no-play)
+2026-12-21T21:28:18Z	CPU_Overkill	duplicate	r7191: the same game as r7185 (set 50867468994:2, unfinished, 1582s, listed again under a second id); worked as r7185 (not a loss)
+2026-12-21T21:59:25Z	CPU_Overkill	duplicate	r7192: the same game as r7186 (set 50867468994:3, unfinished, 1759s, listed again under a second id); worked as r7186 (not a loss)
