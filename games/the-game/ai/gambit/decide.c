@@ -43,9 +43,12 @@ static int32_t carryWasted;
 // up the rise's three, which the press guard refuses whatever the board's life)
 #define DANGER_BREAKS DIAL(DANGER_BREAKS)
 static int inDanger(int keepLives, double keptLost) { return !keepLives && keptLost >= 0 && keptLost < DANGER_BREAKS * rankSave; }
+// (each board's own loss, no walk charged -- the walk is the order's preference among lines, never life: whole26278 factory 6 (cedb83f1),
+// 10349, the toward of 7 in progress lost at 165 against 97, its walk charged below the line kept, put down as waste; the board lost at
+// 10464)
 static int isSave(const Judge *J, int keepLives, double keptLost) {
   if (J->hold || J->o.dead || keepLives || cutsShort(J) || J->o.j.riseMade) return 0;
-  return J->o.lives || lostOf(J) >= keptLost + (inDanger(keepLives, keptLost) ? rankReact : ofBreak(DIAL(SAVE_BUYS)));
+  return J->o.lives || diesAt(J) >= keptLost + (inDanger(keepLives, keptLost) ? rankReact : ofBreak(DIAL(SAVE_BUYS)));
 }
 static int32_t carryDanger;   // (this decision: the board in danger, its best line making no three for nothing lost within DANGER_BREAKS breaks' time)
 static int32_t carryJudgeDrop = -1;   // (and for 19, why the judging dropped it: rank.c DROP_*, -1 none said)
@@ -1436,7 +1439,7 @@ static int ranked(const Read *R, const Found *S) {
     // (A COMBO THE MODE DOES NOT ASK -- a four is no wasted three (the owner: you could always turn it into a 4) -- is kept where no line
     // that wastes nothing lives and it lives, or is lost no sooner than the best of them: dying is not an option)
     int keepLives = 0; double keptLost = -1;
-    for (int i = 0; i < n; i++) { if (wastesThree(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (lostOf(order[i]) > keptLost) keptLost = lostOf(order[i]); }
+    for (int i = 0; i < n; i++) { if (wastesThree(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (diesAt(order[i]) > keptLost) keptLost = diesAt(order[i]); }
     carryDanger = inDanger(keepLives, keptLost);
     // (A SAVE FORGONE, for the log: a line taken out for its three that lives where none kept does, or is lost a break's time later than
     // the latest kept -- its play, its loss, the kept one's, and the nearest four's loss where one was offered: forgone=)
@@ -1453,7 +1456,7 @@ static int ranked(const Read *R, const Found *S) {
     // (the line in progress paid too late is taken out for its threes -- never where it is the board's save: run 25751's headless
     // large_garbage 5, 6566, a toward lost at 164 taken out beside every other line lost at 53, the board lost at 6619)
     int savesLet = chanceOf(DIAL(SAVES_PCT), decQ.b, 1), pointlessLet = chanceOf(DIAL(POINTLESS_PCT), decQ.b, 2);
-    { int m = 0; for (int i = 0; i < n; i++) { if ((order[i]->carried && carryUnpaid && order[i]->o.j.threes > 0 && !(savesLet && isSave(order[i], keepLives, keptLost) && (order[i]->keptSave = 1)) && (wasteWhy = 1)) || (!pointlessLet && wastesThree(order[i]) && !(wasteWhy == 2 && !keepLives && (order[i]->o.lives || lostOf(order[i]) >= keptLost)) && !(savesLet && isSave(order[i], keepLives, keptLost) && (order[i]->keptSave = 1)) && !(order[i] == carriedJ && ((carrySave && !(order[i]->o.j.threes > 0)) || (carryOwed && (order[i]->o.j.threes <= 0 || (!carryUnpaid && (order[i]->apBroke > 0 || order[i]->apChain >= 2 || order[i]->apCombo >= 4))))))) ) { dropAs(order[i]->k.play, DROP_WASTE); xdCutBy(order[i], 1); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWasted = 1; carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carryWaste[5] = order[i]->o.j.w3At; carryWaste[6] = order[i]->o.j.payAt; carryWaste[7] = order[i]->o.j.payWhy; carryWaste[8] = order[i]->o.j.w3Path; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
+    { int m = 0; for (int i = 0; i < n; i++) { if ((order[i]->carried && carryUnpaid && order[i]->o.j.threes > 0 && !(savesLet && isSave(order[i], keepLives, keptLost) && (order[i]->keptSave = 1)) && (wasteWhy = 1)) || (!pointlessLet && wastesThree(order[i]) && !(wasteWhy == 2 && !keepLives && (order[i]->o.lives || diesAt(order[i]) >= keptLost)) && !(savesLet && isSave(order[i], keepLives, keptLost) && (order[i]->keptSave = 1)) && !(order[i] == carriedJ && ((carrySave && !(order[i]->o.j.threes > 0)) || (carryOwed && (order[i]->o.j.threes <= 0 || (!carryUnpaid && (order[i]->apBroke > 0 || order[i]->apChain >= 2 || order[i]->apCombo >= 4))))))) ) { dropAs(order[i]->k.play, DROP_WASTE); xdCutBy(order[i], 1); if (order[i]->k.twin == 1 && wasteWhy >= 1 && wasteWhy <= 4) { twinWaste[wasteWhy]++; if (wasteWhy == 2) { twinWasteC = order[i]->apCombo; twinWasteX = order[i]->k.x.combo; twinWasteN = order[i]->apChain; } } if (order[i] == carriedJ) { carryWasted = 1; carryWaste[0] = wasteWhy; carryWaste[1] = order[i]->o.j.whole.chain; carryWaste[2] = aloneChain; carryWaste[3] = order[i]->o.j.threes; carryWaste[4] = order[i]->o.dead; carryWaste[5] = order[i]->o.j.w3At; carryWaste[6] = order[i]->o.j.payAt; carryWaste[7] = order[i]->o.j.payWhy; carryWaste[8] = order[i]->o.j.w3Path; carriedJ = strippedCarry; if (!carriedJ) carryNone = 20; } } else order[m++] = order[i]; } n = m; } }
     if (fourOf) for (int i = 0; i < n; i++) if (order[i] == fourOf) fourLog[0] = 2;
   // THE WINDOW KEPT FOR A BREAK (the owner: the window reserve saves enough to make a break; spending too many actions is a dangerous
   // move): in the opener, or after it with the window already under half a break's walk, a line that lives by no break and leaves the
