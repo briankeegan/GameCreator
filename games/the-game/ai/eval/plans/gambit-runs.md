@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   359c28fb (13e4cadb and, on a dying board, the survival line judged before the lines proposed): run 26278's fill games headless at
+   900, 26/28 (1 hung; large_garbage 8 at 8525) against 13e4cadb's 23 -- combo_storm 3, combo_storm 7 and large_garbage 1 kept; 59% met
+   its aim (1011 of 1713); 270 wasted threes (1.70 a minute); 23.7 blocks and 137 garbage cells a minute; the line judged first in
+   22307 decisions (svFirst=). Fill on 1877 next (run 26309).
+
    Run 26278's fill games headless at 900: 13e4cadb 23/28 (2 hung), acfa8524 23/28 (1 hung) -- combo_storm 3 at 3335, combo_storm 7
    at 2054 and large_garbage 1 at 9865 lost alike on both (board: no break found, the search cut by the clock; acfa8524 large_garbage
    3 at 18908 besides); 59% met its aim on both; 1.74 and 1.67 wasted threes a minute; 135 garbage cells a minute on both. The
