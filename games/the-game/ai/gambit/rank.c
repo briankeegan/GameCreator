@@ -563,7 +563,7 @@ static int fillChainLine(const Judge *J) {
          (J->met >= 0 && J->met != askedThree));   // (a chain of three or more: fill never asks a 2x)
 }
 // (and played over the line in progress that is none, where it is lost no sooner)
-static int32_t fillOverBy[2];   // (this decision: comparisons the line in progress was not kept in for fill's chain line -- carriedKept's, the break that pays')
+static int32_t fillOverBy[3];   // (this decision: comparisons the line in progress was not kept in for fill's chain line -- carriedKept's, the break that pays')
 static int fillOver(const Judge *o, const Judge *c) { return fillChainLine(o) && !fillChainLine(c) && (o->o.lives || (!c->o.lives && diesAt(o) >= diesAt(c))); }
 static int threeLine(const Judge *J);
 static int goalKeyOf(const Judge *J) {
@@ -1462,6 +1462,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
     int noTime = lostOf(keep) < 2 * rankSave && lostOf(sp) > lostOf(keep);
     int fo = keep->carried && !keep->hold && fillOver(sp, keep) && !windowDead(sp);   // (fill's chain over the line in progress: above)
     if (fo) fillOverBy[1]++;
+    // (DRY, for the log's third count: the narrower form -- the dearer line itself chains three or more where the line in progress chains
+    // under three, breaks no less and is lost no sooner (the log's chainBy= terms) -- counted, deciding nothing)
+    if (keep->carried && !keep->hold && !sp->hold && !sp->o.dead && sp->apChainAll >= 3 && keep->apChainAll < 3 && imax(0, sp->apBroke) >= imax(0, keep->apBroke) &&
+        lostAtOf(sp->o.lostAt, 0) >= lostAtOf(keep->o.lostAt, 0) && !windowDead(sp)) fillOverBy[2]++;
     if (!fo && !begun && !noTime && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
   }
   // 1. lives before does not -- the line in progress that lives by the horizon alone beside a line of the mode's first entry lost no sooner
