@@ -656,6 +656,7 @@ static int32_t opNextCut, opNextCutCell, opNextSeq[16], opNextSeqN; static char 
 static int32_t opNextCh, opNextLen, opNextMs, opNextDrop;   // (opNextDrop: an unjudged design's drop (rank.c DROP_*) * 10 + its cut's why)   // (and its chain designed, its swaps)
 static int32_t opNextDesign;   // (the next chain designed this decision: its chain as judged; -1 none designed, -2 short of the need, -3 not judged, -4 its board lost -- the log's nd=)
 static int32_t carryWaste[9];   // (the line in progress taken out as a wasted three: why (rank.c wasteWhy), its whole chain, the board's own, its threes, lost -- the log's waste=)
+static int32_t netBack[4], netCarryNone;   // (the line the net put back: its play, its loss, the hold's, the cut that took it out -- the log's back=; and carryNone as the cuts began)
 static int32_t carrySaveOf[7];   // (and as the save test read it (isSave): the latest kept loss, its own (diesAt), raw (lostAt), cut short, rise made, kept lives, wastes a three -- the log's csv=)
 static int32_t opTryLog[OP_TRY_LOG][8], opTryN, opTrySeq[3][OP_DEPTH + 1], opTrySeqN[3];   // (the opener's plans judged: pass, swaps, planned chain, judged chain, fire frames from now, verdict -- the log's opTries=)
 static int32_t opKept;   // (the opener's plan played over a line ranked above it for a later loss: the log's opKept=1)
@@ -1047,7 +1048,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   lateDead = 0; lateDeadBreaks = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; cutLogN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
+  forgone[0] = 0;   xdN = 0; cutLogN = 0; netCutN = 0; netBack[0] = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1438,7 +1439,7 @@ static int ranked(const Read *R, const Found *S) {
     // comes before its board is lost (carryUnpaid): the answer tells the guard a line paid late is unpaid, and the guard refuses the
     // three of its own it makes at the press. Such a line making any three of its own is taken out, its threes followed through or not --
     // the line pressed straight through too: the answer tells the guard the same of every line carried)
-    memset(twinWaste, 0, sizeof twinWaste); twinWasteC = twinWasteX = twinWasteN = 0;
+    memset(twinWaste, 0, sizeof twinWaste); twinWasteC = twinWasteX = twinWasteN = 0; netCarryNone = carryNone;
     // (A COMBO THE MODE DOES NOT ASK -- a four is no wasted three (the owner: you could always turn it into a 4) -- is kept where no line
     // that wastes nothing lives and it lives, or is lost no sooner than the best of them: dying is not an option)
     // (the lines this cut keeps whatever they save: none that wastes a three, nor the line in progress paid too late making a three)
@@ -1714,6 +1715,30 @@ static int ranked(const Read *R, const Found *S) {
     if (other) { int m = 0; for (int i = 0; i < n; i++) { if (AMID_BANNED(order[i]) && order[i] != opCarried) { amidDropped++; xdCutBy(order[i], 5); if (!order[i]->o.dead) { double dl = order[i]->o.lives ? 99999 : lostAtOf(order[i]->o.lostAt, 0); if (dl > amidBest) amidBest = dl; } if (order[i] == carriedJ) { carriedJ = 0; carryNone = 26; } } else order[m++] = order[i]; } n = m; }
   }
   #undef AMID_BANNED
+  // DYING IS NOT AN OPTION, AFTER EVERY CUT (the owner: dying is not an option): where after every cut the hold is lost and nothing left
+  // outlives it by a break's time, the line any cut took out that is the board's save against the hold (isSave) goes back -- the one
+  // living, else the latest lost, the line in progress first among equals; one cut as a wasted three has its three let through as the
+  // board's save (keptSave). Never one the reach, the flip back or the next block's reserve took out (28, 29, 31). Run 26863 fill
+  // factory 5, 2966: a break lost at 374 cut by the floor, the hold lost at 26 played, the board lost at 2991. The log's back=
+  if (netCutN && n) {
+    Judge *H = 0, *B = 0; int out = 0, bw = 0;
+    for (int i = 0; i < n; i++) if (order[i]->hold) H = order[i];
+    for (int i = 0; i < n && H && !out; i++) if (!order[i]->hold && !order[i]->o.dead && (order[i]->o.lives || diesAt(order[i]) >= diesAt(H) + rankSave)) out = 1;
+    if (H && !H->o.lives && !H->o.dead && diesAt(H) >= 0 && !out) {
+      for (int k = 0; k < netCutN; k++) { Judge *J = netCutJ[k]; int w = netCutWhy[k], in = 0;
+        if (w == 28 || w == 29 || w == 31 || !isSave(J, 0, diesAt(H))) continue;
+        for (int i = 0; i < n && !in; i++) in = order[i] == J;
+        if (in) continue;
+        if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (diesAt(J) > diesAt(B) || (diesAt(J) == diesAt(B) && J->carried && !B->carried)))) { B = J; bw = w; } }
+      if (B) {
+        if (bw == 1) B->keptSave = 1;
+        order[n++] = B;
+        if (B->carried && !carriedJ) { carriedJ = B; carryNone = netCarryNone; if (bw == 1) carryWasted = 0; }
+        netBack[0] = B->k.play; netBack[1] = B->o.lives ? -1 : (int32_t)imin((int)diesAt(B), 9999); netBack[2] = (int32_t)imin((int)diesAt(H), 9999); netBack[3] = bw;
+        sortJudged(order, n);
+      }
+    }
+  }
   for (int pass = 0; pass < 4 && n && order[0] && !order[0]->hold && order[0]->k.nseq >= 2 && !clockOut(); pass++) {
     static Cand w; static Judge JL; Judge *J = order[0]; int took = 0;
     for (int i = 0; i < J->k.nseq && !took && !clockOut(); i++) {
