@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   eadc42f7: fill 28 on base 2007 (run 27021, panel_ref 0fddef19; 0 divergences; as judged 8 swaps late in 4 games, at most 7
+   frames). 56% met its aim (1022 of 1828); 23.3 blocks and 134 garbage cells a minute; 307 wasted threes (1.84 a minute), 7 of them
+   the board's save. Finish them on 1081 next, the same build.
+
    eadc42f7 (eb507f68 with the hold's aim only at work -- Ranmaru Extra's 8e918e9c; runs 26863 and 26914 combo_storm 8): its replay of
    26863 combo_storm 8 from 15834 survives at 1465 where 981fa980 lost at 16062 (gambit-breakpoint 51260939990); headless 28 (run
    26278's fill games at 900, gambit-breakpoint 51264325233) 26/28 -- combo_storm 6 lives for the first time; large_garbage 2 at 8351,
