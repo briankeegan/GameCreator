@@ -24,6 +24,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
    own options already held a break ending in three or more on 121 of them -- one nothing proposed on 74 (6.7%). No proposer built.
+   Main against the branch on fill (Ranmaru Extra, run 25125 on f20c97c0 against 26602, 26660, 26728, 26971, 27021, 27360, 27463):
+   chains of three or more 57.7% of main's attacks, 56.2% the branch's mean with a spread of 1.0 (one run's standard error 1.2) -- not
+   a difference these runs show. Under garbage the share drifts, 52.1% on main, about 50 on 26602-26728, 48-49 since: lineup lines
+   begun that break and chain three, 13.8 per 10 minutes on main, 9.0-10.9 on every branch run from 26602 (318d64d5); survive's chains
+   of three that break nothing, 8.8 on main, 14-17 since 26728 (40fe493c). Calm level. The order and the promises kept are alike. Next:
+   the two builds on the same recorded boards in the harness, fill's words at a runner's work, and f20c97c0..318d64d5 bisected there.
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
