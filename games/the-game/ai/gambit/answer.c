@@ -283,7 +283,7 @@ static void onStop(void) {
   onLogKept = 0;
   // (the list's break, where the decision had one off the list alone: the first thread's first)
   { const OnT *L = A->lfound ? A : onThreads > 1 && onT[1].lfound ? &onT[1] : 0;
-    onLCount[0] = A->lslices; onLCount[1] = L != 0; onLCount[2] = 0;
+    onLCount[0] = A->lslices; onLCount[1] = L != 0; onLCount[2] = 0; onLCount[3] = onListWanted; onLCount[4] = theKept.set; onLCount[5] = L ? L->lbr.pathLen : -1;
     if (L && onListWanted && theKept.set && L->lbr.pathLen > 0) {
       static Paths lk; lk.n = 1; lk.cont = 0; lk.len[0] = L->lbr.pathLen; for (int k = 0; k < L->lbr.pathLen && k < MAXPATH; k++) lk.path[0][k] = L->lbr.path[k];
       theKept.paths = lk; onLCount[2] = 1; return; } }
@@ -1088,7 +1088,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (onLCount[0] || onLCount[1]) {
     int off = onLCount[2] && brHave && brResume.n > 0 && theBr.depth && theBr.pathLen == brResume.len[0];
     for (int k = 0; off && k < theBr.pathLen; k++) if (theBr.path[k] != brResume.path[0][k]) off = 0;
-    L_s(" onL="); L_i(onLCount[0]); L_s("/"); L_i(onLCount[1]); L_s("/"); L_i(onLCount[2]); L_s("/"); L_i(off); L_s("/"); L_i(off && A->took); L_s("/"); L_i(carriedJ != 0); }
+    L_s(" onL="); L_i(onLCount[0]); L_s("/"); L_i(onLCount[1]); L_s("/"); L_i(onLCount[2]); L_s("/"); L_i(off); L_s("/"); L_i(off && A->took); L_s("/"); L_i(carriedJ != 0); L_s(":w"); L_i(onLCount[3]); L_s("k"); L_i(onLCount[4]); L_s("p"); L_i(onLCount[5]); }   // (and why not handed: the last decision's break off the list alone, the board anchored, the found line's length)
   if (ran && theBr.xSet) { L_s(" brX="); L_i(theBr.xCat); L_s("/"); L_i(theBr.xOwn); L_s("/"); L_i(theBr.listLen > 0 || theBr.xCat == 2); L_s(":"); L_i(theBr.xN[2]); L_s("."); L_i(theBr.xN[1]); L_s("."); L_i(theBr.xN[0]); L_s("/"); L_i(theBr.xPast); L_s("/e"); L_i(theBr.xEnd); }
   L_s(" br=");
   if (ran) { L_i(theBr.depth); L_s("/"); if (theBr.pathLen) L_i(theBr.pathLen); else if (theBr.towardLen) { L_s("t"); L_i(theBr.towardLen); } else L_s("0");
