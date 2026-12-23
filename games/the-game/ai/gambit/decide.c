@@ -1438,8 +1438,9 @@ static int ranked(const Read *R, const Found *S) {
     memset(twinWaste, 0, sizeof twinWaste); twinWasteC = twinWasteX = twinWasteN = 0;
     // (A COMBO THE MODE DOES NOT ASK -- a four is no wasted three (the owner: you could always turn it into a 4) -- is kept where no line
     // that wastes nothing lives and it lives, or is lost no sooner than the best of them: dying is not an option)
+    // (the lines this cut keeps whatever they save: none that wastes a three, nor the line in progress paid too late making a three)
     int keepLives = 0; double keptLost = -1;
-    for (int i = 0; i < n; i++) { if (wastesThree(order[i])) continue; if (order[i]->o.lives) keepLives = 1; else if (diesAt(order[i]) > keptLost) keptLost = diesAt(order[i]); }
+    for (int i = 0; i < n; i++) { if (wastesThree(order[i]) || (order[i]->carried && carryUnpaid && order[i]->o.j.threes > 0)) continue; if (order[i]->o.lives) keepLives = 1; else if (diesAt(order[i]) > keptLost) keptLost = diesAt(order[i]); }
     carryDanger = inDanger(keepLives, keptLost);
     // (A SAVE FORGONE, for the log: a line taken out for its three that lives where none kept does, or is lost a break's time later than
     // the latest kept -- its play, its loss, the kept one's, and the nearest four's loss where one was offered: forgone=)
