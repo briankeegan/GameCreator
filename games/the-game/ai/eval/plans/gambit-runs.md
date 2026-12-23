@@ -10,6 +10,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    later 243 against 171). 56% met its aim (965 of 1720); 23.0 blocks and 133 garbage cells a minute; 192 wasted threes (1.23 a
    minute), 4 of them the board's save. The run's checks job red on three live cases not rebuilt under panel_ref 0fddef19 (r5207,
    r5484, r5541), no game. Cases run27463_factory_2_fill and run27463_factory_7_fill; their finds next.
+   Factory 7 (gambit-breakpoint 51365473705, 51409459227, 51410581577): e344df47 survives from 5013, 4800 and 4623 at 900, 1100,
+   1300 and 1465 -- no replay. Factory 2 (51365469546): loses from 989 at 900 and 1300, from 1039 at 1465, survives from 979 at all
+   three. Live, from 989 to 1066, the break search carried on 60 lines (br=0/t1/r60) and found no break in 21 decisions; from the
+   takeover at 979, 10 carried, the wider beam found a break of four swaps from the board's own first swaps at 1011 (br=1/4/r10/w1/
+   fresh: 5,1 5,2 4,3 4,4), pressed and survived. Carried lines take up to half the beam. b4653862's headless 28 (51366086592): 27/28
+   (factory 4 at 9388), 56% met its aim (1011 of 1801), combos of four 182 to 241: taken out. Next, d05c0a55 (build eaa7d1e9): the wider
+   beam's job searches from the board's own first swaps alone; its replay of factory 2 against e344df47 at 900 1300 1465.
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
