@@ -46,8 +46,10 @@ static int inDanger(int keepLives, double keptLost) { return !keepLives && keptL
 // (each board's own loss, no walk charged -- the walk is the order's preference among lines, never life: whole26278 factory 6 (cedb83f1),
 // 10349, the toward of 7 in progress lost at 165 against 97, its walk charged below the line kept, put down as waste; the board lost at
 // 10464)
+// (a line whose swap leaves a three the rise makes is a save only in danger: the rise's three is counted wasted, its board's life worth it
+// only where the latest kept line is lost within DANGER_BREAKS breaks' time)
 static int isSave(const Judge *J, int keepLives, double keptLost) {
-  if (J->hold || J->o.dead || keepLives || cutsShort(J) || J->o.j.riseMade) return 0;
+  if (J->hold || J->o.dead || keepLives || cutsShort(J) || (J->o.j.riseMade && !inDanger(keepLives, keptLost))) return 0;
   return J->o.lives || diesAt(J) >= keptLost + (inDanger(keepLives, keptLost) ? rankReact : ofBreak(DIAL(SAVE_BUYS)));
 }
 static int32_t carryDanger;   // (this decision: the board in danger, its best line making no three for nothing lost within DANGER_BREAKS breaks' time)
