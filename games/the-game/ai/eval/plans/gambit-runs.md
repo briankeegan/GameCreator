@@ -18,6 +18,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    15710, every decision a hold while the board settles; the living takeover's toward at 15777 begins a step nearer the cursor (14 keys
    against 18) and at 15796 finds a two-swap break of 28 with the window at 4; the losing one's toward leaves the window at 2 and finds
    none. The window was spent before 15700.
+   The earlier cases (gambit-breakpoint 51276640174, 51277069015): no takeover loses -- factory 2's at 2571, in finish as the live game,
+   breaks at 2603 and lives; neither replays.
 
    eadc42f7: finish them 28 on base 1081 (run 27060, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 3 frames). 55% met
    its aim (1536 of 2813), its first ({"combo":"==8"}) 5%; 21.5 blocks and 107 garbage cells a minute; 295 wasted threes (1.77 a
