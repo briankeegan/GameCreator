@@ -35,7 +35,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    The same 3578 boards (every GAMBITQ board of 25125, 27021, 27360, 27463) on f20c97c0 and on eb13dc81, fill's words, work 250000:
    the line put first the same kind on 3486; chains of three or more 66.2% of the attacks begun on main, 65.5% on the head; main x3+
    where the head is not 18, the head where main is not 22. Main begins no attack the head does not. Untested there: the line in
-   progress (carriedKept, the guard, the net) -- next, from the logs.
+   progress (carriedKept, the guard, the net). From the logs (25125, 27021, 27360, 27463): fresh breaks under garbage promising three
+   or more, 1662-1994 begun; x3+ sent before the next line begun 30.1-30.7% on all four; another line begun within 60 frames 35-38%;
+   the line in progress put down 29-33%, the attack first deciding 12.3% on main and 6.8-9.0% on the branch. Fill plays as main does.
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
