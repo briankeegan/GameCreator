@@ -18,6 +18,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    at 33 (`cut=survive:140:w1`) -- the case the safety net (a line any cut took out, outliving the hold, put back) is for.
    Large_garbage 2 from 14797 at 1465 (14786 lives): at 14809 the living takeover's break search finds a 9-swap break of 6 and lives;
    the losing one's, and the live game's with more time (brMs 267), find none -- the same board under another search history.
+   ae9b9131's replays (gambit-breakpoint 51232640991, 51233024885): the same as e550d593 at 1100, 1300 and 1465 on both cases, on
+   the same frames. Factory 2's toward is carried now (4084 `cof=0`), and at 4100 the waste cut takes it out as a line in progress
+   paid too late (`carry:196:w1`, the hold lost at 26): the save the cut lets through is measured against the latest loss of the
+   lines it keeps, and the line in progress paid too late was counted one of them -- 196 against itself. Next: 0cf8f87e, that line
+   not counted among the kept. Replays of both cases.
 
    0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
    run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
