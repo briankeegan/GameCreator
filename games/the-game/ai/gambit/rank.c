@@ -1314,6 +1314,8 @@ static int attackBegun(const Judge *c, const Judge *n) {
   return c->carried && !c->hold && !c->o.dead && !c->outside && c->apCombo >= 4 &&
          !n->carried && !goalLine(n) && !finishEightBy(n, c) && imax(0, n->apBroke) <= imax(0, c->apBroke) && diesAt(n) < diesAt(c) + rankSave;
 }
+static int32_t carryDearer;   // (this decision: the comparisons in which a fresh line that breaks no more and walks more than the line in
+                              // progress has left was held to a break's time -- the log's dear=)
 static int carriedKept(const Judge *c, const Judge *n) {
   if (abandonNow) return 0;
   double dc = playedOnLost(c), dn = n->o.lives ? 1e300 : playedOnLost(n);
@@ -1342,9 +1344,15 @@ static int carriedKept(const Judge *c, const Judge *n) {
   // before the next decision's swap can come down ends on a board already lost -- the line living longer goes first)
   // (and one that walks the window below its reserve is never kept beside the hold or a line that keeps it: there the moves are the next
   // break's)
-  return !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
-         !((n->hold || !spendsReserve(n)) && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299 &&
-         (dn - dc < (DIAL(CARRY_MARGIN) == 50 ? rankSave / 2 : ofBreak(DIAL(CARRY_MARGIN))) || final);
+  // (and a fresh line under garbage that breaks no more and walks more than the line in progress has left puts it down only for a
+  // break's time: its walk is the window spent again for no more garbage broken -- run 27414 switching, 447 such changes lost under 100
+  // frames later, about 8000 actions of a run whose games hold about 2700 each)
+  int dearer = decF.under && !n->hold && imax(0, n->apBroke) <= imax(0, c->apBroke) && lineWalk(n) > lineWalk(c);
+  double margin = DIAL(CARRY_MARGIN) == 50 ? rankSave / 2 : ofBreak(DIAL(CARRY_MARGIN));
+  int kept = !c->hold && !c->o.lives && !c->o.dead && !n->o.lives && !cw && !(earlier && !final) && !bigger &&
+         !((n->hold || !spendsReserve(n)) && spendsReserve(c) && !sooner) && (dc >= rankSave || (c->apDone >= 0 && endsAlive(c, dc))) && dc < 1e299 && dn >= 0 && dn < 1e299;
+  if (kept && dearer && !final && dn - dc >= margin && dn - dc < rankSave) carryDearer++;
+  return kept && (dn - dc < (dearer ? (margin > rankSave ? margin : rankSave) : margin) || final);
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
