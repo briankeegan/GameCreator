@@ -42,6 +42,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    break of four by a combo of five, its next moves lost at 512 and a break in reach at the landing (`:n:then512`), put first by the
    break that pays, and at 10566 a break of 32. From 10520 the same line is seventh, its readiness never asked: the decision had 149 ms
    (`given=149`, readiness cut on 11 of 13 lines) against 766 there.
+   33b3b214 on large_garbage 6 from 11880 (51427760346, 51427457484): eaa7d1e9 lost at 900 (12513), 1100 (12729) and 1300 (12722),
+   33b3b214 survived all three; at 1465 both survived. From 11855 the new build plays the break of three panels beside the extension
+   of three, begins no chain below the floor to 12120, and holds 3 to 6 panels more for 900 frames (Ranmaru Extra). Taken as
+   large_garbage 6's fix: d7ea7c7a, its headless 28 next.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
