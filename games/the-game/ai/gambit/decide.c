@@ -3051,14 +3051,19 @@ static void carryHistKeep(void) {
 }
 static Judged carryJ;   // (the line in progress as its own judging found it: the log's cj=)
 // THE ANCHOR a line in progress is found again by: the first panel of the bottom row (its ids, row1) that no swap of the line touches,
-// into theCarry; 0 when every one is touched. carryOf and carryReady ask it.
+// into theCarry -- or, where its swaps touch every one, the first panel of the bottom row: a swap moves a bottom-row panel along its row,
+// never up or down, so carriedCand finds it in whatever column the line's swaps have put it. 0 with no panel in the bottom row. carryOf and
+// carryReady ask it.
 static int anchorInto(Carry *C, const int32_t *row1, const int32_t *seq, int n) {
+  int any = 0;
   for (int c = 1; c <= W; c++) {
     if (row1[c] == NUL) continue;
+    if (!any) any = c;
     int touched = 0;
     for (int i = 0; i < n; i++) if (CR(seq[i]) == 1 && (CC(seq[i]) == c || CC(seq[i]) + 1 == c)) touched = 1;
     if (!touched) { C->anchorRow = 1; C->anchorCol = c; C->anchorId = row1[c]; return 1; }
   }
+  if (any) { C->anchorRow = 1; C->anchorCol = any; C->anchorId = row1[any]; return 1; }
   return 0;
 }
 static int anchorOf(const int32_t *row1, const int32_t *seq, int n) { return anchorInto(&theCarry, row1, seq, n); }
@@ -3365,8 +3370,9 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   if (C->set && C->nrest <= skip) carryNone = 18;
   if (!C->set || C->nrest <= skip) return 0;
   int dr = NOT_ASKED;
-  // (from the row not yet risen: the board a waited-for break was found on may have risen past this one)
+  // (from the row not yet risen: the board a waited-for break was found on may have risen past this one; in every column, its own first)
   for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) if (decQ.b->p[r][C->anchorCol].f[ID] == C->anchorId) dr = r - C->anchorRow;
+  for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) for (int c = 1; c <= W && dr == NOT_ASKED; c++) if (decQ.b->p[r][c].f[ID] == C->anchorId) dr = r - C->anchorRow;
   if (dr == NOT_ASKED) { carryDrop = 1; return 0; }
   // (THE SWAP ALREADY MADE: the line's next swap is the pair swapped last, at its cell -- pressed by the frame loop after the question
   // the line was handed on from was posted, and not pressed again (front.c staleBack: its other keys go on, on the board with the swap
