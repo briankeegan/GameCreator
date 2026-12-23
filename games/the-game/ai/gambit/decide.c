@@ -1047,7 +1047,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   lateDead = 0; lateDeadBreaks = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; cutLogN = 0; w3xCut = 0; netN = 0; netCarried = 0; backLog[0] = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
+  forgone[0] = 0;   xdN = 0; cutLogN = 0; w3xCut = 0; netNo[0] = 0; netN = 0; netCarried = 0; backLog[0] = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1748,6 +1748,15 @@ static int ranked(const Read *R, const Found *S) {
         #define NET_LOST(J) ((J)->o.dead ? (double)(J)->o.lostAt : diesAt(J))
         if (in || J->hold || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= diesAt(H) + mg)) continue;
         if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (NET_LOST(J) > NET_LOST(B) || (NET_LOST(J) == NET_LOST(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
+      // (the log's netNo=: nothing put back -- the line the four cuts took that the judge has lost latest, and what refused it: 1 dead,
+      // 2 the board's chain cut short, 3 the rise's three, 4 the wait's window spent, 5 its loss, played on, inside the margin)
+      if (!B) { const Judge *N = 0;
+        for (int k = 0; k < netN; k++) { const Judge *J = netJ[k]; int in = 0;
+          for (int i = 0; i < n && !in; i++) in = order[i] == J;
+          if (in || J->hold || !(netWhy[k] == 1 || netWhy[k] == 2 || netWhy[k] == 36 || netWhy[k] == 37)) continue;
+          if (!N || (J->o.lives && !N->o.lives) || (J->o.lives == N->o.lives && lostAtOf(J->o.lostAt, 0) > lostAtOf(N->o.lostAt, 0))) N = J; }
+        if (N) { netNo[0] = N->k.play; netNo[1] = N->o.lives ? -1 : (int32_t)imin((int)lostAtOf(N->o.lostAt, 0), 9999); netNo[2] = N->extLost == NOT_ASKED ? -2 : (int32_t)imin((int)lostAtOf(N->extLost, 0), 9999);
+          netNo[3] = N->o.dead && !NET_DEADOK(N) ? 1 : cutsShort(N) ? 2 : N->o.j.riseMade && !danger ? 3 : waitSpent(N, H) ? 4 : 5; netNo[4] = (int32_t)imin((int)diesAt(H), 9999); } }
       if (B) { if (bw == 1 || bw == 20) B->keptSave = 1; order[n++] = B;
         backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)NET_LOST(B), 9999); backLog[2] = (int32_t)imin((int)diesAt(H), 9999); backLog[3] = bw + (B->o.dead ? 1000 : 0); backLog[4] = bw == 1 && B->o.j.threesUnused > 0;   // (1000 and the cut: a line the judge called dead)
         if (B == netCarried && !carriedJ) { carriedJ = B; carryNone = netNone; if (bw == 1) carryWasted = 0; }

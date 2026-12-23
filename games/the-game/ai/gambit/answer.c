@@ -1194,6 +1194,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (the line put back after every cut -- its play, its loss, the hold's, the cut that took it: decide.c DYING IS NOT AN OPTION, AFTER
   // EVERY CUT)
   if (aimDropped) L_s(" aimNo=1");   // (a hold with lines offered and none of them work: the cursor not walked)
+  if (netNo[0]) { L_s(" netNo="); L_play(netNo[0]); L_s(":"); L_i(netNo[1]); L_s(":"); L_i(netNo[2]); L_s(":"); L_i(netNo[3]); L_s(":"); L_i(netNo[4]); }   // (decide.c: the line the net did not put back)
   if (backLog[0]) { L_s(" back="); L_play(backLog[0]); L_s(":"); L_i(backLog[1]); L_s(":"); L_i(backLog[2]); L_s(":w"); L_i(backLog[3]); }
   // (THE THREE USED, judge.c: the line played one whose three a payoff follows in time and does not use / such lines left in the order
   // / such lines the waste cut took out / the net put one back)
