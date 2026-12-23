@@ -1170,7 +1170,12 @@ static int ranked(const Read *R, const Found *S) {
   for (int pass = 0; pass < 2; pass++)
   for (int i = 0; i < n && judgeLeftMs() > 0; i++) {
     Judge *J = order[i];
-    if (!READY_ASKS(J) || (J->o.j.readyNear < NEAR_MISS) != (pass == 0)) continue;
+    // (a break whose landed board has no nearness measured is no board with a break in reach: -1 is not a distance. Counted on the 826
+    // sampled boards of headless 51430774343: 857 such asks under garbage, 45% of the first pass, a break found by 4% -- against 69%
+    // at one or two swaps and 56% at three to five. Run 27528 combo_storm 6, 10544: the five lines ranked first asked and none found,
+    // the time gone before the break ranked seventh that a longer decision found ready and lived by)
+    int inReach = J->o.j.readyNear < NEAR_MISS && !(J->o.j.readyNear < 0 && J->apBroke > 0);
+    if (!READY_ASKS(J) || inReach != (pass == 0)) continue;
     readyKnownOnly = EXTRA(J);
     if (!readyKnownOnly) readyShare(toAsk--);
     if (J->hold) holdCand(R, J->wait, J);
