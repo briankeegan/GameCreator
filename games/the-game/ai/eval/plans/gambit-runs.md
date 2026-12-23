@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
+   run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
+   1 at 14701 and factory 4 at 7173 new beside combo_storm 6 and factory 2; 60% met its aim; 209 wasted threes (1.36 a minute). The
+   voids barely moved (703 against 40fe493c's 693), but both new losses begin at one the rule added (combo_storm 1 at 4703, an entry
+   over line 206; factory 4 at 4418). Taken out (7b9873df: 40fe493c's sources and build). Next: e550d593, the committed line keyed from
+   the newest judge's frames where it presses a swap sooner (front.c LINESOONER; run 26728 combo_storm 8), headless 28 (1488).
+
    The break search's beam (Ranmaru Extra, run26660_large_garbage_3_fill, traced on the runner): at 3468 the wide beam (100) cuts the
    eight-swap break's six-swap prefix at level 7 ranked 144th of 1375 -- its score equal to the hundredth's (-23697), six off the
    level's best: the score is flat but for the walk's charge (a third of a thousand an action) and a line one swap from breaking six
