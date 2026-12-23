@@ -16,6 +16,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    keys, pressed 14482; 5,1 keyed at 14483, pressed 14486 -- while the decision of 14461 judged the same carry pressed at 14461 and
    14475 (ats 0/14), lost at 254, and kept it over an entry breaking the same 20 lost at 468 (rank.c 1445, the break that pays: the
    carry spends fewer panels). The board was lost at 14486. The run's as-judged count, 32 swaps in 2 games, at most 19 frames.
+   Combo_storm 3 loses from 1604 at 1465 (1700 at 1100 and 1300, 1831 at 900), lives from 1586: from 1604 the takeover plays at
+   1618 a survive of 2 swaps breaking nothing, lost at 129, over an extend breaking 4 (c6, x4) lost at 219 -- rank.c 2338, the later
+   loss with the walk charged (71 against 43: the extend walks 22 actions); the two 90 frames apart, short of a break's time, so the
+   walk is not kept from turning the order. Factory 6 loses from 10267 at 1465 (10289 at 1100, 9671 at 1300, 10417 at 900); large
+   garbage 3 (Ranmaru Extra): at 19441 the toward in progress lost at 243 cut as a wasted three (decide.c 1459) against set-ups lost at
+   103 that the floor's and the landing's cuts then took out -- the hold lost at 23 left and played.
+
 
 
    40fe493c (22b8b546, where the hold is lost inside a break's time a line put down for no reason giving way to the best that
