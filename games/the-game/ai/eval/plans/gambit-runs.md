@@ -51,7 +51,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    and 133 garbage cells a minute. eaa7d1e9 lived all 28 of these games; combo_storm 2 parts from it at 15248 (the first swap
    different) and is lost 5000 frames on: at 20187-20227 the line in progress breaking 4 kept over a survive line breaking 12 and lost
    50 frames later (carriedKept, k1465 -- a bigger break puts it down only with the window holding two breaks' walks, 28 there), then
-   panels 20 to 14 and no break. Case off26278_combo_storm_2_b2b; its find next.
+   panels 20 to 14 and no break. Case off26278_combo_storm_2_b2b: b2b628a9 loses from 20227 at 900, 1100, 1300 and 1465 and lives
+   from every takeover before it (51440327050; from 20150, 51443395557) -- from 20227 the decision's swap is already down, and from
+   any earlier takeover the build chooses otherwise at 20227: no clean replay. Ranmaru Extra's 89bfc9db (THE THREE OWED not carried
+   over a break of a row more, lost no sooner, below the floor) loses from 20227 at the same frames and never fires there
+   (51447584926): dropped. The log's vs= (a9fc6da3): the key the first line goes before each other option by.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
