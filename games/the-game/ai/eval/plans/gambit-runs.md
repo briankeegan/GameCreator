@@ -11,6 +11,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    lost at 1100 and 1465, 12804 and 12787); large_garbage 2 and factory 2 survive on both. Headless 28 (run 26278's fill games at
    900): 26/28 -- combo_storm 3 at 7465, combo_storm 7 at 11145; 58% met its aim (1000 of 1713); 238 wasted threes (1.49 a minute), 20
    of them the board's save; 23.3 blocks and 134 garbage cells a minute; 0 divergences. Switching on 1123 next (run 27195).
+   26971 combo_storm 4 with the frame loop's drops logged (Ranmaru Extra, d6fa3308 log only, gambit-breakpoint 51288765258, from
+   11363 at 1465): the answers were not passed over -- the plan was dropped whole under them. At 11364, a frame into the takeover, a
+   `board` drop takes the line keyed at 11358 (its first swap planned for 11371) and aborts the question that carried it; at 11398 a
+   `reveal` drop (front.c REVEALCLEAR, a colour shown coming to a clear) takes the break of 24 in progress, three swaps left, the window
+   at 2 to 4, and aborts its question -- the next answer finds the window too short for its rest and plays a survive breaking 4. The
+   first may be the takeover's own; the second is the bot's.
 
    eadc42f7: switching 25 on base 1113 (run 27110, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
    frames) -- combo_storm 1 at 20550 (board), combo_storm 4 at 15819 (window: at 5 actions or fewer on 15 decisions), factory 2 at 2630
