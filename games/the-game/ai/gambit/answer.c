@@ -1048,6 +1048,10 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (raiseWhyNot) { L_s(" noRaise="); L_i(raiseWhyNot); }
   if (refillAsked) { L_s(" refill="); L_i(refillAsked); L_s("/"); L_i(refillReady); L_s("/"); L_i(refillAlive); if (raiseWait) { L_s("/w"); L_i(raiseWait); } else if (refillAsked == -1) { L_s("/s"); L_i(raiseShut); } }
   L_s(" waits="); L_i(R.breakWaits); L_s(" tight="); L_i(decQ.tight); L_s(" allow="); L_i(pressAllowance); if (decQ.b) { L_s(" cur="); L_i(decQ.b->curRow); L_s(","); L_i(decQ.b->curCol); } if (decTap) L_s(" tap=1"); if (onLogSlices) { L_s(" on="); L_i(onLogSlices); L_s("/"); L_i(onLogFound); L_s(" onDeep="); L_i(onLogDeep); if (onLogKept) L_s("/kept"); }
+  // (THE BREAK'S KIND, for the offense read: brX=kind/own/list:n2.n1.n0/past -- the first break the touch beam found: 2 one the mode's
+  // list asks, 1 a three's, 0 a chain or combo it does not; whether it keeps the board's chain; whether a break the list asks was found
+  // within the levels past it; the lines that broke on its level by kind; the levels searched past it)
+  if (ran && theBr.xSet) { L_s(" brX="); L_i(theBr.xCat); L_s("/"); L_i(theBr.xOwn); L_s("/"); L_i(theBr.listLen > 0 || theBr.xCat == 2); L_s(":"); L_i(theBr.xN[2]); L_s("."); L_i(theBr.xN[1]); L_s("."); L_i(theBr.xN[0]); L_s("/"); L_i(theBr.xPast); }
   L_s(" br=");
   if (ran) { L_i(theBr.depth); L_s("/"); if (theBr.pathLen) L_i(theBr.pathLen); else if (theBr.towardLen) { L_s("t"); L_i(theBr.towardLen); } else L_s("0");
              if (brCut) L_s("/cut"); if (brResumed) { L_s("/r"); L_i(brResumed); } if (theBr.wide) { L_s("/w"); L_i(theBr.wide); } if (theBr.carried) L_s("/carried"); if (theBr.built) L_s("/built"); if (theBr.fresh) L_s("/fresh");
