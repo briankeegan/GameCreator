@@ -1169,6 +1169,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (cutLogN) { L_s(" cut="); for (int i = 0; i < cutLogN; i++) { if (i) L_s(",");   // (the lines the order's cuts took out: rank.c xdCutBy)
       L_play(cutLogPlay[i]); L_s(":"); if (cutLogLost[i] == -2) L_s("d"); else if (cutLogLost[i] == -1) L_s("L"); else if (cutLogLost[i] == FOREVER) L_s("inf"); else L_i(cutLogLost[i]);
       L_s(":w"); L_i(cutLogWhy[i]); } }
+  // (the line put back after every cut -- its play, its loss, the hold's, the cut that took it: decide.c DYING IS NOT AN OPTION, AFTER
+  // EVERY CUT)
+  if (backLog[0]) { L_s(" back="); L_play(backLog[0]); L_s(":"); L_i(backLog[1]); L_s(":"); L_i(backLog[2]); L_s(":w"); L_i(backLog[3]); }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];
