@@ -12,6 +12,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    live fill on 2017 (run 27316) cancelled. The break search on it (brX=, 7302 searches that found a break): the first break the list's
    kind 1359; a list break on its level passed 0; one found deeper 404; none within three levels 1844; none, the search ended before
    three levels past 3695.
+   Of those 3685 searches ended early (Ranmaru Extra): the break job's clock at 74% or more of its budget 2242 (61%), at the depth 62,
+   neither 1361 (no lines left or the search's own stop -- told apart by brX's e<n> from d37840c0). Of the 404 list breaks found deeper,
+   the line played already chained three or more on 276; the rest no single key. Next: the search beside the decisions carrying on
+   past a first break the clock ended, for the list's break, handed to the next decision.
 
    3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
