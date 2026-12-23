@@ -14,6 +14,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    The next decision's towards were all dead, and it held to the loss at 4126. The live factory 1 played one so at 12689. 25 of the
    28's ~17,800 decisions are `cof=5`. Next: ae9b9131, such a line anchored to its first bottom-row panel and found in every column (a
    swap moves a bottom-row panel along its row only). Replays of factory 2 from 4022 and factory 1 from 12433 at 1100/1300/1465.
+   Factory 1 from 12433 at 1465 (12412 lives): at 12476 the waste cut took out a survive lost at 140, nothing left but a hold lost
+   at 33 (`cut=survive:140:w1`) -- the case the safety net (a line any cut took out, outliving the hold, put back) is for.
+   Large_garbage 2 from 14797 at 1465 (14786 lives): at 14809 the living takeover's break search finds a 9-swap break of 6 and lives;
+   the losing one's, and the live game's with more time (brMs 267), find none -- the same board under another search history.
 
    0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
    run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
