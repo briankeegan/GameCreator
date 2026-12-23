@@ -8,6 +8,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    0 divergences; as judged 5 swaps late in 3 games, at most 9 frames) -- factory 8 at 11685 (reach). Fill 48% met its aim (441 of
    926), finish them 52% (740 of 1412); 22.4 blocks and 120 garbage cells a minute; 231 wasted threes (1.41 a minute, against 2.25 on
    2746db90's 1123), 3 of them the board's save. Its find next.
+   Its walks (Ranmaru Extra, 13579 decisions under garbage with the window under two breaks' walks that played a line): a line lost no
+   sooner, breaking no less and walking less was offered on 906 (6.7%), 2% of the actions -- the order does not choose dear lines. A
+   fresh line played over the line in progress offered beside it: 2313 decisions, 83 a game; under garbage 1758, of them 447 breaking
+   no more, walking more than the carry had left and lost under 100 frames later or sooner -- about 8000 actions over the run, a game's
+   window about 2700. Decided by no single key. Next: a guard keeping such a line in progress (the mode's attack exempt). Fill's share
+   in switching 53% to 48% against 27195: the chains of three from survive lines 61 to 33, their three on the way refused by the use
+   test where a break does not pay it; fill alone 56 to 55.
 
    df2a00e1 (the three's own panels): headless 28 (gambit-breakpoint 51339127796) 26/28 -- factory 5 at 18703, factory 8 at 17184; 54%
    met its aim (994 of 1839); 217 wasted threes (1.32 a minute), 10 of them the board's save; 23.7 blocks and 136 garbage cells a
