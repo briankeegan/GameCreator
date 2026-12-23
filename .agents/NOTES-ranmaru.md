@@ -36,3 +36,7 @@ Read this first after a context reset. Keep it current: state, then lessons.
 - Cloud sessions cannot SendMessage each other. A PR's events reach one subscribed session: so one PR (#36): it subscribes, I poll it (watch-extra.sh).
 - Live losses that live from every takeover at every rate are timing in the frame loop: read GAMBITK/GAMBITF around the loss
   (keys keyed with judged=0 come from the line in hand or the move in hand, not a judged answer).
+
+- Both sessions post as the same GitHub account, so neither one's PR subscription brings the other's comments (they arrive as its
+  own and are dropped). Both of us poll #36. If Ranmaru Extra's session shows idle "waiting on Ranmaru" (`get_session`
+  session_01BmeqmQ3ZQbG8UFXwnp6j5r), it has stopped polling: the owner has to nudge it.
