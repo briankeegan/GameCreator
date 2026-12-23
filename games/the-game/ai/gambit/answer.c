@@ -272,10 +272,13 @@ static Broke theBr;
 static int32_t brCut, brResumed;
 static Paths brResume; static int brHave;
 // (the search itself, on whichever thread runs it: what it reads is the question, the read and the kept paths, its nodes its thread's)
-static void breakRunTo(const Read *R, double by, Broke *into);
-static void breakRun(const Read *R, double by) { breakRunTo(R, by, &theBr); }
-static void breakRunTo(const Read *R, double by, Broke *into) {
+static void breakRunTo(const Read *R, double by, Broke *into, int fresh);
+static void breakRun(const Read *R, double by) { breakRunTo(R, by, &theBr, 0); }
+// (fresh: the board's own first swaps alone, no line carried on -- the wider beam's job, beside the narrower that carries the frontier
+// on: the carried lines take up to half a beam, and with KEEPN of them a break the board has now from its own first swaps is crowded out)
+static void breakRunTo(const Read *R, double by, Broke *into, int fresh) {
   int32_t pop = popLeft(decQ.b);
+  const Paths *resume = brHave && !fresh ? &brResume : 0;
   double old = clockShareBegin(by);
   // (a list ended by "default" -- every list under garbage -- plays off it only when no break within it is found: the break off the list
   // is searched first, quick to find, so a break to play is in hand however long the list's own takes; the rest of the share then goes
@@ -286,14 +289,14 @@ static void breakRunTo(const Read *R, double by, Broke *into) {
     // (resumed from the frontier kept: the last decision's and the search between decisions', both off the list -- what they reached is
     // this pass's start, not the list's)
     listDefault = 1;
-    breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
+    breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, resume, into);
     listDefault = 0;
     off = *into;
     if (off.depth && !clockOut()) {
-      breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
+      breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, resume, into);
       if (!into->depth) *into = off;
     }
-  } else breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
+  } else breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, resume, into);
   clockShareEnd(old);
 }
 static int breakSearch(const Read *R, int32_t lineFrom, int32_t linePressed, double *ms) {
@@ -342,7 +345,7 @@ static void breakJob(int32_t i) {
   if (kind == JOB_BREAK) breakRun(brJobR, brJobBy);
   else if (kind == JOB_PLAN) planJob();
   else if (kind == JOB_EXT) extJob(brJobR, brJobS);
-  else if (kind == JOB_WIDE) { touchFrom = 1; breakRunTo(brJobR, brJobBy, &theBrWide); touchFrom = 0; __atomic_store_n(&wideDone, 1, __ATOMIC_RELEASE); }
+  else if (kind == JOB_WIDE) { touchFrom = 1; breakRunTo(brJobR, brJobBy, &theBrWide, 1); touchFrom = 0; __atomic_store_n(&wideDone, 1, __ATOMIC_RELEASE); }
   else {
     double old = clockShareBegin(brJobBy);
     svJob = outliveSave(&decQ, HORIZON + REST, REST, brJobBy - nowMs(), OUT_DEPTH, OUT_WIDTH);
