@@ -7,7 +7,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
    57% met its aim (1026 of 1802; 60ce8e49 58%, 1016 of 1756); 218 wasted threes (1.31 a minute; 60ce8e49 1.28), 15 of them the
-   board's save; 23.1 blocks and 134 garbage cells a minute; 0 divergences; dear= on 1668 decisions; w3x= on 2782. Fill on 2027 next.
+   board's save; 23.1 blocks and 134 garbage cells a minute; 0 divergences; dear= on 1668 decisions; w3x= on 2782. Fill on 2027 next
+   (run 27463).
+   Its wrong attacks in fill, 776: chain 2 x444 (387 of them under garbage, the decision's aim a break), combos of four or more x332.
+   Of the 2x, the extension had kept a line taking the cascade to three or more on 1273 decisions where the cascade alone chains two;
+   it was offered on every one (as extend, or lineup while a slab pops). Of the 26864 fill decisions, 1411 played a line chaining under
+   three beside one chaining three or more: that line lost a break's time sooner or more on 400, sooner by less on 620, no sooner on
+   391 -- keys 1448 (the line in progress, 67), 1435 (the hold collecting the moves, 42), 1463 (the break that pays, 38 later and 7 the
+   same, the chain within the list on all), 2389 (27). Next (b4653862): 1463 not over fill's own chain lost no sooner (fillOver).
    Fill's share in switching, 27414 against 27195, read again (Ranmaru Extra): the use test cut no more survive lines (485 decisions
    against 502) and passed as many with a three (177 against 181); of the chains of three lost from survive lines, 20 of 33 (29 of 61
    before) began with no three. 446 of 901 against 499 of 928, on different bases, is 4.3 points with about 2.3 of spread: not
