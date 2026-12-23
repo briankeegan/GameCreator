@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   eb507f68: fill 26 on base 1997 (run 26971, panel_ref 0fddef19; 0 divergences; 0 swaps late) -- combo_storm 4 at 11617
+   (window: at 5 actions or fewer on 10 decisions), large_garbage 4 at 8997 (board). 56% met its aim (982 of 1742); 22.9 blocks and
+   132 garbage cells a minute; 295 wasted threes (1.84 a minute), 10 of them the board's save. Its finds next. 26914's finds
+   (gambit-breakpoint 51257813930, 51258190508): combo_storm 8 loses from 606 at every rate (lost at 699); large_garbage 7 from 9895
+   at 1100 and 1300, 9967 at 1465, 9949 at 900.
+
    eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
    run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
    and 1465, where 3f26cd8a lost at 15234, 15170 and 15169 -- at 14809 the nine-swap break of six, dead at 235, put back and played
