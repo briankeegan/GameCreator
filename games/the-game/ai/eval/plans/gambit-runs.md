@@ -12,6 +12,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    each a carry or survive the floor took out, its life falling by the frames gone (312, 278, 244, 210); at 12581 the floor takes the
    carry lost at 184 beside the hold lost at 122 -- less than a break's time apart, no net -- and at 12600 the overspend cut (w31, never
    put back) a toward lost at 266 beside the hold lost at 103, the hold played. Lost at 12856.
+   26863 combo_storm 8 traced (Ranmaru Extra, gambit-breakpoint 51254415693): the two asks are on the same board a frame apart; the
+   living one's cursor is at 4,1, the losing one's at 5,5 -- walked five actions during a hold under garbage -- and from 5,5 the break's
+   first swap (2,1, of a 12-swap break of 28) is never a first swap of the search, which ends on its own at 156 of 466 ms finding none.
+   The dead-line net (981fa980, on 3f26cd8a) is on 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068).
 
    37c0cdef (e550d593, a line whose swaps touch the whole bottom row carried, the line in progress paid late not counted among
    the lines the waste cut keeps, and in danger a line leaving the rise a three a save -- run 26811 factory 2): fill 26 on base 1977
