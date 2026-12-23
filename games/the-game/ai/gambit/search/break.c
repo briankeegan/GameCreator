@@ -42,6 +42,7 @@ typedef struct {
   int32_t depth, nmoves, moves[MAXROWS * W];
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
+  int32_t tieKept, tieBound;                        // lines kept past the beam for scoring as its last place, and levels where the bound on them bit (the log's brTie=)
   int32_t pathLen, path[MAXPATH];
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
   int32_t pairs[MAXROWS * W][2];                    // lines, beside moves (lineup 2 and 4)
@@ -530,7 +531,11 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       // (THE BOARD AS IT IS, ITS SHARE OF THE BEAM: lines grown from the ones the last decision carried on take at most half the beam
       // while lines from this board's own first swaps are left to fill it -- carried lines were ranked on a board the garbage has since
       // changed, and crowd out a break the board has now)
-      int nk = 0, nc = 0;
+      // (THE CUT NEVER SPLITS A TIE: where the first pass fills the beam, the lines after its last place that score as it does are kept
+      // too, to half the beam again -- among equal scores the cut is the sort's order, not the search's word. Run 26660 fill
+      // large_garbage 3, 3468: the wide beam's level 7, 1375 lines, the six-swap line a swap from breaking six scored -23697 as the
+      // hundredth did, 144th, cut; six frames on the level had 667 and it was 47th, the break found. The bound biting is counted)
+      int nk = 0, nc = 0, last = -1;
       static LOCAL unsigned char skipped[LINEPOOL];
       for (int pass = 0; pass < 2 && nk < beam; pass++)
         for (int i = 0; i < ntl && nk < beam; i++) {
@@ -544,8 +549,22 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
             if ((int32_t)kn->hash != l->h || kn->keyn != ln->keyn) continue;
             dup = memcmp(kn->key, ln->key, sizeof(int32_t) * ln->keyn) == 0;
           }
-          if (!dup) { kept[nk++] = l; nc += l->carried; }
+          if (!dup) { kept[nk++] = l; nc += l->carried; if (pass == 0 && nk == beam) last = i; }
         }
+      if (last >= 0) { int32_t ts = tl[last]->s; int lim = beam + beam / 2, i = last + 1;
+        for (; i < ntl && tl[i]->s == ts && nk < lim; i++) {
+          Line *l = tl[i];
+          if (l->carried && nc >= beam / 2) continue;
+          Node *ln = NODE(x, l->n);
+          int dup = 0;
+          for (int q = 0; q < nk && !dup; q++) {
+            Node *kn = NODE(x, kept[q]->n);
+            if ((int32_t)kn->hash != l->h || kn->keyn != ln->keyn) continue;
+            dup = memcmp(kn->key, ln->key, sizeof(int32_t) * ln->keyn) == 0;
+          }
+          if (!dup) { kept[nk++] = l; nc += l->carried; o->tieKept++; }
+        }
+        if (i < ntl && tl[i]->s == ts) o->tieBound++; }
       ntl = nk;
       for (int i = 0; i < nk; i++) tl[i] = kept[i];
       // (THE DIVE: each of the beam's first lines played on along its own board's nearest break -- breakNear's line, its panels walked to

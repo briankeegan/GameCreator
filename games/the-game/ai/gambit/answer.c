@@ -1042,6 +1042,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
              if (theBr.listLen) { L_s("/L"); L_i(theBr.listLen); if (P.line && P.line->k.nseq == theBr.listLen && !memcmp(P.line->k.seq, theBr.listPath, sizeof(int32_t) * theBr.listLen)) L_s("p"); } }   // (the list's break one swap on: its swaps, p played)
   else L_s("none");
   // (the deepest line the frontier carries to the next decision: how far the touch beam has grown across decisions)
+  // (lines the beam kept past its width for scoring as its last place / levels where the bound on them bit, the main search then the
+  // wide job: search/break.c THE CUT NEVER SPLITS A TIE)
+  if (ran && (theBr.tieKept || theBr.tieBound || theBrWide.tieKept || theBrWide.tieBound)) { L_s(" brTie="); L_i(theBr.tieKept); L_s("/"); L_i(theBr.tieBound); L_s(":"); L_i(theBrWide.tieKept); L_s("/"); L_i(theBrWide.tieBound); }
   if (ran) { int deep = 0; for (int i = 0; i < theBr.keepOut.n; i++) deep = imax(deep, theBr.keepOut.len[i]); L_s(" brDeep="); L_i(deep); }
   L_s(" bat="); L_i(batTaken); L_s("/"); L_i(batOwn); L_s(":"); L_i(batSearch); L_s("/"); L_i(batBusy); L_s("/"); L_i(batSmall); L_s("/"); L_i(batTight); L_s("/"); L_i(__atomic_exchange_n(&batJobs, 0, __ATOMIC_RELAXED));
   L_s(" brMs="); L_i((int64_t)brMs); L_s(" brAt="); L_i(brWhere); L_s("/"); L_i((int64_t)brGiven);
