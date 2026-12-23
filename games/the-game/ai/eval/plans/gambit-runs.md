@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   eadc42f7: switching 25 on base 1113 (run 27110, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
+   frames) -- combo_storm 1 at 20550 (board), combo_storm 4 at 15819 (window: at 5 actions or fewer on 15 decisions), factory 2 at 2630
+   (reach). Fill 52% met its aim (480 of 929), finish them 52% (668 of 1285); 22.3 blocks and 120 garbage cells a minute; 340 wasted
+   threes (2.13 a minute), 7 of them the board's save. Its finds next.
+
    eadc42f7: finish them 28 on base 1081 (run 27060, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 3 frames). 55% met
    its aim (1536 of 2813), its first ({"combo":"==8"}) 5%; 21.5 blocks and 107 garbage cells a minute; 295 wasted threes (1.77 a
    minute), 6 of them the board's save. Switching on 1113 next, the same build.
