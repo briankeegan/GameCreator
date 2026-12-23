@@ -32,6 +32,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    begun that break and chain three, 13.8 per 10 minutes on main, 9.0-10.9 on every branch run from 26602 (318d64d5); survive's chains
    of three that break nothing, 8.8 on main, 14-17 since 26728 (40fe493c). Calm level. The order and the promises kept are alike. Next:
    the two builds on the same recorded boards in the harness, fill's words at a runner's work, and f20c97c0..318d64d5 bisected there.
+   The same 3578 boards (every GAMBITQ board of 25125, 27021, 27360, 27463) on f20c97c0 and on eb13dc81, fill's words, work 250000:
+   the line put first the same kind on 3486; chains of three or more 66.2% of the attacks begun on main, 65.5% on the head; main x3+
+   where the head is not 18, the head where main is not 22. Main begins no attack the head does not. Untested there: the line in
+   progress (carriedKept, the guard, the net) -- next, from the logs.
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
