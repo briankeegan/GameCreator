@@ -148,3 +148,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   carry*:159:4:then173 over survive:209:12:then222; outlives 49 < rankSave; breakFirst off (under=0, and carry breaks 4).
 - Count (tools/k1649.py): k1649 named 485; carry kept over a break W+ more lost no sooner: 32 (under=1 26, under=0 6); bigger break came
   within 300 frames in 22; pan<=24 in 4 (cs2 20187, 20227, cs7 14751, factory-1 15850). Posted 8009828010, 8009839343. Offered a floor-worded change; waiting for go.
+- Built 89bfc9db (claude/ranmaru-extra-owedbreak, a9fc6da3 + rowFirst in THE THREE OWED). Checks pass, golden = head's.
+- Replay 51447584926 (b2b628a9 vs 89bfc9db, t0 20227, 900/1100/1300/1465): BOTH LOSE, same frames (20478-20480); logs identical;
+  takeover told at 20237 after 20227's swap -- the change never gets the pair. Unproven; not asked to merge. Asked for a takeover in 20202..20226.
