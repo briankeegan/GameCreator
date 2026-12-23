@@ -23,6 +23,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    paid too late (`carry:196:w1`, the hold lost at 26): the save the cut lets through is measured against the latest loss of the
    lines it keeps, and the line in progress paid too late was counted one of them -- 196 against itself. Next: 0cf8f87e, that line
    not counted among the kept. Replays of both cases.
+   0cf8f87e: its replays the same as e550d593 at every rate (gambit-breakpoint 51236594973, 51236991712); its headless 28 (run
+   26278's fill games at 900, gambit-breakpoint 51237497878) 26/28 -- combo_storm 6 at 4567 as before, factory 2 at 14031; 59% met
+   its aim (1029 of 1752); 237 wasted threes (1.48 a minute), 20 of them the board's save; 23.6 blocks and 136 garbage cells a minute;
+   0 divergences. The save test read at 4100 (b1e608ba, its `csv=` log): the latest kept line lost at 36, the carry at 196 -- but a
+   swap of it leaves a three the rise makes (`riseMade`), and such a line was never a save. Next: 37c0cdef, such a line a save where
+   the latest kept line is lost within DANGER_BREAKS breaks' time. Replays of both cases.
 
    0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
    run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
