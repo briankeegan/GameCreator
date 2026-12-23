@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
+   keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
+   were keys 1453, 1622 and 1438 keeping the line in progress; this change lets fillOver decide in 1438 and 1453 where the window
+   leaves the chain line a break, the log's fo=): its headless 28, then fill on 2017.
+
    2746db90: switching 27 on base 1123 (run 27195, panel_ref 0fddef19; 0 divergences; as judged 22 swaps late in 2 games, at most
    19 frames) -- factory 1 at 12991 (order: a break lost no sooner passed over for the hold three times). Fill 53% met its aim (495 of
    936), finish them 53% (715 of 1340); 22.2 blocks and 120 garbage cells a minute; 369 wasted threes (2.25 a minute), 10 of them the
