@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   60ce8e49 (2746db90's play with the two logs and the three used -- Ranmaru Extra's 8ced8631: a three is followed through by a
+   payoff in time that clears a panel it dropped, for the lines not in progress; run 27021's wasted threes): headless 28 (run 26278's
+   fill games at 900, gambit-breakpoint 51322691180) 27/28 and factory 7 stopped still playing -- none lost; 58% met its aim (1016 of
+   1756); 208 wasted threes (1.28 a minute, against 2746db90's 1.49 on the same games), 11 of them the board's save; 23.2 blocks and
+   135 garbage cells a minute; 0 divergences; w3x= on 2758 decisions (the line played one 374, the waste cut took 4618 such lines, the
+   net put 155 back). Fill on 2017 next (run 27360), then finish them and switching on the same build.
+
    3c18aa78 (2746db90 with the frame loop's drop log, fill's chain over the line in progress in the break that pays alone, Ranmaru
    Extra's a0d7c171, and the break search's kind logged, brX=): headless 28 (gambit-breakpoint 51301308727) 24/28 -- combo_storm 3 at
    7465, combo_storm 6 at 18080, combo_storm 7 at 7337, factory 4 at 11626 (the last three on 3fa573e4's frames); 58% met its aim (949
