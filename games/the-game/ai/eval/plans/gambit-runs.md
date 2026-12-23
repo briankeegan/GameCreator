@@ -20,6 +20,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    from 7185 at 900 and 7199 at 1100, none at 1300 or 1465; factory 3 from no takeover 60 frames before, made again from 6531
    (run27360_factory_3_fill_e). Three window losses now (26971 and 27110 combo_storm 4, 27360 factory 7): the window's spending read
    next.
+   Factory 3 from 6531 (gambit-breakpoint 51337491745): no takeover loses at any rate -- no replay.
 
    60ce8e49 (2746db90's play with the two logs and the three used -- Ranmaru Extra's 8ced8631: a three is followed through by a
    payoff in time that clears a panel it dropped, for the lines not in progress; run 27021's wasted threes): headless 28 (run 26278's
