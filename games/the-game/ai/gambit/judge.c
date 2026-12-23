@@ -198,7 +198,6 @@ static int clearedIn(const Board *pre, const Board *post, int32_t *ids, int cap)
   for (int r = 1; r < pre->nrows; r++) for (int c = 1; c <= W; c++) {
     const int32_t *f = pre->p[r][c].f;
     if (!(f[COLOR] > 0) || f[ISGARBAGE] || f[ID] == NUL) continue;
-    if (f[STATE] == MATCHED || f[STATE] == POPPING || f[STATE] == POPPED) continue;   // (a clear begun before the step is not the step's)
     int there = 0;
     for (int u = 0; u < post->nrows && !there; u++) for (int d = 1; d <= W && !there; d++) {
       const int32_t *g = post->p[u][d].f;
@@ -225,23 +224,6 @@ static int gapOf(const Board *pre, int swapped, int mr, int mc, const int32_t *g
       for (int q = 0; q < n && !own; q++) own = gap[q] == f[ID];
       if (!own && n < cap) gap[n++] = f[ID];
     }
-  }
-  return n;
-}
-// (the step's three, its own panels: those post holds matched in a clear of three (pa.c COMBOSIZE) that pre held at rest -- a step with
-// another clear in it, or begun with one still flashing, has that clear's panels gone too, and the columns over them are not what the
-// three drops. 60ce8e49's offline 28: of 54 threes the judge called used and the count did not, 18 dropped no panel at all)
-static int threeOwn(const Board *pre, const Board *post, int32_t *ids, int cap) {
-  int n = 0;
-  for (int r = 1; r < post->nrows; r++) for (int c = 1; c <= W; c++) {
-    const int32_t *g = post->p[r][c].f;
-    if (!(g[COLOR] > 0) || g[ISGARBAGE] || g[ID] == NUL || g[COMBOSIZE] != 3 || !(g[STATE] == MATCHED || g[STATE] == POPPING || g[STATE] == POPPED)) continue;
-    int rest = 0;
-    for (int u = 0; u < pre->nrows && !rest; u++) for (int d = 1; d <= W && !rest; d++) {
-      const int32_t *f = pre->p[u][d].f;
-      rest = f[ID] == g[ID] && f[STATE] != MATCHED && f[STATE] != POPPING && f[STATE] != POPPED;
-    }
-    if (rest && n < cap) ids[n++] = g[ID];
   }
   return n;
 }
@@ -273,11 +255,8 @@ static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
       first = f; got[ng++] = p[ID];
       for (int d = 0; d < 4; d++) { int rr = r + DR[d], cc = c + DC[d]; if (rr >= 1 && rr < g->nrows && cc >= 1 && cc <= W && g->p[rr][cc].f[ISGARBAGE]) touch = 1; }
     }
-    if (first == f) {   // (the swap's own: a panel the board alone has matched by now is not the three's)
-      static LOCAL int32_t mine[MAXROWS * W * 2]; int nm = 0;
-      for (int q = 0; q < ng; q++) { int own = 0; for (int k = 0; k < nw && !own; k++) own = was[k] == got[q]; if (!own) mine[nm++] = got[q]; }
-      w3NGap = gapOf(g, 0, 0, 0, mine, nm, w3Gap, GAPN); w3NCells = 0;
-      for (int r = 1; r < g->nrows; r++) for (int c = 1; c <= W; c++) for (int q = 0; q < nm; q++) if (g->p[r][c].f[ID] == mine[q] && w3NCells < 6) w3Cells[w3NCells++] = r * 8 + c; }
+    if (first == f) { w3NGap = gapOf(g, 0, 0, 0, got, ng, w3Gap, GAPN); w3NCells = 0;
+      for (int r = 1; r < g->nrows; r++) for (int c = 1; c <= W; c++) for (int q = 0; q < ng; q++) if (g->p[r][c].f[ID] == got[q] && w3NCells < 6) w3Cells[w3NCells++] = r * 8 + c; }
   }
   // (a panel of the three the board alone matches later is the board's own, not the swap's)
   int n = 0; for (int q = 0; q < ng; q++) { int own = 0; for (int k = 0; k < nw && !own; k++) own = was[k] == got[q]; n += !own; }
@@ -892,14 +871,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       int nsg = 0;
       if (threesOf(&st) > 0) { const Board *bp = liveNode(x, n) ? ensureBoard(x, n) : 0, *bq = bp ? ensureBoard(x, out) : 0;
         static LOCAL int32_t went[MAXROWS * W];
-        if (bp && bq) {
-          // (its own panels where the step's end still holds them matched, read where they matched -- as the count reads them, front.c
-          // threeCells; else every panel the step cleared, where they stood before it)
-          int nw = threeOwn(bp, bq, went, MAXROWS * W); const Board *bw = bq; int sw = 0;
-          if (!(nw > 0 && nw % 3 == 0)) { nw = clearedIn(bp, bq, went, MAXROWS * W); bw = bp; sw = kind == MK_SWAP; }
-          nsg = gapOf(bw, sw, mr, mc, went, nw, stepGap, GAPN);
+        if (bp && bq) { int nw = clearedIn(bp, bq, went, MAXROWS * W); nsg = gapOf(bp, kind == MK_SWAP, mr, mc, went, nw, stepGap, GAPN);
           if (j->w3NGap < 0) { j->w3NGap = nsg; j->w3NCell = 0;
-            for (int r = 1; r < bw->nrows; r++) for (int c = 1; c <= W; c++) for (int q = 0; q < nw; q++) if (bw->p[r][c].f[ID] == went[q] && j->w3NCell < 6) j->w3Cell[j->w3NCell++] = r * 8 + c; } } }
+            for (int r = 1; r < bp->nrows; r++) for (int c = 1; c <= W; c++) for (int q = 0; q < nw; q++) if (bp->p[r][c].f[ID] == went[q] && j->w3NCell < 6) j->w3Cell[j->w3NCell++] = r * 8 + c; } } }
       for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) { followT[nfollow] = t3; followCa[nfollow] = caHere; followNGap[nfollow] = nsg; followSeen[nfollow] = 0; memcpy(followGap[nfollow], stepGap, sizeof(int32_t) * (unsigned long)nsg); nfollow++; }
       if (!last && liveNode(x, out)) prevPressT = tz; }
     if (last) j->threesSettled += pendThree + threesOf(&st);
