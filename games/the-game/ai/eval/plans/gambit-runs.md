@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   37c0cdef (e550d593, a line whose swaps touch the whole bottom row carried, the line in progress paid late not counted among
+   the lines the waste cut keeps, and in danger a line leaving the rise a three a save -- run 26811 factory 2): fill 26 on base 1977
+   (run 26863, panel_ref 0fddef19; 0 divergences; as judged 40 swaps late in 3 games, at most 31 frames) -- combo_storm 8 at 16058
+   (board), factory 5 at 2991 (board). 58% met its aim (981 of 1698); 23.1 blocks and 134 garbage cells a minute; 279 wasted threes
+   (1.75 a minute), 8 of them the board's save. Its finds next.
+
    e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
    frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
    23.4 blocks and 135 garbage cells a minute; 249 wasted threes (1.58 a minute). LINESOONER once in the 28.
