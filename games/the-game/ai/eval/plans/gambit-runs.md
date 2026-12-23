@@ -30,6 +30,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    carry_wait 0/16. The extras: chain 2 x421 (192 with no swap of ours), combo 4 x250, combo 6 x98, combo 5 x37; the lines in progress
    make 213 of the combos. A break sending a combo of 4 or more was played on 2920 decisions; on 195 a break of no less with no such
    combo, lost no sooner, was offered (kept under the line in progress on 80, k1438). The combos are mostly the board's only breaks.
+   Wasted threes on 27021 (Ranmaru Extra, 229 GAMBITW): the line that made the three -- break_search 140, survive 30, extend 17, lineup
+   16, entry 15; pressed as a set-up the decision said paid (guard=2) 201. After: the same line went on and its own break did not use
+   the three 108; the line no longer played when the payoff came 114; no payoff 7; 85 dropped no panel. The judge counts a three
+   followed through where a later step of the same line breaks or chains in time (judge.c threesThrough); the count, where the payoff
+   clears a panel the three dropped (front.c usedBy). Next: the judge's follow-through by use.
 
    3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
