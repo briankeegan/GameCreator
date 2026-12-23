@@ -113,12 +113,7 @@ static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XD
 // from opts= reads off this. The log only: no decision reads it)
 #define CUTN 12
 static int32_t cutLogN, cutLogPlay[CUTN], cutLogLost[CUTN], cutLogWhy[CUTN];
-// (EVERY LINE A CUT TOOK OUT, this decision, and the cut: decide.c's DYING IS NOT AN OPTION, AFTER EVERY CUT reads them)
-#define NETN 64
-static int32_t netCutN, netCutWhy[NETN];
-static Judge *netCutJ[NETN];
 static void xdCutBy(const Judge *J, int why) {
-  if (netCutN < NETN) { netCutJ[netCutN] = (Judge *)J; netCutWhy[netCutN] = why; netCutN++; }
   if (cutLogN < CUTN) { cutLogPlay[cutLogN] = J->hold ? PLAY_HOLD : J->k.play; cutLogLost[cutLogN] = J->o.dead ? -2 : J->o.lives ? -1 : J->o.lostAt; cutLogWhy[cutLogN] = why; cutLogN++; }
   for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why;
 }
