@@ -166,3 +166,8 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Proposed per-decision none table in readyBreakOf. Waiting for go.
 - Built 42f40458 (claude/ranmaru-extra-readynone, f44cec85 + per-decision none table in readyBreakOf, rnone= log). test/tsan/tell pass, golden identical.
   Count: searched 12934 -> 8409, repeats 5461 -> 588, found 1779 -> 1837, move same on 778/778 boards. Claims no death; Ranmaru to carry.
+- Finish #27667 cs7 (lost 20249): 42f40458 replay 51461290675 both lose. Cause = undoesLast (w29) cut break_search:411 at 20155 after setup's swap at 20137.
+  Ranmaru built 7b4c61f5 (narrow: break standing a break's time past the hold). My count: narrow keeps 51/51, 70/70, 55/55. Mine dropped unpushed.
+- Fill #27722 cs7 (lost 3092): 2753/2775 `cut=break_search:466:w1` (wasted-three filter) with carry*~:220:0 played. isSave refuses via cutsShort/riseMade.
+  Sample print (aim_ws, ws/*.sv): of 268 breaking wasters, 7 cutsShort + 4 riseMade refused though outliving by margin (~350/run). Log count 130-400 decisions/run.
+  Proposed: under garbage a breaking line is not refused for cutsShort/riseMade in isSave. Waiting for go + find frame.
