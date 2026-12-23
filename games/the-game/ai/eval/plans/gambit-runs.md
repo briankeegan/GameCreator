@@ -7,6 +7,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
    frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
    23.4 blocks and 135 garbage cells a minute; 249 wasted threes (1.58 a minute). LINESOONER once in the 28.
+   Its finds (gambit-breakpoint 51225577449, 51225982060, 51226193512): factory 1 loses from 12433 at 1465 (12351 at 1100, 12094 at
+   900 and 1300); factory 2 from 4022 at 1465 (4079 at 1100 and 1300; nothing lost at 900); large_garbage 2 from 14797 at 1100-1465
+   (14786 at 900). Factory 2 from 4022 at 1465: at 4084 a toward of 10 swaps outliving the hold (212 against 42) had swaps in every
+   column of the bottom row, so no panel anchored it (`cof=5`); never carried, it ended at 4093 after one swap (`GAMBITE 4093 16 1/10`).
+   The next decision's towards were all dead, and it held to the loss at 4126. The live factory 1 played one so at 12689. 25 of the
+   28's ~17,800 decisions are `cof=5`. Next: ae9b9131, such a line anchored to its first bottom-row panel and found in every column (a
+   swap moves a bottom-row panel along its row only). Replays of factory 2 from 4022 and factory 1 from 12433 at 1100/1300/1465.
 
    0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
    run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
