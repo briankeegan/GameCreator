@@ -56,6 +56,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    any earlier takeover the build chooses otherwise at 20227: no clean replay. Ranmaru Extra's 89bfc9db (THE THREE OWED not carried
    over a break of a row more, lost no sooner, below the floor) loses from 20227 at the same frames and never fires there
    (51447584926): dropped. The log's vs= (a9fc6da3): the key the first line goes before each other option by.
+   Readiness's ask order (Ranmaru Extra; the harness on 826 GAMBITQ boards of 51430774343, 3785 asks under garbage): found by the
+   shape math's readyNear 1-2 69%, 3-5 56%, 6-20 19%, 21+ 5%; readyNear unset (-1) and the line itself breaking, 857 asks, 4% --
+   asked in pass 0 (`readyNear < NEAR_MISS`), best-ranked first: 45% of pass 0's asks. A line breaking 12 or more found a break ready
+   on its landed board 0 of 611 times. combo_storm 6 at 10544 in the game: 528 ms, readiness cut on 9 of 12, the five first-ranked
+   asked (each `then` its own loss), the saving break seventh. Next: pass 0 without the breaks of unset nearness.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
