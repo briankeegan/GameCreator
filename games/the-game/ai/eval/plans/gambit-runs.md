@@ -21,7 +21,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    decision had 8 ms (br=0/t1/cut, 2 deep) and cut the line it carried from its watcher, one the live game never began (code 26,
    amid the garbage). Its headless 28 (run 26278's fill games at 900, gambit-breakpoint 51413517370): 28/28; 57% met its aim (1049 of
    1840); 220 wasted threes (1.32 a minute), 12 of them the board's save; 23.2 blocks and 134 garbage cells a minute; 0 divergences --
-   e344df47's numbers. Fill on 2037 next.
+   e344df47's numbers. Fill on 2037: 26 (run 27528, panel_ref 0fddef19; 0 divergences; none keyed late) -- combo_storm 6 at 10806
+   (board: last break 10544, then 18 decisions with no break found, panels 19 to 11, ready at the landing), large_garbage 6 at 12713
+   (board: last break 12350, then 48 decisions with no break found, lines 23 deep, panels 15 to 18, topped in all 89 of its last 1200
+   frames). 54% met its aim (986 of 1819); 23.1 blocks and 133 garbage cells a minute; 181 wasted threes (1.12 a minute), 2 of them
+   the board's save. Cases run27528_combo_storm_6_fill and run27528_large_garbage_6_fill; their finds next.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
