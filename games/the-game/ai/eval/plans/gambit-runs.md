@@ -20,6 +20,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    lost at 900 and 1300 and eaa7d1e9 survived both; at 1465 both survived from 989 and both lost from 1039 -- that takeover's first
    decision had 8 ms (br=0/t1/cut, 2 deep) and cut the line it carried from its watcher, one the live game never began (code 26,
    amid the garbage). Its headless 28 next.
+   Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
+   decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
+   a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
+   own options already held a break ending in three or more on 121 of them -- one nothing proposed on 74 (6.7%). No proposer built.
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
