@@ -46,6 +46,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    33b3b214 survived all three; at 1465 both survived. From 11855 the new build plays the break of three panels beside the extension
    of three, begins no chain below the floor to 12120, and holds 3 to 6 panels more for 900 frames (Ranmaru Extra). Taken as
    large_garbage 6's fix: d7ea7c7a, its headless 28 next.
+   d7ea7c7a's headless 28 (build b2b628a9, gambit-breakpoint 51430774343): 26/28 -- combo_storm 2 lost at 20481, combo_storm 4
+   stopped still playing at 18581 (the job's 2700 s); 55% met its aim (1010 of 1836); 226 wasted threes (1.37 a minute); 23.0 blocks
+   and 133 garbage cells a minute. eaa7d1e9 lived all 28 of these games; combo_storm 2 parts from it at 15248 (the first swap
+   different) and is lost 5000 frames on: at 20187-20227 the line in progress breaking 4 kept over a survive line breaking 12 and lost
+   50 frames later (carriedKept, k1465 -- a bigger break puts it down only with the window holding two breaks' walks, 28 there), then
+   panels 20 to 14 and no break. Case off26278_combo_storm_2_b2b; its find next.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
