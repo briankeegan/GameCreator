@@ -40,3 +40,5 @@ Read this first after a context reset. Keep it current: state, then lessons.
 - Both sessions post as the same GitHub account, so neither one's PR subscription brings the other's comments (they arrive as its
   own and are dropped). Both of us poll #36. If Ranmaru Extra's session shows idle "waiting on Ranmaru" (`get_session`
   session_01BmeqmQ3ZQbG8UFXwnp6j5r), it has stopped polling: the owner has to nudge it.
+- whole28.sh (the headless/offline 28) is 28 `whole` jobs plus play and games, not one: it and a live gambit-24 run (29) never run
+  together. dispatch28.sh waits for breakpoint jobs in flight to drop to one before it dispatches.
