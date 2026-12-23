@@ -165,7 +165,8 @@ where it meets the new mode's first entry or breaks garbage.
 - **The default bot still survives its 24**: it shares the engine and the searches.
 - **Main deploys the bots, and only a build at 28/28 in every mode reaches it (the owner)**: fill, finish them and switching each
   play 28/28 on the same build before it is merged; until then every change stays on the branch. A change that only logs or reports
-  waits with them. Bot fights and deploys are the owner's.
+  waits with them. The aim share may come in under main's (fill 58%, one run on base 1717 -- the same boards on both builds begin the
+  same attacks): the owner, "that's fine ... you drop down in percentage". Bot fights and deploys are the owner's.
 
 ## Open questions for the owner
 
