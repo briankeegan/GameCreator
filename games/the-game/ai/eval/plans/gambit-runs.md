@@ -19,6 +19,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    26863's finds (gambit-breakpoint 51246776341, 51247155444): combo_storm 8 loses from 15850 at 900, 15696 at 1100, 15674 at 1300,
    15834 at 1465; factory 5 from 2932 lives at every rate (its window ends at 3112), so its case is made again from 2692
    (run26863_factory_5_fill_e).
+   66b8e27f's replays: 26811 factory 1 from 12433 lost later (12839, 12839, 12842 against 12785, 12671, 12778 at 1100, 1300, 1465),
+   still lost; 26863 factory 5 from 2932 lived on both. Its check "the line in progress paid before its loss, kept" fails on another
+   machine's timing: the line put back sorted over a line in progress the cuts left. Taken out; in its place Ranmaru Extra's net
+   (b546a70f, built 3f26cd8a): it never fires beside a line in progress the cuts left, never puts back a line that walks the wait's
+   window out for no break (rank.c waitSpent), and puts back only what the waste cut, the floor, the window kept and the landing's
+   reserve took out (1, 2, 36, 37). Factory 5 from 2692 lives at every rate too (gambit-breakpoint 51250320379): no replay. Next:
+   3f26cd8a's replay of 26811 factory 1 and its headless 28.
 
    e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
    frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
