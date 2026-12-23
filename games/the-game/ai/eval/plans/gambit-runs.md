@@ -65,6 +65,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    reach 10544: the saving line is itself such a break; from 10512 at 900 both builds lose (51454118984). Left on its branch.
    Run 27618 (finish them on 1091, b2b628a9): no game played -- dispatched as `finish`, which names no rule, so every game stopped at
    GambitNative.lua's GC_GAMBIT_THEN assert at the start (love idle an hour, no Gambit thread). Dispatched again as finish_them.
+   b2b628a9: finish them 27 on base 1091 (run 27667, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 3 games, at most
+   2 frames) -- combo_storm 7 at 20249 (reach: last break 19973, then 18 decisions with no break found, the search cut by the clock on
+   11, lines 12 deep, panels 44 to 35). 54% met its aim (1513 of 2816), its eights 4%; 21.6 blocks and 108 garbage cells a minute;
+   261 wasted threes (1.57 a minute), 3 of them the board's save. Case run27667_combo_storm_7_finish_them; its find next.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
