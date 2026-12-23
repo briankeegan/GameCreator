@@ -159,3 +159,8 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Readiness count (scratch src_rd from a9fc6da3, aim_rd, RW=2000000, tools/rdy.py, rd/*.err): 3785 asks under garbage.
   found by readyNear: 1-2 69%, 3-5 56%, 6-20 19%, 21+ 5%, unset 12%. unset & apBroke>0: 857 asks, 4% found, all in pass 0 (-1 < NEAR_MISS).
   apBroke>=12: 0% of 611. Proposed: those to pass 1. Not built; waiting for go.
+- cbe2268b (claude/ranmaru-extra-readyorder): pass 0 leaves out near<0 && apBroke>0. Replays 51454118984 (900/10512), 51455239683 (1100/10387): both lose.
+  Reason: every line at 10544 breaks 4, the saving one too. Stays on branch, no run.
+- (b) repeated readiness searches (aim_rb, tools/rb.py, rb/*.rb): 12934 searched, 5461 same key already searched this decision (42%);
+  none is cached only via pend (PEND_NONE). Repeats with share <= earlier or unset: 4942, 0 found. 10544: c3 board answered pendnone x4; not its fix.
+  Proposed per-decision none table in readyBreakOf. Waiting for go.
