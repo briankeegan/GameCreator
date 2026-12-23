@@ -26,6 +26,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (board: last break 12350, then 48 decisions with no break found, lines 23 deep, panels 15 to 18, topped in all 89 of its last 1200
    frames). 54% met its aim (986 of 1819); 23.1 blocks and 133 garbage cells a minute; 181 wasted threes (1.12 a minute), 2 of them
    the board's save. Cases run27528_combo_storm_6_fill and run27528_large_garbage_6_fill; their finds next.
+   Both losses, one key: below the material floor the attack first (k1440) puts the line in progress, a break, down for a chain of
+   three breaking the same garbage, and the chain spends the next break's panels. combo_storm 6 at 10544: survive x3 breaking 4 (lost
+   257) over the carry x2 breaking 4 (212), mat 18 -- panels 19 to 6 by 10725, no break after. large_garbage 6 (Ranmaru Extra):
+   extend x3 over the carry at 11899 (24 panels) and 11984, each breaking the same row of six -- 9 panels by 12095, two rows of
+   panels under every slab after; at the end the converted row's saving colour is unseen until the pop's last frames. The break that
+   pays (1463) comes after the attack first, and its noTime lets the dearer go first wherever the cheaper is lost within two breaks'
+   time -- every decision of that game. Next: Ranmaru Extra's key before the attack first -- below the floor, under garbage, of two
+   breaks breaking as much, the one leaving more material first where the other is lost less than a break's time later.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
