@@ -878,6 +878,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (aheadCut) { L_s(" ahead="); L_i(aheadCut); }   // (lines taken out for spending the panels the block on its way needs broken: decide.c spendsAhead)
   if (turnFull) L_s(" turnFull=1");
   if (overCut) { L_s(" over="); L_i(overCut); }
+  if (fillOverBy[0] || fillOverBy[1]) { L_s(" fo="); L_i(fillOverBy[0]); L_s("/"); L_i(fillOverBy[1]); }   // (fill's chain line not held under the line in progress: rank.c)
   if (overBegun) { L_s(" overBegun="); L_i(overBegun); }   // (the line in progress let through the window's floor: it outlives the hold)
   if (overBought) { L_s(" overBought="); L_i(overBought); }
   if (svEarly) L_s(" svFirst=1");   // (the survival line judged before the lines proposed: decide.c, a dying board)   // (and with no break offered, the lines buying a break's time past the hold's)

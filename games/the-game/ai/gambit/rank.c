@@ -563,6 +563,7 @@ static int fillChainLine(const Judge *J) {
          (J->met >= 0 && J->met != askedThree));   // (a chain of three or more: fill never asks a 2x)
 }
 // (and played over the line in progress that is none, where it is lost no sooner)
+static int32_t fillOverBy[2];   // (this decision: comparisons the line in progress was not kept in for fill's chain line -- carriedKept's, the break that pays')
 static int fillOver(const Judge *o, const Judge *c) { return fillChainLine(o) && !fillChainLine(c) && (o->o.lives || (!c->o.lives && diesAt(o) >= diesAt(c))); }
 static int threeLine(const Judge *J);
 static int goalKeyOf(const Judge *J) {
@@ -1435,7 +1436,15 @@ static int compareJudged(const Judge *x, const Judge *y) {
   // nor, beside the hold, one that walks the window below its reserve: there the hold collects the moves (carriedKept)
   if (x->carried != y->carried) {
     const Judge *c = x->carried ? x : y, *n = c == x ? y : x;
-    if (carriedKept(c, n)) return (cmpKey = __LINE__, (c == x ? -1 : 1));
+    // (FILL'S CHAIN OVER THE LINE IN PROGRESS, IN THE KEYS THAT KEEP IT -- the owner: fill always extends and lines up chains: where the
+    // other line is fill's chain line, the line in progress is none and the other lives or is lost no sooner (fillOver), the line in
+    // progress is not kept by this key nor by the break that pays below -- the keys after decide, survival's first. Live fill 27021, the
+    // chain of three or more passed over for a line that chains under three on 395 decisions: 155 by the break that pays and 59 here,
+    // the line played the line in progress every time, a chain of two the extend or the lineup beside it made three -- the same
+    // garbage broken, the chain lost no sooner on all but one. The log's fo=kept/pays: the comparisons this decision it gave way in)
+    // (never a chain line the window leaves no break: its walk spends the next break's -- the check: the break begun, kept)
+    if (fillOver(n, c) && !windowDead(n)) fillOverBy[0]++;
+    else if (carriedKept(c, n)) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
   // the same rows and neither lives, the one that spends more panels goes first only where it is lost later by a break's time (rankSave)
@@ -1450,7 +1459,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (and never where the cheaper is lost within two breaks' time and the dearer later: the panels kept are a next break with no time
     // to press it -- as the attack first's T)
     int noTime = lostOf(keep) < 2 * rankSave && lostOf(sp) > lostOf(keep);
-    if (!begun && !noTime && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
+    int fo = keep->carried && !keep->hold && fillOver(sp, keep) && !windowDead(sp);   // (fill's chain over the line in progress: above)
+    if (fo) fillOverBy[1]++;
+    if (!fo && !begun && !noTime && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
   }
   // 1. lives before does not -- the line in progress that lives by the horizon alone beside a line of the mode's first entry lost no sooner
   // than it, the two alike: the mode gives way to survival only (the owner), never to a plan that lives by the horizon alone
