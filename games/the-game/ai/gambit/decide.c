@@ -1736,10 +1736,16 @@ static int ranked(const Read *R, const Found *S) {
       for (int k = 0; k < netN; k++) { Judge *J = netJ[k]; int in = 0;
         for (int i = 0; i < n && !in; i++) in = order[i] == J;
         if (!(netWhy[k] == 1 || netWhy[k] == 2 || netWhy[k] == 36 || netWhy[k] == 37)) continue;   // (the waste cut, the floor, the window kept, the landing's reserve: the cuts that keep something for later. The reach, the swap back, the stall and the block's reserve are the owner's rules whatever the board's life, each with its check)
-        if (in || J->hold || J->o.dead || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || diesAt(J) >= diesAt(H) + rankSave)) continue;
-        if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (diesAt(J) > diesAt(B) || (diesAt(J) == diesAt(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
+        // (A LINE THE JUDGE CALLS DEAD THAT BROKE GARBAGE ON THE WAY is still a line: dead is the judge seeing the board lost before it
+        // had followed the line to its end, at a frame it reports (o.lostAt) -- not a line worse than the others. It is read by that
+        // frame, under the same bar. Run 26811 fill large_garbage 2, 14809: the search's break of six in nine swaps judged dead, lost at
+        // 235, cut by the floor; survive lost at 113 played, no break found again, the board lost)
+        #define NET_DEADOK(J) ((J)->o.dead && (J)->o.j.made.broke > 0 && (J)->o.lostAt > 0 && (J)->o.lostAt != FOREVER && (J)->o.lostAt != NOT_ASKED)
+        #define NET_LOST(J) ((J)->o.dead ? (double)(J)->o.lostAt : diesAt(J))
+        if (in || J->hold || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= diesAt(H) + rankSave)) continue;
+        if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (NET_LOST(J) > NET_LOST(B) || (NET_LOST(J) == NET_LOST(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
       if (B) { if (bw == 1 || bw == 20) B->keptSave = 1; order[n++] = B;
-        backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)diesAt(B), 9999); backLog[2] = (int32_t)imin((int)diesAt(H), 9999); backLog[3] = bw;
+        backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)NET_LOST(B), 9999); backLog[2] = (int32_t)imin((int)diesAt(H), 9999); backLog[3] = bw + (B->o.dead ? 1000 : 0);   // (1000 and the cut: a line the judge called dead)
         if (B == netCarried && !carriedJ) { carriedJ = B; carryNone = netNone; if (bw == 1) carryWasted = 0; }
         sortJudged(order, n); }
     }
