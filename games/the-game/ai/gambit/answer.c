@@ -1050,7 +1050,13 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (saveAsked) { L_s(" saveAsk="); L_i(saveNot); L_s("/"); L_i(saveAsked); L_s(":"); L_i((int64_t)saveCw); L_s("/"); L_i((int64_t)saveCk); if (saveOk) L_s("/needed"); } if (saveBlind) L_s(" saveBlind=1");   // (the threes the survival search found not needed, of those asked)
   if (raiseWhyNot) { L_s(" noRaise="); L_i(raiseWhyNot); }
   if (refillAsked) { L_s(" refill="); L_i(refillAsked); L_s("/"); L_i(refillReady); L_s("/"); L_i(refillAlive); if (raiseWait) { L_s("/w"); L_i(raiseWait); } else if (refillAsked == -1) { L_s("/s"); L_i(raiseShut); } }
-  L_s(" waits="); L_i(R.breakWaits); L_s(" tight="); L_i(decQ.tight); L_s(" allow="); L_i(pressAllowance); if (decQ.b) { L_s(" cur="); L_i(decQ.b->curRow); L_s(","); L_i(decQ.b->curCol); } if (decTap) L_s(" tap=1"); if (onLogSlices) { L_s(" on="); L_i(onLogSlices); L_s("/"); L_i(onLogFound); L_s(" onDeep="); L_i(onLogDeep); if (onLogKept) L_s("/kept"); }
+  L_s(" waits="); L_i(R.breakWaits); L_s(" tight="); L_i(decQ.tight); L_s(" allow="); L_i(pressAllowance);
+  // (the window's presses: those inside it now / those pressed since the last decision -- the ages the host said with the question)
+  { static int32_t actsClock = -1; int since = 0;
+    if (nWinAges >= 0 && decQ.b) { if (actsClock >= 0 && decQ.b->clock > actsClock) for (int i = 0; i < nWinAges; i++) since += winAges[i] < decQ.b->clock - actsClock;
+      L_s(" acts="); L_i(nWinAges); L_s("/"); if (actsClock >= 0 && decQ.b->clock > actsClock) L_i(since); else L_s("-"); }
+    if (decQ.b) actsClock = decQ.b->clock; }
+ if (decQ.b) { L_s(" cur="); L_i(decQ.b->curRow); L_s(","); L_i(decQ.b->curCol); } if (decTap) L_s(" tap=1"); if (onLogSlices) { L_s(" on="); L_i(onLogSlices); L_s("/"); L_i(onLogFound); L_s(" onDeep="); L_i(onLogDeep); if (onLogKept) L_s("/kept"); }
   // (THE BREAK'S KIND, for the offense read: brX=kind/own/list:n2.n1.n0/past -- the first break the touch beam found: 2 one the mode's
   // list asks, 1 a three's, 0 a chain or combo it does not; whether it keeps the board's chain; whether a break the list asks was found
   // within the levels past it; the lines that broke on its level by kind; the levels searched past it)
@@ -1200,6 +1206,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // / such lines the waste cut took out / the net put one back)
   { int inO = 0; for (int i = 0; i < P.ncands; i++) inO += order[i]->o.j.threesUnused > 0;
     if (inO || w3xCut) { L_s(" w3x="); L_i(top && top->o.j.threesUnused > 0); L_s("/"); L_i(inO); L_s("/"); L_i(w3xCut); L_s("/"); L_i(backLog[0] && backLog[4]); } }
+  // (the actions the order charges each option, in opts' order: rank.c lineWalk -- a field of its own, opts= is read by the tools)
+  L_s(" walks="); for (int i = 0; i < P.ncands && i < 8; i++) { if (i) L_s(","); L_i(order[i]->hold ? 0 : lineWalk(order[i])); }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];
