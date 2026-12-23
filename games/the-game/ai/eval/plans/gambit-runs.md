@@ -7,6 +7,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    2746db90 (eadc42f7 with the net's bar the best line left for a cut line breaking garbage -- Ranmaru Extra's 8668028e, run 26811
    factory 1 -- and the net's margin in danger a reaction's time, as the save test's -- run 27110 switching factory 2): replays of
    26811 factory 1 from 12251, large_garbage 2 from 14797 and factory 2 from 4022, then its headless 28.
+   Replays (gambit-breakpoint 51281181705, 51281590637, 51282054013): factory 1 from 12251 survives at 1100, 1300 and 1465 (eadc42f7
+   lost at 1100 and 1465, 12804 and 12787); large_garbage 2 and factory 2 survive on both. Headless 28 (run 26278's fill games at
+   900): 26/28 -- combo_storm 3 at 7465, combo_storm 7 at 11145; 58% met its aim (1000 of 1713); 238 wasted threes (1.49 a minute), 20
+   of them the board's save; 23.3 blocks and 134 garbage cells a minute; 0 divergences. Switching on 1123 next (run 27195).
 
    eadc42f7: switching 25 on base 1113 (run 27110, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
    frames) -- combo_storm 1 at 20550 (board), combo_storm 4 at 15819 (window: at 5 actions or fewer on 15 decisions), factory 2 at 2630
