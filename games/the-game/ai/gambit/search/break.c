@@ -42,7 +42,7 @@ typedef struct {
   int32_t depth, nmoves, moves[MAXROWS * W];
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
-  int32_t trLen[2][TOUCH_DEPTH + 1], trRank[2][TOUCH_DEPTH + 1], trOf[2][TOUCH_DEPTH + 1], trKept[2][TOUCH_DEPTH + 1], trCar[2][TOUCH_DEPTH + 1];   // (the log's brTr=, a line traced through the beam: gbTrace)
+  int32_t trLen[2][TOUCH_DEPTH + 1], trRank[2][TOUCH_DEPTH + 1], trOf[2][TOUCH_DEPTH + 1], trKept[2][TOUCH_DEPTH + 1], trCar[2][TOUCH_DEPTH + 1], trS[2][TOUCH_DEPTH + 1], trCutS[2][TOUCH_DEPTH + 1], trTopS[2][TOUCH_DEPTH + 1];   // (the log's brTr=, a line traced through the beam: gbTrace)
   int32_t lvN, lvW, seedsIn, seedsOk, firstsN, waited;   // (the log's brLv=: the touch beam's last level, narrow and wide; the lines carried in and those that still play; the first swaps; the pop waited on -- read by no decision)
   int32_t pathLen, path[MAXPATH];
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
@@ -536,7 +536,8 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       if (ntl && (!s->haveToward || tl[0]->s > s->towardS)) { s->haveToward = 1; s->towardS = tl[0]->s; s->towardLen = tl[0]->len; for (int k = 0; k < tl[0]->len; k++) s->toward[k] = tl[0]->path[k]; }
       if (gbTraceN) { int best = -1, bl = 0, nc = 0;
         for (int i = 0; i < ntl; i++) { Line *l = tl[i]; nc += l->carried; if (l->len > gbTraceN || l->len <= bl) continue; int m = 1; for (int k = 0; k < l->len && m; k++) m = l->path[k] == gbTrace[k]; if (m) { bl = l->len; best = i; } }
-        o->trLen[tb][td] = bl; o->trRank[tb][td] = best; o->trOf[tb][td] = ntl; o->trCar[tb][td] = nc; o->trKept[tb][td] = -1; }
+        o->trLen[tb][td] = bl; o->trRank[tb][td] = best; o->trOf[tb][td] = ntl; o->trCar[tb][td] = nc; o->trKept[tb][td] = -1;
+        o->trS[tb][td] = best >= 0 ? tl[best]->s : 0; o->trCutS[tb][td] = ntl >= beam ? tl[beam - 1]->s : 0; o->trTopS[tb][td] = ntl ? tl[0]->s : 0; }
       keepPaths(&o->keepOut, tl, ntl < KEEPN ? ntl : KEEPN);
       // Swaps made in another order often leave the same board: each board is kept once, its best-scoring line.
       // (THE BOARD AS IT IS, ITS SHARE OF THE BEAM: lines grown from the ones the last decision carried on take at most half the beam
