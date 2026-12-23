@@ -19,7 +19,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    beam's job searches from the board's own first swaps alone. Its replay of factory 2 (51411640463, 51413356659): from 989 e344df47
    lost at 900 and 1300 and eaa7d1e9 survived both; at 1465 both survived from 989 and both lost from 1039 -- that takeover's first
    decision had 8 ms (br=0/t1/cut, 2 deep) and cut the line it carried from its watcher, one the live game never began (code 26,
-   amid the garbage). Its headless 28 next.
+   amid the garbage). Its headless 28 (run 26278's fill games at 900, gambit-breakpoint 51413517370): 28/28; 57% met its aim (1049 of
+   1840); 220 wasted threes (1.32 a minute), 12 of them the board's save; 23.2 blocks and 134 garbage cells a minute; 0 divergences --
+   e344df47's numbers. Fill on 2037 next.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
