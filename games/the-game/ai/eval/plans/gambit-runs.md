@@ -16,7 +16,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    takeover at 979, 10 carried, the wider beam found a break of four swaps from the board's own first swaps at 1011 (br=1/4/r10/w1/
    fresh: 5,1 5,2 4,3 4,4), pressed and survived. Carried lines take up to half the beam. b4653862's headless 28 (51366086592): 27/28
    (factory 4 at 9388), 56% met its aim (1011 of 1801), combos of four 182 to 241: taken out. Next, d05c0a55 (build eaa7d1e9): the wider
-   beam's job searches from the board's own first swaps alone; its replay of factory 2 against e344df47 at 900 1300 1465.
+   beam's job searches from the board's own first swaps alone. Its replay of factory 2 (51411640463, 51413356659): from 989 e344df47
+   lost at 900 and 1300 and eaa7d1e9 survived both; at 1465 both survived from 989 and both lost from 1039 -- that takeover's first
+   decision had 8 ms (br=0/t1/cut, 2 deep) and cut the line it carried from its watcher, one the live game never began (code 26,
+   amid the garbage). Its headless 28 next.
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
