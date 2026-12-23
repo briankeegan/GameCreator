@@ -210,8 +210,11 @@ static void onThread(int k) {
       while ((g = __atomic_load_n(&onGranted, __ATOMIC_ACQUIRE)) == __atomic_load_n(&T->done, __ATOMIC_ACQUIRE) && !__atomic_load_n(&onStopReq, __ATOMIC_ACQUIRE))
         __builtin_wasm_memory_atomic_wait32(&onGranted, g, -1);
       if (__atomic_load_n(&onStopReq, __ATOMIC_ACQUIRE)) break;
-      if (!T->found) {
+      int lgo = T->found && onListMode && !T->lfound;   // (the break off the list in hand: the list's own searched on)
+      if (!T->found || lgo) {
         clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;
+      }
+      if (!T->found) {
         listDefault = 1;
         breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, &T->seeds, &T->br);
         listDefault = 0;
@@ -222,8 +225,7 @@ static void onThread(int k) {
           else if (T->br.keepOut.n) T->seeds = T->br.keepOut;   // (the same board: carried on, Paths.cont)
           T->slices++;
         }
-      } else if (onListMode && !T->lfound) {
-        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;
+      } else if (lgo) {
         listDefault = 0;
         breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, &T->lseeds, &T->lbr);
         clockShare = 0;
