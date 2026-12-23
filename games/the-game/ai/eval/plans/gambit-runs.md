@@ -10,6 +10,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    Its factory 7 (live log): from 7288 the window at 1 or 2 and the hold played; at 7350 a toward of eight lost at 217 played over the
    hold lost at 31; at 7355 the floor cuts it in progress (`carry:212:w2`) beside the hold lost at 26 and the net does not put it back
    -- again at 7359 and 7366-7369; lost at 7380. Which of the net's exclusions held it out is being read.
+   None (Ranmaru Extra): played on, the carry's board is lost at 26 as the hold's (pl=2/0/0/0/26/26), the window at 1 or 2 -- the 212 is
+   the line alone. The loss is the window spent before 7350. Finds (gambit-breakpoint 51334853602, 51335332315): factory 7 loses
+   from 7185 at 900 and 7199 at 1100, none at 1300 or 1465; factory 3 from no takeover 60 frames before, made again from 6531
+   (run27360_factory_3_fill_e). Three window losses now (26971 and 27110 combo_storm 4, 27360 factory 7): the window's spending read
+   next.
 
    60ce8e49 (2746db90's play with the two logs and the three used -- Ranmaru Extra's 8ced8631: a three is followed through by a
    payoff in time that clears a panel it dropped, for the lines not in progress; run 27021's wasted threes): headless 28 (run 26278's
