@@ -25,6 +25,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    another kind the list's break is mostly not within the beam's reach: time is not the lever. Closed without a 28. The frame loop's
    drops on 3c18aa78's 28: a line in hand dropped 55 times (reveal 29, wasteGuard 25, wasteDefer 1), none in a lost game's last 600
    frames -- closed too.
+   Fill's attacks on 27021 by the play of our last swap within 120 frames (on aim / extra): none 417/193 (68%), carry 297/296,
+   survive 80/93, extend 71/44, break_search 53/53, entry 33/24, lineup 30/18, clear 13/29, break_line 22/19, nearest 4/19,
+   carry_wait 0/16. The extras: chain 2 x421 (192 with no swap of ours), combo 4 x250, combo 6 x98, combo 5 x37; the lines in progress
+   make 213 of the combos. A break sending a combo of 4 or more was played on 2920 decisions; on 195 a break of no less with no such
+   combo, lost no sooner, was offered (kept under the line in progress on 80, k1438). The combos are mostly the board's only breaks.
 
    3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
