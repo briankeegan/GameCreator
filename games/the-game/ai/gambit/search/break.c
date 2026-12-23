@@ -43,6 +43,7 @@ typedef struct {
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
   int32_t pathLen, path[MAXPATH];
+  int32_t xSet, xCat, xOwn, xN[3], xPast;           // for the log (brX=): the first break's kind (breakCat) and whether it keeps the board's chain, the lines that break on its level by kind, the levels searched past it for the list's
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
   int32_t pairs[MAXROWS * W][2];                    // lines, beside moves (lineup 2 and 4)
   int32_t towardLen, toward[MAXPATH];
@@ -614,6 +615,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
             int acts = 0;
             if (starved) { int r = rb->curRow, c = rb->curCol; for (int k = 0; k < nl->len; k++) { acts += actionsFor(r, c, CR(nl->path[k]), CC(nl->path[k]), pressAllowance - acts); r = CR(nl->path[k]); c = CC(nl->path[k]); } }
             int64_t bk = ((int64_t)keepsOwnChain(x, t3) << 40) + ((int64_t)breakCat(x, t3) << 32) + ((int64_t)(255 - imin(acts, 255)) << 24) + ((int64_t)imin(mat, 4095) << 8) + imin(br, 255);
+            if (foundTd < 0) o->xN[(bk >> 32) & 3 ? imin((int)((bk >> 32) & 255), 2) : 0]++;   // (the log: this level's breaks by kind)
             if (bk > bestB) { bestB = bk; bestKey = tl[i]->key; bestCarried = tl[i]->carried; bestLen = nl->len; bestAt = NODE(x, t3)->t; for (int k = 0; k < nl->len; k++) bestPath[k] = nl->path[k]; }
             continue;
           }
@@ -624,7 +626,8 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       batchDone();
       if (diveB > bestB) { bestB = diveB; bestKey = diveKey; bestCarried = diveCarried; bestLen = diveLen; bestAt = diveAt; for (int k = 0; k < diveLen; k++) bestPath[k] = divePath[k]; }
       if (bestB >= 0 && bestB > heldB) { found(o, bestKey); setPath(o, bestPath, bestLen); o->at = bestAt; heldB = bestB; o->fresh = s->resume && s->resume->n && !bestCarried; }
-      if (bestB >= 0 && foundTd < 0) foundTd = td;
+      if (bestB >= 0 && foundTd < 0) { foundTd = td; o->xSet = 1; o->xCat = (int32_t)((bestB >> 32) & 255); o->xOwn = (int32_t)(bestB >> 40); }
+      else if (foundTd >= 0) o->xPast = td - foundTd;
       int listGo = 0;
       if (listTd > 0 && td >= listTd) {
         int listed = heldB > shallowB && ((heldB >> 32) & 255) == 2;
