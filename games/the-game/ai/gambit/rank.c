@@ -117,7 +117,7 @@ static int32_t w3xCut;   // (lines the waste cut took out whose three a payoff f
 // (and the lines themselves with their cut, for decide.c's DYING IS NOT AN OPTION, AFTER EVERY CUT: the line in progress among them
 // and what carryNone read before its cut)
 #define NETN 32
-static int32_t netN, netWhy[NETN], netNone, backLog[5];
+static int32_t netN, netWhy[NETN], netNone, backLog[5], netNo[5];   // (netNo: the best line the four cuts took that the net did not put back -- its play, its loss, its loss played on, why, the hold's)
 static Judge *netJ[NETN], *netCarried;
 static const Judge *carriedJ;   // (decide.c)
 static int32_t carryNone;       // (decide.c)
