@@ -9,6 +9,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    936), finish them 53% (715 of 1340); 22.2 blocks and 120 garbage cells a minute; 369 wasted threes (2.25 a minute), 10 of them the
    board's save. Its find next; the offense change (fill's chain over the line in progress in keys 1453 and 1438) built by Ranmaru
    Extra on 2746db90 with the frame loop's drop log (d6fa3308).
+   Its find (gambit-breakpoint 51290701082): factory 1 loses from 12794 at 900 and 1100, 12915 at 1300, 12840 at 1465 -- at 1465 the
+   takeovers alternate (12816 lives, 12840 loses, 12885 lives). 12816 against 12840: at 12885 the living one plays a toward of eight
+   swaps lost at 133, then a survive lost at 300; the losing one plays a level lost at 107 over that toward by the garbage let down
+   (k1895, the walk charged inside a break's time), and is lost at 12993. A board on an edge; no change made of it.
 
    2746db90 (eadc42f7 with the net's bar the best line left for a cut line breaking garbage -- Ranmaru Extra's 8668028e, run 26811
    factory 1 -- and the net's margin in danger a reaction's time, as the save test's -- run 27110 switching factory 2): replays of
