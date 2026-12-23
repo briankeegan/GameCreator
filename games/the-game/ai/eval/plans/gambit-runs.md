@@ -73,7 +73,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    20155 the break search found a break of twelve swaps (br=1/12/cut), lost at 411 against the line played's 88 and the hold's 61,
    and the swap-back cut took it out (cut= break_search:411:w29: its first swap traded back the pair the last decision swapped); the
    net does not cover that cut, and the line in progress kept it from firing. No break after; lost at 20249. Next, 7b4c61f5: the
-   swap-back cut leaves a line that breaks garbage and stands a break's time past the hold. Its replay from 20137 at 900 and 1465.
+   swap-back cut leaves a line that breaks garbage and stands a break's time past the hold. Its replay from 20137 at 900 and 1465
+   (51461908045): both builds lost at the same frames (20252, 20253) -- from the takeover the search finds no break at 20155
+   (br=0/t1/cut), so the cut never meets one: the game's decision is not reached. Ranmaru Extra's count, w29 cuts of breaks: finish
+   #27667 370 in 29508 decisions, 60 or more lost 40+ frames later than the line played; fill's headless 51430774343 374, 45 or more.
+   The fix is carried on that count, not on this death. 42f40458 (Ranmaru Extra's readiness memo) from 20137: lost too (51461290675).
    b2b628a9: fill 27 on base 2047 (run 27722, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 10 frames) -- combo_storm 7
    at 3092 (board: last break 2529, then 41 decisions with no break found, the search cut by the clock on 11, lines 14 deep, panels
    28 to 17). 53% met its aim (940 of 1781); 22.7 blocks and 131 garbage cells a minute; 240 wasted threes (1.49 a minute), 8 of them
