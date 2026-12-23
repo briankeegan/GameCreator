@@ -43,7 +43,7 @@ typedef struct {
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
   int32_t pathLen, path[MAXPATH];
-  int32_t xSet, xCat, xOwn, xN[3], xPast;           // for the log (brX=): the first break's kind (breakCat) and whether it keeps the board's chain, the lines that break on its level by kind, the levels searched past it for the list's
+  int32_t xSet, xCat, xOwn, xN[3], xPast, xEnd;           // for the log (brX=): the first break's kind (breakCat) and whether it keeps the board's chain, the lines that break on its level by kind, the levels searched past it for the list's
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
   int32_t pairs[MAXROWS * W][2];                    // lines, beside moves (lineup 2 and 4)
   int32_t towardLen, toward[MAXPATH];
@@ -647,6 +647,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       for (int i = 0; i < ntn; i++) tl[i] = tn[i];
       ntl = ntn;
     }
+    if (foundTd >= 0) o->xEnd = tpath ? 4 : SEARCH_OUT() ? 1 : !ntl ? 3 : 2;   // (the log: what ended the levels past the first break -- 4 the search's own rule, 1 the clock, 3 no lines left, 2 the depth)
     if (foundTd >= 0) tpath = 1;   // (the break held, the level after it ended short: the clock or no lines)
     if (tpath) { o->touch = 1; o->wide = tb; return 1; }
   }
