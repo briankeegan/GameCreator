@@ -18,6 +18,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    fire, the survive outliving the hold; at 12333 the floor cuts a break of six lost at 302 and a clear lost at 176 is played (hold 49).
    Next after the aim: the net's bar the best line left -- a cut line breaking garbage put back where it is lost a break's time after
    every line left.
+   26971's finds (gambit-breakpoint 51262904432, 51263334155): combo_storm 4 loses from 11363 at every rate (lost at 11618) -- a
+   window game, the allowance 2 to 8 from 11358; the losing takeover begins a break of 20 at 11371 where the living one begins one of
+   16 at 11363, and at 11424 puts a break of 24 in progress (3 swaps left, lost at 261) down for a survive breaking 4, the window at 0
+   by 11472. Large_garbage 4 loses from 8868 at 900, 8906 at 1100, 8919 at 1300, 8930 at 1465.
 
    eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
    run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
