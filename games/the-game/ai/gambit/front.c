@@ -177,7 +177,7 @@ static struct {
   int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB, swapRow, swapCol, swapFrame, swapKeyed, swapLid, loggedBack;
   int32_t keyQAt, lineQAt;   // (the frame the question of the keys being planned was asked for, and of the line in hand: Planned.qat)
   int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)
-  int32_t altAt, lastPressAt, loggedAltStale;   // (the frame the move in hand was judged for, the last swap's press, ALTSTALE lines logged)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
+  int32_t altAt, lastPressAt, loggedAltStale, loggedSooner;   // (the frame the move in hand was judged for, the last swap's press, ALTSTALE lines logged)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
 
 static double fNow(void) { return clock_ms(); }
@@ -755,6 +755,17 @@ static void take(void) {
     int voids = a.commitVoid == 2 || (a.commitVoid && !owesMade);
     if (committedOn && lineToCome() && !voids) {
       F.committed++;
+      // (THE LINE AS THE LATEST JUDGE PRESSES IT: an answer that carries the committed line on -- its swap the line's next, its hand the
+      // line's rest -- judged it on the board as it stands; where it presses a swap sooner than the line in hand was judged to, that swap
+      // is keyed from the answer's frame: the line kept, its timing the newest judge's -- run 26728 combo_storm 8, 14461: the extend
+      // in progress judged pressed from 14461 and 14475, keyed from 14469 and 14483 as judged at 14350, pressed 14482 and 14486 with the
+      // window at 9, the board lost at 14486)
+      if (a.kind == 1 && F.lineN == a.nhand + 1 && a.move == F.line[0]) {
+        int same = 1; for (int i = 0; i < a.nhand && same; i++) same = a.hand[i] == F.line[i + 1];
+        if (same) { int moved = 0;
+          if (at < F.lineAt[0]) { F.lineAt[0] = at; moved = 1; }
+          for (int i = 0; i < a.nhand; i++) if (a.handAt[i] > 0 && a.handAt[i] < F.lineAt[i + 1]) { F.lineAt[i + 1] = a.handAt[i]; moved = 1; }
+          if (moved && F.loggedSooner < 40) { char l[112]; snprintf(l, sizeof l, "LINESOONER %d line=%d first=%d", F.now, F.commitLine + 1, F.lineAt[0]); flog(l); F.loggedSooner++; } } }
       // (each passed over, the first few hundred: the answer's frame, what it said of the commitment, whether the line's three is made)
       if (F.committed <= 200) { char l[112]; snprintf(l, sizeof l, "GAMBITCP %d at=%d cv=%d made=%d line=%d", F.now, at, a.commitVoid, owesMade, F.commitLine + 1); flog(l); }
       continue;
