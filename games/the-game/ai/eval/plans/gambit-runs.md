@@ -33,6 +33,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    later decision that carried the line (11384, `from=11371`) was never keyed. At 11424 the answer to the 11398 question drops the
    24-break in progress (window: `carryDrop=2:...:c0w`) where the 11422 decision offered it at 261. The frame loop keys the answer to an
    older question over a newer one that had the line in hand -- next: the log of each answer taken and not keyed, and why.
+   Fill's aim on 26971 (the summary's wrong attacks): 760 of 1742 extra -- chain 2 x393, combo 4 x244, combo 6+ x90, combo 5 x33;
+   by the play of the last swap: carry x264, none within 120 frames x189 (168 of them garbage falling on its own), survive x87,
+   break_search x67, extend x48, clear x28, entry x20, lineup x20. The lines in progress and the breaks make most of them.
 
    eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
    run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
