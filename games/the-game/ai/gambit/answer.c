@@ -1212,6 +1212,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (inO || w3xCut) { L_s(" w3x="); L_i(top && top->o.j.threesUnused > 0); L_s("/"); L_i(inO); L_s("/"); L_i(w3xCut); L_s("/"); L_i(backLog[0] && backLog[4]); } }
   // (the actions the order charges each option, in opts' order: rank.c lineWalk -- a field of its own, opts= is read by the tools)
   L_s(" walks="); for (int i = 0; i < P.ncands && i < 8; i++) { if (i) L_s(","); L_i(order[i]->hold ? 0 : lineWalk(order[i])); }
+  // (the key the order puts the first line before each other option by, in opts' order: rank.c compareJudged's cmpKey, - where it puts
+  // that option first)
+  if (P.ncands > 1 && order[0]) { int32_t ck = cmpKey; L_s(" vs="); for (int i = 1; i < P.ncands && i < 8; i++) { if (i > 1) L_s(","); int c = compareJudged(order[0], order[i]); if (c > 0) L_s("-"); L_i(cmpKey); } cmpKey = ck; }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];
