@@ -31,6 +31,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    line dead (`cut=break_search:d:w2`): judged pressed through (settled 0) it breaks 6; judged waiting for the board to settle
    (settled 1) it presses three swaps and dies at 105. Which judging a break line gets, and what flips it between two takeovers of one
    board, is being read (judge.c / rank.c JudgeOpts.settled).
+   Corrected (gambit-breakpoint 51252635622, the `bsj=` log): every break line is judged pressed straight through. The two takeovers'
+   searches returned different lines (brMs 149 of 299 against 74 of 149). The losing one's best, nine swaps, breaks six and its board
+   is lost at 235 while the judge still follows it (`o.dead`); the floor's save test and the net skip a dead line, so a survive lost at
+   113 is played. Next (Ranmaru Extra, on 3f26cd8a): the net admits a dead line that broke garbage, read by its own lost frame --
+   if the front carries a line so marked.
+   26863 combo_storm 8 (find 51246776341, at 1465): 15819 lives, 15834 loses -- the living ask finds a break of 28 (brMs 299 of 400);
+   the losing one's search ends on its own at 156 of 466 with nothing found. Traced: gambit-breakpoint 51254415693.
 
    e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
    frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
