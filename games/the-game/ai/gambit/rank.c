@@ -1460,7 +1460,9 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (and never where the cheaper is lost within two breaks' time and the dearer later: the panels kept are a next break with no time
     // to press it -- as the attack first's T)
     int noTime = lostOf(keep) < 2 * rankSave && lostOf(sp) > lostOf(keep);
-    if (!begun && !noTime && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
+    // (nor in fill over its own chain lost no sooner: the panels the dearer spends are the chain of three the mode asks (fillOver) --
+    // the keys after this one order the two)
+    if (!begun && !noTime && !fillOver(sp, keep) &&lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave) return (cmpKey = __LINE__, (keep == x ? -1 : 1));
   }
   // 1. lives before does not -- the line in progress that lives by the horizon alone beside a line of the mode's first entry lost no sooner
   // than it, the two alike: the mode gives way to survival only (the owner), never to a plan that lives by the horizon alone
