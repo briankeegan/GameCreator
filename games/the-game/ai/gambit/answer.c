@@ -481,7 +481,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   backBoard = decQ.b;
   theBack.at = at;
   aloneChain = 0;   // (this decision's, found by the hold's judging -- rank.c holdCand -- or none)
-  readyAsked = readyHit = 0; rnSeen[0] = rnSeen[1] = rnSeen[2] = 0; readySearched = readyShareCut = 0; readyStop(); for (int q = 0; q < 3; q++) { readyFoundIn[q] = 0; readyJobSeen[q] = 0; } readyPendClear();
+  readyAsked = readyHit = 0; rnSeen[0] = rnSeen[1] = rnSeen[2] = 0; readySearched = readyShareCut = 0; readyStop(); for (int q = 0; q < 3; q++) { readyFoundIn[q] = 0; readyJobSeen[q] = 0; } readyPendClear(); readyNoneClear();
   if (!readBoard_(&R)) { A->d.kind = -1; return; }
   readMs = nowMs() - tStart;
   batTaken = batOwn = batBusy = batSmall = batTight = 0;
@@ -1038,6 +1038,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   }
   L_s(" casc="); L_i(cascadeLive(decQ.b)); L_s(" pop="); L_i(popLeft(decQ.b)); L_s(" hp="); L_i(decQ.b->health); L_s(" stop="); L_d(R.F.v[FACT_US_STOP]);
   if (readyAsked) { L_s(" rdy="); L_i(readyHit); L_s("/"); L_i(readyAsked); }
+  if (readyNoneHit) { L_s(" rnone="); L_i(readyNoneHit); }
   if (!readyBuilt && readyBuildWhy) { L_s(" rb=0:"); L_i(readyBuildWhy); }
   if (readyBuilt) { L_s(" rb="); L_i(readyBuilt); if (P.line && P.line->k.readyGain > 0) { L_s("/played:"); L_i(P.line->k.readyGain); } }
   if (keptOffered) { L_s(" kept="); L_i(keptOffered); if (keptPlayed) L_s("/played"); }

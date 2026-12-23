@@ -960,6 +960,7 @@ static void readyKeptClear(void) { readyLockOn(); for (int i = 0; i < READYN; i+
 static int32_t readySearched, readyShareCut;   // (this decision's readiness searches, and those that found none with their share run out: the log's rcut=)
 static int32_t readyFoundIn[3];                // (and those that found a break, by the ms it took: 1 or under, 5 or under, more -- rfound=)
 static int32_t readyJobSeen[3];                // (the workers' readiness searches, searched whole: a break, none, cut by the next decision -- rjob=)
+static LOCAL int32_t readyRanOut;                // (the last search here stopped by its share, not done: its "none" is the time's)
 static int32_t readySearch(const Question *q, double by, int32_t *line, int32_t *k) {
   int32_t pop = popLeft(q->b), saved = listDefault;
   double rsT0 = nowMs();
@@ -971,6 +972,7 @@ static int32_t readySearch(const Question *q, double by, int32_t *line, int32_t 
   listDefault = saved;
   clockShareEnd(old);
   *k = 0;
+  readyRanOut = nowMs() >= by;
   if (!inJob) { __atomic_add_fetch(&readySearched, 1, __ATOMIC_RELAXED); if (!rb.depth && nowMs() >= by) __atomic_add_fetch(&readyShareCut, 1, __ATOMIC_RELAXED);
     if (rb.depth) { double ms = nowMs() - rsT0; __atomic_add_fetch(&readyFoundIn[ms <= 1 ? 0 : ms <= 5 ? 1 : 2], 1, __ATOMIC_RELAXED); } }
   if (!rb.depth) return clockOut() ? NOT_ASKED : 0;
@@ -1025,6 +1027,32 @@ static int32_t readyPendOf(Ctx *x, int n) {
   return readyPendN;
 }
 static int32_t readyKnownOnly;   // (a check answered only from what is known -- the kept breaks, the workers' -- never searched here)
+// NONE, ONCE A DECISION: a board searched here and no break found is not searched again this decision for no more time than it had --
+// the search is the same search. Kept with the share it had; asked again with a greater share it is searched again (a "none" is the
+// time the search had), unless the search ended with time left: then none is the board's. Only the boards with no pend come here twice
+// (a pend keeps its own none). Counted on the 826 sampled boards of headless 51430774343: of 12934 searches 5461 were of a key
+// already searched that decision; the 4942 asked with no more time found a break 0 times.
+#define READY_NONE_N 64
+static struct { uint32_t h, h2; int32_t nb, whole; double share; } readyNone[READY_NONE_N];
+static int32_t readyNoneN, readyNoneHit;   // (readyNoneHit: the checks answered so, this decision -- the log's rnone=)
+static void readyNoneClear(void) { readyLockOn(); readyNoneN = 0; readyNoneHit = 0; readyLockOff(); }
+static uint32_t readyKey2(int32_t nb) { uint32_t h = 0x9e3779b9u; for (int32_t i = 0; i < nb; i++) h = (h + readyKeyBuf[i]) * 2654435761u, h ^= h >> 15; return h; }
+static int readyNoneKnown(uint32_t h, uint32_t h2, int32_t nb, double share) {
+  int known = 0;
+  readyLockOn();
+  for (int i = 0; i < readyNoneN && !known; i++) known = readyNone[i].h == h && readyNone[i].h2 == h2 && readyNone[i].nb == nb && (readyNone[i].whole || share <= readyNone[i].share);
+  if (known) readyNoneHit++;
+  readyLockOff();
+  return known;
+}
+static void readyNoneKeep(uint32_t h, uint32_t h2, int32_t nb, double share, int whole) {
+  readyLockOn();
+  int at = -1;
+  for (int i = 0; i < readyNoneN && at < 0; i++) if (readyNone[i].h == h && readyNone[i].h2 == h2 && readyNone[i].nb == nb) at = i;
+  if (at >= 0) { if (share > readyNone[at].share) readyNone[at].share = share; if (whole) readyNone[at].whole = 1; }
+  else if (readyNoneN < READY_NONE_N) { at = readyNoneN++; readyNone[at].h = h; readyNone[at].h2 = h2; readyNone[at].nb = nb; readyNone[at].share = share; readyNone[at].whole = whole; }
+  readyLockOff();
+}
 static int pendClaim(ReadyPend *p) { int32_t w = PEND_WAITING; return __atomic_compare_exchange_n(&p->state, &w, PEND_BUSY, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE); }
 static int32_t readyBreakOf(Ctx *x, int n, int32_t *why, int32_t *whyN) {
   if (breakBusy) return NOT_ASKED;
@@ -1040,15 +1068,19 @@ static int32_t readyBreakOf(Ctx *x, int n, int32_t *why, int32_t *whyN) {
     if (st == PEND_NONE) { readyPre++; return 0; }
     if (st == PEND_FOUND) { readyPre++; if (why) { for (int i = 0; i < p->whyN; i++) why[i] = p->why[i]; *whyN = p->whyN; } return 1; }
     if (readyKnownOnly) return NOT_ASKED;
-    if (!(st == PEND_WAITING && pendClaim(p))) p = 0;   // (begun beside the decision: searched here too, as it would be alone)
   }
   if (readyKnownOnly) return NOT_ASKED;
+  uint32_t kh2 = kn ? readyKey2(kn) : 0;
+  double share = readyShareMs >= 0 ? readyShareMs : judgeLeftMs() / 2;
+  if (kn && readyNoneKnown(kh, kh2, kn, share)) return 0;
+  if (p && !(__atomic_load_n(&p->state, __ATOMIC_ACQUIRE) == PEND_WAITING && pendClaim(p))) p = 0;   // (begun beside the decision: searched here too, as it would be alone)
   static Question q;
   memset(&q, 0, sizeof q);
   q.b = b; q.holdLeft = NODE(x, n)->holdLeft; q.holdStarted = NODE(x, n)->holdStarted; q.tight = decQ.tight;
   q.narr = NODE(x, n)->narr; for (int i = 0; i < q.narr; i++) q.arr[i] = NODE(x, n)->arr[i];
   int32_t line[MAXLINE], k = 0;
-  int32_t r = readySearch(&q, nowMs() + (readyShareMs >= 0 ? readyShareMs : judgeLeftMs() / 2), line, &k);
+  int32_t r = readySearch(&q, nowMs() + share, line, &k);
+  if (kn && r == 0) readyNoneKeep(kh, kh2, kn, share, !readyRanOut);
   if (p) { if (r == 1) { for (int i = 0; i < k; i++) p->why[i] = line[i]; p->whyN = k; } __atomic_store_n(&p->state, r == 1 ? PEND_FOUND : r == 0 ? PEND_NONE : PEND_OUT, __ATOMIC_RELEASE); }
   if (r != 1) return r;
   if (why) { for (int i = 0; i < k; i++) why[i] = line[i]; *whyN = k; }
