@@ -1749,6 +1749,30 @@ static int ranked(const Read *R, const Found *S) {
         if (B == netCarried && !carriedJ) { carriedJ = B; carryNone = netNone; if (bw == 1) carryWasted = 0; }
         sortJudged(order, n); }
     }
+    // (AND THE BAR IS THE BEST LINE LEFT, FOR A BREAK: a line left that only buys frames outlives the hold and the net above stays out --
+    // and the break the same cuts took out, lost a save's time later than every line left, stays cut. Where no line left lives and none
+    // is the line in progress, the best line cut by the same four that breaks garbage (apBroke), under the same exclusions, lost a
+    // save's time after the last of the lines left, goes back. Run 26811 fill factory 1, 12333 (the takeover at 12251): a break of six
+    // lost at 302 cut by the floor, a clear lost at 176 that breaks nothing played beside the hold lost at 49; no break found from
+    // 12351 on, the board lost. The log's back= with 2000 and the cut)
+    else if (H && !H->o.lives) {
+      double M = diesAt(H); int stop = 0;
+      for (int i = 0; i < n && !stop; i++) { const Judge *L = order[i];
+        if (L->hold) continue;
+        if (L->carried || (!L->o.dead && L->o.lives)) stop = 1;
+        else if (!L->o.dead && diesAt(L) > M) M = diesAt(L); }
+      if (!stop) {
+        int danger = inDanger(0, diesAt(H));
+        for (int k = 0; k < netN; k++) { Judge *J = netJ[k]; int in = 0;
+          for (int i = 0; i < n && !in; i++) in = order[i] == J;
+          if (!(netWhy[k] == 1 || netWhy[k] == 2 || netWhy[k] == 36 || netWhy[k] == 37)) continue;
+          if (in || J->hold || J->apBroke <= 0 || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= M + rankSave)) continue;
+          if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (NET_LOST(J) > NET_LOST(B) || (NET_LOST(J) == NET_LOST(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
+        if (B) { if (bw == 1 || bw == 20) B->keptSave = 1; order[n++] = B;
+          backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)NET_LOST(B), 9999); backLog[2] = (int32_t)imin((int)M, 9999); backLog[3] = bw + 2000 + (B->o.dead ? 1000 : 0);   // (2000 and the cut: a break put back over the best line left, whose loss is the third field)
+          if (B == netCarried && !carriedJ) { carriedJ = B; carryNone = netNone; if (bw == 1) carryWasted = 0; }
+          sortJudged(order, n); } }
+    }
   }
   for (int pass = 0; pass < 4 && n && order[0] && !order[0]->hold && order[0]->k.nseq >= 2 && !clockOut(); pass++) {
     static Cand w; static Judge JL; Judge *J = order[0]; int took = 0;
