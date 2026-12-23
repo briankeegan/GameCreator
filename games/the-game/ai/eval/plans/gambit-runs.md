@@ -9,6 +9,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (run 26863, panel_ref 0fddef19; 0 divergences; as judged 40 swaps late in 3 games, at most 31 frames) -- combo_storm 8 at 16058
    (board), factory 5 at 2991 (board). 58% met its aim (981 of 1698); 23.1 blocks and 134 garbage cells a minute; 279 wasted threes
    (1.75 a minute), 8 of them the board's save. Its finds next.
+   Its headless 28 (run 26278's fill games at 900, gambit-breakpoint 1x): 23/28 -- combo_storm 6 at 4567, factory 1 at 14898,
+   factory 6 at 15424, factory 7 at 19556, factory 8 at 16722; 60% met its aim (1007 of 1691); 223 wasted threes (1.43 a minute), 14
+   of them the board's save; 23.7 blocks and 137 garbage cells a minute; 0 divergences. Factory 5 of 26863, 2883-2966: lines
+   outliving the hold by 100-350 frames cut by the floor (w2), the window and landing reserves (w36, w37) and as waste (w1), the hold
+   played each time down to the loss -- 2966, a break lost at 374 cut by the floor beside the hold lost at 26. Next: 66b8e27f, the
+   safety net after every cut (decide.c DYING IS NOT AN OPTION, AFTER EVERY CUT; the log's back=). Replays of 26811 factory 1 from
+   12433 and 26863 factory 5, and its headless 28.
 
    e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
    frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
