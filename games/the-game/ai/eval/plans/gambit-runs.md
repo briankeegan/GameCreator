@@ -8,6 +8,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (run 26278's fill games at 900) 26/28 -- combo_storm 6 at 4567, factory 8 at 13225; 59% met its aim (1005 of 1701); 231 wasted
    threes (1.45 a minute), 14 of them the board's save; 23.5 blocks and 136 garbage cells a minute; 0 divergences. 26811 factory 1
    from 12433 still lost (12697, 12855, 12856 at 1100, 1300, 1465). Fill on 1987 next (run 26914).
+   Its factory 1 at 1465 (gambit-breakpoint 51252550584): the net puts a line back at 12453, 12487, 12620, 12638 and 12666 (`back=`),
+   each a carry or survive the floor took out, its life falling by the frames gone (312, 278, 244, 210); at 12581 the floor takes the
+   carry lost at 184 beside the hold lost at 122 -- less than a break's time apart, no net -- and at 12600 the overspend cut (w31, never
+   put back) a toward lost at 266 beside the hold lost at 103, the hold played. Lost at 12856.
 
    37c0cdef (e550d593, a line whose swaps touch the whole bottom row carried, the line in progress paid late not counted among
    the lines the waste cut keeps, and in danger a line leaving the rise a three a save -- run 26811 factory 2): fill 26 on base 1977
