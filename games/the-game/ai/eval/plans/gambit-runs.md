@@ -9,6 +9,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    132 garbage cells a minute; 295 wasted threes (1.84 a minute), 10 of them the board's save. Its finds next. 26914's finds
    (gambit-breakpoint 51257813930, 51258190508): combo_storm 8 loses from 606 at every rate (lost at 699); large_garbage 7 from 9895
    at 1100 and 1300, 9967 at 1465, 9949 at 900.
+   26914 combo_storm 8 (from 99, at 1465): 586 lives, 606 loses. The living takeover's ask at 606 has the cursor at 4,4 (allow 41) and
+   plays an 11-swap break of 36 beginning 4,4 (lost 468); the live game's has it at 2,1 (allow 36), finds no break (brMs 283 of 365)
+   and plays a set-up -- its hold at 586 walked the cursor five actions to a level lost at 78 beside the hold's 71. The mechanism of
+   26863 combo_storm 8, which the hold's aim (8e918e9c) is for.
 
    eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
    run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
