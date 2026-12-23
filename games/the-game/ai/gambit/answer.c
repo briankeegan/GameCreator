@@ -1191,6 +1191,10 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // EVERY CUT)
   if (aimDropped) L_s(" aimNo=1");   // (a hold with lines offered and none of them work: the cursor not walked)
   if (backLog[0]) { L_s(" back="); L_play(backLog[0]); L_s(":"); L_i(backLog[1]); L_s(":"); L_i(backLog[2]); L_s(":w"); L_i(backLog[3]); }
+  // (THE THREE USED, judge.c: the line played one whose three a payoff follows in time and does not use / such lines left in the order
+  // / such lines the waste cut took out / the net put one back)
+  { int inO = 0; for (int i = 0; i < P.ncands; i++) inO += order[i]->o.j.threesUnused > 0;
+    if (inO || w3xCut) { L_s(" w3x="); L_i(top && top->o.j.threesUnused > 0); L_s("/"); L_i(inO); L_s("/"); L_i(w3xCut); L_s("/"); L_i(backLog[0] && backLog[4]); } }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];

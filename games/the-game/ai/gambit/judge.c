@@ -46,6 +46,7 @@ typedef struct {
   int32_t threes;               // WASTED THREES: the line's clears of three that break nothing and begin no chain, beyond the board left alone's
   int32_t threesSettled;        // of them, those the board settles from before the line's next swap is pressed: no chain of the line's is begun off them
   int32_t threesThrough;        // of them, those the line follows through: a later step of its own breaks garbage, makes a chain or a combo of four or more within THREE_FOLLOW
+  int32_t threesUnused;         // of its threes, those a payoff of its own follows in time that uses no panel the three dropped (THE THREE USED): not through
   int32_t blocks;               // THE BLOCKS THE LINE THROWS, every attack its own (rules.c blocksOf): each clear of four or more a combo's
                                 // pieces, each chain a slab a link past the first -- a line that fires two ideas throws both -- beyond what
                                 // the board left alone throws
@@ -183,9 +184,54 @@ static int riseThree(const Board *b) { int m = riseThrees(b); for (int c = 1; c 
 // The searches never set it, so every judging is the same work every time)
 static LOCAL double guardUntil;
 static int guardOut(int f) { return guardUntil > 0 && (f & 7) == 7 && clock_ms() >= guardUntil; }
+// THE THREE USED (the count's meaning, front.c threeCells and usedBy): a three is followed through by a payoff that clears a panel the
+// three dropped -- the panels over each of its cells up to the first garbage. A break, chain or combo of the line's that comes in time
+// and clears none of them had no use of the three: #27021, of 229 threes counted wasted 201 were pressed as paid, and on 108 the same
+// line went on to its break, which did not use them.
+// (asked of a line before it is begun: one in progress is held to its payoff's time as it was -- a line begun is not put down for a three
+// the choice of it already weighed, rank.c attackBegun)
+// (the plain panels of pre that post no longer holds at rest: what the step between them cleared)
+#define GAPN 48
+static int clearedIn(const Board *pre, const Board *post, int32_t *ids, int cap) {
+  int n = 0;
+  for (int r = 1; r < pre->nrows; r++) for (int c = 1; c <= W; c++) {
+    const int32_t *f = pre->p[r][c].f;
+    if (!(f[COLOR] > 0) || f[ISGARBAGE] || f[ID] == NUL) continue;
+    int there = 0;
+    for (int u = 0; u < post->nrows && !there; u++) for (int d = 1; d <= W && !there; d++) {
+      const int32_t *g = post->p[u][d].f;
+      there = g[ID] == f[ID] && g[COLOR] > 0 && g[STATE] != MATCHED && g[STATE] != POPPING && g[STATE] != POPPED;
+    }
+    if (!there && n < cap) ids[n++] = f[ID];
+  }
+  return n;
+}
+// (the panels a step's clear drops: over each cleared cell, in the column it cleared in -- a panel the step's swap moved, the column it
+// was moved to -- up to the first garbage)
+static int gapOf(const Board *pre, int swapped, int mr, int mc, const int32_t *gone, int ngone, int32_t *gap, int cap) {
+  int n = 0;
+  for (int r = 1; r < pre->nrows; r++) for (int c = 1; c <= W; c++) {
+    int is = 0; for (int q = 0; q < ngone && !is; q++) is = pre->p[r][c].f[ID] == gone[q];
+    if (!is) continue;
+    int cc = swapped && r == mr && c == mc ? mc + 1 : swapped && r == mr && c == mc + 1 ? mc : c;
+    if (cc < 1 || cc > W) continue;
+    for (int u = r + 1; u < pre->nrows; u++) {
+      const int32_t *f = pre->p[u][cc].f;
+      if (f[ISGARBAGE]) break;
+      if (!(f[COLOR] > 0) || f[ID] == NUL) continue;
+      int own = 0; for (int q = 0; q < ngone && !own; q++) own = f[ID] == gone[q];
+      for (int q = 0; q < n && !own; q++) own = gap[q] == f[ID];
+      if (!own && n < cap) gap[n++] = f[ID];
+    }
+  }
+  return n;
+}
+static int idsMeet(const int32_t *a, int na, const int32_t *b, int nb) { for (int i = 0; i < na; i++) for (int k = 0; k < nb; k++) if (a[i] == b[k]) return 1; return 0; }
+// (the first swap's own three, wastedThree: the panels it drops, read on the frame it is matched)
+static LOCAL int32_t w3Gap[GAPN], w3NGap;
 static LOCAL int32_t wastedWhy;   // (each thread its own: why the last wastedThree said wasted: 1 its time ran out settling, 2 it broke no garbage beside it, 3 no garbage beside it: front.c's refusal log)
 static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
-  wastedWhy = 0;
+  wastedWhy = 0; w3NGap = 0;
   static LOCAL int32_t was[MAXROWS * W * 2], got[MAXROWS * W * 2];
   int nw = 0, ng = 0, touch = 0, first = -1;
   static const int DR[4] = { 1, -1, 0, 0 }, DC[4] = { 0, 0, 1, -1 };
@@ -208,6 +254,7 @@ static int wastedThree(Board *g, Board *a, void (*land)(Board *g, Board *a)) {
       first = f; got[ng++] = p[ID];
       for (int d = 0; d < 4; d++) { int rr = r + DR[d], cc = c + DC[d]; if (rr >= 1 && rr < g->nrows && cc >= 1 && cc <= W && g->p[rr][cc].f[ISGARBAGE]) touch = 1; }
     }
+    if (first == f) w3NGap = gapOf(g, 0, 0, 0, got, ng, w3Gap, GAPN);
   }
   // (a panel of the three the board alone matches later is the board's own, not the swap's)
   int n = 0; for (int q = 0; q < ng; q++) { int own = 0; for (int k = 0; k < nw && !own; k++) own = was[k] == got[q]; n += !own; }
@@ -611,7 +658,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   winWaitAgain = 0;
   j->w3At = -1; j->payAt = -1; j->payWhy = -1; j->w3Path = 0; j->payFirst = -1;
   j->riseLater = 0;
-  j->fourNear = -1; j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
+  j->fourNear = -1; j->lostAt = NOT_ASKED; j->queueAt = NOT_ASKED; j->ready = NOT_ASKED; j->threes = 0; j->threesSettled = 0; j->threesThrough = 0; j->threesUnused = 0; j->fire = -1; j->cut = -1; j->cutWhy = 0; j->readyNear = -1; j->readyMat = -1; j->readyHollow = -1; j->noopAt = -1; j->clearStep = -1; j->preLast = -1; j->noops = 0; j->sames = 0; j->tower = -1;
   Ctx *x = judgeCtx = ctxOf(judgeCtx);
   int root = rootOf(x, q), n = root;
   if (root < 0) { j->dead = 1; return; }
@@ -637,7 +684,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   // chain or a combo of four or more within THREE_FOLLOW -- as the count reads a three, front.c FOLLOW_FOR)
   // (each three's frame read no later than it is made: a settled step's from the frame its walk begins, a step pressed straight on from
   // the frame the swap before it was pressed -- its clear is counted in the next step's)
-  int32_t followT[32], followCa[32]; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t; int32_t payT = -1, payPressT = -1;
+  int32_t followT[32], followCa[32]; static LOCAL int32_t followGap[32][GAPN], followNGap[32], followSeen[32], payIds[MAXROWS * W], stepGap[GAPN]; int npayIds = -1, unused = 0; int nfollow = 0, followed = 0, prevPressT = NODE(x, root)->t; int32_t payT = -1, payPressT = -1;
 #define KB(m) do { if (ownChainBy > 0 && liveNode(x, (m)) && NODE(x, (m))->t <= ownChainBy) kb = (m); } while (0)
   int firstFrom = root;   // (the node the first swap's walk begins on: its own three and rise three are tested pressed from there, as the frame loop presses it)
   for (int k = 0; k <= nseq; k++) {
@@ -797,12 +844,20 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // press guard's test (front.c wastedSwap, planFollows): a chain the line's earlier swap set falling pays no three a later swap adds)
       int payBreak = st.broke > 0 && broke > baseBroke, chainNow = st.cleared > 0 ? chainOfStats(&st) : 0;
       if (payBreak || bigger || (chainNow >= 2 && chainNow > baseChain)) {
-        if (payT < 0) { payT = tz; payPressT = prevPressT; }
+        // (what this payoff cleared: THE THREE USED -- a three it comes in time for and uses no dropped panel of is left waiting, for a
+        // later payoff of the line's that does)
+        static LOCAL int32_t gone[MAXROWS * W]; int ngone = 0;
+        { const Board *bp = liveNode(x, n) ? ensureBoard(x, n) : 0, *bq = bp ? ensureBoard(x, out) : 0;
+          if (bp && bq) ngone = clearedIn(bp, bq, gone, MAXROWS * W); }
+        if (payT < 0) { payT = tz; payPressT = prevPressT; npayIds = ngone; memcpy(payIds, gone, sizeof(int32_t) * (unsigned long)ngone); }
         int k2 = 0;
         for (int q = 0; q < nfollow; q++) {
           int pays = payBreak || bigger || (chainNow >= 2 && chainNow > imax(baseChain, followCa[q]));
-          if (pays && tz - followT[q] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE)) followed++;
-          else { followT[k2] = followT[q]; followCa[k2] = followCa[q]; k2++; }
+          int inTime = pays && tz - followT[q] <= THREE_FOLLOW && (o->inProgress || tz - NODE(x, root)->t <= THREE_TIMELINE);
+          if (inTime && (o->inProgress || idsMeet(followGap[q], followNGap[q], gone, ngone))) { followed++; unused -= followSeen[q]; continue; }
+          if (inTime && !followSeen[q]) { unused++; followSeen[q] = 1; }
+          if (k2 != q) { followT[k2] = followT[q]; followCa[k2] = followCa[q]; followNGap[k2] = followNGap[q]; followSeen[k2] = followSeen[q]; memcpy(followGap[k2], followGap[q], sizeof followGap[0]); }
+          k2++;
         }
         nfollow = k2; }
       int32_t t3 = kind == MK_SETTLE ? NODE(x, n)->t : prevPressT;
@@ -810,7 +865,12 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
       // (and the chain the board makes on its own from just before the swap that made them: the bar a later chain must clear to pay them)
       int32_t caHere = 0;
       if (threesOf(&st) > 0) { int al = settleOf(x, n); Stats sa; if (liveNode(x, al) && statsOf(x, al, &sa) && sa.cleared > 0) caHere = chainOfStats(&sa); }
-      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) { followT[nfollow] = t3; followCa[nfollow] = caHere; nfollow++; }
+      // (the panels the step's three drops: every three of the step shares them)
+      int nsg = 0;
+      if (threesOf(&st) > 0) { const Board *bp = liveNode(x, n) ? ensureBoard(x, n) : 0, *bq = bp ? ensureBoard(x, out) : 0;
+        static LOCAL int32_t went[MAXROWS * W];
+        if (bp && bq) { int nw = clearedIn(bp, bq, went, MAXROWS * W); nsg = gapOf(bp, kind == MK_SWAP, mr, mc, went, nw, stepGap, GAPN); } }
+      for (int q = 0; q < threesOf(&st) && nfollow < 32; q++) { followT[nfollow] = t3; followCa[nfollow] = caHere; followNGap[nfollow] = nsg; followSeen[nfollow] = 0; memcpy(followGap[nfollow], stepGap, sizeof(int32_t) * (unsigned long)nsg); nfollow++; }
       if (!last && liveNode(x, out)) prevPressT = tz; }
     if (last) j->threesSettled += pendThree + threesOf(&st);
     else if (threesOf(&st) > 0) { int al = settleOf(x, out); pendThree += threesOf(&st); pendSettle = liveNode(x, al) ? NODE(x, al)->t : NODE(x, out)->t; }
@@ -858,7 +918,7 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
   j->blocks = imax(0, pieces + links - blocksOf(baseCombo, baseChain));
   j->threes = imax(0, threes - baseThrees);
   j->threesSettled = imin(j->threesSettled, j->threes);
-  j->threesThrough = imin(followed, j->threes);
+  j->threesThrough = imin(followed, j->threes); j->threesUnused = imin(imax(unused, 0), j->threes);
   j->payFirst = payT >= 0 ? payT - NODE(x, root)->t : -1;
   // (and the first swap settled alone: a three it makes for nothing is wasted whatever the line does after -- a line pressed straight
   // through takes its first clear into a step its later chain is counted in, where the step's count does not see it)
@@ -868,7 +928,9 @@ static void judgeOnce(const Question *q, const int32_t *seq, int nseq, const Jud
     // (followed through where the swap of the line that breaks, chains or combos four is pressed within the press guard's PLAN_LOOK and
     // its clear comes within THREE_FOLLOW of the root -- the line begun, THREE_TIMELINE)
     if (j->threes && (j->made.broke > 0 || j->made.chain >= 2 || j->made.combo >= 4) && payT >= 0 && payPressT - NODE(x, root)->t <= PLAN_LOOK &&
-        payT - NODE(x, root)->t <= (o->inProgress ? THREE_FOLLOW : THREE_TIMELINE)) j->threesThrough = j->threes;
+        payT - NODE(x, root)->t <= (o->inProgress ? THREE_FOLLOW : THREE_TIMELINE)) {
+      // (THE THREE USED: the first payoff clears a panel the first swap's three dropped)
+      if (o->inProgress || (npayIds >= 0 && idsMeet(w3Gap, w3NGap, payIds, npayIds))) j->threesThrough = j->threes; else j->threesUnused = j->threes; }
   }
   j->riseMade = (nseq > 0 ? firstRise(x, firstFrom, CR(seq[0]), CC(seq[0])) : 0) || j->riseLater > 0;   // (the clock out or not: the guard asks it of every press)
   for (int z = 4; z < MAXCOMBOS + 64; z++) if (single[z] && j->nsingles < MAXCOMBOS) j->singles[j->nsingles++] = z;
