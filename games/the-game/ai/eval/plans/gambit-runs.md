@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
+   frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
+   23.4 blocks and 135 garbage cells a minute; 249 wasted threes (1.58 a minute). LINESOONER once in the 28.
+
    0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
    run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
    1 at 14701 and factory 4 at 7173 new beside combo_storm 6 and factory 2; 60% met its aim; 209 wasted threes (1.36 a minute). The
