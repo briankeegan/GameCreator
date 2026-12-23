@@ -22,6 +22,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    window game, the allowance 2 to 8 from 11358; the losing takeover begins a break of 20 at 11371 where the living one begins one of
    16 at 11363, and at 11424 puts a break of 24 in progress (3 swaps left, lost at 261) down for a survive breaking 4, the window at 0
    by 11472. Large_garbage 4 loses from 8868 at 900, 8906 at 1100, 8919 at 1300, 8930 at 1465.
+   Combo_storm 4 read again (Ranmaru Extra and Ranmaru): no key put the 11371 line down. It answers a question posted at 11345; the
+   next question was posted at 11369, before it was keyed, and that answer -- judging the line dead -- was keyed at 11376, while a
+   later decision that carried the line (11384, `from=11371`) was never keyed. At 11424 the answer to the 11398 question drops the
+   24-break in progress (window: `carryDrop=2:...:c0w`) where the 11422 decision offered it at 261. The frame loop keys the answer to an
+   older question over a newer one that had the line in hand -- next: the log of each answer taken and not keyed, and why.
 
    eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
    run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
