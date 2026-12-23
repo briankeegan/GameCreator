@@ -8,6 +8,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    frames) -- combo_storm 1 at 20550 (board), combo_storm 4 at 15819 (window: at 5 actions or fewer on 15 decisions), factory 2 at 2630
    (reach). Fill 52% met its aim (480 of 929), finish them 52% (668 of 1285); 22.3 blocks and 120 garbage cells a minute; 340 wasted
    threes (2.13 a minute), 7 of them the board's save. Its finds next.
+   Its factory 2 (live log): from 2458 the hold is played to the loss, a cut line outliving it by about 70 frames each time (2500
+   `clear:202:w2` beside the hold at 131; 2541 `toward:161:w37` beside 90; 2579 `setup:119:w37` beside 52); the net asks a break's
+   time (rankSave) where the save test asks a reaction's time in danger (isSave). Next with the net's bar: the margin in danger a
+   reaction's time.
 
    eadc42f7: finish them 28 on base 1081 (run 27060, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 3 frames). 55% met
    its aim (1536 of 2813), its first ({"combo":"==8"}) 5%; 21.5 blocks and 107 garbage cells a minute; 295 wasted threes (1.77 a
