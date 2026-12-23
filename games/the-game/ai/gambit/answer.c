@@ -153,22 +153,23 @@ static int plannedPaths(const Board *b, int32_t lineFrom, int32_t linePressed, P
 // (two threads where there are the CPUs for them: the first grows the touch beam, the second its wider beam (touchFrom) from the same
 // frontier -- as the decision's break and wide jobs split it -- each into its own; a break either finds is handed on, the first's first)
 #define ONN 2
-// (THE LIST'S BREAK SEARCHED ON BETWEEN DECISIONS: a list ended by "default" is searched off it first and within it in what the clock
-// leaves (breakRunTo) -- and on a runner the clock leaves little: offline 28 of 3c18aa78, of 7282 searches that found a break 3685 ended
-// with a break the list does not ask and no time for the levels past it, 61% of them on the clock. So the thread that found the break
-// off the list goes on, from the same frontier, for the break within it (lfound, lbr); where the decision had a break off the list
-// alone, the list's is handed to the next decision as a found break is -- the frontier's first line. The order chooses.)
+// (THE LIST'S BREAK SEARCHED ON BETWEEN DECISIONS: the touch beam searches LIST_PAST levels past a first break the mode's list does not
+// ask (search/break.c breakCat: 2 the list's) -- in what the clock leaves, and on a runner it leaves little: offline 28 of 3c18aa78,
+// of 7282 searches that found a break 3685 ended with a break of another kind and the levels past it unsearched, 61% of them on the
+// clock. So the thread whose break is of another kind goes on, from the same frontier, for one the list asks alone (kindTwoOnly:
+// lfound, lbr); where the decision's own break was of another kind and it had none the list asks, the thread's is handed to the next
+// decision as a found break is -- the frontier's first line. The order chooses.)
 typedef struct { int32_t state, done, slices, found, lslices, lfound; Broke br, lbr; Paths seeds, seeds0, lseeds; } OnT;
 static OnT onT[ONN];
 static int32_t onThreads, onNext;
-static int32_t onListMode, onListWanted, onLCount[6];   // (the list ended by default this decision; the decision had a break off the list alone; the log's onL=: slices, found, handed, offered, played, a line in progress then)
+static int32_t onListMode, onListWanted, onLCount[6];   // (unused; the decision had a break of a kind the list does not ask, and none it does; the log's onL=: slices, found, handed, offered, played, a line in progress then)
 static int32_t onWanted; static double onDecMs;   // (the decision kept a frontier, and the time its own break search took)
 static int32_t decTap;   // (the decision's pressTap, for its jobs' threads and the search between decisions)
 static int32_t onActive, onGranted, onLogSlices, onLogFound, onLogDeep, onLogKept;   // (the log's: the slices the first searched and a break found by either, the last let go -- onStop -- and its deepest line, and whether it was handed on)
 static void keepFrontier(const Broke *br, int kind, int32_t move, const int32_t *handed, int nhanded, int32_t qid) {
   memset(&theKept, 0, sizeof theKept); onWanted = 0; onListWanted = 0;
-  // (a break off the list alone: anchored with no lines, for the list's break the thread may find -- onStop)
-  if (br && br->depth && br->offOnly && (kind == 0 || kind == 1)) {
+  // (a break of a kind the list does not ask, none it does: anchored with no lines, for the list's break the thread may find -- onStop)
+  if (br && br->depth && br->xSet && br->xCat < 2 && !br->listLen && (kind == 0 || kind == 1)) {
     static Paths none; none.n = 0; none.cont = 0;
     if (anchorKept(&theKept, &none, kind, move, handed, nhanded, qid)) { keyOf(decQ.b, theKept.key); onListWanted = 1; }
     return;
@@ -210,7 +211,7 @@ static void onThread(int k) {
       while ((g = __atomic_load_n(&onGranted, __ATOMIC_ACQUIRE)) == __atomic_load_n(&T->done, __ATOMIC_ACQUIRE) && !__atomic_load_n(&onStopReq, __ATOMIC_ACQUIRE))
         __builtin_wasm_memory_atomic_wait32(&onGranted, g, -1);
       if (__atomic_load_n(&onStopReq, __ATOMIC_ACQUIRE)) break;
-      int lgo = T->found && onListMode && !T->lfound;   // (the break off the list in hand: the list's own searched on)
+      int lgo = T->found && !T->lfound && T->br.xSet && T->br.xCat < 2 && !T->br.listLen;   // (a break of another kind in hand: the list's own searched on)
       if (!T->found || lgo) {
         clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;
       }
@@ -226,8 +227,9 @@ static void onThread(int k) {
           T->slices++;
         }
       } else if (lgo) {
-        listDefault = 0;
+        listDefault = 0; kindTwoOnly = 1;
         breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, &T->lseeds, &T->lbr);
+        kindTwoOnly = 0;
         clockShare = 0;
         if (!__atomic_load_n(&onStopReq, __ATOMIC_ACQUIRE)) {
           if (T->lbr.depth) T->lfound = 1;
@@ -321,8 +323,8 @@ static void breakRunTo(const Read *R, double by, Broke *into) {
     off = *into;
     if (off.depth && !clockOut()) {
       breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
-      if (!into->depth) { *into = off; into->offOnly = 1; }
-    } else if (off.depth) into->offOnly = 1;
+      if (!into->depth) *into = off;
+    }
   } else breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
   clockShareEnd(old);
 }
@@ -524,7 +526,6 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   brWhere = 0; brGiven = 0;
   if (!beside) { brWhere = 3; brGiven = leftMs(); }
   int ran = beside ? 0 : breakSearch(&R, lineFrom, linePressed, &brMs);
-  onListMode = R.end == 1;
   if (R.under) onStart(brHave ? &brResume : 0);   // (the search beside the decision, from the frontier this one resumes)
   // (A BOARD NOTHING LIVED ON: where the last answer held a board that dies and judged no line that lives (the question's doomed, front.c),
   // half the searches' time goes first to a survival search of the decision's own, twice the worker's width, on the decision's thread

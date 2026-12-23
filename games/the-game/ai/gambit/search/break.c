@@ -377,11 +377,16 @@ static int allowedAt(Ctx *x, int o) {
   int z = settleOf(x, o);
   return liveNode(x, z) && stepFitsAt(x, z);
 }
+// (and, searched on between decisions for the break the mode's list asks (answer.c onThread, kindTwoOnly): a break of any other kind is
+// no break to this search -- its line is grown on as one that broke nothing)
+static LOCAL int32_t kindTwoOnly;
+static int breakCat(Ctx *x, int n);
 static int breaksAt(BS *s, int n, const int32_t *path, int len) {
   Ctx *x = s->x;
   if (!liveNode(x, n) || !within(s, n) || !(NODE(x, n)->brk > stillAt(s, NODE(x, n)->t))) return 0;
   if (clockOut()) return 0;
-  return (!BREAK_LIST || allowedAt(x, n)) && (!path || !BREAK_LIST || lineFits(path, len, 0));
+  if (!((!BREAK_LIST || allowedAt(x, n)) && (!path || !BREAK_LIST || lineFits(path, len, 0)))) return 0;
+  return !kindTwoOnly || breakCat(x, n) == 2;
 }
 // (what a break leaves once its board has settled: the garbage rows broken -- a break whose converted panels match again breaks on --
 // and the material, the panels under each column's first garbage: a slab broken above another leaves its panels on the lower one,
