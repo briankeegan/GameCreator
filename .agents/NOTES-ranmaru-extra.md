@@ -164,3 +164,5 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - (b) repeated readiness searches (aim_rb, tools/rb.py, rb/*.rb): 12934 searched, 5461 same key already searched this decision (42%);
   none is cached only via pend (PEND_NONE). Repeats with share <= earlier or unset: 4942, 0 found. 10544: c3 board answered pendnone x4; not its fix.
   Proposed per-decision none table in readyBreakOf. Waiting for go.
+- Built 42f40458 (claude/ranmaru-extra-readynone, f44cec85 + per-decision none table in readyBreakOf, rnone= log). test/tsan/tell pass, golden identical.
+  Count: searched 12934 -> 8409, repeats 5461 -> 588, found 1779 -> 1837, move same on 778/778 boards. Claims no death; Ranmaru to carry.
