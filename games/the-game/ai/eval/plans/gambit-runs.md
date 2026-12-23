@@ -69,6 +69,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    2 frames) -- combo_storm 7 at 20249 (reach: last break 19973, then 18 decisions with no break found, the search cut by the clock on
    11, lines 12 deep, panels 44 to 35). 54% met its aim (1513 of 2816), its eights 4%; 21.6 blocks and 108 garbage cells a minute;
    261 wasted threes (1.57 a minute), 3 of them the board's save. Case run27667_combo_storm_7_finish_them; its find next.
+   Its find (51459306160): b2b628a9 loses from 20137 at 900 and 1465, lives from every takeover at 1100 and 1300. In the game at
+   20155 the break search found a break of twelve swaps (br=1/12/cut), lost at 411 against the line played's 88 and the hold's 61,
+   and the swap-back cut took it out (cut= break_search:411:w29: its first swap traded back the pair the last decision swapped); the
+   net does not cover that cut, and the line in progress kept it from firing. No break after; lost at 20249. Next, 7b4c61f5: the
+   swap-back cut leaves a line that breaks garbage and stands a break's time past the hold. Its replay from 20137 at 900 and 1465.
+   b2b628a9: fill 27 on base 2047 (run 27722, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 10 frames) -- combo_storm 7
+   at 3092 (board: last break 2529, then 41 decisions with no break found, the search cut by the clock on 11, lines 14 deep, panels
+   28 to 17). 53% met its aim (940 of 1781); 22.7 blocks and 131 garbage cells a minute; 240 wasted threes (1.49 a minute), 8 of them
+   the board's save. Case run27722_combo_storm_7_fill; its find next.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
