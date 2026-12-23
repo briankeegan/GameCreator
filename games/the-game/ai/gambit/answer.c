@@ -1179,6 +1179,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       L_play(cutLogPlay[i]); L_s(":"); if (cutLogLost[i] == -2) L_s("d"); else if (cutLogLost[i] == -1) L_s("L"); else if (cutLogLost[i] == FOREVER) L_s("inf"); else L_i(cutLogLost[i]);
       L_s(":w"); L_i(cutLogWhy[i]); } }
   if (netBack[0]) { L_s(" back="); L_play(netBack[0]); L_s(":"); L_i(netBack[1]); L_s(":"); L_i(netBack[2]); L_s(":w"); L_i(netBack[3]); }   // (the line the net put back: decide.c DYING IS NOT AN OPTION, AFTER EVERY CUT)
+  // (each break the search found, as judged: rank.c bsj -- swaps:pressed first>last:dead/cut/why/lost>dead/cut/lost/broke/swaps kept:the line)
+  if (bsjN) { L_s(" bsj="); for (int i = 0; i < bsjN; i++) { if (i) L_s("|"); const int32_t *b = bsj[i]; L_i(b[0]); L_s(":"); L_i(b[1]); L_s(">"); L_i(b[2]); L_s(":"); L_i(b[3]); L_s("/"); L_i(b[4]); L_s("/"); L_i(b[5]); L_s("/"); L_i(b[6]); L_s(">"); L_i(b[7]); L_s("/"); L_i(b[8]); L_s("/"); L_i(b[9]); L_s("/"); L_i(b[10]); L_s("/"); L_i(b[11]); L_s(":");
+    for (int q = 0; q < b[0]; q++) { if (q) L_s(";"); L_mv(bsjSeq[i][q]); } } }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
     const Judge *j = order[i];

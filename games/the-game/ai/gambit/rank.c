@@ -122,6 +122,8 @@ static void xdCutBy(const Judge *J, int why) {
   if (cutLogN < CUTN) { cutLogPlay[cutLogN] = J->hold ? PLAY_HOLD : J->k.play; cutLogLost[cutLogN] = J->o.dead ? -2 : J->o.lives ? -1 : J->o.lostAt; cutLogWhy[cutLogN] = why; cutLogN++; }
   for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why;
 }
+#define BSJN 4
+static int32_t bsjN, bsj[BSJN][12], bsjSeq[BSJN][MAXLINE];
 static int judgeCandIn(const Read *R, const Cand *k0, Judge *J);
 static int judgeCand(const Read *R, const Cand *k0, Judge *J) {
   int32_t d0 = lastDrop; lastDrop = -1;
@@ -148,6 +150,7 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   outNBOn = play == PLAY_CARRY || play == PLAY_CARRYWAIT;
   outWinWait = k->x.broke > 0 || decF.under;   // (under garbage any line may be the break: judged again cut where it breaks none)
   Outcome oc = play == PLAY_CARRYWAIT ? outcomeOf(k->seq, k->nseq, st, 0, 1) : outcome(k->seq, k->nseq, st);
+  int32_t bs0[4] = { oc.dead, oc.j.cut, oc.j.cutWhy, oc.lostAt }, bsN0 = k->nseq, bsSt0 = st;   // (for the log's bsj=)
   // (A LINE THE JUDGE COULD NOT PLAY OUT, ADJUSTED -- the owner: unplayable lines are adjusted so a three is never the move: a swap not
   // there to press while the board moves is pressed once the board is at rest, each swap of the line after the board settles; and where
   // it is still not there, or the window cannot walk to it, the swaps before it are the line, judged on the engine alone -- what the
@@ -170,6 +173,11 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
     }
     if (adj) cutAdjusted[adj]++;
   }
+  // (EACH BREAK THE SEARCH FOUND, AS JUDGED, the log's bsj=: its swaps, how it was pressed (0 straight through, 1 each swap on the board
+  // settled) first and in the end, the first judging -- dead / the swap it was cut at / why / lost -- and the last -- dead / cut / lost /
+  // broke. The log only: no decision reads it)
+  if (play == PLAY_BREAKSEARCH && bsN0 > 1 && bsjN < BSJN) { int32_t *b = bsj[bsjN]; b[0] = bsN0; b[1] = bsSt0; b[2] = st; for (int q = 0; q < 4; q++) b[3 + q] = bs0[q];
+    b[7] = oc.dead; b[8] = oc.j.cut; b[9] = oc.lostAt; b[10] = oc.j.made.broke; b[11] = k->nseq; for (int q = 0; q < bsN0 && q < MAXLINE; q++) bsjSeq[bsjN][q] = k0->seq[q]; bsjN++; }
   outNBOn = 0; outWinWait = 0;
   // (A LINE THE JUDGE COULD NOT PLAY OUT IS NO LINE: a swap not there to press, however long the board is let settle, and the line
   // stops -- its board is not the one the line makes, so it is not ranked as if it were)
