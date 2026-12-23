@@ -4,6 +4,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2746db90: switching 27 on base 1123 (run 27195, panel_ref 0fddef19; 0 divergences; as judged 22 swaps late in 2 games, at most
+   19 frames) -- factory 1 at 12991 (order: a break lost no sooner passed over for the hold three times). Fill 53% met its aim (495 of
+   936), finish them 53% (715 of 1340); 22.2 blocks and 120 garbage cells a minute; 369 wasted threes (2.25 a minute), 10 of them the
+   board's save. Its find next; the offense change (fill's chain over the line in progress in keys 1453 and 1438) built by Ranmaru
+   Extra on 2746db90 with the frame loop's drop log (d6fa3308).
+
    2746db90 (eadc42f7 with the net's bar the best line left for a cut line breaking garbage -- Ranmaru Extra's 8668028e, run 26811
    factory 1 -- and the net's margin in danger a reaction's time, as the save test's -- run 27110 switching factory 2): replays of
    26811 factory 1 from 12251, large_garbage 2 from 14797 and factory 2 from 4022, then its headless 28.
