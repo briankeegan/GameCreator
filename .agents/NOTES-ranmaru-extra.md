@@ -151,3 +151,8 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Built 89bfc9db (claude/ranmaru-extra-owedbreak, a9fc6da3 + rowFirst in THE THREE OWED). Checks pass, golden = head's.
 - Replay 51447584926 (b2b628a9 vs 89bfc9db, t0 20227, 900/1100/1300/1465): BOTH LOSE, same frames (20478-20480); logs identical;
   takeover told at 20237 after 20227's swap -- the change never gets the pair. Unproven; not asked to merge. Asked for a takeover in 20202..20226.
+- 89bfc9db dropped (Ranmaru: no clean replay; every takeover before 20227 lives).
+- combo_storm 6 (27528) 10544 `given=149`: takeover artifact (told at 10532, swap due 10544). Game had given=528 (q=10508), 10458-1 had 766 (q=10495).
+  Game: rcut 9/12, saving line break_search~:146:4:b1:c5 ranked 7th, never asked readiness; 766 run: n:then512.
+- Readiness cut share flat in budget (tools/rcut.py, h28/all): 59% at 200-299 ms, 60% 300-399, 55% 400-599, 50% 600+. Ask order (decide.c 1155-1186) is the lever, not time.
+  Posted 8010724786 + follow-up. Next (if go): what known before asking predicts readiness found, on GAMBITQ boards via harness.
