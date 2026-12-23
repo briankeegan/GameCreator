@@ -4,6 +4,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e344df47 (2ee44b2b's build): fill 26 on base 2027 (run 27463, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game,
+   3 frames) -- factory 2 at 1098 (board: last break 970, then 21 decisions with no break found, topped in 48 of its last 50), factory
+   7 at 5072 (board: last break 4601, the window at 0 to 3 from 4637 to 4777 after a clear chaining 2 put over the hold at 4637, lost
+   later 243 against 171). 56% met its aim (965 of 1720); 23.0 blocks and 133 garbage cells a minute; 192 wasted threes (1.23 a
+   minute), 4 of them the board's save. The run's checks job red on three live cases not rebuilt under panel_ref 0fddef19 (r5207,
+   r5484, r5541), no game. Cases run27463_factory_2_fill and run27463_factory_7_fill; their finds next.
+
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
    break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
    57% met its aim (1026 of 1802; 60ce8e49 58%, 1016 of 1756); 218 wasted threes (1.31 a minute; 60ce8e49 1.28), 15 of them the
