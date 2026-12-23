@@ -12,6 +12,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    `clear:202:w2` beside the hold at 131; 2541 `toward:161:w37` beside 90; 2579 `setup:119:w37` beside 52); the net asks a break's
    time (rankSave) where the save test asks a reaction's time in danger (isSave). Next with the net's bar: the margin in danger a
    reaction's time.
+   27110's finds (gambit-breakpoint 51273570539, 51274000599, 51274431112): combo_storm 4 loses from 15716 at every rate (lost at
+   15820); combo_storm 1 and factory 2 lose from no takeover 60 frames before their losses, made again from 19951 and 2181
+   (run27110_combo_storm_1_e, run27110_factory_2_e). Combo_storm 4 at 1465 (15709 lives, 15716 loses): the allowance 2 to 9 from
+   15710, every decision a hold while the board settles; the living takeover's toward at 15777 begins a step nearer the cursor (14 keys
+   against 18) and at 15796 finds a two-swap break of 28 with the window at 4; the losing one's toward leaves the window at 2 and finds
+   none. The window was spent before 15700.
 
    eadc42f7: finish them 28 on base 1081 (run 27060, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 3 frames). 55% met
    its aim (1536 of 2813), its first ({"combo":"==8"}) 5%; 21.5 blocks and 107 garbage cells a minute; 295 wasted threes (1.77 a
