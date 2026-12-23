@@ -1443,9 +1443,8 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // the line played the line in progress every time, a chain of two the extend or the lineup beside it made three -- the same
     // garbage broken, the chain lost no sooner on all but one. The log's fo=kept/pays: the comparisons this decision it gave way in)
     // (never a chain line the window leaves no break: its walk spends the next break's -- the check: the break begun, kept)
-    // (carriedKept itself is asked as it was: offline 28 of 3fa573e4, it gave way on 1607 decisions and the build survived 23 of 28
-    // against 26 -- lines in progress put down, the owner's no abandoned lines. The break that pays below alone gives way)
-    if (carriedKept(c, n)) return (cmpKey = __LINE__, (c == x ? -1 : 1));
+    if (fillOver(n, c) && !windowDead(n)) fillOverBy[0]++;
+    else if (carriedKept(c, n)) return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // THE BREAK THAT PAYS (the owner: keep enough panels to break the garbage): under garbage below the floor, of two breaks that convert
   // the same rows and neither lives, the one that spends more panels goes first only where it is lost later by a break's time (rankSave)
