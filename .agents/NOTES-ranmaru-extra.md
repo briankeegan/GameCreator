@@ -156,3 +156,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Game: rcut 9/12, saving line break_search~:146:4:b1:c5 ranked 7th, never asked readiness; 766 run: n:then512.
 - Readiness cut share flat in budget (tools/rcut.py, h28/all): 59% at 200-299 ms, 60% 300-399, 55% 400-599, 50% 600+. Ask order (decide.c 1155-1186) is the lever, not time.
   Posted 8010724786 + follow-up. Next (if go): what known before asking predicts readiness found, on GAMBITQ boards via harness.
+- Readiness count (scratch src_rd from a9fc6da3, aim_rd, RW=2000000, tools/rdy.py, rd/*.err): 3785 asks under garbage.
+  found by readyNear: 1-2 69%, 3-5 56%, 6-20 19%, 21+ 5%, unset 12%. unset & apBroke>0: 857 asks, 4% found, all in pass 0 (-1 < NEAR_MISS).
+  apBroke>=12: 0% of 611. Proposed: those to pass 1. Not built; waiting for go.
