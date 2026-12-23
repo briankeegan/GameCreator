@@ -26,6 +26,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    window out for no break (rank.c waitSpent), and puts back only what the waste cut, the floor, the window kept and the landing's
    reserve took out (1, 2, 36, 37). Factory 5 from 2692 lives at every rate too (gambit-breakpoint 51250320379): no replay. Next:
    3f26cd8a's replay of 26811 factory 1 and its headless 28.
+   26811 large_garbage 2 traced (Ranmaru Extra, gambit-breakpoint 51250641412, at 1465): not search reach -- the break search's beam,
+   frontier and ranks are the same in both takeovers to the last level, and both find the break. The losing takeover's judge calls the
+   line dead (`cut=break_search:d:w2`): judged pressed through (settled 0) it breaks 6; judged waiting for the board to settle
+   (settled 1) it presses three swaps and dies at 105. Which judging a break line gets, and what flips it between two takeovers of one
+   board, is being read (judge.c / rank.c JudgeOpts.settled).
 
    e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
    frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
