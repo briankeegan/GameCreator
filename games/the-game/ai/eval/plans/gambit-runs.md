@@ -16,6 +16,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    neither 1361 (no lines left or the search's own stop -- told apart by brX's e<n> from d37840c0). Of the 404 list breaks found deeper,
    the line played already chained three or more on 276; the rest no single key. Next: the search beside the decisions carrying on
    past a first break the clock ended, for the list's break, handed to the next decision.
+   That change (Ranmaru Extra, 7beb20f0: the search beside the decisions carries on within the list after its break off it, and its
+   list break is the next decision's first line): on 26811 factory 2 from 4022 at 1465 (gambit-breakpoint 51312183352) it searched
+   within the list on 72 decisions and found the list's break on 64, in 1 to 6 slices, where the decision's own second pass found none
+   -- but handed it to the next decision once, offered 0. The hand-over is being found (log only, 4a676742).
 
    3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
