@@ -13,6 +13,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    on all 302, judged to end in a chain of 2 on 141; a chain of 3+ offered and passed over on 9. The order had none to choose: a break
    whose falling garbage chains to three has to come from the break search, which scores nearness and walk only. Next, log only: per
    break search, the best chain among the lines found breaking as much as the one offered (brX=).
+   3fa573e4's headless 28 (run 26278's fill games at 900): 23/28 -- combo_storm 3 at 7465, combo_storm 6 at 18080, combo_storm 7 at
+   7337, factory 2 at 18861, factory 4 at 11626; 59% met its aim (951 of 1616); 242 wasted threes (1.57 a minute), 21 of them the
+   board's save; 23.1 blocks and 133 garbage cells a minute. fo= on 1607 decisions: 1438 gave way on all of them, 1453 on 264 -- the
+   line in progress put down for a chain line 1607 times. Its live fill on 2017 (run 27247) cancelled. Next: 1453's part alone, with
+   the brX= log.
 
    2746db90: switching 27 on base 1123 (run 27195, panel_ref 0fddef19; 0 divergences; as judged 22 swaps late in 2 games, at most
    19 frames) -- factory 1 at 12991 (order: a break lost no sooner passed over for the hold three times). Fill 53% met its aim (495 of
