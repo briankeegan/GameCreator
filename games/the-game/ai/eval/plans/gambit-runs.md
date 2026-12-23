@@ -15,6 +15,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    window about 2700. Decided by no single key. Next: a guard keeping such a line in progress (the mode's attack exempt). Fill's share
    in switching 53% to 48% against 27195: the chains of three from survive lines 61 to 33, their three on the way refused by the use
    test where a break does not pay it; fill alone 56 to 55.
+   Its factory 8 (gambit-breakpoint 51345865075): loses from 11579 at 1100 and 11601 at 1300, from no takeover at 900 or 1465 -- a
+   board on an edge.
 
    df2a00e1 (the three's own panels): headless 28 (gambit-breakpoint 51339127796) 26/28 -- factory 5 at 18703, factory 8 at 17184; 54%
    met its aim (994 of 1839); 217 wasted threes (1.32 a minute), 10 of them the board's save; 23.7 blocks and 136 garbage cells a
