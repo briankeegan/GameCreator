@@ -8,6 +8,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
    were keys 1453, 1622 and 1438 keeping the line in progress; this change lets fillOver decide in 1438 and 1453 where the window
    leaves the chain line a break, the log's fo=): its headless 28, then fill on 2017.
+   On 27021 (Ranmaru Extra, the logs): key 1622's 77 decisions -- a chain of 3+ made within 300 frames on 40 of them anyway, 45 at a
+   window of 8 or under -- left as it is. Fill's wrong attacks with no swap of ours just before them: the last line within 300 frames
+   on all 302, judged to end in a chain of 2 on 141; a chain of 3+ offered and passed over on 9. The order had none to choose: a break
+   whose falling garbage chains to three has to come from the break search, which scores nearness and walk only. Next, log only: per
+   break search, the best chain among the lines found breaking as much as the one offered (brX=).
 
    2746db90: switching 27 on base 1123 (run 27195, panel_ref 0fddef19; 0 divergences; as judged 22 swaps late in 2 games, at most
    19 frames) -- factory 1 at 12991 (order: a break lost no sooner passed over for the hold three times). Fill 53% met its aim (495 of
