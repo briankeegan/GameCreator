@@ -5,8 +5,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 ## The runs
 
    2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
-   break's time; the log's dear=): its headless 28 on 26278's fill games at 900 next, the bar 60ce8e49's 27, 1.28 wasted threes a
-   minute, 58% met its aim.
+   break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
+   57% met its aim (1026 of 1802; 60ce8e49 58%, 1016 of 1756); 218 wasted threes (1.31 a minute; 60ce8e49 1.28), 15 of them the
+   board's save; 23.1 blocks and 134 garbage cells a minute; 0 divergences; dear= on 1668 decisions; w3x= on 2782. Fill on 2027 next.
    Fill's share in switching, 27414 against 27195, read again (Ranmaru Extra): the use test cut no more survive lines (485 decisions
    against 502) and passed as many with a three (177 against 181); of the chains of three lost from survive lines, 20 of 33 (29 of 61
    before) began with no three. 446 of 901 against 499 of 928, on different bases, is 4.3 points with about 2.3 of spread: not
