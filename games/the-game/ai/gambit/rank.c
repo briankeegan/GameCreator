@@ -1645,7 +1645,14 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // judge's own death puts it out. Runs 25384 large_garbage 1, 15766, and 25442 large_garbage 6, 8754: a break of 6 judged alive past
     // the line in progress's loss put after it, the board lost)
     int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.j.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
-    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c) && !breakFirst)
+    // (nor below the floor, garbage on the board or on its way, over a break of a row or more more whose own board is lost no sooner: the
+    // three owed is a three of panels the board is short of, the row is the board's life. Headless 51430774343 combo_storm 2, 20227: a
+    // block 63 frames from landing on 20 panels, the line in progress breaking 4 and lost at 159 played on over a break of 12 lost at
+    // 209 -- 50 frames, under a break's time, so no outliving it -- nothing broken after, the board lost at 20481; every replay from
+    // 20227 lost, 900 to 1465)
+    int rowFirst = (decF.under || garbageComing()) && decF.belowFloor && imax(0, o->apBroke) >= imax(0, c->apBroke) + W && !o->o.dead && !o->o.j.dead &&
+                   (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
+    if (!c->hold && !c->o.dead && (c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4) && !outlives(o, c) && !breakFirst && !rowFirst)
       return (cmpKey = __LINE__, (c == x ? -1 : 1));
   }
   // 1. THE PLAN KEPT (the owner: changing plans is wasteful): the line in progress no worse than when it was played -- living, or lost no
