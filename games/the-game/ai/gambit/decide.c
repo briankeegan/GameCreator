@@ -1727,10 +1727,14 @@ static int ranked(const Read *R, const Found *S) {
   // measured against cut by the floor and the landing, the hold lost at 23 played, the board lost at 19464; the same run's factory 6,
   // 10435: a break lost at 305 cut by the floor beside the hold lost at 51; run 26811 factory 1, 12476: survive lost at 140 cut as waste
   // beside the hold lost at 33. The log's back=play:lost:the hold's:the cut
+  // (the margin a line outlives the hold by: a break's time, and in danger -- the hold lost within DANGER_BREAKS breaks' time -- a
+  // reaction's, as the save test's (isSave). Run 27110 switching factory 2, 2458-2630: a line cut by the floor or the landing outliving
+  // the hold by about 70 frames at each decision, the hold played each time to the loss)
   if (netN && n) {
     Judge *H = 0, *B = 0; int out = 0, bw = 0;
     for (int i = 0; i < n; i++) if (order[i]->hold) H = order[i];
-    for (int i = 0; i < n && H && !out; i++) if (!order[i]->hold && (order[i]->carried || (!order[i]->o.dead && (order[i]->o.lives || diesAt(order[i]) >= diesAt(H) + rankSave)))) out = 1;
+    double mg = H && inDanger(0, diesAt(H)) ? rankReact : rankSave;
+    for (int i = 0; i < n && H && !out; i++) if (!order[i]->hold && (order[i]->carried || (!order[i]->o.dead && (order[i]->o.lives || diesAt(order[i]) >= diesAt(H) + mg)))) out = 1;
     if (H && !H->o.lives && !out) {
       int danger = inDanger(0, diesAt(H));
       for (int k = 0; k < netN; k++) { Judge *J = netJ[k]; int in = 0;
@@ -1742,7 +1746,7 @@ static int ranked(const Read *R, const Found *S) {
         // 235, cut by the floor; survive lost at 113 played, no break found again, the board lost)
         #define NET_DEADOK(J) ((J)->o.dead && (J)->o.j.made.broke > 0 && (J)->o.lostAt > 0 && (J)->o.lostAt != FOREVER && (J)->o.lostAt != NOT_ASKED)
         #define NET_LOST(J) ((J)->o.dead ? (double)(J)->o.lostAt : diesAt(J))
-        if (in || J->hold || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= diesAt(H) + rankSave)) continue;
+        if (in || J->hold || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= diesAt(H) + mg)) continue;
         if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (NET_LOST(J) > NET_LOST(B) || (NET_LOST(J) == NET_LOST(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
       if (B) { if (bw == 1 || bw == 20) B->keptSave = 1; order[n++] = B;
         backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)NET_LOST(B), 9999); backLog[2] = (int32_t)imin((int)diesAt(H), 9999); backLog[3] = bw + (B->o.dead ? 1000 : 0);   // (1000 and the cut: a line the judge called dead)
