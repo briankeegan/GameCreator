@@ -34,6 +34,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    pays (1463) comes after the attack first, and its noTime lets the dearer go first wherever the cheaper is lost within two breaks'
    time -- every decision of that game. Next: Ranmaru Extra's key before the attack first -- below the floor, under garbage, of two
    breaks breaking as much, the one leaving more material first where the other is lost less than a break's time later.
+   Finds (51419967983, 51419972726): large_garbage 6 loses from 11800 at 900 and 1300, 11814 at 1100 and 1465; combo_storm 6 from
+   10512 at 900, 10387 at 1100, 10265 at 1300, 10480 at 1465. Ranmaru Extra's fix, 33b3b214 (the attack first never over the break
+   that pays, P -- decide.c playOf's move to the front asks attackFirst alone): combo_storm 6 from 10520 (51425865716) lost at every
+   rate on both builds (eaa7d1e9 10803-10811, 33b3b214 10818-10842) -- 10544 keeps the carry, then at 10568 fill's extension of its
+   falling chain (fillExtends, exempt from the floor) spends the panels as before. From 10458 at 1465 the board lives: at 10544 a
+   break of four by a combo of five, its next moves lost at 512 and a break in reach at the landing (`:n:then512`), put first by the
+   break that pays, and at 10566 a break of 32. From 10520 the same line is seventh, its readiness never asked: the decision had 149 ms
+   (`given=149`, readiness cut on 11 of 13 lines) against 766 there.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
