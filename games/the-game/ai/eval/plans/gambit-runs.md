@@ -4,6 +4,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   3c18aa78 (2746db90 with the frame loop's drop log, fill's chain over the line in progress in the break that pays alone, Ranmaru
+   Extra's a0d7c171, and the break search's kind logged, brX=): headless 28 (gambit-breakpoint 51301308727) 24/28 -- combo_storm 3 at
+   7465, combo_storm 6 at 18080, combo_storm 7 at 7337, factory 4 at 11626 (the last three on 3fa573e4's frames); 58% met its aim (949
+   of 1623); 249 wasted threes (1.61 a minute); 23.1 blocks and 134 garbage cells a minute; fo= on 261 decisions. Combo_storm 6 first
+   parts from 2746db90 at a 1453 decision (2720). No aim gained: both forms taken out (the head 2746db90's play and the two logs); its
+   live fill on 2017 (run 27316) cancelled. The break search on it (brX=, 7302 searches that found a break): the first break the list's
+   kind 1359; a list break on its level passed 0; one found deeper 404; none within three levels 1844; none, the search ended before
+   three levels past 3695.
+
    3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
    were keys 1453, 1622 and 1438 keeping the line in progress; this change lets fillOver decide in 1438 and 1453 where the window
