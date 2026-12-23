@@ -20,6 +20,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    list break is the next decision's first line): on 26811 factory 2 from 4022 at 1465 (gambit-breakpoint 51312183352) it searched
    within the list on 72 decisions and found the list's break on 64, in 1 to 6 slices, where the decision's own second pass found none
    -- but handed it to the next decision once, offered 0. The hand-over is being found (log only, 4a676742).
+   Reworked (3627af8f: the thread goes on for a break of the list's own kind, breakCat 2, the pass the clock ends): on the same replay
+   it searched on after 41 decisions, about 0.3 s each, and found a list break on 3, handed 1, offered 0. Past a first break of
+   another kind the list's break is mostly not within the beam's reach: time is not the lever. Closed without a 28. The frame loop's
+   drops on 3c18aa78's 28: a line in hand dropped 55 times (reveal 29, wasteGuard 25, wasteDefer 1), none in a lost game's last 600
+   frames -- closed too.
 
    3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
    keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
