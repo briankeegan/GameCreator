@@ -4,6 +4,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2746db90 (eadc42f7 with the net's bar the best line left for a cut line breaking garbage -- Ranmaru Extra's 8668028e, run 26811
+   factory 1 -- and the net's margin in danger a reaction's time, as the save test's -- run 27110 switching factory 2): replays of
+   26811 factory 1 from 12251, large_garbage 2 from 14797 and factory 2 from 4022, then its headless 28.
+
    eadc42f7: switching 25 on base 1113 (run 27110, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
    frames) -- combo_storm 1 at 20550 (board), combo_storm 4 at 15819 (window: at 5 actions or fewer on 15 decisions), factory 2 at 2630
    (reach). Fill 52% met its aim (480 of 929), finish them 52% (668 of 1285); 22.3 blocks and 120 garbage cells a minute; 340 wasted
