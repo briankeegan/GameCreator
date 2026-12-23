@@ -826,7 +826,11 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // asked them; the lines firing two ideas the planner offered, and whether one -- or a route pressed at once -- was played)
   L_s(" thrown="); L_i(P.line ? thrownOf(P.line) : 0);
   if (threeOwed) { L_s(" owed="); L_i(carryOwed ? (P.line && P.line->carried ? 2 : 1) : 0); }   // (a three owed: 2 the line in progress carried on, 1 it was let go, 0 none offered)
-  L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && wastesThree(P.line)) L_s("/w");   // (the line played: its wasted threes as the judge saw them)
+  L_s(" w3="); L_i(P.line ? P.line->o.j.threes : -1); if (P.line && wastesThree(P.line)) L_s("/w");
+  // (the first three the judge saw in the line played: <1 a step's, 3 the first swap's>/<its frame from the root>/<the panels it drops>/
+  // <held: 1 a payoff used one, 2 in progress, 0 not>:<the cells its step cleared, row.col>)
+  if (P.line && P.line->o.j.threes > 0) { const Judged *jo = &P.line->o.j; L_s(" w3j="); L_i(jo->w3Path); L_s("/"); L_i(jo->w3At); L_s("/"); L_i(jo->w3NGap); L_s("/"); L_i(jo->w3Use); L_s(":");
+    for (int q = 0; q < jo->w3NCell; q++) { if (q) L_s(";"); L_i(jo->w3Cell[q] / 8); L_s("."); L_i(jo->w3Cell[q] % 8); } }   // (the line played: its wasted threes as the judge saw them)
   if (P.line && P.line->ideasAsked && P.line->ideas >= 0) { L_s(" ideas="); L_i(P.line->ideas); }
   if (pairOffered || (P.line && P.line->k.pair)) { L_s(" pair="); L_i(pairOffered); if (P.line && P.line->k.pair) L_s("/played"); }
   if (twinLo > -2) { L_s(" twinLo="); L_i(twinLo); L_s("/"); L_i(twinRows); }
