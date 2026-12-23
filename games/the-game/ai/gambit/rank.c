@@ -1356,7 +1356,7 @@ static int carriedKept(const Judge *c, const Judge *n) {
 }
 // (THE ATTACK FIRST: -1 x first, 1 y first, 0 neither -- and, asked, why not: L one lives, M no earlier entry, H the entry a hold, D its
 // board dead, I a loss not known, N within a break's time, S lost more than a break's time sooner, R the reserve spent, W its window dead,
-// G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
+// P the other the break that pays (breakPays), G under garbage, lost sooner than a line that breaks more of it -- the owner's first rule: under garbage, the break first -- T under
 // garbage, lost sooner with its board standing less than two breaks' time: survival first, B the other a combo in progress (attackBegun), O the other the line in progress owing its three (owedCarried))
 // (AN ATTACK THE MODE DOES NOT ASK: a line whose clear outside the list sends -- a combo of four or more or a chain -- in fill a combo,
 // in finish them a chain)
@@ -1365,6 +1365,17 @@ static int owedCarried(const Judge *c, const Judge *o) {
   if (!carryOwed || !c->carried || o->carried || c->hold || c->o.dead || !(c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4)) return 0;
   int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.j.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
   return !outlives(o, c) && !breakFirst;
+}
+// (THE BREAK THAT PAYS, asked of two lines -- compareJudged's key below, in its own words: under garbage below the floor, two breaks
+// of the same rows, neither living nor lost within a break's time: `keep` leaves three panels or more more than `sp`, and `sp` is lost
+// later by less than a break's time for each three it spends -- never the line in progress put down for a cheaper one lost sooner,
+// nor the cheaper lost within two breaks' time beside a dearer lost later)
+static int breakPays(const Judge *keep, const Judge *sp) {
+  if (!(decF.under && !keep->o.lives && !sp->o.lives && shortOfPanels(keep, sp) && imax(0, keep->apBroke) / W == imax(0, sp->apBroke) / W &&
+        lostOf(keep) >= rankSave && lostOf(sp) >= rankSave) || !(panelsLeft(keep) > panelsLeft(sp))) return 0;
+  int begun = sp->carried && !sp->hold && !keep->carried && lostOf(sp) > lostOf(keep);
+  int noTime = lostOf(keep) < 2 * rankSave && lostOf(sp) > lostOf(keep);
+  return !begun && !noTime && lostOf(sp) - lostOf(keep) < ((panelsLeft(keep) - panelsLeft(sp)) / 3) * rankSave;
 }
 static int attackFirst(const Judge *x, const Judge *y, char *why) {
   char w = '-';
@@ -1393,6 +1404,12 @@ static int attackFirst(const Judge *x, const Judge *y, char *why) {
     // (O: never over the line in progress owing a three its own break or chain still in it is to pay, where it outlives that line by
     // no break's time -- THE THREE OWED, CARRIED THROUGH: let go, the three is wasted; under garbage a break lost no sooner still first)
     else if (owedCarried(b, a)) w = 'O';
+    // (P: never over the break that pays -- THE BREAK THAT PAYS below: a chain is a break that spends more. Run 27528 large_garbage 6,
+    // under an 18-row pile below the floor: at 11899 a chain of three clearing 12 panels put before the break in progress clearing 3,
+    // the same row of six broken, and at 11984 again, 6 for 3, lost 24 frames later -- by the order's key here and by decide.c playOf's
+    // move to the front, which asks this alone; 24 panels to 9 by 12095, every row of six after met by two rows of panels, the board
+    // lost at 12713 eighty frames after a row landed with no three in reach)
+    else if (breakPays(b, a)) w = 'P';
     else r = a == x ? -1 : 1;
   }
   if (why) *why = w;
