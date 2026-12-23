@@ -441,6 +441,7 @@ static int32_t switchMin, switchMax, nswitch, switchAt[MAXSWITCH], switchMode[MA
 static double readMs;   // (the board's reading, for the log)
 // (A LINE THAT OUTLIVES THE HOLD, its walk charged as every alternative to a line with no named reason is: kept where nothing after
 // it has a reason -- the frames it buys are its reason -- answer.c, no move without its reason)
+static int32_t aimDropped;   // (this decision: a hold whose lines offered are none of them work, the cursor left where it is)
 static int outlivesHold(const Judge *L, const Judge *H) {
   if (!H || H->o.dead) return 1;
   return !H->o.lives && (L->o.lives || lostOf(L) > lostOf(H));
@@ -628,8 +629,21 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       if (J == P.line || J->hold || J->carried || J->o.dead || !(J->o.lives || diesAt(J) >= diesAt(P.line) + rankSave)) continue;
       int32_t k = cmpKey; compareJudged(P.line, J); ckKey = cmpKey; cmpKey = k;
       ckLost[0] = (int32_t)diesAt(P.line); ckLost[1] = J->o.lives ? -1 : (int32_t)diesAt(J); break; }
-  A->aim = 0;
-  if (d.kind == 0) for (int i = 0; i < n && !A->aim; i++) if (!order[i]->hold && order[i]->k.nseq > 0) A->aim = order[i]->k.seq[0];
+  // (AND ONLY TO WORK: the line aimed at lives, is lost later than the hold by a reaction's time, or breaks garbage. A line lost on the
+  // hold's own frame that breaks nothing is not the next move -- the order has just put it under the hold as buying nothing -- and a
+  // cursor walked to it spends the window's actions and leaves the reach (core/nodes.h REACH_STEPS) of what the board has: run 26863
+  // fill combo_storm 8, 15867: hold 73, the aim a level lost at 73, the cursor walked 4,1 to 5,5 for it, five actions; at 15885 the
+  // break of 28 that begins at 2,1 was seven steps off, no first swap of the search's, and the board was lost at 16058. Where a line
+  // that is no hold is offered and none is work the cursor stays: the log's aimNo=1)
+  A->aim = 0; aimDropped = 0;
+  if (d.kind == 0) { const Judge *Ha = 0; int any = 0;
+    for (int i = 0; i < n && !Ha; i++) if (order[i]->hold) Ha = order[i];
+    for (int i = 0; i < n && !A->aim; i++) { const Judge *J = order[i];
+      if (J->hold || J->k.nseq <= 0) continue;
+      any = 1;
+      if (Ha && !(!J->o.dead && (J->o.lives || J->apBroke > 0 || (!Ha->o.lives && diesAt(J) >= diesAt(Ha) + rankReact)))) continue;
+      A->aim = J->k.seq[0]; }
+    aimDropped = any && !A->aim; }
   const Judge *top = R.up ? 0 : P.top;
   A->verdict = R.up ? 3 : top ? (top->o.lives ? 1 : 2) : 0;
   // (CALM, FOR THE FRAME LOOP'S PACE (front.c calmGap: the next line waits the profile's gap and a jitter, a player's pause): the hold
@@ -1171,6 +1185,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       L_s(":w"); L_i(cutLogWhy[i]); } }
   // (the line put back after every cut -- its play, its loss, the hold's, the cut that took it: decide.c DYING IS NOT AN OPTION, AFTER
   // EVERY CUT)
+  if (aimDropped) L_s(" aimNo=1");   // (a hold with lines offered and none of them work: the cursor not walked)
   if (backLog[0]) { L_s(" back="); L_play(backLog[0]); L_s(":"); L_i(backLog[1]); L_s(":"); L_i(backLog[2]); L_s(":w"); L_i(backLog[3]); }
   L_s(" opts=");
   for (int i = 0; i < P.ncands && i < 8; i++) {
