@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   3f26cd8a (37c0cdef with the safety net after every cut, Ranmaru Extra's -- run 26863 factory 5, 26811 factory 1): headless 28
+   (run 26278's fill games at 900) 26/28 -- combo_storm 6 at 4567, factory 8 at 13225; 59% met its aim (1005 of 1701); 231 wasted
+   threes (1.45 a minute), 14 of them the board's save; 23.5 blocks and 136 garbage cells a minute; 0 divergences. 26811 factory 1
+   from 12433 still lost (12697, 12855, 12856 at 1100, 1300, 1465). Fill on 1987 next (run 26914).
+
    37c0cdef (e550d593, a line whose swaps touch the whole bottom row carried, the line in progress paid late not counted among
    the lines the waste cut keeps, and in danger a line leaving the rise a three a save -- run 26811 factory 2): fill 26 on base 1977
    (run 26863, panel_ref 0fddef19; 0 divergences; as judged 40 swaps late in 3 games, at most 31 frames) -- combo_storm 8 at 16058
