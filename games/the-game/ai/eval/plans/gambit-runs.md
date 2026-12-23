@@ -61,6 +61,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    asked in pass 0 (`readyNear < NEAR_MISS`), best-ranked first: 45% of pass 0's asks. A line breaking 12 or more found a break ready
    on its landed board 0 of 611 times. combo_storm 6 at 10544 in the game: 528 ms, readiness cut on 9 of 12, the five first-ranked
    asked (each `then` its own loss), the saving break seventh. Next: pass 0 without the breaks of unset nearness.
+   That change (Ranmaru Extra's cbe2268b, pass 0 without breaks of unset nearness: pass 0 found 65% of its asks against 37%) does not
+   reach 10544: the saving line is itself such a break; from 10512 at 900 both builds lose (51454118984). Left on its branch.
+   Run 27618 (finish them on 1091, b2b628a9): no game played -- dispatched as `finish`, which names no rule, so every game stopped at
+   GambitNative.lua's GC_GAMBIT_THEN assert at the start (love idle an hour, no Gambit thread). Dispatched again as finish_them.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
