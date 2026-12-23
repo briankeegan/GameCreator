@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   Next (f623aa70 and its build): 60ce8e49 with the three's own panels in the judge's follow-through (Ranmaru Extra's d29d7f36 -- on
+   26811 factory 2's replay, gambit-breakpoint 51334410127, the judge's three was six cells, two clears' panels, on 21 of 72 stepped
+   lines, 18 of them called used: the three's cells are those the step's end holds matched in a clear of three, its dropped panels
+   read where they matched), with the logs w3j= and netNo=. Its headless 28; the bar wasted threes under 1.28 a minute.
+
    60ce8e49: fill 26 on base 2017 (run 27360, panel_ref 0fddef19; 0 divergences; as judged 8 swaps late in 5 games, at most 19
    frames) -- factory 3 at 6980 (reach), factory 7 at 7380 (window: at 5 actions or fewer on 19 decisions). 55% met its aim (963 of
    1759); 23.2 blocks and 133 garbage cells a minute; 192 wasted threes (1.21 a minute), 5 of them the board's save. Its finds next.
