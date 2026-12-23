@@ -1047,7 +1047,7 @@ static int stripJudge(const Read *R, const Cand *k, Judge *J) {
 static int ranked(const Read *R, const Found *S) {
   lateDead = 0; lateDeadBreaks = 0;
   memset(dropped, 0, sizeof dropped); memset(offered, 0, sizeof offered); memset(cutWhy, 0, sizeof cutWhy); memset(cutWhyBreak, 0, sizeof cutWhyBreak); memset(cutAdjusted, 0, sizeof cutAdjusted);
-  forgone[0] = 0;   xdN = 0; cutLogN = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
+  forgone[0] = 0;   xdN = 0; cutLogN = 0; netN = 0; netCarried = 0; backLog[0] = 0; fourOffered = 0; fourOf = 0; aheadCut = 0; turnFull = 0; carriedJ = 0; carryOwed = 0; carryCrossJ = 0; opCarried = 0; orderN = 0; twoDropped = 0; windowCut = 0; putOffCut = 0; twoWhy = 0; twoRemade = 0; samesTrimmed = 0; needlessTrimmed = 0; reachCut = 0; stallCut = 0; overCut = 0; overBegun = 0; overBought = 0; dearCut = 0; leastCut = 0; smallCut = 0; tallCut = 0; perchCut = 0; reserveCut = 0; winCut = 0; landCut = 0; landLog[0] = landLog[1] = landLog[2] = -1; overHold = 0; enPlayed = 0; undoCut = 0; amidDropped = 0; amidBest = -1; noopWaits = 0; unbroken.set = 0; saveAsked = saveNot = saveOk = saveBlind = 0; saveCw = saveCk = -1; svLost = -1; svClean = 0; svWaste[0] = 0; svAltUsed = 0; svEarly = 0;
   ideaAims = &R->guides; ideasAsks = 0; rankHold = 0; flatHold = 0;
   double t0 = nowMs();
   int nc = fairShare(theCands, proposeAll(R, S, theCands, PROPOSED), MAXCANDS), n = 0;
@@ -1714,6 +1714,36 @@ static int ranked(const Read *R, const Found *S) {
     if (other) { int m = 0; for (int i = 0; i < n; i++) { if (AMID_BANNED(order[i]) && order[i] != opCarried) { amidDropped++; xdCutBy(order[i], 5); if (!order[i]->o.dead) { double dl = order[i]->o.lives ? 99999 : lostAtOf(order[i]->o.lostAt, 0); if (dl > amidBest) amidBest = dl; } if (order[i] == carriedJ) { carriedJ = 0; carryNone = 26; } } else order[m++] = order[i]; } n = m; }
   }
   #undef AMID_BANNED
+  // DYING IS NOT AN OPTION, AFTER EVERY CUT (the owner: dying is not an option): each cut above keeps a line as the board's save by
+  // its own measure -- against the best line it leaves, which a later cut may take out, or with the walk charged -- so a row of cuts can
+  // leave the hold alone beside lines that outlived it. One net for them all: where after every cut nothing left outlives the hold by a
+  // break's time (rankSave), the best line any cut took out -- not lost on its own board, cutting no chain of the board's short, its
+  // swap leaving the rise a three only where the hold's board is in danger (isSave's own terms: the press guard refuses the others) --
+  // never one that walks the wait's window out for no break while the hold's own board stands a break's time (rank.c waitSpent) --
+  // that lives or is lost (diesAt: no walk charged, the walk is the order's preference, never life) a break's time after the hold goes
+  // back; the line in progress first among equals, its hand given back -- and never beside a line in progress the cuts left: the board
+  // has its line, and a line put back over it is the line in hand put down (the check: the line in progress paid before its loss, kept). Cut as a wasted three it goes back the board's save (keptSave:
+  // answer.c wastes 1). Run 26728 fill large_garbage 3, 19441: the toward in progress lost at 243 cut as waste, the lines it was
+  // measured against cut by the floor and the landing, the hold lost at 23 played, the board lost at 19464; the same run's factory 6,
+  // 10435: a break lost at 305 cut by the floor beside the hold lost at 51; run 26811 factory 1, 12476: survive lost at 140 cut as waste
+  // beside the hold lost at 33. The log's back=play:lost:the hold's:the cut
+  if (netN && n) {
+    Judge *H = 0, *B = 0; int out = 0, bw = 0;
+    for (int i = 0; i < n; i++) if (order[i]->hold) H = order[i];
+    for (int i = 0; i < n && H && !out; i++) if (!order[i]->hold && (order[i]->carried || (!order[i]->o.dead && (order[i]->o.lives || diesAt(order[i]) >= diesAt(H) + rankSave)))) out = 1;
+    if (H && !H->o.lives && !out) {
+      int danger = inDanger(0, diesAt(H));
+      for (int k = 0; k < netN; k++) { Judge *J = netJ[k]; int in = 0;
+        for (int i = 0; i < n && !in; i++) in = order[i] == J;
+        if (!(netWhy[k] == 1 || netWhy[k] == 2 || netWhy[k] == 36 || netWhy[k] == 37)) continue;   // (the waste cut, the floor, the window kept, the landing's reserve: the cuts that keep something for later. The reach, the swap back, the stall and the block's reserve are the owner's rules whatever the board's life, each with its check)
+        if (in || J->hold || J->o.dead || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || diesAt(J) >= diesAt(H) + rankSave)) continue;
+        if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (diesAt(J) > diesAt(B) || (diesAt(J) == diesAt(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
+      if (B) { if (bw == 1 || bw == 20) B->keptSave = 1; order[n++] = B;
+        backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)diesAt(B), 9999); backLog[2] = (int32_t)imin((int)diesAt(H), 9999); backLog[3] = bw;
+        if (B == netCarried && !carriedJ) { carriedJ = B; carryNone = netNone; if (bw == 1) carryWasted = 0; }
+        sortJudged(order, n); }
+    }
+  }
   for (int pass = 0; pass < 4 && n && order[0] && !order[0]->hold && order[0]->k.nseq >= 2 && !clockOut(); pass++) {
     static Cand w; static Judge JL; Judge *J = order[0]; int took = 0;
     for (int i = 0; i < J->k.nseq && !took && !clockOut(); i++) {
