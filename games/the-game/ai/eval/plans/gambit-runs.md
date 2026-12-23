@@ -81,7 +81,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    b2b628a9: fill 27 on base 2047 (run 27722, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 10 frames) -- combo_storm 7
    at 3092 (board: last break 2529, then 41 decisions with no break found, the search cut by the clock on 11, lines 14 deep, panels
    28 to 17). 53% met its aim (940 of 1781); 22.7 blocks and 131 garbage cells a minute; 240 wasted threes (1.49 a minute), 8 of them
-   the board's save. Case run27722_combo_storm_7_fill; its find next.
+   the board's save. Case run27722_combo_storm_7_fill: b2b628a9 loses from 2797 at 900, 2816 at 1100, 2753 at 1300, 2856 at 1465
+   (51461991858). In the game (Ranmaru Extra): 2740 a survive x3 breaking nothing over the hold; at 2753 and 2775 breaks lost at 466
+   and 454 cut as wasted threes (w1) beside the line in progress lost at 220 and 198, `owed=2`; no break offered after, panels 23 to
+   17. isSave refuses such a break where its three cuts the board's own chain short or makes the rise's three out of danger, whatever
+   it outlives by -- in the sampled boards 11 of 268 refused that way though they outlived the kept line by the margin. Next (Ranmaru
+   Extra): under garbage a breaking line that outlives every kept line by the save's margin is not refused for either; its replay at
+   1300 from 2753, the one losing takeover ahead of 2775.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
