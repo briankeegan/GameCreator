@@ -13,6 +13,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    plays an 11-swap break of 36 beginning 4,4 (lost 468); the live game's has it at 2,1 (allow 36), finds no break (brMs 283 of 365)
    and plays a set-up -- its hold at 586 walked the cursor five actions to a level lost at 78 beside the hold's 71. The mechanism of
    26863 combo_storm 8, which the hold's aim (8e918e9c) is for.
+   26811 factory 1 found again on eb507f68's sources (Ranmaru Extra, gambit-breakpoint 51262326744, at 1465): lives from 12229, loses
+   from 12251. At 12267 the dead break of six is cut by the floor beside a survive lost at 242 that breaks nothing -- the net does not
+   fire, the survive outliving the hold; at 12333 the floor cuts a break of six lost at 302 and a clear lost at 176 is played (hold 49).
+   Next after the aim: the net's bar the best line left -- a cut line breaking garbage put back where it is lost a break's time after
+   every line left.
 
    eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
    run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
