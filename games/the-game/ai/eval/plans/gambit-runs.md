@@ -8,6 +8,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    met its aim (994 of 1839); 217 wasted threes (1.32 a minute), 10 of them the board's save; 23.7 blocks and 136 garbage cells a
    minute; w3x= cut 5641 lines (60ce8e49 4618). Worse than 60ce8e49 on survival, threes and aim: taken out (d29d7f36 reverted), the
    logs kept (w3j=, netNo=, and each option's walk, walks= and acts=). Switching on 1133 next with 60ce8e49's play and the logs.
+   Why aim fell on it (Ranmaru Extra, every attack joined to its line): on aim 1016 to 994, off it 740 to 845 -- combos of four 174 to
+   258, chains of 2 414 to 446, of 3 503 to 468, of 4 284 to 251. A chain walked into place lines up a three on its way; the three's
+   own panels fail the use test on more of them, and a four is what stands beside them. The wasted threes left are pressed on lines in
+   progress and as saves, where the use test is not asked: the step-grain gap closed. Switching run 27414 (4a5faa15).
 
    Next (f623aa70 and its build): 60ce8e49 with the three's own panels in the judge's follow-through (Ranmaru Extra's d29d7f36 -- on
    26811 factory 2's replay, gambit-breakpoint 51334410127, the judge's three was six cells, two clears' panels, on 21 of 72 stepped
