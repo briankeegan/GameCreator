@@ -153,14 +153,26 @@ static int plannedPaths(const Board *b, int32_t lineFrom, int32_t linePressed, P
 // (two threads where there are the CPUs for them: the first grows the touch beam, the second its wider beam (touchFrom) from the same
 // frontier -- as the decision's break and wide jobs split it -- each into its own; a break either finds is handed on, the first's first)
 #define ONN 2
-typedef struct { int32_t state, done, slices, found; Broke br; Paths seeds; } OnT;
+// (THE LIST'S BREAK SEARCHED ON BETWEEN DECISIONS: a list ended by "default" is searched off it first and within it in what the clock
+// leaves (breakRunTo) -- and on a runner the clock leaves little: offline 28 of 3c18aa78, of 7282 searches that found a break 3685 ended
+// with a break the list does not ask and no time for the levels past it, 61% of them on the clock. So the thread that found the break
+// off the list goes on, from the same frontier, for the break within it (lfound, lbr); where the decision had a break off the list
+// alone, the list's is handed to the next decision as a found break is -- the frontier's first line. The order chooses.)
+typedef struct { int32_t state, done, slices, found, lslices, lfound; Broke br, lbr; Paths seeds, seeds0, lseeds; } OnT;
 static OnT onT[ONN];
 static int32_t onThreads, onNext;
+static int32_t onListMode, onListWanted, onLCount[6];   // (the list ended by default this decision; the decision had a break off the list alone; the log's onL=: slices, found, handed, offered, played, a line in progress then)
 static int32_t onWanted; static double onDecMs;   // (the decision kept a frontier, and the time its own break search took)
 static int32_t decTap;   // (the decision's pressTap, for its jobs' threads and the search between decisions)
 static int32_t onActive, onGranted, onLogSlices, onLogFound, onLogDeep, onLogKept;   // (the log's: the slices the first searched and a break found by either, the last let go -- onStop -- and its deepest line, and whether it was handed on)
 static void keepFrontier(const Broke *br, int kind, int32_t move, const int32_t *handed, int nhanded, int32_t qid) {
-  memset(&theKept, 0, sizeof theKept); onWanted = 0;
+  memset(&theKept, 0, sizeof theKept); onWanted = 0; onListWanted = 0;
+  // (a break off the list alone: anchored with no lines, for the list's break the thread may find -- onStop)
+  if (br && br->depth && br->offOnly && (kind == 0 || kind == 1)) {
+    static Paths none; none.n = 0; none.cont = 0;
+    if (anchorKept(&theKept, &none, kind, move, handed, nhanded, qid)) { keyOf(decQ.b, theKept.key); onListWanted = 1; }
+    return;
+  }
   if (!br || !br->keepOut.n || br->depth || !(kind == 0 || kind == 1)) return;
   const Board *b = decQ.b;
   for (int col = 1; col <= W; col++) {
@@ -210,6 +222,16 @@ static void onThread(int k) {
           else if (T->br.keepOut.n) T->seeds = T->br.keepOut;   // (the same board: carried on, Paths.cont)
           T->slices++;
         }
+      } else if (onListMode && !T->lfound) {
+        clockWork = 0; clockAborted = 0; clockPoll = 0; clockShare = nowMs() + ON_SLICE_MS;
+        listDefault = 0;
+        breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, &T->lseeds, &T->lbr);
+        clockShare = 0;
+        if (!__atomic_load_n(&onStopReq, __ATOMIC_ACQUIRE)) {
+          if (T->lbr.depth) T->lfound = 1;
+          else if (T->lbr.keepOut.n) T->lseeds = T->lbr.keepOut;
+          T->lslices++;
+        }
       }
       __atomic_add_fetch(&T->done, 1, __ATOMIC_RELEASE);
       __builtin_wasm_memory_atomic_notify(&T->done, 1);
@@ -222,11 +244,11 @@ static void onThread(int k) {
 // answered, on the same thread)
 static void onStart(const Paths *seeds) {
   onWanted = 0;
-  for (int k = 0; k < ONN; k++) { onT[k].slices = 0; onT[k].found = 0; }
+  for (int k = 0; k < ONN; k++) { onT[k].slices = 0; onT[k].found = 0; onT[k].lslices = 0; onT[k].lfound = 0; }
   if (!onThreadOn) return;
   __atomic_store_n(&onStopReq, 0, __ATOMIC_SEQ_CST);
   int32_t g = __atomic_load_n(&onGranted, __ATOMIC_ACQUIRE);
-  for (int k = 0; k < onThreads; k++) { OnT *T = &onT[k]; if (seeds) T->seeds = *seeds; else T->seeds.n = 0; __atomic_store_n(&T->done, g, __ATOMIC_RELEASE); }
+  for (int k = 0; k < onThreads; k++) { OnT *T = &onT[k]; if (seeds) T->seeds = *seeds; else T->seeds.n = 0; T->lseeds = T->seeds; __atomic_store_n(&T->done, g, __ATOMIC_RELEASE); }
   __atomic_store_n(&onActive, 1, __ATOMIC_RELEASE);
   for (int k = 0; k < onThreads; k++) { __atomic_store_n(&onT[k].state, 1, __ATOMIC_RELEASE); __builtin_wasm_memory_atomic_notify(&onT[k].state, 1); }
 }
@@ -257,6 +279,12 @@ static void onStop(void) {
   // than the frontier it kept, or either found one)
   int keptDeep = 0; for (int i = 0; theKept.set && i < theKept.paths.n; i++) keptDeep = imax(keptDeep, theKept.paths.len[i]);
   onLogKept = 0;
+  // (the list's break, where the decision had one off the list alone: the first thread's first)
+  { const OnT *L = A->lfound ? A : onThreads > 1 && onT[1].lfound ? &onT[1] : 0;
+    onLCount[0] = A->lslices; onLCount[1] = L != 0; onLCount[2] = 0;
+    if (L && onListWanted && theKept.set && L->lbr.pathLen > 0) {
+      static Paths lk; lk.n = 1; lk.cont = 0; lk.len[0] = L->lbr.pathLen; for (int k = 0; k < L->lbr.pathLen && k < MAXPATH; k++) lk.path[0][k] = L->lbr.path[k];
+      theKept.paths = lk; onLCount[2] = 1; return; } }
   if (!A->slices || !onWanted || (!F && onLogDeep <= keptDeep && A->slices * ON_SLICE_MS <= onDecMs)) return;
   // (kept as the decision kept it -- its board, its move and the swaps it handed on -- the break found first)
   static Paths kept;
@@ -291,8 +319,8 @@ static void breakRunTo(const Read *R, double by, Broke *into) {
     off = *into;
     if (off.depth && !clockOut()) {
       breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
-      if (!into->depth) *into = off;
-    }
+      if (!into->depth) { *into = off; into->offOnly = 1; }
+    } else if (off.depth) into->offOnly = 1;
   } else breakMoves(&decQ, pop ? pop + LINEUP_AFTER : 0, brHave ? &brResume : 0, into);
   clockShareEnd(old);
 }
@@ -494,6 +522,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   brWhere = 0; brGiven = 0;
   if (!beside) { brWhere = 3; brGiven = leftMs(); }
   int ran = beside ? 0 : breakSearch(&R, lineFrom, linePressed, &brMs);
+  onListMode = R.end == 1;
   if (R.under) onStart(brHave ? &brResume : 0);   // (the search beside the decision, from the frontier this one resumes)
   // (A BOARD NOTHING LIVED ON: where the last answer held a board that dies and judged no line that lives (the question's doomed, front.c),
   // half the searches' time goes first to a survival search of the decision's own, twice the worker's width, on the decision's thread
@@ -1050,6 +1079,14 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   // (THE BREAK'S KIND, for the offense read: brX=kind/own/list:n2.n1.n0/past -- the first break the touch beam found: 2 one the mode's
   // list asks, 1 a three's, 0 a chain or combo it does not; whether it keeps the board's chain; whether a break the list asks was found
   // within the levels past it; the lines that broke on its level by kind; the levels searched past it)
+  // (THE LIST'S BREAK FROM BETWEEN THE DECISIONS, for the offense read: onL=slices/found/handed/offered/played/inprogress -- the slices
+  // the thread searched within the list after its break off it, whether it found one, whether it was handed to this decision (the last
+  // had a break off the list alone), whether this decision's break search offers that line, whether its first swap is the move played,
+  // and whether a line was in progress)
+  if (onLCount[0] || onLCount[1]) {
+    int off = onLCount[2] && brHave && brResume.n > 0 && theBr.depth && theBr.pathLen == brResume.len[0];
+    for (int k = 0; off && k < theBr.pathLen; k++) if (theBr.path[k] != brResume.path[0][k]) off = 0;
+    L_s(" onL="); L_i(onLCount[0]); L_s("/"); L_i(onLCount[1]); L_s("/"); L_i(onLCount[2]); L_s("/"); L_i(off); L_s("/"); L_i(off && A->took); L_s("/"); L_i(carriedJ != 0); }
   if (ran && theBr.xSet) { L_s(" brX="); L_i(theBr.xCat); L_s("/"); L_i(theBr.xOwn); L_s("/"); L_i(theBr.listLen > 0 || theBr.xCat == 2); L_s(":"); L_i(theBr.xN[2]); L_s("."); L_i(theBr.xN[1]); L_s("."); L_i(theBr.xN[0]); L_s("/"); L_i(theBr.xPast); L_s("/e"); L_i(theBr.xEnd); }
   L_s(" br=");
   if (ran) { L_i(theBr.depth); L_s("/"); if (theBr.pathLen) L_i(theBr.pathLen); else if (theBr.towardLen) { L_s("t"); L_i(theBr.towardLen); } else L_s("0");
