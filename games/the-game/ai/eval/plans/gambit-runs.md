@@ -4,6 +4,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   4a5faa15 (60ce8e49's play with the logs w3j=, netNo=, walks= and acts=): switching 27 on base 1133 (run 27414, panel_ref 0fddef19;
+   0 divergences; as judged 5 swaps late in 3 games, at most 9 frames) -- factory 8 at 11685 (reach). Fill 48% met its aim (441 of
+   926), finish them 52% (740 of 1412); 22.4 blocks and 120 garbage cells a minute; 231 wasted threes (1.41 a minute, against 2.25 on
+   2746db90's 1123), 3 of them the board's save. Its find next.
+
    df2a00e1 (the three's own panels): headless 28 (gambit-breakpoint 51339127796) 26/28 -- factory 5 at 18703, factory 8 at 17184; 54%
    met its aim (994 of 1839); 217 wasted threes (1.32 a minute), 10 of them the board's save; 23.7 blocks and 136 garbage cells a
    minute; w3x= cut 5641 lines (60ce8e49 4618). Worse than 60ce8e49 on survival, threes and aim: taken out (d29d7f36 reverted), the
