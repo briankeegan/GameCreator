@@ -4,6 +4,17 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   The break search's beam (Ranmaru Extra, run26660_large_garbage_3_fill, traced on the runner): at 3468 the wide beam (100) cuts the
+   eight-swap break's six-swap prefix at level 7 ranked 144th of 1375 -- its score equal to the hundredth's (-23697), six off the
+   level's best: the score is flat but for the walk's charge (a third of a thousand an action) and a line one swap from breaking six
+   scores as any six-swap line does; the cut falls among ties by the sort's order. Keeping ties at the cut to half the beam again
+   (2aa3f9de, shelved): at 1465 the break found 50 frames sooner and lived, at 1300 lost where 0e432c00 lived; ties are the level --
+   brTie on 92 decisions, ~100 lines kept past the width, the bound biting on 4-6 levels -- a wider beam paid in depth. Open: a beam
+   score that tells lines apart (what each line's board is a swap from).
+   The waste cut's reference (Ranmaru Extra, run26728_large_garbage_3_fill): at 19445 the toward lost at 244 cut as a wasted three
+   against keptLost 589 -- a line the floor then calls dead, its played-on loss counted; 2d594cda (a line cut as waste goes back where
+   nothing left outlives the hold by a break's time) lives from 19203 at 1465 where 0e432c00 loses at 19468, alike at 900-1300.
+
    40fe493c: fill 24 on base 1957 (run 26728, panel_ref 0fddef19; 0 divergences; as judged 32 swaps late in 2 games, at most 19
    frames) -- combo_storm 3 at 2243 (window), combo_storm 8 at 14486 (its last frames ASKNOW, a board predicted lost asked a frame
    ahead each frame), factory 6 at 10664 (reach), large_garbage 3 at 19463 (reach). 58% met its aim (961 of 1670); 23.3 blocks and
