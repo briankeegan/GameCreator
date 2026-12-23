@@ -144,3 +144,7 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   extend:210:4:x5 over carry*~:404:32:then136 (lostOf line 506 takes the ext 136). First under=1 at 20249, hold only.
 - Count (tools/putdown.py, h28/all): big break (>=24) in progress put down for less: 38 of 26820; under=0 only 2 (cs2 20147, cs3 7291). Not a class.
 - Posted 8009751629 and the count after it. Ranmaru on the find (case off26278_combo_storm_2_b2b).
+- Ranmaru's find (51440327050): cs2 loses every run from 20227 (900..1465); earlier takeovers live. 20227's key = k1649 (THE THREE OWED):
+  carry*:159:4:then173 over survive:209:12:then222; outlives 49 < rankSave; breakFirst off (under=0, and carry breaks 4).
+- Count (tools/k1649.py): k1649 named 485; carry kept over a break W+ more lost no sooner: 32 (under=1 26, under=0 6); bigger break came
+  within 300 frames in 22; pan<=24 in 4 (cs2 20187, 20227, cs7 14751, factory-1 15850). Posted 8009828010, 8009839343. Offered a floor-worded change; waiting for go.
