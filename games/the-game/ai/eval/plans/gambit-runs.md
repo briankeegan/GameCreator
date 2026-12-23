@@ -29,6 +29,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    0 divergences. The save test read at 4100 (b1e608ba, its `csv=` log): the latest kept line lost at 36, the carry at 196 -- but a
    swap of it leaves a three the rise makes (`riseMade`), and such a line was never a save. Next: 37c0cdef, such a line a save where
    the latest kept line is lost within DANGER_BREAKS breaks' time. Replays of both cases.
+   37c0cdef's replays (gambit-breakpoint 51241752849, 51242127265): factory 2 from 4022 survives at 1100, 1300 and 1465 (e550d593
+   lost at 1100 and 1465); factory 1 from 12433 lost at every rate as before (12785, 12671, 12778) -- its turn is the waste cut's
+   survive at 12476, not a line in progress. Fill on 1977 next (run 26863), with its headless 28 beside it.
 
    0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
    run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
