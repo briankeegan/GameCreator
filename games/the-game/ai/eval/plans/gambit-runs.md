@@ -4,6 +4,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
+   break's time; the log's dear=): its headless 28 on 26278's fill games at 900 next, the bar 60ce8e49's 27, 1.28 wasted threes a
+   minute, 58% met its aim.
+   Fill's share in switching, 27414 against 27195, read again (Ranmaru Extra): the use test cut no more survive lines (485 decisions
+   against 502) and passed as many with a three (177 against 181); of the chains of three lost from survive lines, 20 of 33 (29 of 61
+   before) began with no three. 446 of 901 against 499 of 928, on different bases, is 4.3 points with about 2.3 of spread: not
+   established. Looked at again if the next switching run on this play is under 50%.
+
    4a5faa15 (60ce8e49's play with the logs w3j=, netNo=, walks= and acts=): switching 27 on base 1133 (run 27414, panel_ref 0fddef19;
    0 divergences; as judged 5 swaps late in 3 games, at most 9 frames) -- factory 8 at 11685 (reach). Fill 48% met its aim (441 of
    926), finish them 52% (740 of 1412); 22.4 blocks and 120 garbage cells a minute; 231 wasted threes (1.41 a minute, against 2.25 on
