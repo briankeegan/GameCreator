@@ -50,6 +50,9 @@ src['dec'] += '''
 // (breakpoint_tell.py: the line told at a replay's takeover, carried by the decision after it as the game carried it; and the opener's
 // state, put in force by the first decision begun after the telling -- one already thinking when it was told ends as it would have)
 static int32_t toldN = -1, toldSeq[MAXLINE], toldPend, toldOpener, toldOpenerAt, toldBreaks;
+// (what the told line came to at this decision, the log's told=: 0 none told; 1 the question on another line (its id after the colon), 2 the
+// list asks nothing, 3 every swap pressed, 4 its anchor not found, 5 not a line, 6 judged not there, 7 not carried, 8 carried)
+static int32_t toldWhy, toldWhyFrom;
 static void toldState(void) {
   if (!__atomic_exchange_n(&toldPend, 0, __ATOMIC_SEQ_CST)) return;
   // (the opener played out: the mode after it in force, as the opener's end puts it; on with its line: that line the opener's)
@@ -59,32 +62,35 @@ static void toldState(void) {
     if (thenRule >= 0 && ((ni >= 0 && theTables.r[ni].table == 2) || modeRule < 0)) modeRule = thenRule; }
   else if (toldOpener == 1) opLineOn = 1;
 }
+int32_t toldWhyOf(int32_t *from) { *from = toldWhyFrom; int32_t w = toldWhy; toldWhy = 0; return w; }
 static int32_t toldAnchorId = -1, toldAnchorRow, toldAnchorCol;
 static void toldInto(const Read *R) {
   int n = __atomic_load_n(&toldN, __ATOMIC_SEQ_CST);
+  toldWhy = 0; toldWhyFrom = carryFrom;
   if (n < 0) return;
   // (no line told -- the game held: the line Gambit carried while it watched is none of the game's)
   if (!n) { memset(&theCarry, 0, sizeof theCarry); __atomic_store_n(&toldN, -1, __ATOMIC_SEQ_CST); return; }
   // (every question asked on the told line carries it -- the first may be dropped for the next swap keyed, and its answer is never
   // pressed; one asked on another -- an answer's, taken since, or none in progress, -2 -- or before the telling is left as it is)
-  if (carryFrom != -1) return;
+  if (carryFrom != -1) { toldWhy = 1; return; }
   memset(&theCarry, 0, sizeof theCarry);
-  if (!R->guides.n) return;
+  if (!R->guides.n) { toldWhy = 2; return; }
   // (the swaps keyed of it by the question's frame are on its board already: what is left is judged, those kept at the carry's head for
   // carriedCand to skip, as a line in progress's are)
   int done = carryPressed < 0 ? 0 : carryPressed < n ? carryPressed : n;
-  if (done >= n) return;
+  if (done >= n) { toldWhy = 3; return; }
   // (named in the rows of the board at the takeover: the rows risen since put on, by a bottom-row panel no swap moves)
   int dr = 0;
-  if (toldAnchorId >= 0) { dr = NOT_ASKED; for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) if (decQ.b->p[r][toldAnchorCol].f[ID] == toldAnchorId) dr = r - toldAnchorRow; if (dr == NOT_ASKED) return; }
+  if (toldAnchorId >= 0) { dr = NOT_ASKED; for (int r = 0; r < decQ.b->nrows && dr == NOT_ASKED; r++) if (decQ.b->p[r][toldAnchorCol].f[ID] == toldAnchorId) dr = r - toldAnchorRow; if (dr == NOT_ASKED) { toldWhy = 4; return; } }
   int32_t seq[MAXLINE];
   for (int i = 0; i < n; i++) seq[i] = (CR(toldSeq[i]) + dr) * 8 + CC(toldSeq[i]);
   Cand c; static Judge J;
-  if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0)) return;
+  if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0)) { toldWhy = 5; return; }
   // (a break the window cuts, judged as a new line, is carried as the game had it -- its walks then wait for the window, as a break
   // begun's do (decide.c carriedCand))
-  if (!judgeCand(R, &c, &J)) { if (!toldBreaks) return; memset(&J, 0, sizeof J); J.k = c; J.aim = -1; J.apBroke = 1; J.settled = c.settled; }
-  if (!carryInto(&theCarry, R, &J, -1, 0)) { memset(&theCarry, 0, sizeof theCarry); return; }
+  if (!judgeCand(R, &c, &J)) { if (!toldBreaks) { toldWhy = 6; return; } memset(&J, 0, sizeof J); J.k = c; J.aim = -1; J.apBroke = 1; J.settled = c.settled; }
+  if (!carryInto(&theCarry, R, &J, -1, 0)) { memset(&theCarry, 0, sizeof theCarry); toldWhy = 7; return; }
+  toldWhy = 8;
   // (a line the game played for a break is carried as a break begun: its walks wait for the window, as the game's did -- judged here
   // as a new line, the window cuts it where its walk is over the window, and it breaks nothing)
   if (toldBreaks) theCarry.broke = 1;
@@ -129,6 +135,11 @@ void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int opene
   __atomic_store_n(&toldPend, 1, __ATOMIC_SEQ_CST);
 }
 ''' % ''.join(' F.%s = %s;' % (f, v) for f, v in (('lineGuardAll', 0), ('lineTap', 0), ('lineKept', 1)) if f in frontSrc)
+
+if src['ans'].count('  if (carryStale) { L_s(" cstale=");') == 1:   # (the told= log, where the build has the place for it)
+  put('ans', '  if (carryStale) { L_s(" cstale=");',
+      '  { extern int32_t toldWhyOf(int32_t *); int32_t tf; int32_t tw = toldWhyOf(&tf); if (tw) { L_s(" told="); L_i(tw); L_s(":"); L_i(tf); } }   // (breakpoint_tell.py)\n'
+      '  if (carryStale) { L_s(" cstale=");', 'told log')
 
 # THINKING ON WORK, NOT TIME
 put('clk', 'static void clockCharge(int64_t units) { clockWork += units > 0 ? units : 1; }',
