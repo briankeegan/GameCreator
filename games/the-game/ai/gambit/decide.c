@@ -941,7 +941,14 @@ static int spendsLanding(const Judge *J) {
   // (a link on fill's chain falling, into its list: the chain under way whatever the line does -- decide.c fillExtends)
   if (fillExtends(J)) return 0;
   double lj = landLife(J);
-  for (int i = 0; i < nLandKeep; i++) if (landLife(landKeep[i]) >= lj - rankSave) return 1;
+  // (THE HOLD'S GUESS KEEPS NOTHING: a hold whose own board is lost by the landing is a keeper only on the life the policy guesses past it
+  // (played); nobody plays that guess -- the line taken out for it is the one that would have. Such a hold is read on its own board.
+  // Run 28386 switching factory 8 (fill), 7580: survive of 4 swaps from 1,3 lost at 229, 15 actions left at the landing of 25 asked,
+  // taken out for the hold, its board lost at 55 -- the landing's frame -- and guessed to 173; a level lost at 65 played, the board lost
+  // at 7644. The same board asked with no line in hand asks the hold no guess and plays the survive)
+  for (int i = 0; i < nLandKeep; i++) { const Judge *K = landKeep[i];
+    double lk = K->hold && !K->o.lives && diesAt(K) <= landNext ? diesAt(K) : landLife(K);
+    if (lk >= lj - rankSave) return 1; }
   return 0;
 }
 // THE DEAR BREAK (the owner: it's all about efficiency): with garbage on the board or on its way, a break that leaves the window under a
