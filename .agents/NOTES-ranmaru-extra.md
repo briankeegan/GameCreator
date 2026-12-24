@@ -382,3 +382,15 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f8's chains 6193-6466 were under=0 (garbage told, not landed; stack=9/5/16), each longest-lived by key 1548. Landing 6602 at pan 29 / allow 9.
 - land2.py: landings on a clear board 319/324/289 a run, break within 400 in all but 4 of 932; pan<=29 & allow<10: 20, 18 broke, the 2 without = f8 6602, cs8 #28644 4312 (the deaths).
 - land3/told/sum/cand.py over six runs: low landings 23 of 1798 (21 lived broke; f8, cs8 none). Told-garbage small chain line: ~40 a fill run, all break. Sum (>=2 small lines, allow<20): 35 landings, 33 broke; per decision the rule reaches f8 only via 6409/6412 = one line logged twice. (b) NOT supported; corrected my c49 on the board. `under` = garbage on the board (FACT_US_CONTACT known); under=0 lines can still break a block that lands mid-line.
+
+## Offense read + f8 mechanism -> netcarry a7bcc2c3 (replay #1646 = run 51617604929 dispatched 15:44Z)
+
+- Aim misses (miss.py): finish 42% of misses are lines begun for an aimed combo, logged as a chain (front.c drops the pending combo once cc>=2). Fill: 75% under garbage by breaking lines. By game type: endless 60-69%, large_garbage 51-62%, combo_storm/factory 45-49%.
+- gambit_summary.js "made by alone" read GAMBITM in file order (784 -> 100 for #28792 finish); fixed on netcarry branch.
+- Fill clause "clear board, nothing told" NOT built: the hold is lost to the rise there (193/194), played line lives.
+- chainBy= key 1494 (THE BREAK THAT PAYS) passes over fill's x3+ ~208-253 a run; fresh-vs-fresh only 57-62; all already belowFloor -> not built.
+- f8 #28975 7000/7013: 11-swap break alive (chaintrace lost at 530) but judged dead + cut w2 (floor); second net (decide.c ~1794) stops when any line in progress is left. Takeover had back=break_search:539:240:w3002 and lived.
+- Fix: carried stops the net only if apBroke>0; non-breaking carry raises M by rankSave (two saves' bar) -- one-save form FAILED test `paid` (run 23640 lg8 17293). Checks pass (34 ok, golden identical, tsan 0, tell 0, built).
+- Harness cannot reproduce 7000 (judge cuts the 11-swap line at 8 without window ages) -> no test row; hook removed.
+- boards_diff 507c8d10 vs a7bcc2c3 over #28975 running -> /tmp/gambit-work/bk4. Old #28644 diff stopped at 21/28, no turn beyond cs2 19286, cs8 4123.
+- Log fields on the branch: GAMBITD spent=, GAMBITA x N c M.
