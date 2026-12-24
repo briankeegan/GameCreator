@@ -244,6 +244,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    clear cut for cutting it short). 54% met its aim (974 of 1792); 22.7 blocks and 131 garbage cells a minute; 227 wasted threes
    (1.42 a minute), 10 of them the board's save. The hold over a line lost a break's time later by k2386 is 1 to 6 decisions in 20 of
    the 24 garbage games, those that lived among them (combo_storm 7 4195: 101 over 334). Cases run28288_*; finds at +600.
+   28288's finds: both replay. Combo_storm 1 loses from 10838 at 1100 and 1465, lives from 10814 (51562823021); from 10760 at 900,
+   10718 at 1300. The 10814 takeover plays the survive lost at 206 (the line in hand, k1470) and at 10848 a break of 20 cells, 13
+   swaps, and lives; live the hold had it by the reserve key, the two alike through boughtWithPanels (37 panels under fill's floor of
+   40, the survive's x2 breaking nothing) though their own boards are lost 105 frames apart, the board topped. Combo_storm 6 loses
+   from 9370 at 900-1465, lives from 9344 (51562826671). Switching on b8d4de85 meanwhile (run 28386, base 1163).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
