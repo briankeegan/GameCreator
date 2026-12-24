@@ -238,3 +238,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Ranmaru built the narrow clause: 746c1408 (82fe7ae0 + break-first: top broke >= base+6, lost no sooner -> commitVoid 1). Fill #28234 base 2097 playing. Takeover isn't told commitUntil -> no replay can test 3933.
 - Count: GAMBITCP passed-over new break >= committed+6, lost no sooner: 136 (lived 129, lost-early 6, last-600 1); made=0 only: 35 (31/3/1).
 - Test: claude/ranmaru-extra-voidcase c7d59327 (test DIR void, void.txt 2 pairs of 28062: cs8 19518, f5 21469; VOID_WORK 2M). ok with clause, FAIL with 82fe7ae0 answer.c. 3933 pair does NOT reproduce in harness (hand judged b0 lost 111). cs4 19185 order-dependent, left out.
+- Fill #28234 on 746c1408 (base 2097): 26/28 (factory 7 11102, large_garbage 1 7130), wasted threes 213 (236 before). Test c7d59327 taken in.
+- f7: live 10696 and 10683-takeover 10696 boards byte-identical; live break_search:194:0 (carry kept) vs takeover break_search:194:6 played (carry cut w1). Harness afresh on 10678 @2M: break_search b6 lost 323 (live played survive 236, br=…/cut). breaks sweep: none after 10678; 10505-10660 only with allowance lifted. Pop holds 10396-10464 right (unbroken 6/0/6).
+- Proposed log-only: seq (or first swap+nseq) of break_* entries in opts/cut under garbage + wasteWhy per cut line. Awaiting go.
