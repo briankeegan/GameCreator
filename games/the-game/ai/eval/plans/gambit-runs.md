@@ -315,6 +315,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    that lived find a break within 200 frames 71% of the time in finish (#28792), 85-87% in fill (#28707, #28644); f5 and combo_storm 8
    of 28644 found none. boards_diff c47ff93a against dc8d0315 on f5's 128 recorded boards: the same choice on every board from 10980 to
    the loss -- nothing merged since turned it.
+   dc8d0315: switching 25 on base 1183 (run 28835, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 1 frame) --
+   combo_storm 5 at 761 (board: no break all game, 35 decisions), combo_storm 7 at 21432 (window) and factory 7 at 10895 (window: 10441
+   an extend to a 6-chain walking 17 from a window of 3, 10621 a break of 18 in 11 swaps walking 28 from 4). Fill 46% met its aim (417
+   of 906), finish them 51% (693 of 1350); 22.1 blocks and 120 garbage cells a minute; 211 wasted threes (1.34 a minute). Commitments
+   voided: 270 (303 on 2fa32361's 28591). Cases run28835_*; finds at +600. Finish them is offered breaks at a low window as often as
+   fill (break search found on 47% against 46% of decisions under garbage at a window of 9 or less), but makes twice the put-backs that
+   empty the window and break nothing (127 against 63-74).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
