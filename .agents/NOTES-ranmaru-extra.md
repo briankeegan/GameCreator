@@ -439,3 +439,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f2's real question: forecast collapses 270-409 -> 24 between decisions 7-16 frames apart (live 11702->11718; replay 11711->11718). Judge misses something landing/rising. Next: boards + queue at 11702/11718.
 - Session gap ~17:50-19:39 (both sessions restarted per Ranmaru). boards_diff netcarry over #28975 stopped at 18 games, 0 turns.
 - Lesson (twice now): a candidate from one live log line is not a fix until the replay shows base dies / candidate lives; check the find's lived/lost lines before choosing a frame.
+
+## netstand merged by Ranmaru as 05cf319d on count alone; switching #29279 on 1213 running
+
+- f2 live vs replay are two different deaths on one frame (live: carry:393 cut w1.1, nets blind; replay 1465: convert 328 -> all dead at 11718). c73 overstated "collapse" for live; corrected c75.
+- f1 #29209 (lives 10226, loses 10240): 18-break (10198, 8 swaps) dies one swap short. Decisions alternate between two board states: live (cur 6,2/6,3/6,4, acts 72/74) and a frozen one (cur=8,1 acts=68/0 allow=8 = 10288's) at 10303, 10323, 10331, 10344, 10348, 10361; pv=3:21 at 10303 (question board 21 frames behind the pressed swap). On the frozen state the rest reads b0 -> hold. 10324 live: last swap 6,4 at allow=2 reads b0, floor cut.
+  Count (stale2.py): no action since last decision yet cursor 2+ cells away: 27/19/24 a run. pv=3: 537/396/479 a run.
+  Asked Ranmaru whether the host can re-ask on an older board. No candidate.
+- Next: replay thread f2 11711->11718 at 1465; 10324's judgement in harness.
