@@ -485,3 +485,8 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - cs8 vs other cs games per 1000 frames (squeeze.py): ordinary to 6999, collapses in 7000s (allow 7, lost 184, pan 24).
 - Ranmaru merged dropline ed6e83fa anyway (real miscount); fill 2187 -> switching 1223 -> finish 1131 on it. TODO: count SWAPLOST in that fill log when it lands.
 - Window-death count (b0walk.py): under, b0, >=8 swaps, allow<=12: 10/20/9/12/21/16 a run; with a breaking line on opts within rankSave: 0 in all six. No build.
+
+## #29450 fill on 21fa2c71 (05cf319d + dropline), 2187: 26/28 by logs (f5 lost 6617, lg2 lost 18932)
+
+- SWAPLOST: 40 by=answer (log only), 13 by=drop, ALL own-line idx=1 (lineOfPressed step-back); other-line case 0. Lost games have none.
+- lg2: 10-swap break_search b6 from 18669 eats acts 55->74; holds at allow 2. f5: 12-swap b0 toward 6309-6378, setup 6479, b6 priced out (walks 23 vs allow 13) at 6497; holds at allow 3. Window deaths (with cs4 #29042, cs8 #29376).
