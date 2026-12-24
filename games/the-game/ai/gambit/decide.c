@@ -56,10 +56,14 @@ static int inDanger(int keepLives, double keptLost) { return !keepLives && keptL
 // break of 36 cells, the same walk, lost at 601, taken out as a wasted three for the x3 it cut short; the window spent on two breaks of 4,
 // 0 from 5180, the board lost at 5321. Run 27722 combo_storm 7, 2753: a break lost at 466 against the 220 played, the same cut. A line
 // in hand with its own break is not put down for one that breaks no row more: test paid, 5 cells against 6)
+// (and under garbage the board's only break -- no line kept breaks any -- is a save with no margin: kept where it is lost no sooner than
+// the latest kept line. Run 28234 factory 7 (fill), 10710: a break of 6 cells lost at 287, taken out for its three beside the line in
+// hand breaking none, lost at 236; the board lost at 11102)
 static int32_t saveKeptBroke;   // (this decision: the most garbage a line the filter keeps breaks)
 static int isSave(const Judge *J, int keepLives, double keptLost) {
   int breaks = decF.under && J->apBroke > 0 && (saveKeptBroke <= 0 || J->apBroke >= saveKeptBroke + W);
   if (J->hold || J->o.dead || keepLives || (!breaks && (cutsShort(J) || (J->o.j.riseMade && !inDanger(keepLives, keptLost))))) return 0;
+  if (breaks && saveKeptBroke <= 0 && diesAt(J) >= keptLost) return 1;
   return J->o.lives || diesAt(J) >= keptLost + (inDanger(keepLives, keptLost) ? rankReact : ofBreak(DIAL(SAVE_BUYS)));
 }
 static int32_t carryDanger;   // (this decision: the board in danger, its best line making no three for nothing lost within DANGER_BREAKS breaks' time)
