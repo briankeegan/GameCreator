@@ -120,7 +120,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    c47ff93a: switching 27 on base 1143 (run 28002, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 1 game, at most 4
    frames) -- factory 8 at 14716 (board: last break 14595, then 15 decisions with no break found, panels 24 to 27). Fill 46% met its
    aim (438 of 950), finish them 54% (771 of 1423); 22.5 blocks and 121 garbage cells a minute; 256 wasted threes (1.56 a minute).
-   Case run28002_factory_8; its find next.
+   Case run28002_factory_8; its find next. In the game: the window 48 at 14283; a survive line walking 25 for nothing (to 43); at
+   14407, the window 28, a break of one row (6 cells) in 13 swaps walking 31 (break_search~:310) over survive~:178 and the hold,
+   carried to 14595 (k1465), the window 28 to 3; no break after, lost at 14716. The fourth window death of one shape (fill's
+   combo_storm 7 and 8 of 27789, finish's combo_storm 2 of 27893): a break of one row walked 28-57 actions with the window under
+   half, carried to the window's end. boards_diff.py (Ranmaru Extra, aa37fc1f): a lost game's own recorded boards on two builds,
+   decision by decision -- on 27789's combo_storm 7, 9d9dba3b changes the one decision the log named (5020) and no other of 128; on
+   27893's six finish deaths, none of 606. Next: the count of breaks begun with the window under half, cells per action, the four
+   deaths' ends against the rest; the rule it gives, tested with boards_diff on all four.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
