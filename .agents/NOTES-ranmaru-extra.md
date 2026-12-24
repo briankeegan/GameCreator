@@ -469,3 +469,14 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Tool: /tmp/gambit-work/f6/h_raw (gc-h scratch; run from gc-h gambit dir) `test putdown FILE` prints RAW rows.
 - #1661 (f1 from 10232): both builds lost at 900, lived 1100/1300/1465. Living log: board drop 10227-10231 -> fresh break 8,4;8,1;6,2;6,3 (8,4 moves the 3 id 509 to col 4, away from hidden 503); no REVEALCLEAR; lives. Confirms the hidden-colour reading. dropline never exercised.
 - f1 live 10226/10240 opts: carry* and break_search s8.4 level (same lost, same b18, 4 swaps vs 5). Carry kept. Count (eq.py): carried break on top with an equal fresh line in fewer swaps: 78/119/111/68 a run, 1 death (f1). No rule.
+
+## f2 replay #1658 flip (11711 -> 11718): not a judge miss
+
+- No GAMBITM in last 60 frames; convert's question dropped (why=board) before its answer (wallMs 381). why=board = front.c 1590 divergence; 0 in live runs; in replays they sit in the LEAD-IN before t0 (65-68 a log), <=1 after. A takeover within ~30 frames of death cannot press anything. (I first said "first 60 frames after takeover" -- wrong, corrected in c87.)
+
+## cs8 #29376 fill (05cf319d) lost 7546
+
+- No line 6943-7300 lives past 7547 on any list.
+- 6965: carried b28 (s5.4/2, lives 330) and survive b24 (2 swaps, 258) put under entry b4 (260): keys 1591 fillNoComboOver, 1471 attackFirst, 1588 fillChainOverPlain (line numbers of 05cf319d). Same 6984, 7000.
+- Count (fillkey.py, top beats option breaking >=6 more and living longer, under=1): 1471:119, 1591:19, 1588:11 a run; 25/28 games; cs8 7; cs1/cs7 16 and lived. Does not separate.
+- Candidate offered, not built: rank.c 897 `!(o->apBroke >= t->apBroke)`. Bends owner rule (fill no combos). Awaiting go.
