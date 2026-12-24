@@ -345,3 +345,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Ranmaru's free-pass idea (BREAKS reads window before the line): free.py — 53/47/51 per run lived, f5 11504 the only death and it outlives next best by 161. Dropped.
 - rate.py: life frames per action on begun breaks (vs hold), 600 frames before window<=9: lived p25/med/p75 ~8.4/10.2/12.8 (refill 7.9); f5 5.0 (9 lived as low in its run); cs8 0.0 (alone in 1,116). Put-down of a <=4-swap break for a 3x-walk line: ~200 a run lived. Nothing separates f5.
 - boards_diff caveat: `ended <key>` differs between builds when rank.c line numbers shift (my clause adds 7 lines: 1539 -> 1546); filter those before counting differing decisions.
+
+## f5 #28792 (finish, dc8d0315, lost 12118): closed without a clause
+
+- 11948 "two copies" = one line: cut w37, put back by the net (`back=survive:171:90:w37`, decide.c ~1756). 11722 also a net put-back (w2).
+- back.py/back2.py/back3.py: net put-backs of 2/36/37, played, allow-walk<5: ~450 a run lived, median gain ~200. After one that breaks 0, a breaking line is played within 200 frames in 71-87% of lived cases; not after f5 11948 or cs8 #28644 4286.
+- boards_diff c47ff93a vs dc8d0315 on f5 (bdreal.py filters `ended <key>` line-number noise): only real turn 10945 (dc8 carries the extend 612/24, c47 puts down for 349/18); none from 10980 to the loss.
+- Still running: chainhold boards_diff over #28644 (out in /tmp/gambit-work/bk3/*.out).
