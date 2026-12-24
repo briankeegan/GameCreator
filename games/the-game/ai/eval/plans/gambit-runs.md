@@ -176,6 +176,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    garbage 34 to 10, then holds with no break found from 7712 to the loss; the window 12-16 throughout. Its first find (51507077282:
    lives from 7549, loses from 7609 at 900-1465) had both takeovers drop the told survive breaking 6 (told=6); again on the broke
    records.
+   Its verdict on the broke records (51508532683): main lives from 7489 (its own survive lives at 7518, a break of 23 at 7614), loses from
+   7549 (900, 1100, 1465) and 7609 (1300); c47ff93a lives from 7549 at all four rates to +600 (51510567456) -- deaths.tsv, as r7668.
+   FEW_OF_LIFE 16 at live work (Ranmaru Extra, boards_diff at 20,000): 2 of 1,478 recorded decisions move -- factory 8's 14678 (hold to
+   the level) and 28062's factory 2 at 19314 (hold to a line); none at 200,000 or 2,000,000. f5dac4b4 (c47ff93a with FEW_OF_LIFE 16):
+   switching 26 on base 1153 (run 28115, panel_ref 0fddef19; 0 divergences, none keyed late) -- combo_storm 5 at 3641 (board: no
+   break found in its last 23 decisions, the window never under 29) and factory 6 at 9690 (board). Fill 50% met its aim (440 of 888),
+   finish them 52% (685 of 1316); 22.2 blocks and 119 garbage cells a minute; 242 wasted threes (1.53 a minute). Cases run28115_*.
+   The carry handed on without its wait (Ranmaru Extra, cpre= b51942ca): factory 4's 11675 logs cpre=1/2/w0 -- carriedCand kept the
+   lineup's rest 5,5;5,4 whole by letting the board settle before 5,4, whose pair the first swap's clear holds (cwait=1), and handed on
+   a plain carry; judgeCand judged it without the wait and cut 5,4 (carryNone=19:c). 1f2eb65b: judgeCand judges the carry with the wait
+   carriedCand kept it by (carryWaitAt); test/held.txt, factory 4's own 11675 board, fails without it. From 11668 (51512109224): c47ff93a
+   lost at 900 and 1465, 1f2eb65b at 900 only (both lived at 1100 and 1300). 82fe7ae0 is f5dac4b4 with it.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
