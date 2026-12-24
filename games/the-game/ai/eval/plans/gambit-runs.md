@@ -396,6 +396,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    large_garbage 6 at 12212 (board: topped in 62 of 63). 54% met its aim (962 of 1776); 23.0 blocks and 132 garbage cells a minute;
    249 wasted threes (1.59 a minute). The second net's put-backs 60 (45 on #28975); none within 5,000 frames of a loss. Cases
    run29042_*; finds at +600.
+   29042's finds (51622380160, 51622383769, 51622388051), the same at 900-1465: combo_storm 4 loses from 8144, large_garbage 3 from
+   8648 (lives from 8630), large_garbage 6 from 12031 (lives from 12027). Large_garbage 3 (Ranmaru Extra): at 8630 and 8648 the break
+   of 6 offered (lost 257, 243) passed over for the line in progress breaking nothing (lost 222, 204) by the three owed (rank.c 1663):
+   the break-first exception holds but for the judge's own death (o.j.dead). owedbreak (to build): the exception reads the break's
+   loss only, no sooner than the line in progress's.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
