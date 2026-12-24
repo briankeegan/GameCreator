@@ -213,3 +213,7 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - fewOverHold: at --work 20000 both variants flip f8 14678 hold->level; 2 of 1478 decisions move (other: 28062 factory 2 19314). Ranmaru committed FEW_OF_LIFE 16 as f5dac4b4.
 - Board-state count (30+ actions for <=6 cells over hold dying <=160, allow<38) on 28062: survivors 14-24/game in factory, lost 13 and 15. No separation.
 - factory 4 (28062, 11847): 11675 second answer carryNone=19:c, lineup's last swap 5,4 cut; cvoid=1 at 11689; hold only after. Same shape as factory 3's 15706.
+- cpre= log field: claude/ranmaru-extra-cpre cb286027 (3bf5cba9 + 1, log only; test 0, golden same, tsan 0, tell 0). tell check path: games/the-game/ai/gambit/breakpoint_tell.py (not eval/breakpoints).
+- Hypothesis for f4 11675 (carryNone=19:c, cwait=1): carriedCand case 2 (later pair held by own swap; decide.c ~3536, waitAt=j.cut) keeps the rest whole but candidate stays PLAY_CARRY; rank.c judgeCand judges PLAY_CARRY with plain outcome() and skips its "break waited for" re-judge for carries -> cut. Confirm with cpre = swap 1 / cutWhy 2 / w0.
+- putdown "ended 18" also happens with 2 of 4 pressed (f4 11631->11675); not only last swap. swappedBack skip loop suspected.
+- Ranmaru's tell fixes so far: 1f10e44f (toldBreaks by begun play), b84e0112 (settled=0), 730074d8 (toldAt). f3 find re-running.
