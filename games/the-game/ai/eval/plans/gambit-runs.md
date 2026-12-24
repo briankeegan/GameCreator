@@ -159,6 +159,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    factory 4 from 11675 lost at 11845-11850 by both. The replay never reaches the live game's 15706: its line in progress is gone by
    15705 with no carry asked (no cpress anywhere in either log), and the harness's putdown takes the swap as already pressed (ended 18)
    on 15702's own board. Not a fix by its case; reverted.
+   The replay's own loss from 15671 is the takeover's (Ranmaru Extra, 51496772892): its first decision (15684) had no carry candidate,
+   the frame loop cleared the told line for the hold's keys at 15679, the 30-cell break lost there. told= (cbcee792, breakpoint_tell.py)
+   names why: 6 at 15684 -- the told line judged not there as a new line (the window cuts it) and not told as a break, breakpoint.lua
+   reading a break off the play's name and the game's play a carry of a break_line. A carried line is now told as a break by the play
+   it was begun as (breakpoint.lua begunAs). Every replay told a carry of a break before this lost its line at the takeover.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
