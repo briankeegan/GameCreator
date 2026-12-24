@@ -408,6 +408,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    Large_garbage 6 of #29042 (Ranmaru Extra): the break of 5 swaps begun 11960 dropped whole at 12027 (carryDrop=2, a swap not there:
    a clear below moved the panel it walked along), nothing offered but the hold, no break to 12212; the harness reproduces the drop.
    carryDrop=2 on a break under garbage is 34-42 a run, followed by a break 108 times in 110 -- the board, no clause.
+   4f27b83f: fill **28** on base 2167 (run 29121, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 10 frames).
+   53% met its aim (997 of 1894); 22.8 blocks and 131 garbage cells a minute; 252 wasted threes (1.51 a minute), 7 of them the board's
+   save. Switching on 1203 next (run 29209), then finish them.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
