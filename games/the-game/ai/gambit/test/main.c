@@ -213,6 +213,34 @@ static int spendKeptOn(const char *dir, const char *file, const char *what) {
   return first || unjudged || !boards;
 }
 static int spendKept(const char *dir) { return spendKeptOn(dir, "spend.txt", "the later loss bought"); }
+// THE CHAIN THAT BUYS NO LIFE (test DIR chain, the game's own profile, wait.words): boards of games under garbage on which fill's
+// chain line, breaking a block and lost on the hold's own frame, was played over the hold and left the window under a break's walk at
+// the next landing (chain.txt: the mode, the game, the board). Each is answered as its game asked it: the hold is played -- rank.c
+// fillChainOverPlain
+#define CHAIN_WORK 2000000   // (the work the game's own decision had, near enough: at a replay's 20,000 the chain's line is not found)
+static int chainKept(const char *dir) {
+  char path[4096]; static char line[1 << 17], rec[4096];
+  snprintf(path, sizeof path, "%s/wait.words", dir);
+  if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
+  snprintf(path, sizeof path, "%s/chain.txt", dir);
+  FILE *f = fopen(path, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", path); return 2; }
+  int boards = 0, held = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int mode = atoi(line), narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (n < 0 || gb_replay(n, narr, mode, CHAIN_WORK, rec, sizeof rec) < 0) continue;
+    boards++;
+    if (!strncmp(rec, "move 0 ", 7)) held++; else printf("  a line played over the hold (board %d): %.60s\n", atoi(b + 8), rec);
+  }
+  fclose(f);
+  gb_replay_allow(-1);
+  printf("%s: the chain that buys no life is not played over the hold -- %d boards, the hold played on %d\n", boards && held == boards ? "ok" : "FAIL", boards, held);
+  return !(boards && held == boards);
+}
 // THE WINDOW THAT LEAVES NO BREAK (test DIR windead, its own process, as spend: windead.txt): boards of games lost with the window
 // spent, each with a line that leaves the next break its walk within its own life (keep) and a later loss whose walk leaves no break's
 // walk in the window before its board is lost (spend) -- the spend, lost sooner with its walk charged, is never put first: rank.c
@@ -880,6 +908,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "combo")) return comboKept(dir);
   if (argc > 2 && !strcmp(argv[2], "paid")) return paidKept(dir);
   if (argc > 2 && !strcmp(argv[2], "void")) return voidKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "chain")) return chainKept(dir);
   if (argc > 2 && !strcmp(argv[2], "row")) return rowKept(dir);
   if (argc > 2 && !strcmp(argv[2], "land")) return landKept(dir);
   if (argc > 2 && !strcmp(argv[2], "dead")) return deadKept(dir);
