@@ -1787,7 +1787,7 @@ static int ranked(const Read *R, const Found *S) {
     }
     // (AND THE BAR IS THE BEST LINE LEFT, FOR A BREAK: a line left that only buys frames outlives the hold and the net above stays out --
     // and the break the same cuts took out, lost a save's time later than every line left, stays cut. Where no line left lives and none
-    // is the line in progress, the best line cut by the same four that breaks garbage (apBroke), under the same exclusions, lost a
+    // is a line in progress that breaks garbage, the best line cut by the same four that breaks garbage (apBroke), under the same exclusions, lost a
     // save's time after the last of the lines left, goes back. Run 26811 fill factory 1, 12333 (the takeover at 12251): a break of six
     // lost at 302 cut by the floor, a clear lost at 176 that breaks nothing played beside the hold lost at 49; no break found from
     // 12351 on, the board lost. The log's back= with 2000 and the cut)
@@ -1795,7 +1795,15 @@ static int ranked(const Read *R, const Found *S) {
       double M = diesAt(H); int stop = 0;
       for (int i = 0; i < n && !stop; i++) { const Judge *L = order[i];
         if (L->hold) continue;
-        if (L->carried || (!L->o.dead && L->o.lives)) stop = 1;
+        // (THE LINE IN PROGRESS THAT BREAKS NOTHING IS A LINE LEFT: it stops the net only where it breaks garbage itself -- else its loss
+        // is the bar, and the break lost two saves' time after it goes back. Run 28975 fill factory 8, 7000: a carry two swaps
+        // from its end, breaking none, lost at 193, kept; the search's break of six in eleven swaps, judged dead and lost at 539, cut by
+        // the floor and left out; 7013 the same; no break found again, the board lost at 7262. The takeover at 6972, a toward in hand
+        // that made no list, put the same break back (back=break_search:539:240:w3002) and lived)
+        if ((L->carried && L->apBroke > 0) || (!L->o.dead && L->o.lives)) stop = 1;
+        // (its bar a save's time higher: the swaps it pressed are spent, and a break one save's time later is the walk begun again --
+        // run 23640 finish large_garbage 8, 17293, test paid: the line in hand lost at 260, a break lost at 376, the line carried on)
+        else if (L->carried) { if (diesAt(L) + rankSave > M) M = diesAt(L) + rankSave; }
         else if (!L->o.dead && diesAt(L) > M) M = diesAt(L); }
       if (!stop) {
         int danger = inDanger(0, diesAt(H));

@@ -1077,6 +1077,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   { static int32_t actsClock = -1; int since = 0;
     if (nWinAges >= 0 && decQ.b) { if (actsClock >= 0 && decQ.b->clock > actsClock) for (int i = 0; i < nWinAges; i++) since += winAges[i] < decQ.b->clock - actsClock;
       L_s(" acts="); L_i(nWinAges); L_s("/"); if (actsClock >= 0 && decQ.b->clock > actsClock) L_i(since); else L_s("-"); }
+    // (the window's presses since the line played last broke garbage -- read at a landing, what the board spent between breaks; log only)
+    { static int32_t spentSince; spentSince += since; L_s(" spent="); L_i(spentSince); if (A->broke > 0) spentSince = 0; }
     if (decQ.b) actsClock = decQ.b->clock; }
  if (decQ.b) { L_s(" cur="); L_i(decQ.b->curRow); L_s(","); L_i(decQ.b->curCol); } if (decTap) L_s(" tap=1"); if (onLogSlices) { L_s(" on="); L_i(onLogSlices); L_s("/"); L_i(onLogFound); L_s(" onDeep="); L_i(onLogDeep); if (onLogKept) L_s("/kept"); }
   // (THE BREAK'S KIND, for the offense read: brX=kind/own/list:n2.n1.n0/past -- the first break the touch beam found: 2 one the mode's
