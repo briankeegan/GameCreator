@@ -193,6 +193,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    the one deciding at 3550 plays a toward of 13 swaps lost at 260 (b16 found at 3624, alive); the game and the one deciding at 3552
    play a survive of 3 lost at 196 on its next moves (walk 11) -- the block lands by 3578 (panels 24 to 40) and every line there is
    lost inside 64. FEW_OF_LIFE decides none of them (3515 level by k1710, 3552 survive by k2021). 82fe7ae0 on fill 2087 next.
+   82fe7ae0 (f5dac4b4 with the carry judged with its wait): fill 25 on base 2087 (run 28170, panel_ref 0fddef19; 0 divergences; as
+   judged 7 swaps late in 1 game, at most 7 frames) -- three window deaths: combo_storm 1 at 4299 (at 5 or fewer 20 decisions),
+   combo_storm 6 at 19374 (39), factory 3 at 18342 (11). 55% met its aim (948 of 1714); 22.5 blocks and 130 garbage cells a minute;
+   236 wasted threes (1.47 a minute). Combo_storm 1, 4092 and 4114: with the board's own 4x falling (hold:176:0:x4), a nearest and a
+   break_line lost 17 frames after the hold cut as wasted threes (w1: under the save's margin, they cut the chain short); held, a toward
+   of 7 at 4187, the window 16 to 0 by 4294 on panels 14-18, lost at 4299. Cases run28170_*; finds at +600 next.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
