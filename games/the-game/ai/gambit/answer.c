@@ -697,7 +697,14 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 &&
         (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0))) {
       if (!(base->apBroke > 0)) A->commitVoid = 2;
-      else if (T->apBroke >= base->apBroke + W && !A->commitVoid) A->commitVoid = 1; } }
+      else if (T->apBroke >= base->apBroke + W && !A->commitVoid) A->commitVoid = 1; }
+    // (and A BREAK IN HAND THAT BREAKS NO MORE: under garbage a line begun for a break (theCarry.made) whose rest is now judged to break
+    // none holds the frame loop to nothing -- its three is made and its break is gone; the decision's own answer, another line or the
+    // hold, is taken: 2. Run 28288 fill combo_storm 1: the break of 8 begun at 10718, its last swap 7,5 judged at 10814 carry*:121:0
+    // and the hold answered; GAMBITCP 10805 at=10814 cv=1 made=1 passed the answer over, the hand walked six moves and pressed 7,5 at
+    // 10835, the next decision 10848 with the allowance 14 down to 7 and the survive of 206 cut at 87; the board lost at 10957)
+    if (T && carriedJ && !carriedJ->hold && T != carriedJ && !T->carried && decF.under && theCarry.set && theCarry.made.broke > 0 && !(carriedJ->apBroke > 0))
+      A->commitVoid = 2; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
