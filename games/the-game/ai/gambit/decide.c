@@ -48,8 +48,17 @@ static int inDanger(int keepLives, double keptLost) { return !keepLives && keptL
 // 10464)
 // (a line whose swap leaves a three the rise makes is a save only in danger: the rise's three is counted wasted, its board's life worth it
 // only where the latest kept line is lost within DANGER_BREAKS breaks' time)
+// (under garbage a line that breaks garbage is refused for neither, where it breaks a row of garbage more than any line kept breaks -- or
+// no line kept breaks any (rank.c brokeSeen, the judge's count: a line in progress lost while it plays out still has its own break): the
+// board's own chain, or a three the rise makes, is not worth more than the bigger break that outlives every line kept by the save's
+// margin. Run 27789 combo_storm 7 (fill), 5020: the line in progress breaking 4, lost at 211 (454 with its x3), kept, and the nearest
+// break of 36 cells, the same walk, lost at 601, taken out as a wasted three for the x3 it cut short; the window spent on two breaks of 4,
+// 0 from 5180, the board lost at 5321. Run 27722 combo_storm 7, 2753: a break lost at 466 against the 220 played, the same cut. A line
+// in hand with its own break is not put down for one that breaks no row more: test paid, 5 cells against 6)
+static int32_t saveKeptBroke;   // (this decision: the most garbage a line the filter keeps breaks)
 static int isSave(const Judge *J, int keepLives, double keptLost) {
-  if (J->hold || J->o.dead || keepLives || cutsShort(J) || (J->o.j.riseMade && !inDanger(keepLives, keptLost))) return 0;
+  int breaks = decF.under && J->apBroke > 0 && (saveKeptBroke <= 0 || J->apBroke >= saveKeptBroke + W);
+  if (J->hold || J->o.dead || keepLives || (!breaks && (cutsShort(J) || (J->o.j.riseMade && !inDanger(keepLives, keptLost))))) return 0;
   return J->o.lives || diesAt(J) >= keptLost + (inDanger(keepLives, keptLost) ? rankReact : ofBreak(DIAL(SAVE_BUYS)));
 }
 static int32_t carryDanger;   // (this decision: the board in danger, its best line making no three for nothing lost within DANGER_BREAKS breaks' time)
@@ -1444,6 +1453,7 @@ static int ranked(const Read *R, const Found *S) {
     // (the lines this cut keeps whatever they save: none that wastes a three, nor the line in progress paid too late making a three)
     int keepLives = 0; double keptLost = -1;
     for (int i = 0; i < n; i++) { if (wastesThree(order[i]) || (order[i]->carried && carryUnpaid && order[i]->o.j.threes > 0)) continue; if (order[i]->o.lives) keepLives = 1; else if (diesAt(order[i]) > keptLost) keptLost = diesAt(order[i]); }
+    saveKeptBroke = 0; for (int i = 0; i < n; i++) if (!order[i]->hold && !(wastesThree(order[i]) || (order[i]->carried && carryUnpaid && order[i]->o.j.threes > 0)) && brokeSeen(order[i]) > saveKeptBroke) saveKeptBroke = brokeSeen(order[i]);
     carryDanger = inDanger(keepLives, keptLost);
     // (A SAVE FORGONE, for the log: a line taken out for its three that lives where none kept does, or is lost a break's time later than
     // the latest kept -- its play, its loss, the kept one's, and the nearest four's loss where one was offered: forgone=)
