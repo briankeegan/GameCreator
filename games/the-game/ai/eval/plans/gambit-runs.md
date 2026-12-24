@@ -199,6 +199,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    236 wasted threes (1.47 a minute). Combo_storm 1, 4092 and 4114: with the board's own 4x falling (hold:176:0:x4), a nearest and a
    break_line lost 17 frames after the hold cut as wasted threes (w1: under the save's margin, they cut the chain short); held, a toward
    of 7 at 4187, the window 16 to 0 by 4294 on panels 14-18, lost at 4299. Cases run28170_*; finds at +600 next.
+   Factory 4's lineup on the repaired harness (Ranmaru Extra, 6625b1c5 -- gb_replay_hand hands on the game's line whole): on 11675's
+   own board 5,5;5,4 breaks nothing on every build, the base included -- the carry's broke=6 there was what it was begun as making; its
+   swaps were keyed 17, 5 and 12 frames sooner than the judging pressed them (pt 11649/11667/11689 against 11632/11662/11676), the window
+   9 to 4. The count of that (#28062 and #28170, 56 fill games, 6,857 lines begun under garbage breaking, two swaps or more): pressed on
+   time 5,155, dropped 2.5%; 3-8 frames early 198, 4.0%; 9 or more early 1,504, 4.1% -- a quarter of lines keyed early, 96% of them not
+   dropped, the excess about half a drop a game and mostly in games that lived. Not the lever. The press-frame port (5df7b721 on
+   784dd1b5, claude/ranmaru-extra-pressat) changes neither pair; not run.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
