@@ -187,3 +187,9 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   2e92c885 narrowing misses it (kept line breaks 4). New: claude/ranmaru-extra-saverow 9d9dba3b (from 8bd29584): exempt where apBroke >= max kept broke + W, or none kept breaks.
   test 0 (paid ok), golden same, board plays nearest broke=36. Find dispatched: 51476873699. Ranmaru: 7b4c61f5 reverted (42fbdea4); memo-only build 8bd29584 going live on fill 2067.
   Replays of the five 27789 deaths: both builds live in 4 of 5 from 600 before -> it's the base, not the builds.
+- Fill 28/28 on 2067 with 8bd29584 (b2b628a9+memo), run 27838. Finish 22/28 on 1101 same build (run 27893): cs1 856, cs2 797, cs4 12336, cs6 19798, f3 5395, f4 3775.
+  Ranmaru's replays: both builds live on all six -> memo not implicated. rnone/dec 0.70 in lost ends vs 3.30 survivors.
+  Memo hole: stored share > time had when clockShare shortens `by`. Fix: claude/ranmaru-extra-nonetime f2ddbff2 (test 0, golden same, no tsan yet). Waits.
+- saverow 9d9dba3b: tsan 0, tell 0, 2/854 moves differ. Find 51476873699: loses 900@5020, 1100@4962, 1300@5038, 1465@5052. Replays 51480119877 (1100/4962) all 5316;
+  51481359004 (900/5020) all 5311: the 36-cell nearest is never on the replay's board. Ranmaru carried it anyway as bd07d427 -> live finish on 1111.
+- Clock check: lost ends are NOT later than survivors (wallMs>given 40% vs 55%). Takeovers diverge within one decision; proposed a GAMBITL board-by-board two-build diff tool. Need finish/switching words files.
