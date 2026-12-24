@@ -104,12 +104,15 @@ rateOf() {
 }
 
 # CASE BUILD... -> RUNS of each, two at a time; prints a line a build; returns 1 if any run was lost or the rebuild differed
+# (the frame a replay's window ends at: BP_T1 as given, +N past the game's own loss ($1), or $2 past it)
+t1Of() { case "${BP_T1:-}" in +*) echo $(( $1 + ${BP_T1#+} )) ;; '') echo $(( $1 + $2 )) ;; *) echo "$BP_T1" ;; esac; }
 window() {
   local c=$1; shift
   local -a names roots
   local b r i bad=0 began=$SECONDS
-  # (played to three seconds past the game's own loss: past it, or dead where the game died -- the run of 28 is the fix's test)
-  export BP_T1=${BP_T1:-$(( $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json") + 180 ))}
+  # (played to three seconds past the game's own loss: past it, or dead where the game died -- the run of 28 is the fix's test;
+  # BP_T1 a frame, or +N: N frames past the game's own loss -- a death by the window is a board lost hundreds of frames before it tops)
+  export BP_T1=$(t1Of "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json")" 180)
   for b in "$@"; do r=$(built "$b" "$c") || return 2; names+=("$b"); roots+=("$r"); done
   mkdir -p "$OUT/$c"
   for i in $(seq 1 "$N"); do
@@ -156,7 +159,7 @@ findBreak() {
   probe() {
     local t i
     for t in "$@"; do for i in $(seq 1 "$N"); do
-      T0=$t BP_T1=$((lost + 120)) playOnce "$root" "$c" "$OUT/$c/find/$t-$i" &
+      T0=$t BP_T1=$(t1Of "$lost" 120) playOnce "$root" "$c" "$OUT/$c/find/$t-$i" &
       while [ "$(jobs -rp | wc -l)" -ge "$FJOBS" ]; do wait -n; done
     done; done
     wait
