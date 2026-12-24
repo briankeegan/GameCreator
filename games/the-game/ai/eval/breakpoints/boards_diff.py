@@ -13,8 +13,10 @@ This replays each recorded board in the test harness (gambit/test/main.c) on bot
     pair, the line being the one the decision before it carried or began;
   - any other is replayed afresh -- the harness's `aim` mode.
 
-The harness cannot hold a line down to its last swap: with one swap left it answers `ended 18` (decide.c, nothing left to judge) and
-ranks the board without the line. Such a pair says what the board offers, not what the carry's judgment was.
+The harness does not always hold the game's line: it hands on what its own fresh judging of the line keeps on the first board
+(gb_replay_hand), and where that is no more than the swaps pressed it answers `ended 18` (decide.c, nothing left to judge) and ranks
+the board without the line. Such a pair says what the board offers, not what the carry's judgment was; they are listed after the count.
+(Run 28062 factory 4, 11631 -> 11675: 2 of the lineup's 4 swaps kept, 2 pressed. test/held.txt holds that carry directly.)
 
 LOG is a game's survivor.log; MODE the harness's mode number (1 finish them, 2 fill; a decision logged in another mode, the opener's,
 is skipped); BUILD_A and BUILD_B are commits of this repository. Each build's harness is compiled from `git archive` into a scratch
@@ -174,8 +176,14 @@ def main(argv):
         if x is not None and y is not None and x != y:
             differ += 1
             print('%d (%s):\n  %s  %s\n  %s  %s' % (at, 'line in hand' if at in pa else 'afresh', a[:8], x, b[:8], y))
+    # (a pair both builds end 18 on is not the game's line in hand: the harness hands on what its own fresh judging of the line keeps
+    # on the first board (gb_replay_hand), and where that is no more than the swaps pressed, nothing is left to carry)
+    unheld = sorted(at for at in set(pa) & set(pb) if pa[at].startswith('ended 18 ') and pb[at].startswith('ended 18 '))
     print('boards_diff: %d boards with the line in hand, %d afresh, %d of another mode skipped; %d decisions differ (work %d)'
           % (len(set(pa) & set(pb)), len(set(fa) & set(fb)), n['skipped'], differ, work))
+    if unheld:
+        print('boards_diff: %d of the pairs the harness did not hold the line on (ended 18 on both builds) -- they say nothing of the '
+              'carry: %s' % (len(unheld), ' '.join(str(at) for at in unheld)))
     return 0
 
 
