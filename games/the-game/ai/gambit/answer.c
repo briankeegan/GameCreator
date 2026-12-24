@@ -691,8 +691,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
          (!base->o.dead && !base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
       A->commitVoid = 2;
     // (and UNDER GARBAGE THE BREAK FIRST -- the owner's first rule: a line that breaks garbage, its board lost no sooner, over the line in
-    // progress that breaks none (rank.c THE THREE OWED))
-    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 && !(base->apBroke > 0) &&
+    // progress that breaks none, or a row less than it (rank.c THE THREE OWED))
+    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 && (!(base->apBroke > 0) || T->apBroke >= base->apBroke + W) &&
         (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0)))
       A->commitVoid = 2; }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
