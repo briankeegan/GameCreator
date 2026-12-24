@@ -333,3 +333,6 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - cells/action 0.34 (lived p25/med/p75 0.53/0.72/0.99; 9 lived <= 0.25).
 - Shape count (same.py: under, allow<=20, line played with lost <= hold's): 51/71/55 decisions in 28644/28484/28288; broke<6 and allow<=12: 22/28/20. Too common for a clause from log fields; rank's reason at 4069/4123 unread.
 - Fill #28707 on dc8d0315 (base 2137) playing: Ranmaru's row clause + my row case.
+- cs8 mechanism: key 1579 = rank.c fillChainOverPlain; reserveKeptOver compares reserveShort with need 2*BREAK_WALK(20) for a breaking line vs 3* for hold: 4069 `short line=32 (need 40 left 8) hold=43 (need 60 left 17)`. spendsLanding exempts apBroke>0.
+- Count (fcop.py; key 1579, allow-walk<20, lost<=hold): 19/16/17 decisions in 28644/28484/28288; deaths: cs8 both, cs1 #28288 10589.
+- Clause proposed (not built): in fillChainOverPlain `if (decF.under && t->hold && !o->o.lives && !t->o.lives && diesAt(o) <= diesAt(t) && pressAllowance >= 0 && allowAtLanding(lineWalk(o)) < BREAK_WALK) return 0;` -> harness holds at 4069 and 4123. Awaiting go; branch would be claude/ranmaru-extra-chainhold.
