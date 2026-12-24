@@ -907,7 +907,9 @@ static int fillChainOverPlain(const Judge *o, const Judge *t) {
   // break's window. Run 28644 fill combo_storm 8: 4069 an extend of 3 swaps breaking 4, lost at 277 as the hold, allowance 17, 8 left
   // at the landing; 4123 a line-up of 3 breaking 4, lost at 223 as the hold, allowance 10 to 2; holds only from 4203 at 5, the board
   // lost at 4368 -- the break search on those boards finds a break on 9 of 10 at an allowance of 21, on none at theirs)
-  if (decF.under && t->hold && !o->o.lives && !t->o.lives && diesAt(o) <= diesAt(t) && pressAllowance >= 0 && allowAtLanding(lineWalk(o)) < BREAK_WALK) return 0;
+  // (a row broken is spared: under garbage the break first, and a row gone is garbage gone for good, which the loss's frame does not
+  // show. The same run's combo_storm 2, 19286: a break of 8 in 3 swaps lost at 235 as the hold, allowance 13, stays over the hold)
+  if (decF.under && t->hold && !o->o.lives && !t->o.lives && o->apBroke < W && diesAt(o) <= diesAt(t) && pressAllowance >= 0 && allowAtLanding(lineWalk(o)) < BREAK_WALK) return 0;
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }

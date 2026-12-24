@@ -218,11 +218,11 @@ static int spendKept(const char *dir) { return spendKeptOn(dir, "spend.txt", "th
 // the next landing (chain.txt: the mode, the game, the board). Each is answered as its game asked it: the hold is played -- rank.c
 // fillChainOverPlain
 #define CHAIN_WORK 2000000   // (the work the game's own decision had, near enough: at a replay's 20,000 the chain's line is not found)
-static int chainKept(const char *dir) {
+static int chainKeptOn(const char *dir, const char *name, int row) {
   char path[4096]; static char line[1 << 17], rec[4096];
   snprintf(path, sizeof path, "%s/wait.words", dir);
   if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
-  snprintf(path, sizeof path, "%s/chain.txt", dir);
+  snprintf(path, sizeof path, "%s/%s", dir, name);
   FILE *f = fopen(path, "r");
   if (!f) { fprintf(stderr, "test: no %s\n", path); return 2; }
   int boards = 0, held = 0;
@@ -234,13 +234,16 @@ static int chainKept(const char *dir) {
     gb_replay_allow(al ? atoi(al + 3) : -1);
     if (n < 0 || gb_replay(n, narr, mode, CHAIN_WORK, rec, sizeof rec) < 0) continue;
     boards++;
-    if (!strncmp(rec, "move 0 ", 7)) held++; else printf("  a line played over the hold (board %d): %.60s\n", atoi(b + 8), rec);
+    if (!strncmp(rec, "move 0 ", 7)) held++; else if (!row) printf("  a line played over the hold (board %d): %.60s\n", atoi(b + 8), rec);
   }
   fclose(f);
   gb_replay_allow(-1);
+  if (row) { printf("%s: a row broken on the hold's own frame stays over the hold -- %d boards, the hold played on %d\n", boards && !held ? "ok" : "FAIL", boards, held); return !(boards && !held); }
   printf("%s: the chain that buys no life is not played over the hold -- %d boards, the hold played on %d\n", boards && held == boards ? "ok" : "FAIL", boards, held);
   return !(boards && held == boards);
 }
+// (and chainrow.txt: the same boards' kind where the line breaks a row or more -- spared, played over the hold)
+static int chainKept(const char *dir) { int a = chainKeptOn(dir, "chain.txt", 0), b = chainKeptOn(dir, "chainrow.txt", 1); return a || b; }
 // THE WINDOW THAT LEAVES NO BREAK (test DIR windead, its own process, as spend: windead.txt): boards of games lost with the window
 // spent, each with a line that leaves the next break its walk within its own life (keep) and a later loss whose walk leaves no break's
 // walk in the window before its board is lost (spend) -- the spend, lost sooner with its walk charged, is never put first: rank.c
