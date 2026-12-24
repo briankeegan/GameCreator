@@ -498,3 +498,5 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Count (deadback.py): dead line back by a net 381/409/325; then replaced by reach step 19/10/10; 1 death (f5).
 - Candidate posted (c93): guard reads NET_DEADOK lines by NET_LOST. Branch name if go: claude/ranmaru-extra-reachdead.
 - reachdead pushed: claude/ranmaru-extra-reachdead e97471ed off d3210651; checks all pass; awaiting Ranmaru's f5 frame for replay.
+- Finds on 21fa2c71: f5 lives 6479 / loses 6497 (900, 1100) = my decision. lg2 lives 18760 / loses 18788. Ranmaru dispatched 21fa2c71 vs e97471ed from 6497 and 18788.
+- lg2 18760: owed three (k1664) keeps carry walks 11 at allow 11 (lost 173) over entry walks 6 (lost 222, same b6); 18788 k1479. Count (owedwalk.py): 251/193 a run; window-emptying subset 41/26; 1 death. Candidate idea only (c95), not built.
