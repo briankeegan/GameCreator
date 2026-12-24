@@ -100,7 +100,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    of five, and both lost combo_storm 4 at 1465 at 3965: no difference between them. In the logs (Ranmaru Extra) the swap-back
    breaks are not in the deaths (1 in the five games' last 1200 frames, 0.20 a game against 0.85 in the 23 that lived), and the
    breaks begun under a small window are alike in size and walk on both builds. Still one change a run: 7b4c61f5 taken out (42fbdea4),
-   the memo alone (build 8bd29584) on fill 2067.
+   the memo alone (build 8bd29584) on fill 2067: **fill 28/28 on base 2067** (run 27838, panel_ref 0fddef19; 0 divergences; none
+   keyed late). 55% met its aim (1036 of 1886); 23.1 blocks and 133 garbage cells a minute; 245 wasted threes (1.47 a minute), 10
+   of them the board's save. Finish them on 1101 next, then switching on 1143, on the same build.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
