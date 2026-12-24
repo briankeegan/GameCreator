@@ -446,6 +446,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    was a 3, and the three matched by itself at 10277, a row under the slab (still at r9) -- no break, nothing left to break after.
    The judge reads a hidden colour as matching nothing (front.c 229). REVEALCLEAR 52-68 a run, deaths within 200 frames of one: 1 of
    248. Board; dropline has no death to its name.
+   Combo_storm 8 of #29376 (find 51659956796): 05cf319d lives from 7198 (900, 1100), 7273 (1300), 7096 (1465); loses from 7226,
+   7226, 7300, 7127. A squeeze from ~4000: the latest death on any list stays 200-600 frames out for 3,500 frames while b16, b20 and
+   four b28s are broken; no line between 6943 and 7300 outlives 7547. The living takeovers part from live at 7226 (Ranmaru Extra):
+   with no line in hand the takeover plays a five-swap b0 living 127 where live carries a nine-swap b0 living 173, and lands on a
+   board with a b28 in three swaps that live's never offers. Lines cut by undoesLast (w29) outliving the line played: 382-465 a run,
+   deaths within 600 frames 3. Board/timing, no rule. 05cf319d with dropline (ed6e83fa) next, fill on 2187.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
