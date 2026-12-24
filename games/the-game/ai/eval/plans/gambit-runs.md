@@ -416,6 +416,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    last break 20894, the window at 29 or more), large_garbage 7 at 12733 (board, topped in all of its last 71). Fill 49% met its aim
    (444 of 899), finish them 54% (733 of 1362); 22.6 blocks and 122 garbage cells a minute; 247 wasted threes (1.56 a minute). The
    second net's put-backs 48 (41 on #28911), none within 5,000 frames of a loss. Cases run29209_*; finds at +600.
+   29209's finds: factory 1 loses from 10240 (lives from 10226) at 900-1465; factory 2, factory 5 and large_garbage 7 live from 60
+   frames before their losses at every rate -- no replay. Factory 5 (Ranmaru Extra): the board's loss read at 21067 by every line from
+   20667, the break of 12 pressed, nothing in reach after it. Factory 2: at 11718 the line in progress pressed now, lost at 393, cut as a
+   waste (w1.1), its wait variant lost at 24 kept; that variant breaks garbage, so the second net stopped; the hold played, lost 11741.
+   0ad06b39 (netstand: a breaking line in progress stops the second net only where its own board stands a save's time) from 11710
+   (51654673987): both builds live at 900-1300 and lose at 11742 at 1465 -- no turn.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
