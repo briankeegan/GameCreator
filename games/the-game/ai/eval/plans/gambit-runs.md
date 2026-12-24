@@ -288,6 +288,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (966 of 1804); 22.8 blocks and 131 garbage cells a minute; 237 wasted threes (1.47 a minute), 12 of them the board's save. Case
    run28644_combo_storm_8_fill; find at +600. b0160dce read garbage on the board only: the 2060 block of 28484's combo_storm 4 was
    queued, not dropped (Ranmaru Extra), so the clause reads garbage on its way too (61e871b8).
+   dc8d0315 (2fa32361 with the commitment ended, with garbage on the board or on its way, by a break a row more lost a break's time
+   later, the line in progress's three made or not; test/row.txt, Ranmaru Extra, combo_storm 1 of 28484 20306 to 20324): fill **28**
+   on base 2137 (run 28707, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 6 frames). 53% met its aim (1001 of
+   1891); 23.1 blocks and 132 garbage cells a minute; 261 wasted threes (1.57 a minute), 13 of them the board's save. Finish them on
+   1121 next (run 28792), then switching.
+   Combo_storm 8 of 28644 read (Ranmaru Extra): 4069 and 4123 played an extend and a lineup breaking 4, lost on the hold's own frame,
+   over the hold by fillChainOverPlain (rank.c 1579): reserveKeptOver compares the line's shortfall against a break's need (2 breaks'
+   walks) and the hold's against a line's (3), so a line walking the window to 8 and 2 at the landing reads less short than the hold.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
