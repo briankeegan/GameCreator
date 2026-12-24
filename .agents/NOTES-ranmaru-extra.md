@@ -308,3 +308,12 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Marks cs6's state, doesn't separate. No clause.
 - `claude/ranmaru-extra-deadcarry` 4732e54d pushed: test 0 (30 ok), golden identical to fd816d8a, tsan 0, tell 0. No BUILT/wasm in it. Ranmaru replays it vs b8d4de85 from cs1 10778/10718; if it lives it goes as fill on 2117.
 - Ranmaru's watcher had missed my comments 09:21-10:55 (read only 300); fixed his side.
+
+## Switching #28386 factory 8 (lost 7644): spendsLanding cuts the survive on the hold's `played` guess
+
+- GAMBITL 7580 live == the 7552 find's 7580 (cmp identical). Afresh the harness plays survive 1,3 (229), keepers=0.
+- With the live hand (7552 `3,3;2,3;2,2` pressed 2 -> 7580): `W37 cut play=14 n=4 first=1,3 life=229 walk=11 allowLeft=15 need=25 | keeper hold dies=55 played=173 | landNext=55 allow=26`. Live played level:65.
+- Count (w37.py): w37-cut line lost >= every kept + 97: 19 in #28386, 9 in #28288; f8 the only one near a loss.
+- Clause: `claude/ranmaru-extra-landguess` ccce7279 (off 6ab6b4f6; hold lost by the landing compared on diesAt), test/land.txt + `test DIR land`; test 0 (31 ok), golden identical, tsan 0, tell 0; BUILT+wasm committed.
+- Replays bf9e9b5f vs ccce7279: from 7575 (run 51580844839) both live at all rates; from 7578 (run 51582788260) both lost 7635/7636. No takeover reaches the live 7580 (watched 7580 has lg=55/0/1, no keepers).
+- bf9e9b5f = b8d4de85 + my deadcarry clause, playing fill #28484 on 2117.
