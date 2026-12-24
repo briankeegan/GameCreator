@@ -480,3 +480,6 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - 6965: carried b28 (s5.4/2, lives 330) and survive b24 (2 swaps, 258) put under entry b4 (260): keys 1591 fillNoComboOver, 1471 attackFirst, 1588 fillChainOverPlain (line numbers of 05cf319d). Same 6984, 7000.
 - Count (fillkey.py, top beats option breaking >=6 more and living longer, under=1): 1471:119, 1591:19, 1588:11 a run; 25/28 games; cs8 7; cs1/cs7 16 and lived. Does not separate.
 - Candidate offered, not built: rank.c 897 `!(o->apBroke >= t->apBroke)`. Bends owner rule (fill no combos). Awaiting go.
+- cs8 find #1660: lives from 7198 (900/1100), 7273 (1300), 7096 (1465). Parts at 7226: live toward 9 swaps lost 173 (old carry back as toward); takeover (nothing in hand) toward 5 swaps lost 127 -> 2,4 -> board with b28 at 4,1;4,2;5,2 (7299). No rule. 6965 withdrawn as suspect (find lives after it).
+- w29 undoesLast cuts outliving the line played: 452/431/382/465 a run; not a separator.
+- cs8 vs other cs games per 1000 frames (squeeze.py): ordinary to 6999, collapses in 7000s (allow 7, lost 184, pan 24).
