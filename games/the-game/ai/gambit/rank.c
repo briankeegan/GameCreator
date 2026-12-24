@@ -1089,14 +1089,8 @@ static int shortOfPanels(const Judge *x, const Judge *y) {
 // the walk when its loss was judged, and a break across the board, lost a break's time off or more, is the board kept -- the charge
 // is the order's preference for the nearer, never frames the board does not have)
 static double leftBy(const Judge *J) { return J->apBroke > 0 ? lostAtOf(J->o.lostAt, J->hold) : lostOf(J); }
-// (never where the board is near its loss -- the sooner of the two boards lost within two breaks' time -- and the boards themselves are
-// lost a break's time apart, as lostAlike: stop time that long, that near, is the next decision's second try at a break -- run 28288
-// combo_storm 1 (fill), 10814: the hold, lost at 101, kept over a survive whose x2 bought it to 206, the board topped; the survive
-// played, a break of 20 found at 10848)
 static int boughtWithPanels(const Judge *x, const Judge *y) {
   double lo = leftBy(x) < leftBy(y) ? leftBy(x) : leftBy(y);
-  { double dx = lostAtOf(x->o.lostAt, x->hold), dy = lostAtOf(y->o.lostAt, y->hold), dlo = dx < dy ? dx : dy, dhi = dx < dy ? dy : dx;
-    if (!x->o.lives && !y->o.lives && dlo >= 0 && dlo < 2 * rankSave && dhi < 1e299 && dhi - dlo >= rankSave) return 0; }
   if (lo >= rankSave && x->spends != y->spends && (lostOf(x) > lostOf(y) ? x : y)->spends) return 1;
   // (and two breaks below the floor: the later loss bought by spending a three's worth of panels more, within two breaks' time -- a board
   // short of panels that spends them for a little more life finds no next break)
