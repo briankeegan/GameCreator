@@ -209,3 +209,7 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Ranmaru's finds now use T1=+600 (my horizon catch). f8 lives from 14657 at +600 via level at 14684.
   Ranmaru's 5df7b721 (carry pressT) reverted. f3 replay 51496772892: told line lost at takeover's first answer (GAMBITD 15684 hold, no carry cand; GAMBITF 15679 drops=4 lineN 0). GAMBITD 15690 carry is the dropped pre-takeover question's answer.
   putdown harness: line with 1 swap left -> ended 18 (nrest<=skip), can't test carriedCand's judgment. boards_diff fix bbbc0502 on claude/ranmaru-extra-boardsdiff2 (carryRest -> pair; --keep abspath).
+- Told-line bug (Ranmaru 1f10e44f): takeover told a carry of a break dropped it (toldBreaks only if play name has "break"). Voids my 51481359004. Re-ran: 51500382384 (t0 5020->5026, told carried, both lose 5311, can't test: takeover after the decision); 51500893189 (t0 4986, +600): 5022 8bd29584 break_search b4 cut=nearest:599:w1, 9d9dba3b nearest b36; BOTH survive to 5922.
+- fewOverHold: at --work 20000 both variants flip f8 14678 hold->level; 2 of 1478 decisions move (other: 28062 factory 2 19314). Ranmaru committed FEW_OF_LIFE 16 as f5dac4b4.
+- Board-state count (30+ actions for <=6 cells over hold dying <=160, allow<38) on 28062: survivors 14-24/game in factory, lost 13 and 15. No separation.
+- factory 4 (28062, 11847): 11675 second answer carryNone=19:c, lineup's last swap 5,4 cut; cvoid=1 at 11689; hold only after. Same shape as factory 3's 15706.
