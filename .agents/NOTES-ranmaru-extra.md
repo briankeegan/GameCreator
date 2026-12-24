@@ -220,3 +220,9 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Case 2 CONFIRMED: run 51510270333 (cb286027, f4 from 11668): 11675 cpre=1/2/-1,-1/+-1/-1/w0.
 - Fix: claude/ranmaru-extra-carrywait 1f2eb65b = c47ff93a + b51942ca (cpre) + carryWaitAt (outcome.c, decide.c, rank.c). test 0, golden same, tsan 0, tell 0. No decide_check case (putdown ended 18). Ranmaru replays it from 11668/11675 after the switching 28.
 - f5dac4b4 (FEW_OF_LIFE 16) queued by Ranmaru as switching 28 on base 1153; I hold all jobs meanwhile.
+- Switching 28115 on f5dac4b4 (base 1153): 26/28 (cs5 3641, factory 6 9690). boards_diff c47 vs f5dac4b4 on both, both modes, 20k and 2M: 0 differ -> FEW_OF_LIFE not implicated.
+- Carry-wait fix replay 51512109224 from 11668: lives at 1465 only (900 both lose, 1100/1300 both live). Ranmaru built 82fe7ae0 = f5dac4b4 + cpre + fix + test; fill #28170 on base 2087 playing.
+- Test for the fix: test/held.txt + gb_carry_held (784dd1b5 on claude/ranmaru-extra-carrywait): FAIL without rank.c change, ok with.
+- putdown "ended 18" cause: gb_replay_hand re-judges line afresh on board A and hands on only what it keeps. ~1/3 of pairs unheld -> my earlier "N decisions, k differ" denominators soft. boards_diff lists them (325efd8d, taken by Ranmaru).
+- Harness repair: claude/ranmaru-extra-handwhole 6625b1c5 (hands on left-off swaps). test 0, golden same, tell 0. Scratch: /tmp/gambit-work/bw/hw.patch, bins bw/bin/h_<sha>.
+  With it: f4 11675 base "ended 206" (=19:c); fix: ranked, hand 128 b0 vs hold 129, put down k1452. f3 15706: hand 81 b0 vs hold 82, k2021 (both builds). So fix removes the cut but the waited press breaks 0. Both drops = last swap pressed at wrong frame. Next: port 5df7b721 (pressT) and test on these two pairs.
