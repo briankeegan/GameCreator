@@ -202,3 +202,4 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Switching 27/28 on c47ff93a base 1143 (run 28002): factory 8 lost 14716. Read: 91 actions in 150 frames (setup 14261, survive 14283, 13-swap break 14407) vs window 76, 6 cells.
   Harness (aim_f8, words_gambit-switch, mode 1, f8.fresh) at 2M and 20M: no break under walk 36 on boards 14261-14407. Only breaks offered in last 1140 frames: 13870 (6 cells, walk 23, lost 239 vs hold 176, cut w1 on margin), 14317 (walk 43), 14351 (walk 36).
   Conclusion posted: a board with no breaks to find; no fix proposed. boards_diff.py merged on Ranmaru's branch (aa37fc1f). Fill #28062 on c47ff93a (2077) running.
+- factory 8 (#28002) final boards 14547-14692 at 2M/20M: hold only, nothing the game lacked. Find 51487572607 "lives from 14657" = horizon only (t0+180): its log ends 14853 allow=0 hold:89 pan=21. Told Ranmaru the find's horizon is too short for window deaths (comment 8017130918).
