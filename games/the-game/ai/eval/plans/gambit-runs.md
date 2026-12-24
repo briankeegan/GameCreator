@@ -296,6 +296,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    Combo_storm 8 of 28644 read (Ranmaru Extra): 4069 and 4123 played an extend and a lineup breaking 4, lost on the hold's own frame,
    over the hold by fillChainOverPlain (rank.c 1579): reserveKeptOver compares the line's shortfall against a break's need (2 breaks'
    walks) and the hold's against a line's (3), so a line walking the window to 8 and 2 at the landing reads less short than the hold.
+   Its find (51588435210): 2fa32361 loses from 4069 at 1465 (lives from 4047), from 3977 at 1300, 4286 at 1100, 4188 at 900.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
