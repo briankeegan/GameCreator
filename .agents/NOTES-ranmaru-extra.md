@@ -523,3 +523,5 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 
 ## f1 #29526 find: lives 6032, loses 6045. 6045 level~ 115 vs hold 93 at allow 5 walks 5, back=level:115:93:w2 (first net returned it).
 - Count (outside.py / outside2.py): outside top, under, gain<97 over hold, walks>=allow-1: 54-85 a run. Narrowed (broke 0, not carry, allow<=8): 12/17/21/11/17/19 = 97 in six runs, 1 death (f1). Via back=: 0-2 a run. Not built; two candidate places offered (c102).
+
+## netwindow pushed: claude/ranmaru-extra-netwindow 68be0acd3206819632aff06f72556ea91072958c (off undonet 4446d270). First net: cut line with apBroke<=0, not living, lineWalk >= pressAllowance-1, lost < hold+rankSave stays cut (bites only in danger, where the bar was rankReact). All checks pass. Order: undonet fill 2207 first; netwindow next if it loses. Replay: f1 takeover 6038-6042 vs e97471ed.
