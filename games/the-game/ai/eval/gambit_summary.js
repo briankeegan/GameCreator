@@ -326,6 +326,11 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
     // (THE MODE'S AIM, IN THE MODE IT WAS MADE IN: each attack (GAMBITA) read against the aims of the mode of the decision before it --
     // a game switched at the top-out is read for each mode it played; and the decisions that passed the mode over)
     var inMode = null, lastSwapAt = -1, lastSwapPlay = '', lastPopAt = -1e9;
+    // (THE SWAP BEFORE AN ATTACK, BY FRAME: the GAMBITM lines are not written in frame order -- a swap's line waits for what it came to --
+    // so the last one in the file is not the last one pressed: run 28792 finish, 784 of 1298 wrong attacks read "alone" in file order,
+    // 100 by frame)
+    var swapsByAt = lines.map(function (l) { var m = /^GAMBITM (\d+) \d+,\d+ (.*?) [csbn] \d+\/\d+/.exec(l); return m && { at: +m[1], play: m[2] }; }).filter(Boolean).sort(function (x, y) { return x.at - y.at; });
+    var swapBefore = function (t) { var lo = 0, hi = swapsByAt.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (swapsByAt[mid].at <= t) lo = mid + 1; else hi = mid; } return lo ? swapsByAt[lo - 1] : null; };
     var modeSince = null, sinceFor = null, firstDue = false;   // (the frame the mode in force began, after a switch from another mode; its first attack on aim still owed)
     var comboOpen = null;   // (a wrong combo whose cascade is still falling: the chain it sets off, if one is sent before the stack is still, notes it apart)
     // (THE WALK DOWN AND BACK: a swap 4 or more rows under the swaps pressed either side of it, all three within 240 frames, and what it came to)
@@ -376,7 +381,7 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
         var c16 = / c16=(\d+)/.exec(l); if (c16) { carrySkip.c16n++; carrySkip.c16[c16[1]] = (carrySkip.c16[c16[1]] || 0) + 1; }
         if (comboOpen && pf && +pf[1] > comboOpen.at + 5 && !/ casc=1/.test(l)) comboOpen = null;
         return; }
-      var mm = /^GAMBITM (\d+) \d+,\d+ (.*?) [csbn] \d+\/\d+/.exec(l); if (mm) { lastSwapAt = +mm[1]; lastSwapPlay = mm[2]; return; }
+      if (l.indexOf('GAMBITM ') === 0) return;   // (the swaps are read by frame, swapBefore: their lines are not written in frame order)
       var a = /^GAMBITA (\d+) ([cx]) (\d+)/.exec(l); if (!a || !inMode) return;
       if (comboOpen) { if (a[2] === 'x') comboOpen.w.chainStart = (comboOpen.w.chainStart || 0) + 1; comboOpen = null; }
       var o = { combo: {}, chain: {} }; o[a[2] === 'c' ? 'combo' : 'chain'][a[3]] = 1;
@@ -392,6 +397,7 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
       sm.n++; sm.rows += rowsOf; se.n++; se.rows += rowsOf; if (asked) se.asked++;
       if (aimsIn[inMode] && aimsIn[inMode].met === before) {
         var w = wrongIn[inMode] || (wrongIn[inMode] = { n: 0, what: {}, by: {} }), what = (a[2] === 'c' ? 'combo ' : 'chain ') + (+a[3] >= 6 ? '6+' : a[3]);
+        var lsw = swapBefore(+a[1]); lastSwapAt = lsw ? lsw.at : -1; lastSwapPlay = lsw ? lsw.play : '';
         var by = lastSwapAt >= 0 && +a[1] - lastSwapAt <= 120 ? lastSwapPlay.replace(/ /g, '_') : 'alone';
         w.n++; w.what[what] = (w.what[what] || 0) + 1; w.by[by] = (w.by[by] || 0) + 1;
         // (noted apart, still counted -- the owner: a chain the garbage makes falling on its own, no swap of ours in the 120 frames before

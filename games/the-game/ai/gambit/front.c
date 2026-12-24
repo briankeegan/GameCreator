@@ -157,7 +157,7 @@ static struct {
   int32_t oppHas, oppOut, oppTop, oppStop;
   int32_t toppedNow;
   // the attacks made, read off the board as it is shown
-  int32_t chainMax, pendCombo[16], npendCombo, pendThree, pendThreeAlone, pendSave, pendLogWaits, matchedIds[MAXROWS * W], nmatched, swapSince;   // (pendLogWaits: the three logged is a swap's, waiting for its line's break)
+  int32_t chainMax, pendCombo[16], npendCombo, dropCombo, pendThree, pendThreeAlone, pendSave, pendLogWaits, matchedIds[MAXROWS * W], nmatched, swapSince;   // (pendLogWaits: the three logged is a swap's, waiting for its line's break)
   // the swaps pressed still followed, the garbage cells matched last frame, and the cursor where it was and whether it was walked
   MoveOpen moves[MOVE_OPEN]; int32_t nmoves, gMatched, curRowWas, curColWas, curWalked;
   int32_t gIds[MAXROWS * W], ngIds;   // (the garbage cells matched last frame, by id: a cell matched now that was not is a break begun now)
@@ -1192,9 +1192,10 @@ static void countAttacks(const Board *b) {
     }
   }
   if (fresh > 0 && nn > fresh && !(cc > F.chainMax)) F.st.together++;
-  if (cc >= 2 && F.npendCombo) F.npendCombo = 0;
+  // (the combo a second link follows is counted as the chain alone -- its size kept for the chain's line: dropCombo, log only)
+  if (cc >= 2 && F.npendCombo) { for (int i = 0; i < F.npendCombo; i++) F.dropCombo = imax(F.dropCombo, F.pendCombo[i]); F.npendCombo = 0; }
   // (EVERY COMBO OF FIVE OR MORE, ONE LINE (GAMBITC): the frame it is counted on and its size -- the mode it was made in is the one the
-  // decision before it was asked in: gambit_eights.js. EVERY ATTACK, ONE LINE (GAMBITA <frame> c <size> | x <chain>): the mode's aim
+  // decision before it was asked in: gambit_eights.js. EVERY ATTACK, ONE LINE (GAMBITA <frame> c <size> | x <chain> [c <the combo the chain took over>]): the mode's aim
   // read in the mode it was made in, gambit_summary.js)
   if (cc == 0 && F.npendCombo) {
     for (int i = 0; i < F.npendCombo; i++) {
@@ -1209,8 +1210,8 @@ static void countAttacks(const Board *b) {
     if (cc >= 3) F.st.linkBy[fromGarbage ? LINK_GARBAGE : F.swapSince ? LINK_SWAP : LINK_ALONE][imin(cc, 31)]++;
     F.chainMax = cc; F.swapSince = 0;
   }
-  if (cc == 0 && F.chainMax >= 2) { F.st.chain[imin(F.chainMax, 31)]++; char la[48]; snprintf(la, sizeof la, "GAMBITA %d x %d", F.now, F.chainMax); flog(la); }
-  if (cc == 0) F.chainMax = 0;
+  if (cc == 0 && F.chainMax >= 2) { F.st.chain[imin(F.chainMax, 31)]++; char la[64]; if (F.dropCombo) snprintf(la, sizeof la, "GAMBITA %d x %d c %d", F.now, F.chainMax, F.dropCombo); else snprintf(la, sizeof la, "GAMBITA %d x %d", F.now, F.chainMax); flog(la); }
+  if (cc == 0) { F.chainMax = 0; F.dropCombo = 0; }
 }
 
 // ---------------------------------------------------------------- every move on the way: what each swap pressed came to
