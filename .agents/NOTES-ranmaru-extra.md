@@ -274,3 +274,9 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Live next answer 9681 (+16): hold, 13 ms, the break not offered. Lost 9690.
 - Proposed to Ranmaru (8029114767 + next): rank a lives-by-promise line by the promise's lostAt when the extension doesn't stand. Offered log branch + decide_check board. Awaiting.
 - Lesson: when probing swap times in chaintrace, move one swap at a time.
+
+## #28288 (b8d4de85, fill 2107): 26/28, lost combo_storm 1 (10957), combo_storm 6 (9576)
+
+- Count (script /tmp/gambit-work/f6/bcount.py): under=1 21,862; breaking break-type line cut w1: 3,606; clause's shape left (all opts broke 0, none L, cut lost >= max opts lost): 39 in 19 games, all lived; w1.1 34, w1.5 4, w1.3 1; 29 beside a hold. cs1, cs6: 0.
+- Not known why the clause misses them (keptLost taken before later cuts / savesLet / apBroke vs :b). Offered a log branch or harness printf.
+- Losses' last 40: no breaking line cut beside nothing kept breaking. cs6 9135: four lines breaking 8 at 144 cut w1.1 for a carry breaking 4 at 191.
