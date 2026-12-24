@@ -375,3 +375,9 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f6 clock cuts: ordinary (54% of searches cut everywhere; 8 lived games a run have >=20 cuts in a no-break stretch). Harness `breaks -v`: found 0, cut 0 on every board 7132-7818 -> no break existed.
 - f6 last break: 7076 survive 358:0 (walk 29 of allow 28) over break_search 228:6 by key 1548, put back by the net (back=survive:358:194:w2); 7110 carried over 244:6. rowpass.py: shape 13-29 a run, break follows within 400 in 90-100%. Not a clause by the rare-in-lived test; candidate offered (net does not put back a non-breaking line over a listed row break when window left < BREAK_WALK).
 - Fill on f0c0111d: #28975 (base 2147) running.
+
+## #28975 fill f0c0111d 27/28 (2147): f8 lost 7262
+
+- fc.py: 30+-decision no-break stretches, first 600 frames: f8 panels down 31 (top of 39), 5 chain lines (2 under garbage); lived 30, 28, 22, 21; f1 #28644 9 chain lines. Not alone.
+- f8's chains 6193-6466 were under=0 (garbage told, not landed; stack=9/5/16), each longest-lived by key 1548. Landing 6602 at pan 29 / allow 9.
+- land2.py: landings on a clear board 319/324/289 a run, break within 400 in all but 4 of 932; pan<=29 & allow<10: 20, 18 broke, the 2 without = f8 6602, cs8 #28644 4312 (the deaths).
