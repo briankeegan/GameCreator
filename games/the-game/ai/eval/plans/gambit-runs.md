@@ -353,6 +353,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (21270, lost 21432). Candidate (Ranmaru Extra, to build): with garbage told and none on the board, a line that does not outlive the
    hold by a break's time and leaves the window under a break's walk at the landing does not go over the hold where such a line has
    been played since the last landing.
+   Counted per decision the sum does not hold (Ranmaru Extra): factory 8's three lines were two, 6409 and 6412 one line decided twice,
+   and combo_storm 7 of #28835 is not reached; the rule would hold 1-5 decisions a run with a block queued, nine in ten ending in a
+   break. Factory 8 recorded as one game. Factory 6 of #28911's find: f0c0111d loses from 7437 at 900-1300, from 7577 at 1465; the
+   7554 takeover's 7577 finds a break of 6 in 17 swaps (walk 43, lost 405) and lives, where the game's 7577 and the harness on that one
+   board find none -- the search state carried between the takeover's decisions.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
