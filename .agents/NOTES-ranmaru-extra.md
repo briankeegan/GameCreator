@@ -447,3 +447,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
   Count (stale2.py): no action since last decision yet cursor 2+ cells away: 27/19/24 a run. pv=3: 537/396/479 a run.
   Asked Ranmaru whether the host can re-ask on an older board. No candidate.
 - Next: replay thread f2 11711->11718 at 1465; 10324's judgement in harness.
+
+## f1 #29209 corrected: 8,1 is the REAL board (Ranmaru). Cause: drop with two answers in flight
+
+- front.c: each answer = new line (lineOfId, own swap idx 0). dropAll/planClearFrom clears every key; moveOffBy only accounts for the current line's own swap. Previous answer's unpressed swap (482's 6,2) is lost; carry told = 483 whole = 6,3;6,4 -> b0 -> hold.
+- GAMBITD frames repeat in the file (pipelined answers): my `!s[$2]++` dedupe keeps the first only -- beware in every script.
+- Count (drop2.py): drops with >=2 keyed swaps unpressed: 37/50/30 a run.
+- Candidate posted (c78): on such a drop F.haveLineOf = 0 (+ SWAPLOST log). Test: f1 replay from 10240. Awaiting go. Branch name: claude/ranmaru-extra-dropline.
