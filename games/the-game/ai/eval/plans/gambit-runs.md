@@ -188,6 +188,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    a plain carry; judgeCand judged it without the wait and cut 5,4 (carryNone=19:c). 1f2eb65b: judgeCand judges the carry with the wait
    carriedCand kept it by (carryWaitAt); test/held.txt, factory 4's own 11675 board, fails without it. From 11668 (51512109224): c47ff93a
    lost at 900 and 1465, 1f2eb65b at 900 only (both lived at 1100 and 1300). 82fe7ae0 is f5dac4b4 with it.
+   28115's finds at +600: factory 6 lives from 9631 at 900-1465 (51514401533: no replay). Combo_storm 5 loses from 3522 (1100, 1465)
+   and 3552 (1300), lives at 900 (51514398607). At 1465 the takeovers from 3515 and 3522 are told the same level and part on two frames:
+   the one deciding at 3550 plays a toward of 13 swaps lost at 260 (b16 found at 3624, alive); the game and the one deciding at 3552
+   play a survive of 3 lost at 196 on its next moves (walk 11) -- the block lands by 3578 (panels 24 to 40) and every line there is
+   lost inside 64. FEW_OF_LIFE decides none of them (3515 level by k1710, 3552 survive by k2021). 82fe7ae0 on fill 2087 next.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
