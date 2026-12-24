@@ -370,6 +370,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    change. The aim build carries the log and measure fields only. Factory 8 of #28975's find: f0c0111d loses from 7000 at 1100-1465,
    7013 at 900, lives from 6972; the 6972 takeover's 7000 plays a break of 6 in 11 swaps from 4,2 (walk 25, lost 539) and lives, the
    game's 7000 listing the same line judged dead (break_search:d:w2:s4.2/11:b6) beside its carry 4,2;1,3.
+   Aim met by game type (Ranmaru Extra): endless 60-69% and large_garbage 51-62% in both modes; combo_storm 45-48% and factory
+   48-49%, with 62% of the attacks -- the share is lost under garbage in the two storm types.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
