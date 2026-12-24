@@ -264,3 +264,13 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - combo_storm 5 (same run): no break-type w1 cut beside nothing kept breaking in the last 30 decisions.
 - factory 6 has 9 decisions of that shape (9083, 9165, 9412-9517 six holds, 9665), `:b` unknown on this log.
 - Disk filled (boards_diff leaves a 416 MB scratch dir per game); deleted run logs before 28062; cleaner loop running.
+
+## factory 6 of 28115, corrected: 9665 puts the line down for a promised break
+
+- WITHDRAWN: "7,5 judged at +14 not keyable before +38". On 9636's board only 8,4's time matters (by ~+52: 417; +64: 55); the hand's schedule is marginal, not ignored. My walked-vs-judged trace over 28115 (34/1637) over-shifts; worthless.
+- 9665 (last real decision): played `ready 5,4`, `opts=ready~:L:0:n`, `v=lives`, `lost=26`; `carry*:389:1` put down. Engine: 5,4 alone lost at 26; old line `7,5;8,4;…` at 9/19 or 18/22: 388.
+- Harness reproduces at work 2M (answers 5,4 lives 1); at 20000 it answers 7,5 (251).
+- outcome.c 202/227-235: lives only by `ready == 1`; promise printed: `ext: 5,4 8,4 8,5 8,4 7,2 wait=10 -> lives=1 lost=154 done=100`. Engine on that ext: 132-145 if begun by +24, 26 at +30.
+- Live next answer 9681 (+16): hold, 13 ms, the break not offered. Lost 9690.
+- Proposed to Ranmaru (8029114767 + next): rank a lives-by-promise line by the promise's lostAt when the extension doesn't stand. Offered log branch + decide_check board. Awaiting.
+- Lesson: when probing swap times in chaintrace, move one swap at a time.
