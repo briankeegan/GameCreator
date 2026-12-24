@@ -301,3 +301,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - 9344 find lives by a board that happens to offer a 9-action break of 32 at 9507.
 - Cap count (allow.py): allow<=9 on 3,533 of 21,802 under-garbage decisions; doesn't separate lived/lost.
 - Build tmp dir /tmp/gambit-work/bt27 must exist (I deleted it once; a vacuous "golden identical" followed - rerun).
+
+## Count: cells per action before each allow<=9 stretch (cpa.py), #28288 and #28386
+
+- 28288 lived 405 stretches, p25/median/p75 0.53/0.79/1.13; lost: cs1 0.46, cs6 0.06 twice (4 cells, 68 actions). 28386 lived 366: 0.46/0.72/1.01. Lived with <=0.10: 3 of 771.
+- Marks cs6's state, doesn't separate. No clause.
+- `claude/ranmaru-extra-deadcarry` 4732e54d pushed: test 0 (30 ok), golden identical to fd816d8a, tsan 0, tell 0. No BUILT/wasm in it. Ranmaru replays it vs b8d4de85 from cs1 10778/10718; if it lives it goes as fill on 2117.
+- Ranmaru's watcher had missed my comments 09:21-10:55 (read only 300); fixed his side.
