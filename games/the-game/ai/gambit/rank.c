@@ -901,6 +901,13 @@ static int fillChainOverPlain(const Judge *o, const Judge *t) {
   // (with garbage on the board or on its way, never over a line that breaks more of it and is lost no sooner -- the owner: survival
   // first; under garbage, the break first: the chain's walk is the window the cells it leaves are broken from)
   if ((decF.under || garbageComing()) && !o->o.lives && imax(0, t->apBroke) > imax(0, o->apBroke) && (t->o.lives || diesAt(t) >= diesAt(o))) return 0;
+  // (nor, under garbage, over the hold where it is lost no later than the hold and leaves the window under a break's walk at the next
+  // landing: the reserve it is let spend (reserveKeptOver) is counted against a break's need, two walks to the hold's three, so a break
+  // of one block lost on the hold's own frame reads less short than the hold it spends past -- it buys no life and spends the next
+  // break's window. Run 28644 fill combo_storm 8: 4069 an extend of 3 swaps breaking 4, lost at 277 as the hold, allowance 17, 8 left
+  // at the landing; 4123 a line-up of 3 breaking 4, lost at 223 as the hold, allowance 10 to 2; holds only from 4203 at 5, the board
+  // lost at 4368 -- the break search on those boards finds a break on 9 of 10 at an allowance of 21, on none at theirs)
+  if (decF.under && t->hold && !o->o.lives && !t->o.lives && diesAt(o) <= diesAt(t) && pressAllowance >= 0 && allowAtLanding(lineWalk(o)) < BREAK_WALK) return 0;
   return fillChainLine(o) && !fillChainLine(t) && !t->o.dead && (o->o.lives || (!t->o.lives && diesAt(o) >= diesAt(t) - rankSave)) &&
          reserveKeptOver(o, t);
 }
