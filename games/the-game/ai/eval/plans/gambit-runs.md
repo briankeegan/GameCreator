@@ -426,6 +426,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    of 11711 lost at 328 judged at 24 seven frames on -- a judge question, the reproducible thread. The game's 11718 (the line pressed now
    lost at 393 cut as a waste beside its wait form lost at 24) is not reached by a takeover. Switching on 1213 on 05cf319d (4f27b83f with
    0ad06b39, on its live mechanism and count) next (run 29279).
+   Factory 1 of #29209 (lives from 10226, loses from 10240): at 10277 a reveal dropped the line (REVEALCLEAR, GAMBITDROP why=reveal,
+   SWAPCUT by=drop) with three swaps keyed and unpressed, from two answers in flight -- 6,2 of 10288's and 6,3 of 10310's. front.c's
+   drop clears every key from now on but rebuilds the line in hand from the latest answer only (moveOffBy reads lineOfId + 1), so from
+   10303 the line in hand was told as 6,3;6,4 -- 6,2 counted made though never pressed -- and judged on the real board to break 0 (cut,
+   hold); 6,2;6,3;6,4 was the break of 18 judged at 10288. Drops with two or more answers' swaps unpressed: 30-50 a run. dropline (to
+   build): a drop that clears another line's unpressed swap forgets the line in hand; SWAPLOST logged.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
