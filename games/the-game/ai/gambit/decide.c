@@ -1800,7 +1800,10 @@ static int ranked(const Read *R, const Found *S) {
         // from its end, breaking none, lost at 193, kept; the search's break of six in eleven swaps, judged dead and lost at 539, cut by
         // the floor and left out; 7013 the same; no break found again, the board lost at 7262. The takeover at 6972, a toward in hand
         // that made no list, put the same break back (back=break_search:539:240:w3002) and lived)
-        if ((L->carried && L->apBroke > 0) || (!L->o.dead && L->o.lives)) stop = 1;
+        // (and the one that breaks garbage stops it only where its own board stands a save's time: lost sooner, it is a line left too, its
+        // bar the same -- run 29209 switching factory 2, 11718: the line in hand as a wait, breaking six, lost at 24 with the hold; the same
+        // line pressed now, lost at 393, cut as a waste and left out, the board lost at 11741)
+        if ((L->carried && L->apBroke > 0 && diesAt(L) >= rankSave) || (!L->o.dead && L->o.lives)) stop = 1;
         // (its bar a save's time higher: the swaps it pressed are spent, and a break one save's time later is the walk begun again --
         // run 23640 finish large_garbage 8, 17293, test paid: the line in hand lost at 260, a break lost at 376, the line carried on)
         else if (L->carried) { if (diesAt(L) + rankSave > M) M = diesAt(L) + rankSave; }
