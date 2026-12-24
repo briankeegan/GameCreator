@@ -405,6 +405,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    at every rate (from 8640 alive at 900-1300, lost 8870 at 1465; from 8644 lost at all four). The takeover's 8648 puts the break
    first head to head (2017) and carriedKept (rank.c THE LINE IN PROGRESS KEPT OVER THE TOP) keeps the carry: under two breaks' walks
    the break's loss is read walk-charged (172 against 85). Fill on 2167 on 4f27b83f (67b85e7b with a2edd023) next (run 29121).
+   Large_garbage 6 of #29042 (Ranmaru Extra): the break of 5 swaps begun 11960 dropped whole at 12027 (carryDrop=2, a swap not there:
+   a clear below moved the panel it walked along), nothing offered but the hold, no break to 12212; the harness reproduces the drop.
+   carryDrop=2 on a break under garbage is 34-42 a run, followed by a break 108 times in 110 -- the board, no clause.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
