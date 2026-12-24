@@ -280,3 +280,7 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Count (script /tmp/gambit-work/f6/bcount.py): under=1 21,862; breaking break-type line cut w1: 3,606; clause's shape left (all opts broke 0, none L, cut lost >= max opts lost): 39 in 19 games, all lived; w1.1 34, w1.5 4, w1.3 1; 29 beside a hold. cs1, cs6: 0.
 - Not known why the clause misses them (keptLost taken before later cuts / savesLet / apBroke vs :b). Offered a log branch or harness printf.
 - Losses' last 40: no breaking line cut beside nothing kept breaking. cs6 9135: four lines breaking 8 at 144 cut w1.1 for a carry breaking 4 at 191.
+
+## boards_diff 242c908f vs b8d4de85 on 28234 (28 games, 3,584 boards, work 2M): 22 differ in 8 games
+
+cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 unchanged. Against the grain: lg6 19448 (hold 519 -> 11-swap walk-31 break, charged loss 341) and lg6 20564 (break 6 -> hold). Outputs in /tmp/gambit-work/bk2.
