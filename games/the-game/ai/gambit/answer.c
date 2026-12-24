@@ -691,10 +691,12 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
          (!base->o.dead && !base->o.lives && diesAt(base) < DANGER_BREAKS * rankSave && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))))
       A->commitVoid = 2;
     // (and UNDER GARBAGE THE BREAK FIRST -- the owner's first rule: a line that breaks garbage, its board lost no sooner, over the line in
-    // progress that breaks none, or a row less than it (rank.c THE THREE OWED))
-    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 && (!(base->apBroke > 0) || T->apBroke >= base->apBroke + W) &&
-        (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0)))
-      A->commitVoid = 2; }
+    // progress that breaks none (rank.c THE THREE OWED); over one that breaks a row less, where no three of it is made yet -- 1: the
+    // frame loop keeps a line whose three is made, zero wasted threes)
+    if (T && base && T != base && !T->carried && topKnown && !base->hold && decF.under && T->apBroke > 0 &&
+        (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0))) {
+      if (!(base->apBroke > 0)) A->commitVoid = 2;
+      else if (T->apBroke >= base->apBroke + W && !A->commitVoid) A->commitVoid = 1; } }
   // (THE LINE PRESSED ON: the line played is handed to the frame loop whole, each swap from the frame the judge pressed it from -- a
   // settled line's after the board settles -- so the frame loop presses the line that was judged)
   A->nhand = 0; A->handSettled = P.line && P.line->settled; A->lineKept = P.line && !P.line->hold && (P.line->apBroke > 0 || P.line->o.lives || (rankHoldClock == decQ.b->clock && rankHoldOwn >= 0 && diesAt(P.line) - rankHoldOwn >= rankSave));
