@@ -164,6 +164,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    names why: 6 at 15684 -- the told line judged not there as a new line (the window cuts it) and not told as a break, breakpoint.lua
    reading a break off the play's name and the game's play a carry of a break_line. A carried line is now told as a break by the play
    it was begun as (breakpoint.lua begunAs). Every replay told a carry of a break before this lost its line at the takeover.
+   The told line, three more faults (b84e0112, 2f3e…/the broke records, 730074d8): judged as a fresh carry it read settled and waited for
+   the board; a survive or lineup breaking garbage was told as no break (the case logs now carry each decision's broke=, and a told line
+   breaking any is a break begun); and judged afresh at the takeover, its next swap came due before the game's own walk-begin frame, its
+   pair still held, and the held-wait made it a carry_wait judged dead -- the game's 15684 waited to 15693 and pressed it at once (csoon)
+   for the 30. The told carry now keeps the game's walk-begin frames. Factory 4 on b84e0112 (51505664999): lives from 11631 at 1465,
+   loses from 11668 (900, 1465) and 11675 (1100, 1300) -- its 11668 takeover drops the carry at 11675 as the live game did
+   (cwait=1 carryNone=19:c: the rest judged whole waiting for the board, then cut by judgeCand). 5df7b721 from 11668 (51508093700):
+   as c47ff93a at every rate (lost at 900 and 1465, lived at 1100 and 1300).
+   Live r7652 (Tai, main 095f1a77, finish them, lost at 7909): carries of one-row breaks from 7359 to 7694, the material under the
+   garbage 34 to 10, then holds with no break found from 7712 to the loss; the window 12-16 throughout. Its first find (51507077282:
+   lives from 7549, loses from 7609 at 900-1465) had both takeovers drop the told survive breaking 6 (told=6); again on the broke
+   records.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
