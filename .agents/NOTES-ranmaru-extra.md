@@ -423,3 +423,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 
 - owedbreak is inert on lg3 by replay: fill's 28 is not evidence for it.
 - cs4 #29042: no turn found. 8119 "new" break_search = the carry's own tail plus one swap. Tally (tally.py): 7450-8059 44 actions, 34% breaking, 39% chains; 8059-8443 42 actions, 83% breaking (walks 43, 38). Asked Ranmaru for a lives-from frame.
+
+## Switching #29209 on 4f27b83f (base 1203): 24/28 (f1 10404, f2 11741, f5 21066, lg7 12733) -- 4f27b83f can't merge
+
+- owedbreak upper bound (ob.py): 0 candidates in the last 600 frames of the four (lg7 12353 has no owed=).
+- f5: judge names 21067 from 20667 on (13 decisions), every option the same loss; 20773-20862 swaps=2 held is the judge's ats (swap not there till ~20868), not cland. No candidate.
+- f2 11718: carry (pressed) 393 cut w1.1, clear 588 w2, break_search 284 w2 b6; list = hold:24, carry_wait*:24:6, break_search:24:6. Second net stopped by carried && apBroke>0. Counts (stop.py/stop2.py/stop3.py): broad 39-72 a run; + carry lost <97: 3/0/1/0/1; + hold on top <97: f2 only.
+  Candidate posted (c70): stop only if diesAt(L) >= rankSave. Awaiting Ranmaru. Unread: why carry cut w1.1; first net.
+- f1, lg7 (topped) not read.
