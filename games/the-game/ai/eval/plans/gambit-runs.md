@@ -225,6 +225,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    plays break_search:194:6 over survive 220 and carry 240 (k2381), breaks 6 again and again and lives; the game (and the 10696
    takeover) carries the 10678 survive (no break) with break_search:277 cut w1 (59 frames past the carry, the board's x2 falling) and
    finds no break after 10718. Large_garbage 1 loses from 6711 (900, 1100), 6897 (1465), 6975 (1300) (51526753189).
+   Large_garbage 1 at 1465: lives from 6891, loses from 6897, both told the break_search of 6861 -- 10 swaps walking 29 for 6 cells,
+   the same pair swapped back and forth (4,4;4,5;4,4;4,5), the window 27 to 6 by 7009 as the game carried it. The 6891 takeover drops
+   it at 6897 (its rest breaks nothing, carryNone 38) and finds a break of 8 swaps at 6921, then a survive breaking 6 that lives. A
+   break of one row walking 29 -- the shape the counts did not separate from games that lived.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
