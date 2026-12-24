@@ -86,6 +86,9 @@ static void toldInto(const Read *R) {
   for (int i = 0; i < n; i++) seq[i] = (CR(toldSeq[i]) + dr) * 8 + CC(toldSeq[i]);
   Cand c; static Judge J;
   if (!candOf(&c, PLAY_CARRY, seq + done, n - done, -1, 0)) { toldWhy = 5; return; }
+  // (pressed straight through, as the line in progress's own candidate is (decide.c carriedCand's k2): a carry read as settled waits for the
+  // board, and on a board still moving the game's line is judged dead where the game pressed it)
+  c.settled = 0;
   // (a break the window cuts, judged as a new line, is carried as the game had it -- its walks then wait for the window, as a break
   // begun's do (decide.c carriedCand))
   if (!judgeCand(R, &c, &J)) { if (!toldBreaks) { toldWhy = 6; return; } memset(&J, 0, sizeof J); J.k = c; J.aim = -1; J.apBroke = 1; J.settled = c.settled; }
