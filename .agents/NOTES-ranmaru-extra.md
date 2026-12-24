@@ -514,3 +514,9 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Second net would NOT reach f6 2496 (carry*:199:12 stops it). Built: third put-back for cut 29 only (under, neither net acted, no line lives, apBroke > every line left, NET_LOST >= M + rankSave, nets' exclusions), back=…:w4029. Branch claude/ranmaru-extra-undonet off b0e9f271; local until checks pass. Replay to request: f6 from 2490 vs e97471ed.
 - Harness breaks on f6 boards (use test/wait.words, it has the fill mode; rules.words does not): 2540-2958 with game allowance 0/24 even at 4x work; no allowance 13/24 (2562-2796 + 2817, all 10-15 swaps for 2-3 cells); 2840-2958 none.
 - f6 find: lives from 2901, loses from 2921: takeover's question at 2915 caught a toward. Hold cadence = the hold's own think time (median gap 21 frames, wallMs 345; brMs 268 of it an empty break search). No timer.
+
+## undonet pushed: claude/ranmaru-extra-undonet 4446d27006fa6191a5fcbdbac7c796e7b24d8c87 (off b0e9f271). test 34 ok, golden identical, tsan 0, tell 0, build 0. Replay: f6 from 2490 vs e97471ed (Ranmaru's to put out unless he says).
+
+## Count (1): hold re-asked on unchanged board (GAMBITL only kept for last 128 decisions/game)
+- scratch: /tmp/gambit-work/f6/h_bd (gc-h test/main.c "boards" mode prints hash per GAMBITL) + same.py
+- 29-33% of hold->next pairs under garbage are on an unchanged board; 26-30% of hold frames. Losses' last 1200: 81/199/226/137/209 frames vs living median 62-73, max 230. Not a mark of losing. f6 2901->2921 was a CHANGED board, so a same-board skip would not catch 2915. Not built.
