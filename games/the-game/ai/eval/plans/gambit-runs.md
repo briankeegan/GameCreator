@@ -379,6 +379,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    against fresh only, where the board keeps the floor's panels after the chain.
    Counted (Ranmaru Extra): key 1494 fires only below the floor (shortOfPanels), so no case keeps the floor's panels; fresh against
    fresh is 57 / 62 / 34 a run (#28975 / #28707 / #28911), all in games that lived but one -- at most ~3 points of fill's aim. Not built.
+   Factory 8 of #28975 at 7000 (Ranmaru Extra): the break of 6 in 11 swaps is alive on the game's board (the engine: lost at 530,
+   against the carry's 193) and judged dead in both logs; the takeover's second net put it back (back=break_search:539:240:w3002), the
+   game's did not -- a line in progress on the list stops the net (decide.c THE BAR IS THE BEST LINE LEFT, FOR A BREAK), here a carry
+   breaking nothing. Under garbage, nothing living, the line in progress breaking nothing and a cut break the bar would pass: 5-10 a run
+   with the loss logged, up to ~55 more judged dead; a break followed within 400 frames in every one but f8's two. netcarry (to build):
+   only a line in progress that breaks garbage stops the net.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
