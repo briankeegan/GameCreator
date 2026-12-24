@@ -463,6 +463,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    replaces it with the carry losing 121 -- its guard reads `!P.line->o.dead && outlives(...)`, so a dead line the net returned for
    its life is never read by that life. Net-returned dead lines then replaced by the reach step: 19 / 10 / 10 a run (#29450, #29376,
    #29209), deaths within 600 frames 1 (f5). reachdead (to build): the guard reads such a line as the net does (NET_DEADOK, NET_LOST).
+   Finds on 21fa2c71: factory 5 lives from 6479 and loses from 6497 at 900 and 1100 (1300: 6498/6511; 1465: 6511/6523); large_garbage
+   2 lives from 18760 and loses from 18788 at every rate (18760: the carry x6 walking 11 at allow 11, lost 173, kept by the owed three
+   (k1664) over entry/nearest b6 walking 6, lost 222; 18788 the same by carriedKept, k1479). e97471ed (reachdead) against 21fa2c71:
+   factory 5 from 6497 (51670661204) the same at every rate (lost 6623, 6749; lived at 1300 and 1465) -- the takeover arrives with no
+   line in hand and never meets the live 6497 decision; large_garbage 2 from 18788 (51670546845) both lost at 18933 at every rate.
+   e97471ed run on its live mechanism and count: fill on 2197 (run 29526).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
