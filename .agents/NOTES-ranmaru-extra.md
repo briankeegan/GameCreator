@@ -182,3 +182,8 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Swap-back breaks (same cells as last swap, new line, broke>0): 1 in lost games' last 1200 frames (0.20/1200) vs 0.85 in survivors. Not in the deaths.
 - saveNo= log field: claude/ranmaru-extra-savewhy 6bc8c783 (from 70543a46). All checks pass. Rides with next behaviour change.
 - savebreak replays final: 1100/2816 both 3089, 1465/2856 both 3098.
+- #27789 cs7 (lost 5321): window 76 actions/600 frames hit allow=0 at 5180, hold-only 141 frames. Decision 5020: cut=nearest:601:w1 (36 cells, walk 18) for cutsShort
+  (saveNo=nearest:601:s:454). REPRODUCES in harness: cs7b.txt (GAMBITL 4986->5020, hand 6,3;6,1;5,1;4,2;3,3 pressed 1), putdown mode, RW=2000000.
+  2e92c885 narrowing misses it (kept line breaks 4). New: claude/ranmaru-extra-saverow 9d9dba3b (from 8bd29584): exempt where apBroke >= max kept broke + W, or none kept breaks.
+  test 0 (paid ok), golden same, board plays nearest broke=36. Find dispatched: 51476873699. Ranmaru: 7b4c61f5 reverted (42fbdea4); memo-only build 8bd29584 going live on fill 2067.
+  Replays of the five 27789 deaths: both builds live in 4 of 5 from 600 before -> it's the base, not the builds.
