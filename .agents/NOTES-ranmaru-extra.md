@@ -497,3 +497,4 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - decide.c ~2969-2973 reach step: guard `!P.line->o.dead && outlives(P.line, after)` -> a NET_DEADOK line gets no life check; reach/undoesLast replace it (carry 121 for break 470). overspends returns 0 for dead lines.
 - Count (deadback.py): dead line back by a net 381/409/325; then replaced by reach step 19/10/10; 1 death (f5).
 - Candidate posted (c93): guard reads NET_DEADOK lines by NET_LOST. Branch name if go: claude/ranmaru-extra-reachdead.
+- reachdead pushed: claude/ranmaru-extra-reachdead e97471ed off d3210651; checks all pass; awaiting Ranmaru's f5 frame for replay.
