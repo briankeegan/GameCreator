@@ -500,3 +500,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - reachdead pushed: claude/ranmaru-extra-reachdead e97471ed off d3210651; checks all pass; awaiting Ranmaru's f5 frame for replay.
 - Finds on 21fa2c71: f5 lives 6479 / loses 6497 (900, 1100) = my decision. lg2 lives 18760 / loses 18788. Ranmaru dispatched 21fa2c71 vs e97471ed from 6497 and 18788.
 - lg2 18760: owed three (k1664) keeps carry walks 11 at allow 11 (lost 173) over entry walks 6 (lost 222, same b6); 18788 k1479. Count (owedwalk.py): 251/193 a run; window-emptying subset 41/26; 1 death. Candidate idea only (c95), not built.
+
+## #29526 fill on e97471ed (reachdead), 2197: 26/28 (f1 lost 6203, f6 lost 2982). Replays of reachdead showed no turn (takeover has nothing in hand).
+
+- reachdead before/after: reach step replaced a net-returned dead line 19 (#29450) -> 6 (#29526). Neither loss near one.
+- f1: 8-swap b18 walks 19 at allow 11, only living line; window 2-5 after; nothing passed over.
+- f6 2496: break_line b18 lost 472 cut w29 (undoesLast, starts 8,3 just pressed 2483); survive b12 327 played. Then holds 2562-2958 with allow recovering to 40 and br=0 throughout (no break found, clock-cut).
+- cutAlways(undoesLast, 29) at decide.c ~1574 has NO life check; nets never return w29. Count (w29b.py): cut w29 living rankSave+ longer AND breaking more under garbage: 30/24/24/15/24 a run; 1 death.
+- Candidate offered (c96): let the second net return w29 cuts (add 29 to netWhy list ~1765). Not built. TODO if go: f6 find first; harness on f6 2600-2900 boards for breaks.
