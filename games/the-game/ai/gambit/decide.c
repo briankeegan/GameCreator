@@ -29,6 +29,7 @@ static int32_t opRaiseLog[5];   // (the opening raise judged: the rows short, th
 static int32_t carryNone;   // (why no line in progress was offered: carriedCand)
 static int32_t carryStale;     // (the line in progress's swaps taken as made, the pair swapped last: carriedCand, the log's)
 static int32_t carryBackWhy;   // (the line in progress the judging dropped as a swap back: rules.c swapBackWhy, the log's)
+static int32_t carryPreCut[6];   // (the line in progress the judging dropped for a swap cut: the swap's place in the rest, judge.c's cutWhy, its cell, the frames from the decision's board to the cut, the two cells' states there, whether the rest was judged waiting -- the log's cpre=)
 static int32_t carryCut31[2];   // (the line in progress the reserve took out: its board's life and the hold's, at the landing -- the log's cut31=)
 static int32_t carryHistUsed;   // (the line in progress found again among the last answers' (carryHist), this decision: the log's chist=)
 // (THE LINE IN PROGRESS THAT DOES NOT PAY: its judging stopped by the clock, or its first break, chain or combo of four of its own not before its board is lost
@@ -1076,11 +1077,12 @@ static int ranked(const Read *R, const Found *S) {
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     carryFree = 0;
     if (R->guides.n && (ccPre = carriedCand(R, &ckPre, &cwaitPre))) {
-      lastDrop = -1; swapBackWhy = 0;
+      lastDrop = -1; swapBackWhy = 0; lastCut = -1; lastCutWhy = 0; lastCutCell = -1; lastCutClock = -1; lastCutStates = -1;
       if (carryFree) { __atomic_store_n(&clockIgnore, 1, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 1, __ATOMIC_RELAXED); }
       carryPreOk = judgeCand(R, &ckPre, &carryPre);
       if (carryFree) { __atomic_store_n(&clockIgnore, 0, __ATOMIC_RELAXED); __atomic_store_n(&stepSolo, 0, __ATOMIC_RELAXED); }
-      if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; carryBackWhy = swapBackWhy; } }
+      if (!carryPreOk) { carryNone = 19; carryJudgeDrop = lastDrop; carryBackWhy = swapBackWhy;
+        carryPreCut[0] = lastCut; carryPreCut[1] = lastCutWhy; carryPreCut[2] = lastCutCell; carryPreCut[3] = lastCutClock >= 0 && decQ.b ? lastCutClock - decQ.b->clock : -1; carryPreCut[4] = lastCutStates; carryPreCut[5] = cwaitPre; } }
     clockDue = pd; clockShare = ps; }
   carryUnpaid = ccPre && carryPreOk && !paysInTime(&carryPre);
   enOn = 0;
