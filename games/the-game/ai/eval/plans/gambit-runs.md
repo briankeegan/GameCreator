@@ -439,6 +439,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    frames) -- combo_storm 8 at 7546 (board: last break 7393, then 26 decisions with no break, every line's loss the hold's from
    7413). 54% met its aim (964 of 1798); 22.6 blocks and 130 garbage cells a minute; 221 wasted threes (1.36 a minute), 11 of them
    the board's save. Case run29376_combo_storm_8_fill; find at +600.
+   ed6e83fa (dropline: a drop that clears another line's unpressed swap forgets the line in hand; SWAPLOST) on factory 1 of #29209
+   from 10240 (51659036067): both builds lose at 10406-10408 at every rate, the same decisions, no SWAPLOST -- the takeover has one
+   answer in flight at the 10277 drop and tells the line whole, still b0 at 10303. Factory 1 (Ranmaru Extra, boards decoded): the
+   break of 18 planned at 10198 (the only living line) walks a 3 into a cell held by a panel whose colour was not shown; that panel
+   was a 3, and the three matched by itself at 10277, a row under the slab (still at r9) -- no break, nothing left to break after.
+   The judge reads a hidden colour as matching nothing (front.c 229). REVEALCLEAR 52-68 a run, deaths within 200 frames of one: 1 of
+   248. Board; dropline has no death to its name.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
