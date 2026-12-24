@@ -282,6 +282,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    2fa32361 (ccce7279 on this branch): switching **28** on base 1173 (run 28591, panel_ref 0fddef19; 0 divergences; as judged 3 swaps
    late in 3 games, at most 12 frames). Fill 47% met its aim (474 of 1004), finish them 53% (729 of 1370); 22.3 blocks and 120
    garbage cells a minute; 264 wasted threes (1.59 a minute), 10 of them the board's save. Fill on 2127 next (run 28644).
+   2fa32361: fill 27 on base 2127 (run 28644, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- combo_storm 8 at 4368
+   (window: from 3817 to 4175 the window 36 to 2 on fill's chains of 3 and 5 and breaks of 4 -- 3873 a break of 4 in 7 swaps walking
+   22, 3937 a survive of 5 walking 21, 4011 an extend to a 5-chain; 32 decisions with no break, panels 29 to 23). 54% met its aim
+   (966 of 1804); 22.8 blocks and 131 garbage cells a minute; 237 wasted threes (1.47 a minute), 12 of them the board's save. Case
+   run28644_combo_storm_8_fill; find at +600. b0160dce read garbage on the board only: the 2060 block of 28484's combo_storm 4 was
+   queued, not dropped (Ranmaru Extra), so the clause reads garbage on its way too (61e871b8).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020

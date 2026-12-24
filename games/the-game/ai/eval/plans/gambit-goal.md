@@ -12,7 +12,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 | mode | base | last result | going |
 | --- | --- | --- | --- |
 | finish them | 1111 | c47ff93a **28/28**, 245 wasted threes, aim 54% (run 27937) | -- |
-| fill | 2117 | bf9e9b5f 26/28, 227 wasted threes, aim 55% (run 28484) | 2fa32361 on 2127 (run 28644) |
+| fill | 2127 | 2fa32361 27/28, 237 wasted threes, aim 54% (run 28644) | find |
 | switching | 1173 | 2fa32361 **28/28**, 264 wasted threes, aim 47%/53% (run 28591) | -- |
 
 Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up threes added, the decisions the same): 28/28 in every mode, each on a base it had not played (fill 1717, switching 1063, finish them 1001).
