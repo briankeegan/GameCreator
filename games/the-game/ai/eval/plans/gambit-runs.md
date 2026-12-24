@@ -237,6 +237,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    51554387802). No takeover plays 10696 as the game did: from 10696 it is watched (told at 10706; the watched 10710 does play the
    break, 287:6), from 10692 its question is asked at the takeover and offers no break, and the harness's 10696 holds at 65 without
    the line in hand. Fill on 2107 next (run 28288).
+   b8d4de85: fill 26 on base 2107 (run 28288, panel_ref 0fddef19; 0 divergences; as judged 3 swaps late in 2 games, at most 2 frames)
+   -- combo_storm 1 at 10957 (board: last break 10789, then 13 decisions with no break, panels 37 to 42; at 10814 the hold, lost at
+   101, kept over a survive lost at 206 by the allowance's reserve, k2386, the two lost alike, the window 14) and combo_storm 6 at 9576
+   (board: last break 9286, 25 decisions with no break, panels 23 to 15; from 9392 to 9475 the hold waits on the board's own x2, every
+   clear cut for cutting it short). 54% met its aim (974 of 1792); 22.7 blocks and 131 garbage cells a minute; 227 wasted threes
+   (1.42 a minute), 10 of them the board's save. The hold over a line lost a break's time later by k2386 is 1 to 6 decisions in 20 of
+   the 24 garbage games, those that lived among them (combo_storm 7 4195: 101 over 334). Cases run28288_*; finds at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
