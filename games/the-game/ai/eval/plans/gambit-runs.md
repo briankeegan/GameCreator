@@ -127,7 +127,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    half, carried to the window's end. boards_diff.py (Ranmaru Extra, aa37fc1f): a lost game's own recorded boards on two builds,
    decision by decision -- on 27789's combo_storm 7, 9d9dba3b changes the one decision the log named (5020) and no other of 128; on
    27893's six finish deaths, none of 606. Next: the count of breaks begun with the window under half, cells per action, the four
-   deaths' ends against the rest; the rule it gives, tested with boards_diff on all four.
+   deaths' ends against the rest; the rule it gives, tested with boards_diff on all four. The count (Ranmaru Extra, 27789, 27893,
+   27937, 27838): a line of 20 actions or more for 8 cells or fewer with the window under half, about 3 every 1200 frames in the
+   games that lived and in the lost ends alike -- no rule. Factory 8's find (51487572607): c47ff93a lives from 14657 at 900-1465, the
+   window 3-8 there: a way out the live game's cut searches did not find. Next: its boards from 14261 at more work, each break and
+   its walk.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
