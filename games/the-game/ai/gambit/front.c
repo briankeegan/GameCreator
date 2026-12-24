@@ -400,8 +400,7 @@ static const char *clearBy = "?"; static int loggedSwapCut;
 // two answers at once, and a line's handed swaps with them. One of the line in hand, handed on, comes off the count of its swaps pressed
 // (planLostTo: the least place cleared); one of an earlier answer's line is no part of the line in hand at all -- that line was judged on
 // a board with it made, so it is no line on this board (planLostOther; dropAll and dropFrom then tell no line in hand). SWAPLOST: the
-// frame, the swap's line and place, the line in hand. Run 29209 switching factory 1, 10277: a reveal dropped 6,2 of one answer and
-// 6,3 of the next, the line in hand told as 6,3 and 6,4, breaking none where 6,2 6,3 6,4 broke eighteen; held, the board lost at 10404)
+// frame, the swap's line and place, the line in hand)
 static int32_t planLostTo, planLostOther, loggedSwapLost;
 static void planClearFrom(int32_t t) {
   ftraceDrops |= 4;
