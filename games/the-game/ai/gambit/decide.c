@@ -2969,7 +2969,11 @@ static Played playOf(const Read *R, int n) {
   if (P.line && !R->up && (farForNothing(P.line) || undoesLast(P.line) || overspends(P.line) || openingSpends(P.line))) {
     const Judge *in = 0; for (int i = 0; i < n && !in; i++) if (!farForNothing(order[i]) && !undoesLast(order[i]) && !overspends(order[i]) && !openingSpends(order[i])) in = order[i];
     const Judge *after = in ? in : openHold;
-    if (!(after && !P.line->o.dead && outlives(P.line, after))) {
+    // (and A DEAD LINE THE NET PUT BACK IS READ AS THE NET READ IT: a line the judge calls dead that broke garbage on the way stands to the
+    // frame it reports (NET_DEADOK, NET_LOST above) -- the net puts it back for that life, and the line in its place here is held to the
+    // same life: lost a break's time sooner, it does not take its place)
+    int deadOut = after && NET_DEADOK(P.line) && !after->o.lives && diesAt(after) >= 0 && diesAt(after) < 1e299 && NET_LOST(P.line) - diesAt(after) >= rankSave;
+    if (!(after && ((!P.line->o.dead && outlives(P.line, after)) || deadOut))) {
       P.line = !in || in->hold || (in->wait && in->k.play != PLAY_CARRYWAIT) ? 0 : in; P.top = in; P.wait = 0; P.deferred = 0; reachCut++;
     }
   }
