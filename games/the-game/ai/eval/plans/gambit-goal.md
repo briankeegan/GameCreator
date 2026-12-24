@@ -46,6 +46,11 @@ Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up three
    sandbox. `eval/breakpoints/from_run.sh RUN BUILD` makes a case of each loss; `find` gives the latest takeover the losing build dies
    from; `builds` plays the losing build against the fix from there, `fixed` a list of rates separated by spaces (1000 1200 1400 1550).
    A fix counts when it survives the rates the losing build died at; only then is it run 28 games.
+   Where the takeover never reaches the decision (a replay is a different game within a decision of its first frame),
+   `eval/breakpoints/boards_diff.py LOG MODE BUILD_A BUILD_B` replays the lost game's own recorded boards (GAMBITL, its last 128
+   decisions, the line in hand where one was carried) on both builds in the test harness and prints the decisions that differ: the
+   fix counts when it changes the decision at the frame the log names and no other of the 128 for the worse
+   (`boards_diff.py --self-test` is its test).
 4. **Seeds.** Each mode plays its own seed bases (PA_SEED = base x 100 + pattern x 10 + game), never another mode's. A 28/28 moves the
    mode on to its next unplayed base (finish them 521, switching 513, fill 487, and so on by 10).
 5. **Every run is reported and recorded**: survived per pattern and the frames lost at, wasted threes, divergences, when it began and
