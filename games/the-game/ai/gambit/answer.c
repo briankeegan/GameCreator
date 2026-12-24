@@ -698,12 +698,12 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
         (T->o.lives || lostAtOf(T->o.lostAt, 0) >= lostAtOf(base->o.lostAt, 0))) {
       if (!(base->apBroke > 0)) A->commitVoid = 2;
       else if (T->apBroke >= base->apBroke + W && !A->commitVoid) A->commitVoid = 1; }
-    // (and THE BREAK A ROW MORE, A BREAK'S TIME LATER, with garbage on the board, resting or on its way down: a line that breaks a row more
+    // (and THE BREAK A ROW MORE, A BREAK'S TIME LATER, with garbage on the board or on its way to it: a line that breaks a row more
     // than the line in progress and is lost a break's time later is the board's save over the commitment, the line in progress's three
-    // made or not -- 2. Run 28484 fill combo_storm 4, 2060: a block in the air (under=0), a break of 32 lost at 410 answered over the
-    // line in progress breaking 4 lost at 196, its three made; GAMBITCP at=2060 cv=0 made=1, the line in progress pressed to 2119 and the
-    // allowance 13 to 1; the board lost at 2273)
-    if (T && base && T != base && !T->carried && topKnown && !base->hold && !base->o.lives && garbageOn(decQ.b) &&
+    // made or not -- 2. Run 28484 fill combo_storm 4, 2060: a block queued, not yet dropped (under=0), a break of 32 lost at 410
+    // answered over the line in progress breaking 4 lost at 196, its three made; GAMBITCP at=2060 cv=0 made=1, the line in progress
+    // pressed to 2119 and the allowance 13 to 1; the board lost at 2273)
+    if (T && base && T != base && !T->carried && topKnown && !base->hold && !base->o.lives && (garbageOn(decQ.b) || garbageComing()) &&
         T->apBroke >= imax(0, base->apBroke) + W && (T->o.lives || diesAt(T) >= diesAt(base) + rankSave))
       A->commitVoid = 2;
     // (and A BREAK IN HAND THAT BREAKS NO MORE: under garbage a line begun for a break (theCarry.made) whose rest is now judged to break
