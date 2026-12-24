@@ -158,6 +158,12 @@ static Outcome outcome(const int32_t *seq, int n, int settled) { return outcomeO
 // (THE LINE IN PROGRESS JUDGED IN ITS OWN FRAMES: the clock each of its swaps' walks was judged to begin on (decide.c carriedCand, into
 // carryNB), the judge pressing none sooner -- asked by rank.c judgeCand for the line in progress only, its own cache entries)
 static int32_t carryNB[64], carryNBn, outNBOn;
+// (AND WAITED FOR WHERE CARRIEDCAND WAITED: the swap of the line in progress whose pair its own swaps hold, before which carriedCand
+// let the board settle and found the line whole (decide.c, a later pair its own swaps hold) -- judgeCand judges the carry with the same
+// wait, or it cuts the swap carriedCand kept. -1: none. Run 28062 fill factory 4, 11675: a lineup's rest 5,5;5,4, the second swap's pair
+// in the first's clear, kept whole by carriedCand (cwait=1) and cut by judgeCand in the same decision (carryNone=19:c); the hold was
+// played from there, the window at 4, and the board lost at 11847)
+static int32_t carryWaitAt = -1;
 // (A LINE THAT MAY BREAK GARBAGE -- its finder says so, or garbage is on the board (rank.c judgeCand): its walks wait for the window,
 // judge.c winWait)
 static int32_t outWinWait;

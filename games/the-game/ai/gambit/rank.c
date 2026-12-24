@@ -152,7 +152,7 @@ static int judgeCandIn(const Read *R, const Cand *k0, Judge *J) {
   // (the line in progress waiting for the board to settle: judged on the board settled, as carriedCand found it)
   outNBOn = play == PLAY_CARRY || play == PLAY_CARRYWAIT;
   outWinWait = k->x.broke > 0 || decF.under;   // (under garbage any line may be the break: judged again cut where it breaks none)
-  Outcome oc = play == PLAY_CARRYWAIT ? outcomeOf(k->seq, k->nseq, st, 0, 1) : outcome(k->seq, k->nseq, st);
+  Outcome oc = play == PLAY_CARRYWAIT ? outcomeOf(k->seq, k->nseq, st, 0, 1) : play == PLAY_CARRY && carryWaitAt > 0 && carryWaitAt < k->nseq ? outcomeOf(k->seq, k->nseq, st, carryWaitAt, 1) : outcome(k->seq, k->nseq, st);
   // (A LINE THE JUDGE COULD NOT PLAY OUT, ADJUSTED -- the owner: unplayable lines are adjusted so a three is never the move: a swap not
   // there to press while the board moves is pressed once the board is at rest, each swap of the line after the board settles; and where
   // it is still not there, or the window cannot walk to it, the swaps before it are the line, judged on the engine alone -- what the

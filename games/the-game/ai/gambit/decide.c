@@ -1072,7 +1072,7 @@ static int ranked(const Read *R, const Found *S) {
   // has its time -- judged after them it was let go unread hundreds of times a run, the move's own frame reached before its judge pressed
   // a swap. Its judging runs to the host's hard stop (clockFrameOut) all the same)
   static Judge carryPre; Cand ckPre; int ccPre = 0, cwaitPre = 0, carryPreOk = 0;
-  carryNone = 21; carryHistUsed = 0; carryJudgeDrop = -1; carryShort = 0; carryUnpaid = 0; carryWasted = 0; carryDanger = 0;
+  carryNone = 21; carryHistUsed = 0; carryJudgeDrop = -1; carryWaitAt = -1; carryShort = 0; carryUnpaid = 0; carryWasted = 0; carryDanger = 0;
   rankBreakOwn = -1; rankBreakClock = decQ.b ? decQ.b->clock : -1;   // (the breaks judged this decision: rank.c breakSeen)
   { double pd = clockDue, ps = clockShare; if (clockFrameOut) { clockDue = 0; clockShare = 0; }
     carryFree = 0;
@@ -3490,6 +3490,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   jo.winWait = C->broke > 0;   // (a break begun waits for the window: judge.c)
   jo.inProgress = 1;   // (its threes' payoff timed from each three: judge.c inProgress)
   carryNBn = imin(nrest, 64); for (int i = 0; i < carryNBn; i++) carryNB[i] = notBefore[i];   // (and the line's ranking judged so: rank.c judgeCand)
+  carryWaitAt = -1;
   Judged j;
   judge(&decQ, rest, nrest, &jo, &j);
   // (NEVER LET GO FOR THE CLOCK: a judging of it the clock stopped before it pressed every swap is no reading of the line -- its swaps
@@ -3536,7 +3537,7 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
   else if (!j.dead && j.nats < nrest && j.nats > 0 && j.cut == j.nats && j.cutWhy == 2 && !moving) {
     JudgeOpts jw = jo; jw.waitTo = 1; jw.waitAt = j.cut; Judged jl;
     judge(&decQ, rest, nrest, &jw, &jl);
-    if (!jl.dead && jl.nats == nrest) { j = jl; jo = jw; carryHeldWait++; }
+    if (!jl.dead && jl.nats == nrest) { carryWaitAt = j.cut; j = jl; jo = jw; carryHeldWait++; }   // (the wait handed on: outcome.c carryWaitAt)
   }
   // (A BREAK PRESSED ONCE THE BLOCK HAS LANDED -- the owner: breaking sooner is better, but wait till everything lands: under garbage, a
   // line in progress that breaks, with a block on its way landing after its last swap would be pressed, is judged too with that swap
