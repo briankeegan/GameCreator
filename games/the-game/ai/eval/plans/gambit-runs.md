@@ -358,6 +358,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    break. Factory 8 recorded as one game. Factory 6 of #28911's find: f0c0111d loses from 7437 at 900-1300, from 7577 at 1465; the
    7554 takeover's 7577 finds a break of 6 in 17 swaps (walk 43, lost 405) and lives, where the game's 7577 and the harness on that one
    board find none -- the search state carried between the takeover's decisions.
+   Aim misses read (Ranmaru Extra, #28792, #28975, #28911): finish them misses 45-46%, every one a chain; 42% (548) were lines begun
+   forecasting an aimed combo and no chain -- front.c drops a pending combo when a second link follows (cc >= 2), so the combo is never
+   counted; whether it was made is not logged. Fill misses 47-50%, three quarters begun under garbage by breaking lines (the break's
+   cells falling into a link, or the break a combo); the clear-board share is 22%, its largest cells ~20 each. gambit_summary.js's
+   "made by alone" reads GAMBITM in file order, not frame order (784 of finish's 1,298 reported alone; 100 sorted by frame).
+   Next build: the dropped combo on the chain's line and the window spent since the last break at each landing (log), the summary's
+   order fixed (measure), and fill's clear-board clause (play: no garbage told, a line forecast a combo or a chain of 2 not played
+   over the hold or a chain-building line).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
