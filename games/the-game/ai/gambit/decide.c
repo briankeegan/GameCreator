@@ -1821,6 +1821,30 @@ static int ranked(const Read *R, const Found *S) {
           sortJudged(order, n); } }
     }
   }
+  // (THE SWAP BACK THAT IS THE BIGGER BREAK: the flip back is the owner's rule whatever the board's life, with its check -- never for a
+  // line lost a break's time sooner (the reach step below). The order's own cut of it had no such check, and the nets above leave it cut:
+  // under garbage, where no line left lives, the line the flip back took out that breaks more garbage than every line left and is lost a
+  // save's time after the last of them -- two after a line in progress, as the net above counts it -- goes back, under the nets' own
+  // exclusions. The log's back= with 4000 and the cut)
+  if (netN && n && !backLog[0] && decF.under) {
+    Judge *H = 0, *B = 0; double M = -1; int32_t most = 0; int stop = 0;
+    for (int i = 0; i < n; i++) { Judge *L = order[i];
+      if (L->hold) { H = L; if (L->o.lives) stop = 1; else if (diesAt(L) > M) M = diesAt(L); continue; }
+      if (!L->o.dead && L->o.lives) stop = 1;
+      else if (L->carried) { if (diesAt(L) + rankSave > M) M = diesAt(L) + rankSave; }
+      else if (!L->o.dead && diesAt(L) > M) M = diesAt(L);
+      if (L->apBroke > most) most = L->apBroke; }
+    if (H && !stop) {
+      int danger = inDanger(0, diesAt(H));
+      for (int k = 0; k < netN; k++) { Judge *J = netJ[k]; int in = 0;
+        for (int i = 0; i < n && !in; i++) in = order[i] == J;
+        if (netWhy[k] != 29) continue;
+        if (in || J->hold || J->apBroke <= most || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= M + rankSave)) continue;
+        if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && NET_LOST(J) > NET_LOST(B))) B = J; }
+      if (B) { order[n++] = B;
+        backLog[0] = B->k.play; backLog[1] = B->o.lives ? -1 : (int32_t)imin((int)NET_LOST(B), 9999); backLog[2] = (int32_t)imin((int)M, 9999); backLog[3] = 29 + 4000 + (B->o.dead ? 1000 : 0); backLog[4] = 0;
+        sortJudged(order, n); } }
+  }
   for (int pass = 0; pass < 4 && n && order[0] && !order[0]->hold && order[0]->k.nseq >= 2 && !clockOut(); pass++) {
     static Cand w; static Judge JL; Judge *J = order[0]; int took = 0;
     for (int i = 0; i < J->k.nseq && !took && !clockOut(); i++) {
