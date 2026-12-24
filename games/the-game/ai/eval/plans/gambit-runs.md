@@ -206,6 +206,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    time 5,155, dropped 2.5%; 3-8 frames early 198, 4.0%; 9 or more early 1,504, 4.1% -- a quarter of lines keyed early, 96% of them not
    dropped, the excess about half a drop a game and mostly in games that lived. Not the lever. The press-frame port (5df7b721 on
    784dd1b5, claude/ranmaru-extra-pressat) changes neither pair; not run.
+   Combo_storm 1 walked back (Ranmaru Extra): no break on its boards from 4092 to the loss (the break search, no allowance, work x40);
+   at 3933 the decision played a break of 24 (lost 364) and the keys pressed the line of 3907 -- a survive breaking 4, its three owed --
+   the frame loop committed to it (GAMBITCP 3928 at=3933 cv=0 made=0): the answer voided nothing, the board's save needing 364 >= 335 +
+   rankSave and the break first a line in progress breaking none. Its 4 broke; nothing after it did. On #28062 and #28170 the
+   commitment passed over 766 answers that played a new break, 247 followed by a decision breaking fewer; a row more than the line in
+   progress, lost no sooner, with no three of it made yet: 35 in 56 games (31 in games that lived, cs1's 3933 among the 4 lost).
+   746c1408 (82fe7ae0 with the break first over a line in progress breaking a row less, commitVoid 1: ended unless a three is made):
+   fill on 2097 next. 28170's finds: combo_storm 6 lives from 19315 (no replay); factory 3 loses from 18116-18196; combo_storm 1 from
+   4000-4152 (the takeover is not told the commitment, so no replay reaches 3933).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
