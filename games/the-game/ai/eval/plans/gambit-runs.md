@@ -422,6 +422,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    waste (w1.1), its wait variant lost at 24 kept; that variant breaks garbage, so the second net stopped; the hold played, lost 11741.
    0ad06b39 (netstand: a breaking line in progress stops the second net only where its own board stands a save's time) from 11710
    (51654673987): both builds live at 900-1300 and lose at 11742 at 1465 -- no turn.
+   The takeover's 11718 at 1465 is another list (Ranmaru Extra): the cut carry judged dead, no line in progress left, the fresh convert
+   of 11711 lost at 328 judged at 24 seven frames on -- a judge question, the reproducible thread. The game's 11718 (the line pressed now
+   lost at 393 cut as a waste beside its wait form lost at 24) is not reached by a takeover. Switching on 1213 on 05cf319d (4f27b83f with
+   0ad06b39, on its live mechanism and count) next (run 29279).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
