@@ -359,3 +359,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f7: 10621 an 11-swap break of 18 begun at allow 4 (walk 28), promise broken. long.py: breaks with walk >= 3x allow: 107-193 a run lived, promise kept 65-79%; no clause.
 - cs7: 20851-20974 full window, no break offered; 21244 carry kept by key 1654 (three owed) over survive 246:20 (89 later); 21270 survive 225 refused by net reason 4 (waitSpent), 94 over hold.
 - low.py: finish vs fill at allow<=9 under garbage: br=1 47% vs 46%, breaking line kept 46% vs 44-45%. pb.py: finish's extra put-backs are carry_wait/w2 bookkeeping (44); real difference: 57% of pre-corner actions on breaking lines vs 66-70% in fill.
+
+## chainhold merged; chainhold2 = b65c4249 -> Ranmaru's f0c0111d, switching #28911 on 1193 running
+
+- chainhold2 (`claude/ranmaru-extra-chainhold2` b65c4249, off e2b4b800): clause + `o->apBroke < W`; test/chainrow.txt (cs2 #28644 19286 stays the break). test 0 (34 ok), golden identical, tsan 0, tell 0, built.
+- CAVEAT found: `chainKept` replays the bare board (no enemy facts). boards_diff's aim sets enemy from the GAMBITD line. With enemy facts: 4123 turns (hold), 19286 spared on chainhold2, but 4069 plays `entry 3,4` lost 407 on every build (live never had it) -> 4069 row of chain.txt overclaims. Offered a test-only fix (enemy field in the file, as spend.txt).
+- boards_diff dc8d0315 vs 609fbb9b on #28644: 9/28 done; real turns cs2 19286, cs8 4123 only.
+- #28835 finds (Ranmaru): cs5 462-587, cs7 21244-21339, f7 10621-10639.
+- Finish: fin.py — equal-to-hold spends under a row, allow-walk<20: 20/7/4 a run, none in f5/f7. Conclusion posted: no finish clause until a second finish death shares a shape.
