@@ -3109,7 +3109,7 @@ static Played playOf(const Read *R, int n) {
 // during it (rank.c judgeCand): the rest of such a line is read on it too, carriedCand)
 enum { WHY_NONE, WHY_CHAIN, WHY_COMBO, WHY_BREAK, WHY_TWIN, WHY_FLAT, WHY_ZIP, WHY_DROP, WHY_LIVE, WHY_READY };   // (WHY_NONE: no reason -- a bug)
 typedef struct { int32_t kind, a, b; } Why;
-typedef struct { int32_t set, id, nrest, rest[MAXLINE], risen[MAXLINE], at[MAXLINE], settled, hasAim, broke, popping, ready, anchorRow, anchorCol, anchorId, waits, rule, prev; Aim aim; Made made; Why why; } Carry;   // (rule: the mode it was begun in; why: the reason it was begun, the log's aim=; prev: the line's swap before rest[0], named as rest is, -1 none)
+typedef struct { int32_t set, id, nrest, rest[MAXLINE], risen[MAXLINE], at[MAXLINE], pressAt[MAXLINE], settled, hasAim, broke, popping, ready, anchorRow, anchorCol, anchorId, waits, rule, prev; Aim aim; Made made; Why why; } Carry;   // (rule: the mode it was begun in; why: the reason it was begun, the log's aim=; prev: the line's swap before rest[0], named as rest is, -1 none)
 static Carry theCarry;
 static int carryHeld(void) { return theCarry.set; }
 static int carryOpener(void) { return theCarry.set && theCarry.rule >= 0 && theCarry.rule < theTables.n && theTables.r[theCarry.rule].table == 2; }
@@ -3191,7 +3191,9 @@ static int carryInto(Carry *C, const Read *R, const Judge *k, int32_t qid, int f
   C->prev = first > 0 && first <= k->k.nseq ? (CR(k->k.seq[first - 1]) - (first - 1 < MAXLINE ? k->o.j.risen[first - 1] : 0)) * 8 + CC(k->k.seq[first - 1]) : -1;
   for (int i = first; i < k->k.nseq; i++) { int32_t up = i < MAXLINE ? k->o.j.risen[i] : 0; C->rest[i - first] = (CR(k->k.seq[i]) - up) * 8 + CC(k->k.seq[i]); C->risen[i - first] = up;
     // (and the clock each swap's walk was judged to begin on: the carried line is judged pressing it no sooner)
-    C->at[i - first] = i < k->o.j.nats && i < MAXLINE ? decQ.b->clock + k->o.j.ats[i] : 0; }
+    C->at[i - first] = i < k->o.j.nats && i < MAXLINE ? decQ.b->clock + k->o.j.ats[i] : 0;
+    // (and the clock it was judged pressed on)
+    C->pressAt[i - first] = i < k->o.j.nats && i < MAXLINE && k->o.j.pressT[i] >= 0 ? decQ.b->clock + k->o.j.pressT[i] : 0; }
   C->settled = k->settled; C->broke = k->apBroke > 0; C->popping = popLeft(decQ.b) > 0;
   C->made = (Made){ k->apCombo, k->apChain, k->apBroke, k->k.x.cells };
   if (k->aim >= 0) { C->hasAim = 1; C->aim = R->guides.aim[k->aim]; }
@@ -3374,6 +3376,7 @@ static int carryDrop;
 static int32_t carryLandWait;   // (lines in progress whose last swap waits for the block on its way to land, breaking more: the log's cland=)
 static int32_t carryHeldWait;   // (lines in progress the board held at their next pair, kept waiting for it this decision: the log's cwait=)
 static int32_t carrySoonest;   // (lines in progress begun for a break, judged again pressed as soon as they can be: the log's csoon=)
+static int32_t carryPressAt;   // (lines in progress begun for a break, judged again pressed no sooner than judged pressed: the log's cpress=)
 static int carryLate;   // (the line in progress dropped only because the clock stopped its judging: answer.c gives no answer then)
 // (and for the log, the line dropped: the steps it had left, and for 2 how the judge ended it -- cut at, the steps it pressed)
 static int32_t carryDropN, carryDropRest[MAXLINE], carryDropDead, carryDropCut, carryDropWhy, carryDropNats;
@@ -3439,7 +3442,7 @@ static void pvCheck(int32_t skip) {
 }
 static int carriedCand(const Read *R, Cand *k, int *wait) {
   Carry *C = &theCarry;
-  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLandWait = 0; carrySoonest = 0;
+  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLandWait = 0; carrySoonest = 0; carryPressAt = 0;
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
@@ -3520,6 +3523,25 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
       j = k; for (int i = 0; i < nrest; i++) notBefore[i] = 0;
       for (int i = 0; i < carryNBn; i++) carryNB[i] = 0;
       carrySoonest++;
+    }
+  }
+  // (A BREAK IN PROGRESS PRESSED NO SOONER THAN IT WAS JUDGED PRESSED: a line begun for a break whose rest, each walk begun no sooner
+  // than judged, breaks nothing -- its walk partly pressed, or the window wider than when it was judged, the next swap is pressed sooner
+  // than judged, and a swap timed to a fall pressed frames early meets nothing -- is judged again with that swap's walk begun no sooner
+  // than its judged press less the actions its walk has left; where that breaks garbage, that is the line in progress, its frames these)
+  if (C->broke > 0 && !(!j.dead && j.nats == nrest && j.made.broke > 0) && C->pressAt[skip] > decQ.b->clock) {
+    const Board *b0 = decQ.b;
+    int acts = actionsFor(b0->curRow, b0->curCol, CR(rest[0]), CC(rest[0]), pressAllowance >= 0 ? pressAllowance : 99);
+    int32_t nbp[MAXLINE]; for (int i = 0; i < nrest; i++) nbp[i] = notBefore[i];
+    if (C->pressAt[skip] - acts > nbp[0]) {
+      nbp[0] = C->pressAt[skip] - acts;
+      JudgeOpts jp = jo; jp.notBefore = nbp; Judged kp;
+      judge(&decQ, rest, nrest, &jp, &kp);
+      if (!kp.dead && kp.nats == nrest && kp.made.broke > 0) {
+        j = kp; notBefore[0] = nbp[0]; jo.notBefore = notBefore;
+        if (carryNBn > 0) carryNB[0] = nbp[0];
+        carryPressAt++;
+      }
     }
   }
   // (A LINE IN PROGRESS WHOSE NEXT PAIR THE BOARD HOLDS -- a fall or a clear of the board's own, past the press's wait (core/nodes.h
