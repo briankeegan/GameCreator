@@ -585,6 +585,9 @@ EXPORT(gb_putdown_last) void gb_putdown_last(int32_t *v) {
     v[20 + 4 * i] = J->o.dead; v[21 + 4 * i] = J->outside; v[22 + 4 * i] = J->apChain; v[23 + 4 * i] = J->apChainAll; }
   v[18] = decF.under; v[19] = rankSave;
 }
+// (what the answer just made says of the frame loop's commitment to the line in progress: answer.c commitVoid -- 0 kept, 1 ended where
+// no three of the line is made, 2 ended)
+EXPORT(gb_commit_void) int gb_commit_void(void) { return theAnswer.commitVoid; }
 EXPORT(gb_replay_on) int gb_replay_on(int nbytes, int narr, int mode, int64_t work) {
   int held = carryHeld();
   if (gb_question_bytes(nbytes, narr) != 0) return -1;

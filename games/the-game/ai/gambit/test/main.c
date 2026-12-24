@@ -608,6 +608,52 @@ static int comboKept(const char *dir) {
   printf("%s: the combo in progress kept -- %d pairs with a combo of the list in hand, put down on %ld\n", pairs > 0 && !down ? "ok" : "FAIL", pairs, down);
   return !(pairs > 0 && !down);
 }
+// THE BREAK A ROW MORE ENDS THE COMMITMENT (test DIR void, its own process, as paid: void.txt, as putdown's FILE): a game's board with
+// its line in hand -- one that breaks some garbage, no three of it made -- where the decision's first line breaks a row more and its board
+// is lost no sooner: the answer ends the frame loop's commitment to the line in hand where no three is made (commitVoid 1), so the break
+// is what is keyed. Run 28170 fill combo_storm 1, 3933: a break of 24 passed over for the survive in hand breaking 4 (GAMBITCP 3928
+// at=3933 cv=0 made=0), no break on the board from 4092, lost at 4299 -- that board does not answer so here (the line handed on is
+// judged breaking none), so the pairs are run 28062's: combo_storm 8 19518 (16 in hand, 24 first) and factory 5 21469
+// (12, 18), each lost later, none a break's time later (the board's save does not end it)
+#define VOID_WORK 2000000   // (the work the game's own decision had, near enough: at a replay's 20,000 the break is not found and the line in hand is first)
+static int voidKept(const char *dir) {
+  static char line[1 << 17], rec[4096]; char words[4096], file[4096];
+  void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed); int gb_commit_void(void);
+  snprintf(words, sizeof words, "%s/rules.words", dir); snprintf(file, sizeof file, "%s/void.txt", dir);
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return 1; }
+  FILE *f = fopen(file, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", file); return 1; }
+  gb_replay_opener(1);
+  int have = 0, mode = 0, pairs = 0, ended = 0, more = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (b != line) {
+      char hand[256], game[64]; int pressed; int32_t sq[64];
+      have = 0;
+      if (sscanf(line, "%d %255s %d %63s", &mode, hand, &pressed, game) != 4) continue;
+      int ns = seqOf(hand, sq, 64);
+      if (n < 0 || ns < 1 || gb_replay(n, narr, mode, (int64_t)VOID_WORK, rec, sizeof rec) < 0) continue;
+      have = gb_replay_hand(sq, ns, pressed) == 1;
+      continue;
+    }
+    if (!have || n < 0) { have = 0; continue; }
+    have = 0;
+    int r = gb_replay_on(n, narr, mode, (int64_t)VOID_WORK); int32_t v[28];
+    if (r < 0 || !(r & 1)) continue;
+    gb_putdown_last(v); pairs++;
+    // (the line in hand ranked and breaking some, the first line another and breaking a row more, its board lost no sooner)
+    int row = v[0] && v[7] > 0 && v[14] >= v[7] + 6 && v[11] >= v[4];
+    more += row; if (row && gb_commit_void() >= 1) ended++;
+    printf("  %d: the line in hand breaks %d (lost %d), the first line %d (lost %d) -- commitVoid %d\n", atoi(b + 8), v[7], v[4], v[14], v[11], gb_commit_void());
+  }
+  fclose(f);
+  printf("%s: the break a row more ends the commitment -- %d pairs with a line in hand, the first line a break a row more on %d, the commitment ended on %d\n", more > 0 && ended == more ? "ok" : "FAIL", pairs, more, ended);
+  return !(more > 0 && ended == more);
+}
 // THE LINE IN PROGRESS PAID BEFORE ITS LOSS, KEPT (test DIR paid, its own process, as combo: paid.txt, as putdown's FILE): pairs of boards
 // lost whatever is played, the line in hand owing a three its own break or combo pays before the frame its board is lost -- a break's
 // time or more after the hold's: every one is carried on, never taken out as a three unpaid for the hold (rank.c paysInTime)
@@ -718,6 +764,7 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "spend")) return spendKept(dir);
   if (argc > 2 && !strcmp(argv[2], "combo")) return comboKept(dir);
   if (argc > 2 && !strcmp(argv[2], "paid")) return paidKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "void")) return voidKept(dir);
   if (argc > 2 && !strcmp(argv[2], "design")) {
     int n = argc > 3 ? atoi(argv[3]) : 6, rows = argc > 4 ? atoi(argv[4]) : 10, cols = argc > 5 ? atoi(argv[5]) : 6, ms = argc > 6 ? atoi(argv[6]) : 2000;
     char path[4096]; snprintf(path, sizeof path, "%s/rules.words", dir); if (!loadWords(path)) return 1;   // (the setup: the workers)
