@@ -473,6 +473,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    min 2), factory 6 at 2982 (board: last break 2496, then 36 decisions, the search cut by the clock 11). 51% met its aim (892 of
    1764); 22.6 blocks and 130 garbage cells a minute; 243 wasted threes (1.55 a minute), 15 of them the board's save. Cases
    run29526_*; finds at +600.
+   #29526's reads (Ranmaru Extra): reachdead acted -- net-returned dead lines replaced by the reach step 19 (#29450) to 6, neither
+   loss near one. Factory 1: at 5902 the only living line, a b18 of eight swaps walking 19 at allow 11, pressed to 5998; allow 2-5 from
+   6012, every decision br=0 -- window, nothing passed over. Factory 6: at 2496 a b18 living 472 is cut by undoesLast (w29, it starts
+   at the swap pressed at 2483) and a b12 living 327 played; then 430 frames with allow 4 to 40 and no break found (br=0, 12 deep,
+   clock-cut). The order's undoesLast cut has no life check (the reach step's has); lines cut w29 living rankSave longer and breaking
+   more under garbage: 15-30 a run over five runs, deaths within 600 frames 1 (f6). undonet (to build): w29 among the cuts the second
+   net may return.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
