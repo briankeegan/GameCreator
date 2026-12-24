@@ -199,3 +199,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Words: gambit.json == gambit-fill.json words; finish = mode 1, fill = 2, opener = 6.
 - #27893 early deaths: cs2 (797) window: opener-mode break_search 12 swaps walk 28 + 8 swaps walk 20 for 8 cells each, allow 31->4. cs1 (856): pan=15, nothing matches; loss made before 686.
   Count "20+ actions for <=8 cells with allow<38": ~3/1200 frames in lived AND lost games alike -> no rule. Window deaths are particular boards.
+- Switching 27/28 on c47ff93a base 1143 (run 28002): factory 8 lost 14716. Read: 91 actions in 150 frames (setup 14261, survive 14283, 13-swap break 14407) vs window 76, 6 cells.
+  Harness (aim_f8, words_gambit-switch, mode 1, f8.fresh) at 2M and 20M: no break under walk 36 on boards 14261-14407. Only breaks offered in last 1140 frames: 13870 (6 cells, walk 23, lost 239 vs hold 176, cut w1 on margin), 14317 (walk 43), 14351 (walk 36).
+  Conclusion posted: a board with no breaks to find; no fix proposed. boards_diff.py merged on Ranmaru's branch (aa37fc1f). Fill #28062 on c47ff93a (2077) running.
