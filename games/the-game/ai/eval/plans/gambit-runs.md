@@ -164,7 +164,7 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    names why: 6 at 15684 -- the told line judged not there as a new line (the window cuts it) and not told as a break, breakpoint.lua
    reading a break off the play's name and the game's play a carry of a break_line. A carried line is now told as a break by the play
    it was begun as (breakpoint.lua begunAs). Every replay told a carry of a break before this lost its line at the takeover.
-   The told line, three more faults (b84e0112, 2f3e…/the broke records, 730074d8): judged as a fresh carry it read settled and waited for
+   The told line, three more faults (b84e0112, 56d0551a71, 730074d8): judged as a fresh carry it read settled and waited for
    the board; a survive or lineup breaking garbage was told as no break (the case logs now carry each decision's broke=, and a told line
    breaking any is a break begun); and judged afresh at the takeover, its next swap came due before the game's own walk-begin frame, its
    pair still held, and the held-wait made it a carry_wait judged dead -- the game's 15684 waited to 15693 and pressed it at once (csoon)
