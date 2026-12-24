@@ -352,3 +352,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - back.py/back2.py/back3.py: net put-backs of 2/36/37, played, allow-walk<5: ~450 a run lived, median gain ~200. After one that breaks 0, a breaking line is played within 200 frames in 71-87% of lived cases; not after f5 11948 or cs8 #28644 4286.
 - boards_diff c47ff93a vs dc8d0315 on f5 (bdreal.py filters `ended <key>` line-number noise): only real turn 10945 (dc8 carries the extend 612/24, c47 puts down for 349/18); none from 10980 to the loss.
 - Still running: chainhold boards_diff over #28644 (out in /tmp/gambit-work/bk3/*.out).
+
+## Switching #28835 on dc8d0315 (base 1183): 25/28 — cs5 761, cs7 21432, f7 10895
+
+- Row clause not near the losses: `GAMBITCV ... need=2` = outright void (front.c 789). Run-wide 251 (dc8) vs 269 (#28591, 2fa32361 28/28). cs5: no GAMBITCV; cs7 last at 18438; f7 10435 is same-cells (6 vs 6), not the row clause. (`cvoid=` in GAMBITD only logs carryUnpaid=1.)
+- f7: 10621 an 11-swap break of 18 begun at allow 4 (walk 28), promise broken. long.py: breaks with walk >= 3x allow: 107-193 a run lived, promise kept 65-79%; no clause.
+- cs7: 20851-20974 full window, no break offered; 21244 carry kept by key 1654 (three owed) over survive 246:20 (89 later); 21270 survive 225 refused by net reason 4 (waitSpent), 94 over hold.
+- low.py: finish vs fill at allow<=9 under garbage: br=1 47% vs 46%, breaking line kept 46% vs 44-45%. pb.py: finish's extra put-backs are carry_wait/w2 bookkeeping (44); real difference: 57% of pre-corner actions on breaking lines vs 66-70% in fill.
