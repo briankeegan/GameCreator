@@ -559,6 +559,14 @@ EXPORT(gb_replay_hand) int gb_replay_hand(const int32_t *seq, int n, int pressed
   theBack = back; refusedA = ra; refusedB = rb;
   if (!ok) return -1;
   carryOf(&R, &H, 1, 0); replayPressed = pressed;
+  // (THE GAME'S LINE, WHOLE: the fresh judging above may keep fewer swaps than the game had in hand -- a later swap not there to press
+  // on this board yet, its pair in an earlier swap's clear -- and a carry of no more swaps than were pressed is no line in hand at the
+  // next board (decide.c, carryNone 18). The swaps it left off are the game's all the same: handed on after those it kept, in this
+  // board's rows, no frame judged for them. Run 28062 fill factory 4, 11631: 2 of the lineup's 4 swaps kept, 2 pressed by 11675)
+  if (carryHeld() && theCarry.nrest < n && n <= MAXLINE) {
+    for (int i = theCarry.nrest; i < n; i++) { theCarry.rest[i] = seq[i]; theCarry.risen[i] = 0; theCarry.at[i] = 0; }
+    theCarry.nrest = n;
+  }
   return carryHeld();
 }
 // (WHAT BECAME OF THE LINE IN HAND, gb_putdown_last after gb_replay_on: whether it was ranked, what ended it (answer.c ended: 1 carried
