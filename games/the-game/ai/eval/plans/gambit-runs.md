@@ -385,6 +385,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    breaking nothing. Under garbage, nothing living, the line in progress breaking nothing and a cut break the bar would pass: 5-10 a run
    with the loss logged, up to ~55 more judged dead; a break followed within 400 frames in every one but f8's two. netcarry (to build):
    only a line in progress that breaks garbage stops the net.
+   a7bcc2c3 (Ranmaru Extra, netcarry: in the second net a line in progress stops it only where it breaks garbage; one that breaks
+   none sets a bar a save's time above its own loss -- test/paid.txt's 23640 line, 116 later, stays carried; with gambit_summary.js
+   reading the swap before an attack by frame, and spent= and the dropped combo (GAMBITA x N c M) logged): factory 8 of #28975 from
+   6992, the carry in hand at 7000, f0c0111d against a7bcc2c3 (51617604929) -- f0c0111d lost at 7342, 7382, 7388, 7392 at 900-1465,
+   a7bcc2c3 lost at 7342 and 7382 at 900 and 1100 and **survived at 1300 and 1465**. Fill on 2157 next (67b85e7b, run 29042), then
+   switching and finish on the same build.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
