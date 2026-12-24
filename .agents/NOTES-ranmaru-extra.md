@@ -252,3 +252,15 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - boards_diff 242c908f vs 606401d7, 28234, work 2M, two games before I stopped it: combo_storm 1 0/128; combo_storm 2 (lived) 9/128 — holds at 18956, 19891, 19937, 19960, 19983 and a level at 19914 replaced by a break of 8; 21325 by a break of 20; 20013, 20046 in hand.
 - Live log at those frames: 19891 `play=hold lost=451 unbroken=break_search:4,4;5,5:6/0/20`, cut list has `entry:499:w1, nearest:499:w1, break_line:499:w1`; 19937 hold 405 with `break_line:453:w1`; 19960 hold 382 with `break_line:430:w1`; then 19983 live played `break_line broke=12 lost=587`. So the clause takes a break of 8 up to 92 frames before the live game's break of 12. Not known which is better.
 - Running: same diff against b8d4de85 over all 28 games (out in /tmp/gambit-work/bk2).
+
+## Switching #28115 factory 6 (lost 9690): a swap judged at key-start, keyed 24+ frames later
+
+- 9636: `play=break_line seq=4,2;7,5;8,4;3,5;3,4;2,1 ats=0/14/48/220/254/335 lost=418 land=37 dies=38`.
+- chaintrace on GAMBITL 9636 with those ats: lost at 417. With 7,5 at +30/+38/+47: lost at 55 (= 9691).
+- Hand: `GAMBITK 9650 judged=9650 cur=4,2 sw=7,5 keys=34 press=9683`; move bits at 9650, 9654, 9658 (one per 4 frames; 6 moves needed). 9665's answer (ready 5,4, `v=lives`, `lost=26`) turned the cursor; engine on 9665's board for 5,4: lost at 26.
+- chaintrace ATS separator is `/`, one per swap, the swap's own frame. I first ran it shifted by one and posted a wrong "judge vs engine" claim; corrected on the board (8029037790).
+- The 464 ms given at 9665 is by construction (deadline = q->at, the frame the hand is free; native.c 180-185). Not a lead.
+- Same check 9538-9620 (carry 7,5;8,4): engine lost within 5 frames of the judged lost on all six.
+- combo_storm 5 (same run): no break-type w1 cut beside nothing kept breaking in the last 30 decisions.
+- factory 6 has 9 decisions of that shape (9083, 9165, 9412-9517 six holds, 9665), `:b` unknown on this log.
+- Disk filled (boards_diff leaves a 416 MB scratch dir per game); deleted run logs before 28062; cleaner loop running.
