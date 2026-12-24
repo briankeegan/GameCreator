@@ -418,3 +418,8 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Harness reproduces the drop: /tmp/gambit-work/f6/lg6pairs.txt, probe binary h_show (gc-h scratch: gb_show_board, NULLSWAP print in judge.c).
 - carryDrop=2 count (cd.py): 42/34/34 a run, 108 of 110 followed by a break; exceptions lg6 (lost), f7 1536 #28975 (lived). No clause.
 - Open: was 12017's judgement aware of the 111 clear; 12027/12031 decisions; cs4 from 8144.
+
+## Fill 28/28 on 4f27b83f (#29121, base 2167: netcarry + owedbreak); switching #29209 on 1203 running, then finish 1131
+
+- owedbreak is inert on lg3 by replay: fill's 28 is not evidence for it.
+- cs4 #29042: no turn found. 8119 "new" break_search = the carry's own tail plus one swap. Tally (tally.py): 7450-8059 44 actions, 34% breaking, 39% chains; 8059-8443 42 actions, 83% breaking (walks 43, 38). Asked Ranmaru for a lives-from frame.
