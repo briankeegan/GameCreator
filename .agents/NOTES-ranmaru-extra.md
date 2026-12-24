@@ -284,3 +284,20 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 ## boards_diff 242c908f vs b8d4de85 on 28234 (28 games, 3,584 boards, work 2M): 22 differ in 8 games
 
 cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 unchanged. Against the grain: lg6 19448 (hold 519 -> 11-swap walk-31 break, charged loss 341) and lg6 20564 (break 6 -> hold). Outputs in /tmp/gambit-work/bk2.
+
+## #28288 losses read deep (Ranmaru's ask)
+
+### combo_storm 1 (lost 10957)
+- Break of 8 begun 10718 (7 swaps), carried to 10789 (`carry*:146:8`, rest 5,1;7,5). At 10814 the rest is judged `carry*:121:0`; answer hold (k2386 over survive~:206).
+- `GAMBITCP 10805 at=10814 cv=1 made=1`: answer passed over. Hand walked 6 moves and pressed 7,5 at 10835 (GAMBITP 10835 526 6). Next decision 10848: allow 14->7, survive cut at 87, holds to the end.
+- Timing of 5,1/7,5 irrelevant (chaintrace 137-158 either way).
+- k2386 look-alikes that lived (cs1 7143, cs3 18598, cs5 15808, cs7 4195, f8 15351/15372): next decision 20-22 frames on plays the survive/lineup. k2386 fires 42x in 17 games.
+- Commitment shape count (/tmp/gambit-work/f6/cp.py): 20 decisions in 13 games; lost 130-398 where lived, 101 at cs1 10814.
+- Existing void rules would not fire even for the survive (206 < 121 + rankSave).
+- Clause built: `claude/ranmaru-extra-deadcarry` (answer.c: break in hand that breaks no more -> commitVoid 2; test/dead.txt pair 10789->10814, `test DIR dead`).
+
+### combo_storm 6 (lost 9576)
+- Input cap. `breaks` on GAMBITL 9422-9520: allowance 9 (live): 0/10; 18: 1; 24: 8; lifted: 9. Live allow 6-9 from 9392, acts 67-70 of 76; no recovery over 96 frames of holds.
+- 9344 find lives by a board that happens to offer a 9-action break of 32 at 9507.
+- Cap count (allow.py): allow<=9 on 3,533 of 21,802 under-garbage decisions; doesn't separate lived/lost.
+- Build tmp dir /tmp/gambit-work/bt27 must exist (I deleted it once; a vacuous "golden identical" followed - rerun).
