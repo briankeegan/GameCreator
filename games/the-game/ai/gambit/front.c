@@ -396,9 +396,23 @@ static FTrace ftrace[FTRACE]; static int32_t ftraceN, ftraceDrops;
 // (A SWAP OF THE LINE IN HAND CLEARED BEFORE IT IS PRESSED, the first few logged -- SWAPCUT: the frame, the line and the swap's place in
 // it, the frame it was planned on, the frame cleared from and by what: an answer taken, the line dropped, the plan from a frame on)
 static const char *clearBy = "?"; static int loggedSwapCut;
+// (A SWAP CLEARED BEFORE ITS PRESS WAS NEVER MADE: answers are taken ahead of the frames they press from, so a drop can clear the swaps of
+// two answers at once, and a line's handed swaps with them. One of the line in hand, handed on, comes off the count of its swaps pressed
+// (planLostTo: the least place cleared); one of an earlier answer's line is no part of the line in hand at all -- that line was judged on
+// a board with it made, so it is no line on this board (planLostOther; dropAll and dropFrom then tell no line in hand). SWAPLOST: the
+// frame, the swap's line and place, the line in hand. Run 29209 switching factory 1, 10277: a reveal dropped 6,2 of one answer and
+// 6,3 of the next, the line in hand told as 6,3 and 6,4, breaking none where 6,2 6,3 6,4 broke eighteen; held, the board lost at 10404)
+static int32_t planLostTo, planLostOther, loggedSwapLost;
 static void planClearFrom(int32_t t) {
   ftraceDrops |= 4;
+  planLostTo = -1; planLostOther = 0;
   for (int i = 0; i < PLANN; i++) if (F.planAt[i] != NUL && F.planAt[i] >= t) {
+    if ((F.plan[i].bits & IN_SWAP) && F.plan[i].swap && F.haveLineOf && F.plan[i].lid > 0 && F.planAt[i] > F.now) {
+      int own = F.plan[i].lid == F.lineOfId + 1;
+      if (own && F.plan[i].idx >= 1 && (planLostTo < 0 || F.plan[i].idx < planLostTo)) planLostTo = F.plan[i].idx;
+      if (!own) planLostOther++;
+      if ((!own || F.plan[i].idx >= 1) && loggedSwapLost < 400) { char l[128]; snprintf(l, sizeof l, "SWAPLOST %d line=%d idx=%d planned=%d inHand=%d by=%s", F.now, F.plan[i].lid, F.plan[i].idx, F.planAt[i], F.lineOfId + 1, clearBy); flog(l); loggedSwapLost++; }
+    }
     if ((F.plan[i].bits & IN_SWAP) && F.plan[i].swap && F.haveLineOf && F.plan[i].lid == F.lineOfId + 1 && F.planAt[i] > F.now && loggedSwapCut < 40) {
       char l[128]; snprintf(l, sizeof l, "SWAPCUT %d line=%d idx=%d planned=%d from=%d by=%s", F.now, F.plan[i].lid, F.plan[i].idx, F.planAt[i], t, clearBy); flog(l); loggedSwapCut++;
     }
@@ -419,6 +433,7 @@ static void dropAll(void) {
   ftraceDrops |= 1; F.nunseen = 0; boardTookLine();
   if (F.pending) abortTo(F.pId);
   F.epoch++; clearBy = "drop"; planClearFrom(NUL + 1); F.nextAt = 0; F.lineN = 0; F.pending = 0;
+  if (planLostOther) F.haveLineOf = 0; else if (planLostTo >= 1 && F.lineOfPressed > planLostTo - 1) F.lineOfPressed = planLostTo - 1;
 }
 // Everything planned from frame `t` and asked is dropped: the board is the one it was made for until then. (from the next frame or
 // sooner: all of it)
@@ -428,6 +443,7 @@ static void dropFrom(int32_t t) {
   ftraceDrops |= 2;
   if (F.pending) abortTo(F.pId);
   F.epoch++; clearBy = "from"; planClearFrom(t); boardTookLine(); if (F.nextAt > t) F.nextAt = t; F.lineN = 0; F.pending = 0;
+  if (planLostOther) F.haveLineOf = 0; else if (planLostTo >= 1 && F.lineOfPressed > planLostTo - 1) F.lineOfPressed = planLostTo - 1;
   // (the garbage now on its way is what the keys kept are pressed knowing: told once, not again every frame till they end)
   memcpy(F.knew, F.arr, sizeof(Arrival) * (unsigned long)F.narr); F.nknew = F.narr;
 }
