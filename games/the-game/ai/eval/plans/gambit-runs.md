@@ -297,6 +297,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    over the hold by fillChainOverPlain (rank.c 1579): reserveKeptOver compares the line's shortfall against a break's need (2 breaks'
    walks) and the hold's against a line's (3), so a line walking the window to 8 and 2 at the landing reads less short than the hold.
    Its find (51588435210): 2fa32361 loses from 4069 at 1465 (lives from 4047), from 3977 at 1300, 4286 at 1100, 4188 at 900.
+   dc8d0315: finish them 27 on base 1121 (run 28792, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- factory 5 at 12118
+   (window: 11504 a survive of 9 swaps breaking 6, walk 41, from a window of 49, carried to 11704; 11722 a break of 6 in 6 swaps, walk
+   23, from 25; the window 4 by 11853; 40 decisions with no break, topped in all 87 of its last 1200 frames). 55% met its aim (1558
+   of 2856); 21.7 blocks and 108 garbage cells a minute; 240 wasted threes (1.46 a minute). Case run28792_factory_5_finish_them; find
+   at +600. 609fbb9b (Ranmaru Extra: fillChainOverPlain keeps the hold under garbage over a line lost no later that leaves the window
+   under a break's walk at the landing; test/chain.txt): its replay of combo_storm 8 from 4047 playing (51593188477).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
