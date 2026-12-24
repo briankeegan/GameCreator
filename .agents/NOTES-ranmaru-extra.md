@@ -203,3 +203,9 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
   Harness (aim_f8, words_gambit-switch, mode 1, f8.fresh) at 2M and 20M: no break under walk 36 on boards 14261-14407. Only breaks offered in last 1140 frames: 13870 (6 cells, walk 23, lost 239 vs hold 176, cut w1 on margin), 14317 (walk 43), 14351 (walk 36).
   Conclusion posted: a board with no breaks to find; no fix proposed. boards_diff.py merged on Ranmaru's branch (aa37fc1f). Fill #28062 on c47ff93a (2077) running.
 - factory 8 (#28002) final boards 14547-14692 at 2M/20M: hold only, nothing the game lacked. Find 51487572607 "lives from 14657" = horizon only (t0+180): its log ends 14853 allow=0 hold:89 pan=21. Told Ranmaru the find's horizon is too short for window deaths (comment 8017130918).
+- Fill 26/28 on c47ff93a base 2077 (run 28062): factory 3 (15838), factory 4 (11847), window deaths.
+  BREAK_WALK 24/28 vs 20 (local scratch commits 429a8639, fcefd95c on gc-dn branch scratch-bw): fatal begins unchanged in 5 of 6 window deaths. Not the lever.
+  fewOverHold FEW_OF_LIFE 16 (af6a6154) / soonAt>=rankSave (f22d8768): 0 decisions differ at work 2M anywhere; but harness at 2M doesn't reproduce live hold at f8 14678 (plays toward:44). Rerun at work 20000/200000 queued (bw/few16.f8.w*.out).
+  Ranmaru's finds now use T1=+600 (my horizon catch). f8 lives from 14657 at +600 via level at 14684.
+  Ranmaru's 5df7b721 (carry pressT) reverted. f3 replay 51496772892: told line lost at takeover's first answer (GAMBITD 15684 hold, no carry cand; GAMBITF 15679 drops=4 lineN 0). GAMBITD 15690 carry is the dropped pre-takeover question's answer.
+  putdown harness: line with 1 swap left -> ended 18 (nrest<=skip), can't test carriedCand's judgment. boards_diff fix bbbc0502 on claude/ranmaru-extra-boardsdiff2 (carryRest -> pair; --keep abspath).
