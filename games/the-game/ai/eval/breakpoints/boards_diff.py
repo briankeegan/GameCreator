@@ -9,7 +9,12 @@ This replays each recorded board in the test harness (gambit/test/main.c) on bot
 
   - a decision that carried a line in progress (play=carry, from=A:...) is replayed as the pair (board of A, the line as decided at
     A, the swaps pressed since; board of the decision) -- the harness's `putdown` mode, the line in hand;
+  - a decision that put the line in hand down (it logs carryRest=, what was left of the line, and no from=) is replayed as the same
+    pair, the line being the one the decision before it carried or began;
   - any other is replayed afresh -- the harness's `aim` mode.
+
+The harness cannot hold a line down to its last swap: with one swap left it answers `ended 18` (decide.c, nothing left to judge) and
+ranks the board without the line. Such a pair says what the board offers, not what the carry's judgment was.
 
 LOG is a game's survivor.log; MODE the harness's mode number (1 finish them, 2 fill; a decision logged in another mode, the opener's,
 is skipped); BUILD_A and BUILD_B are commits of this repository. Each build's harness is compiled from `git archive` into a scratch
@@ -54,12 +59,20 @@ def plan(boards, decs, mode):
         if MODES.get(d.split()[2], -1) != mode:
             n['skipped'] += 1
             continue
-        play, frm = field(d, 'play'), field(d, 'from')
-        if play in ('carry', 'carry_wait') and frm:
+        play, frm, rest = field(d, 'play'), field(d, 'from'), field(d, 'seq')
+        if not (play in ('carry', 'carry_wait') and frm) and field(d, 'carryRest'):
+            # (the line in hand put down at this decision: it logs no from=, only what was left of the line -- carryRest=. The line is
+            # the one the decision before it carried or began)
+            prev = max((t for t in decs if t < at), default=None)
+            dp = decs.get(prev) if prev is not None else None
+            if dp and field(dp, 'seq'):
+                frm = field(dp, 'from') or '%d:' % prev
+                rest = field(d, 'carryRest')
+        if frm and (play in ('carry', 'carry_wait') or field(d, 'carryRest')):
             a = int(frm.split(':')[0])
             da = decs.get(a)
-            if a in boards and da and field(da, 'seq') and field(d, 'seq'):
-                sa, sb = field(da, 'seq').split(';'), field(d, 'seq').split(';')
+            if a in boards and da and field(da, 'seq') and rest:
+                sa, sb = field(da, 'seq').split(';'), rest.split(';')
                 pressed = len(sa) - len(sb)
                 if 0 <= pressed < len(sa) and sa[pressed:] == sb:
                     pairs.append('%d %s %d g GAMBITL %d %s\n%s\n' % (mode, ';'.join(sa), pressed, a, boards[a].split(' ', 2)[2], boards[at]))
@@ -132,7 +145,7 @@ def main(argv):
         if a == '--work':
             work = int(next(it))
         elif a == '--keep':
-            keep = next(it)
+            keep = os.path.abspath(next(it))
         else:
             args.append(a)
     if len(args) != 4:
