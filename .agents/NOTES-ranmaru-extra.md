@@ -174,3 +174,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - savebreak built: claude/ranmaru-extra-savebreak 2e92c885 (db719252 + isSave exemption, only where no kept line breaks — paid.txt test forced that).
   Recount: 6 of 11 let through, 2/778 moves differ. test 0, golden same, tell 0, tsan 0 warnings (base's own FAIL "1 of 108 flips back kept").
   Find 51461991858: loses 2797@900, 2816@1100, 2753@1300, 2856@1465. Replays via tools/disp2.sh -> sbrep/<rate>; first run 51468736103.
+- savebreak replays: 1300/2753 (51468736103) both 3124; 900/2797 (51469777939) both 3070. Change never fires: takeover's first decision has tsplit=149, br=0/t1/cut (no break found).
+  GAMBITL pairs (cs7pairs.txt, putdown mode) find no break in harness either. 2e92c885 UNTESTED on this death; stays on branch. Proposed a log field for the isSave clause.
+  Ranmaru's build: b2b628a9 + 7b4c61f5 + 42f40458 + check fix 1c3cd4e0, going live on fill base 2057.
