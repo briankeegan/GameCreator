@@ -49,7 +49,7 @@ put('dec', READ, 'static void toldState(void);   // (breakpoint_tell.py)\n' + RE
 src['dec'] += '''
 // (breakpoint_tell.py: the line told at a replay's takeover, carried by the decision after it as the game carried it; and the opener's
 // state, put in force by the first decision begun after the telling -- one already thinking when it was told ends as it would have)
-static int32_t toldN = -1, toldSeq[MAXLINE], toldPend, toldOpener, toldOpenerAt, toldBreaks;
+static int32_t toldN = -1, toldSeq[MAXLINE], toldAt[MAXLINE], toldPend, toldOpener, toldOpenerAt, toldBreaks;
 // (what the told line came to at this decision, the log's told=: 0 none told; 1 the question on another line (its id after the colon), 2 the
 // list asks nothing, 3 every swap pressed, 4 its anchor not found, 5 not a line, 6 judged not there, 7 not carried, 8 carried)
 static int32_t toldWhy, toldWhyFrom;
@@ -99,6 +99,9 @@ static void toldInto(const Read *R) {
   if (toldBreaks) theCarry.broke = 1;
   for (int i = theCarry.nrest - 1; i >= 0; i--) { theCarry.rest[i + done] = theCarry.rest[i]; theCarry.risen[i + done] = theCarry.risen[i]; theCarry.at[i + done] = theCarry.at[i]; }
   for (int i = 0; i < done; i++) { theCarry.rest[i] = seq[i]; theCarry.risen[i] = 0; theCarry.at[i] = 0; }
+  // (each swap's walk begun no sooner than the game judged it to begin, as the game's line in progress was: judged afresh here, the next
+  // swap comes due as soon as it can, its pair perhaps still held, and the line waits for the board where the game's did not)
+  for (int i = done; i < n && i < MAXLINE; i++) if (toldAt[i] > theCarry.at[i]) theCarry.at[i] = toldAt[i];
   theCarry.nrest += done;
   if (toldOpener == 1) for (int i = 0; i < theTables.n; i++) if (theTables.r[i].table == 2) { theCarry.rule = i; break; }
 }
@@ -117,7 +120,7 @@ void gn_tell(int n, const int32_t *seq, const int32_t *at, int opener, int opene
   // up to a reaction each, the most one counts for: front.c take)
   F.nthinking = 0; while (F.nthinking < FTHINK) F.thinking[F.nthinking++] = (F.reaction + 1) * F.msPerFrame;
   int tn = n < 0 ? -1 : n > MAXLINE ? MAXLINE : n;
-  for (int i = 0; i < tn; i++) toldSeq[i] = seq[i];
+  for (int i = 0; i < tn; i++) { toldSeq[i] = seq[i]; toldAt[i] = at ? at[i] : 0; }
   // (the bottom-row panel the told line is found again by, as the board stands at the takeover: one no swap of it moves)
   toldAnchorId = -1;
   if (F.truth) for (int c = 1; c <= W && toldAnchorId < 0; c++) {
