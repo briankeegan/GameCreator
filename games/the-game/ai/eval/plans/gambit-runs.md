@@ -137,6 +137,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    through 22 of its last 24 decisions), factory 4 at 11847 (window: 21 of 25). 53% met its aim (970 of 1825); 22.9 blocks and 132
    garbage cells a minute; 230 wasted threes (1.42 a minute), 16 of them the board's save. c47ff93a: fill 26, finish them 28,
    switching 27. The window is the leading death: of the last 14 losses, 8 with the window at 5 or fewer through most of the end.
+   The replays' horizon (Ranmaru Extra, factory 8's find log): breakpoint.sh played every replay to the game's loss and 180 frames,
+   every find's probe to it and 120, whatever the case's t1 -- "lives from a takeover" meant alive three seconds past the old loss.
+   Factory 8's takeover from 14657 "survived" at 14837 with the window at 0 and its board lost about 220 frames later. Every no-replay
+   verdict on a death by the window since is unproven. 91864997: BP_T1 a frame or +N past the game's own loss, bp-dispatch's T1
+   passed to the workflow's t1. Finds again at T1=+600 for 28062's two and 28002's factory 8.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
