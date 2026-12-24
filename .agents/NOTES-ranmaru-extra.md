@@ -490,3 +490,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 
 - SWAPLOST: 40 by=answer (log only), 13 by=drop, ALL own-line idx=1 (lineOfPressed step-back); other-line case 0. Lost games have none.
 - lg2: 10-swap break_search b6 from 18669 eats acts 55->74; holds at allow 2. f5: 12-swap b0 toward 6309-6378, setup 6479, b6 priced out (walks 23 vs allow 13) at 6497; holds at allow 3. Window deaths (with cs4 #29042, cs8 #29376).
+
+## f5 #29450 6497: break put back by the second net, thrown out by the reach step
+
+- `~` in opts = outside the MODE'S LIST (rank.c 227), not outside the window. `back=…:wNNNN`: +1000 dead, +2000 second net.
+- decide.c ~2969-2973 reach step: guard `!P.line->o.dead && outlives(P.line, after)` -> a NET_DEADOK line gets no life check; reach/undoesLast replace it (carry 121 for break 470). overspends returns 0 for dead lines.
+- Count (deadback.py): dead line back by a net 381/409/325; then replaced by reach step 19/10/10; 1 death (f5).
+- Candidate posted (c93): guard reads NET_DEADOK lines by NET_LOST. Branch name if go: claude/ranmaru-extra-reachdead.
