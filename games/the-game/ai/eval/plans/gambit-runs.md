@@ -411,6 +411,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    4f27b83f: fill **28** on base 2167 (run 29121, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 10 frames).
    53% met its aim (997 of 1894); 22.8 blocks and 131 garbage cells a minute; 252 wasted threes (1.51 a minute), 7 of them the board's
    save. Switching on 1203 next (run 29209), then finish them.
+   4f27b83f: switching 24 on base 1203 (run 29209, panel_ref 0fddef19; 0 divergences; as judged 5 swaps late in 2 games, at most 4
+   frames) -- factory 1 at 10404 (board, topped in all of its last 62 decisions), factory 2 at 11741 (board), factory 5 at 21066 (reach:
+   last break 20894, the window at 29 or more), large_garbage 7 at 12733 (board, topped in all of its last 71). Fill 49% met its aim
+   (444 of 899), finish them 54% (733 of 1362); 22.6 blocks and 122 garbage cells a minute; 247 wasted threes (1.56 a minute). The
+   second net's put-backs 48 (41 on #28911), none within 5,000 frames of a loss. Cases run29209_*; finds at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
