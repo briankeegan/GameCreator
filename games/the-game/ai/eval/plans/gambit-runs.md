@@ -330,6 +330,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    time; the row clause is near none of the three (outright voids 251 against 2fa32361's 269).
    609fbb9b's boards_diff on #28644 (6 games of 28): one turn outside combo_storm 8 -- combo_storm 2 19286, a break of 8 in 3 swaps lost
    on the hold's frame, held (the game lived either way). The clause narrowed to spare a break of a row or more.
+   b65c4249 (Ranmaru Extra: 609fbb9b sparing a line that breaks a row or more; test/chainrow.txt, combo_storm 2 19286 of #28644):
+   switching on 1193 next (f0c0111d, run 28911), then fill.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
