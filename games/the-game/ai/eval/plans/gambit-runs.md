@@ -377,6 +377,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    the one spending more panels first only where lost a break's time later per three more spent): 208 in #28975, 253 in #28707; 70%
    of the lines played over them are breaks in progress. All 208 turned would put fill's aim near 59-60%. Narrow form to count: fresh
    against fresh only, where the board keeps the floor's panels after the chain.
+   Counted (Ranmaru Extra): key 1494 fires only below the floor (shortOfPanels), so no case keeps the floor's panels; fresh against
+   fresh is 57 / 62 / 34 a run (#28975 / #28707 / #28911), all in games that lived but one -- at most ~3 points of fill's aim. Not built.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
