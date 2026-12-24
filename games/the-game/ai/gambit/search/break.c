@@ -961,6 +961,9 @@ static int32_t readySearched, readyShareCut;   // (this decision's readiness sea
 static int32_t readyFoundIn[3];                // (and those that found a break, by the ms it took: 1 or under, 5 or under, more -- rfound=)
 static int32_t readyJobSeen[3];                // (the workers' readiness searches, searched whole: a break, none, cut by the next decision -- rjob=)
 static LOCAL int32_t readyRanOut;                // (the last search here stopped by its share, not done: its "none" is the time's)
+// (and the time it had: its own share, or less where the search that asks has a share of its own ending sooner (clockShare) -- the
+// none kept for the board is kept for that time, never the share it was promised)
+static LOCAL double readyHadMs;
 static int32_t readySearch(const Question *q, double by, int32_t *line, int32_t *k) {
   int32_t pop = popLeft(q->b), saved = listDefault;
   double rsT0 = nowMs();
@@ -972,7 +975,7 @@ static int32_t readySearch(const Question *q, double by, int32_t *line, int32_t 
   listDefault = saved;
   clockShareEnd(old);
   *k = 0;
-  readyRanOut = nowMs() >= by;
+  readyRanOut = nowMs() >= by; readyHadMs = by - rsT0;
   if (!inJob) { __atomic_add_fetch(&readySearched, 1, __ATOMIC_RELAXED); if (!rb.depth && nowMs() >= by) __atomic_add_fetch(&readyShareCut, 1, __ATOMIC_RELAXED);
     if (rb.depth) { double ms = nowMs() - rsT0; __atomic_add_fetch(&readyFoundIn[ms <= 1 ? 0 : ms <= 5 ? 1 : 2], 1, __ATOMIC_RELAXED); } }
   if (!rb.depth) return clockOut() ? NOT_ASKED : 0;
@@ -1080,7 +1083,7 @@ static int32_t readyBreakOf(Ctx *x, int n, int32_t *why, int32_t *whyN) {
   q.narr = NODE(x, n)->narr; for (int i = 0; i < q.narr; i++) q.arr[i] = NODE(x, n)->arr[i];
   int32_t line[MAXLINE], k = 0;
   int32_t r = readySearch(&q, nowMs() + share, line, &k);
-  if (kn && r == 0) readyNoneKeep(kh, kh2, kn, share, !readyRanOut);
+  if (kn && r == 0) readyNoneKeep(kh, kh2, kn, readyHadMs < share ? readyHadMs : share, !readyRanOut);
   if (p) { if (r == 1) { for (int i = 0; i < k; i++) p->why[i] = line[i]; p->whyN = k; } __atomic_store_n(&p->state, r == 1 ? PEND_FOUND : r == 0 ? PEND_NONE : PEND_OUT, __ATOMIC_RELEASE); }
   if (r != 1) return r;
   if (why) { for (int i = 0; i < k; i++) why[i] = line[i]; *whyN = k; }
