@@ -480,6 +480,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    clock-cut). The order's undoesLast cut has no life check (the reach step's has); lines cut w29 living rankSave longer and breaking
    more under garbage: 15-30 a run over five runs, deaths within 600 frames 1 (f6). undonet (to build): w29 among the cuts the second
    net may return.
+   Finds on e97471ed: factory 1 lives from 6032 and loses from 6045 at every rate (6045: the first net returns a floor-cut level~
+   breaking nothing, 115 against the hold's 93, walking 5 at allow 5; the takeover from 6032 holds there, finds survive 363 at 6063
+   and a b4 at 6077, and lives); factory 6 lives from 2901 (1100-1465; 2840 at 900) and loses from 2921 -- the living takeover asks
+   at 2915 and finds a three-swap toward living 115 that live, asking at 2901 and 2921 on changed boards, never met. Holds re-asked
+   on an unchanged board: ~30% of hold questions in the kept windows, living games as many as the losses -- no candidate. Outside
+   lines breaking nothing, not in progress, walks >= allow - 1 at allow <= 8, under rankSave over the hold: 11-21 a run over six runs,
+   1 death (f1); the first net's share of them 0-2 a run. netwindow (to build, on undonet): the first net does not return such a line.
+   4446d270 (undonet) against e97471ed on factory 6 from 2490 (51677443397): both live at every rate -- the takeover is told 2496's
+   line and never meets the decision. 4446d270 run on its live mechanism and count: fill on 2207 (run 29588).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
