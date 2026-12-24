@@ -322,6 +322,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    voided: 270 (303 on 2fa32361's 28591). Cases run28835_*; finds at +600. Finish them is offered breaks at a low window as often as
    fill (break search found on 47% against 46% of decisions under garbage at a window of 9 or less), but makes twice the put-backs that
    empty the window and break nothing (127 against 63-74).
+   28835's finds (51598345798, 51598349324, 51598352916): all replay. Combo_storm 5 loses from 462-587 (no break offered all game);
+   combo_storm 7 from 21244 at 900, 21321 at 1100 and 1300, 21339 at 1465 -- at 21244 the carry breaking 8 with one swap left kept by
+   the three owed (rank.c 1654) over a survive breaking 20 lost 89 later, under rankSave; factory 7 from 10621 at 900, 10639 at
+   1100-1465 -- the break of 18 in 11 swaps begun at 10621 from a window of 4, the board moved before its last swap. Ranmaru Extra's
+   counts: breaks begun with a walk three times the window are 100-190 a run in games that lived and keep their promise 65-79% of the
+   time; the row clause is near none of the three (outright voids 251 against 2fa32361's 269).
+   609fbb9b's boards_diff on #28644 (6 games of 28): one turn outside combo_storm 8 -- combo_storm 2 19286, a break of 8 in 3 swaps lost
+   on the hold's frame, held (the game lived either way). The clause narrowed to spare a break of a row or more.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
