@@ -454,3 +454,16 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - GAMBITD frames repeat in the file (pipelined answers): my `!s[$2]++` dedupe keeps the first only -- beware in every script.
 - Count (drop2.py): drops with >=2 keyed swaps unpressed: 37/50/30 a run.
 - Candidate posted (c78): on such a drop F.haveLineOf = 0 (+ SWAPLOST log). Test: f1 replay from 10240. Awaiting go. Branch name: claude/ranmaru-extra-dropline.
+
+## dropline ed6e83fa: NOT supported by replay (#1659 from 10240: identical, both die 10406-10408)
+
+- Replay never has two answers in flight at the 10277 drop; line told whole (6,2;6,3;6,4) and still b0. No SWAPLOST. Recommended: do not merge on f1.
+- Mistake: dispatched #1661 (from 10232) while Ranmaru's cs8 find #1660 was playing -> two breakpoint jobs at once. Disclosed. CHECK `status=in_progress` on the breakpoint workflow AND READ THE OUTPUT before dispatching.
+
+## f1 #29209 real mechanism (boards decoded with h_raw: colour/state/id per cell)
+
+- 10198: only living line = 8-swap break b18. r7 = one-row garbage piece 499-504 MATCHED, colours hidden (136-141 / 172-177 = unseenColour). r8 panels 505-510 seen. Slab 511-540 at r9.
+- Plan: 495 (3) to r5c5; 509 (3) drops to r7c5; 8,1 slides 505 off col 1 so the slab drops r9->r8; 6,2;6,3;6,4 walks 505 (3) into r6c5.
+- Hidden 503 at r6c5 was a 3: 495/503/509 matched by themselves at 10277, slab still at r9 (three tops at r7; engine needs mp.row == g.bottom-1) -> no break; pan 39->36. After: br=0, allow 8, land 102. Lost.
+- REVEALCLEAR 68/65/63/52 a run; deaths within 200 frames: 1 of 248. No rule proposed.
+- Tool: /tmp/gambit-work/f6/h_raw (gc-h scratch; run from gc-h gambit dir) `test putdown FILE` prints RAW rows.
