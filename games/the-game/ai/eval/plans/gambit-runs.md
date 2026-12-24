@@ -215,6 +215,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    746c1408 (82fe7ae0 with the break first over a line in progress breaking a row less, commitVoid 1: ended unless a three is made):
    fill on 2097 next. 28170's finds: combo_storm 6 lives from 19315 (no replay); factory 3 loses from 18116-18196; combo_storm 1 from
    4000-4152 (the takeover is not told the commitment, so no replay reaches 3933).
+   746c1408: fill 26 on base 2097 (run 28234, panel_ref 0fddef19; 0 divergences; as judged 7 swaps late in 2 games, at most 6 frames)
+   -- factory 7 at 11102 (board: no break found in its last 62 decisions, panels 13-17, the search cut by the clock on 20) and
+   large_garbage 1 at 7130 (board: 19 decisions, panels 20-23). 55% met its aim (979 of 1786); 23.1 blocks and 133 garbage cells a
+   minute; 213 wasted threes (1.33 a minute; 236 on 82fe7ae0). Its test (Ranmaru Extra, c7d59327, test/void.txt): two recorded pairs
+   -- combo_storm 8 19518 and factory 5 21469 of #28062 -- the commitment ended (commitVoid 0 to 1) with the clause, not without; 3933
+   itself does not answer in the harness as the game did. Cases run28234_*; finds at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
