@@ -391,6 +391,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    6992, the carry in hand at 7000, f0c0111d against a7bcc2c3 (51617604929) -- f0c0111d lost at 7342, 7382, 7388, 7392 at 900-1465,
    a7bcc2c3 lost at 7342 and 7382 at 900 and 1100 and **survived at 1300 and 1465**. Fill on 2157 next (67b85e7b, run 29042), then
    switching and finish on the same build.
+   67b85e7b: fill 25 on base 2157 (run 29042, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- combo_storm 4 at 8443
+   (window: last break 8249, the window at 1), large_garbage 3 at 9031 (board: 63 decisions with no break, topped in 89 of 90) and
+   large_garbage 6 at 12212 (board: topped in 62 of 63). 54% met its aim (962 of 1776); 23.0 blocks and 132 garbage cells a minute;
+   249 wasted threes (1.59 a minute). The second net's put-backs 60 (45 on #28975); none within 5,000 frames of a loss. Cases
+   run29042_*; finds at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
