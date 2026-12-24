@@ -332,6 +332,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    on the hold's frame, held (the game lived either way). The clause narrowed to spare a break of a row or more.
    b65c4249 (Ranmaru Extra: 609fbb9b sparing a line that breaks a row or more; test/chainrow.txt, combo_storm 2 19286 of #28644):
    switching on 1193 next (f0c0111d, run 28911), then fill.
+   f0c0111d: switching 27 on base 1193 (run 28911, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 1 frame) --
+   factory 6 at 7818 (board: last break 6989, then 48 decisions with no break, the search cut by the clock on 23, panels 54 to 18; at
+   6926, under garbage, no break found and no wait, a survive lost at 315 taken out by the overspend cut (31) beside the hold lost at
+   156, the hold played). Fill 49% met its aim (457 of 942), finish them 53% (726 of 1367); 22.3 blocks and 119 garbage cells a
+   minute; 240 wasted threes (1.48 a minute), 12 of them the board's save. Case run28911_factory_6; find at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
