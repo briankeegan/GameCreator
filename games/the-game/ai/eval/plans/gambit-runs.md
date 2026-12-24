@@ -309,6 +309,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    swaps, 3,3;3,2;3,3, walking 6 of a window of 7, beside the hold lost at 90 -- the same line taken out by the landing's spend test
    (37) as it was offered within the list and kept as offered outside it (c3 x2); the window 1 from 11990. The 11940 takeover held,
    played a clear of one swap at 11981 (window 7 to 4) and lived. Switching on 1183 on dc8d0315 next (run 28835).
+   Factory 5 read (Ranmaru Extra): the 11948 survive is one line, cut by the landing's test and put back by the net (back=survive:171:
+   90:w37) -- in danger, the only line outliving the hold; 11722 the same (w2). Net put-backs of the floor, window and landing cuts that
+   leave the window under 5 are ~18 a game (median gain over the hold ~200), and do not separate: after one that breaks nothing, games
+   that lived find a break within 200 frames 71% of the time in finish (#28792), 85-87% in fill (#28707, #28644); f5 and combo_storm 8
+   of 28644 found none. boards_diff c47ff93a against dc8d0315 on f5's 128 recorded boards: the same choice on every board from 10980 to
+   the loss -- nothing merged since turned it.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
