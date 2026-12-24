@@ -103,6 +103,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    the memo alone (build 8bd29584) on fill 2067: **fill 28/28 on base 2067** (run 27838, panel_ref 0fddef19; 0 divergences; none
    keyed late). 55% met its aim (1036 of 1886); 23.1 blocks and 133 garbage cells a minute; 245 wasted threes (1.47 a minute), 10
    of them the board's save. Finish them on 1101 next, then switching on 1143, on the same build.
+   8bd29584: finish them 22 on base 1101 (run 27893, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 12 frames) --
+   combo_storm 1 at 856 (board: no break in the game), combo_storm 2 at 797 (window: the opener's lines breaking nothing took it 55 to
+   31, a break of 8 in 12 swaps to 4 by 673), combo_storm 4 at 12336 (board), combo_storm 6 at 19798 (board), factory 3 at 5395
+   (reach), factory 4 at 3775 (reach: the search cut by the clock on 16). 56% met its aim (1335 of 2366), its eights 4%; 20.8 blocks
+   and 103 garbage cells a minute; 248 wasted threes (1.74 a minute). b2b628a9 lost one on 1091. The memo the one change: each loss
+   replayed on b2b628a9 and 8bd29584 from 600 frames before (the two early ones from 200) at 1100 and 1465.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
