@@ -431,3 +431,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f2 11718: carry (pressed) 393 cut w1.1, clear 588 w2, break_search 284 w2 b6; list = hold:24, carry_wait*:24:6, break_search:24:6. Second net stopped by carried && apBroke>0. Counts (stop.py/stop2.py/stop3.py): broad 39-72 a run; + carry lost <97: 3/0/1/0/1; + hold on top <97: f2 only.
   Candidate posted (c70): stop only if diesAt(L) >= rankSave. Awaiting Ranmaru. Unread: why carry cut w1.1; first net.
 - f1, lg7 (topped) not read.
+
+## netstand 0ad06b39 (claude/ranmaru-extra-netstand) NOT PROVEN
+
+- Replay #1658 (51654673987) f2 from 11710: identical to 4f27b83f (live 900-1300, lost 11742 at 1465). In replay 11718's cut carry is dead, no carry on the list: the changed term isn't reached.
+- Finds #1654-1657: "lost 0/1" = lived. f2 (11682), f5 (21007), lg7 (12674) live from 60 frames out; only f1 turns (lives 10226, loses 10240). Ranmaru read it the other way; told him (c72).
+- f2's real question: forecast collapses 270-409 -> 24 between decisions 7-16 frames apart (live 11702->11718; replay 11711->11718). Judge misses something landing/rising. Next: boards + queue at 11702/11718.
+- Session gap ~17:50-19:39 (both sessions restarted per Ranmaru). boards_diff netcarry over #28975 stopped at 18 games, 0 turns.
+- Lesson (twice now): a candidate from one live log line is not a fix until the replay shows base dies / candidate lives; check the find's lived/lost lines before choosing a frame.
