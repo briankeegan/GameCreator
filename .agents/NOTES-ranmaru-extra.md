@@ -483,3 +483,5 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - cs8 find #1660: lives from 7198 (900/1100), 7273 (1300), 7096 (1465). Parts at 7226: live toward 9 swaps lost 173 (old carry back as toward); takeover (nothing in hand) toward 5 swaps lost 127 -> 2,4 -> board with b28 at 4,1;4,2;5,2 (7299). No rule. 6965 withdrawn as suspect (find lives after it).
 - w29 undoesLast cuts outliving the line played: 452/431/382/465 a run; not a separator.
 - cs8 vs other cs games per 1000 frames (squeeze.py): ordinary to 6999, collapses in 7000s (allow 7, lost 184, pan 24).
+- Ranmaru merged dropline ed6e83fa anyway (real miscount); fill 2187 -> switching 1223 -> finish 1131 on it. TODO: count SWAPLOST in that fill log when it lands.
+- Window-death count (b0walk.py): under, b0, >=8 swaps, allow<=12: 10/20/9/12/21/16 a run; with a breaking line on opts within rankSave: 0 in all six. No build.
