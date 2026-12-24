@@ -325,3 +325,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Play names: facts.c PLAY_NAME (index 2 = "break line", 16 = hold). Test words have 4 modes, live 7 (fill = 2); `void`/`putdown` take the dir's rules.words.
 - Test: `claude/ranmaru-extra-rowcase` b5fcb7cc (off 61e871b8): test/row.txt = cs1 #28484 20306 -> 20324 `3,2;6,3;4,2` pressed 1; commitVoid 2 with clause, 1 on 2fa32361's answer.c. rowKept asks == 2 (voidKept's >= 1 passes on base).
 - `void` prints raw lost; putdown record's `hand a/b` = raw/diesAt. Scan script: /tmp/gambit-work/f6/rowscan.py.
+
+## Fill #28644 (2fa32361, base 2127) 27/28: combo_storm 8 lost 4368, window death
+
+- Window hit 5 at 4149. 3873/3915/3937 lines dropped after 1/1/3 swaps (19 actions). 4069 `extend:277:4` beside `hold:277`, 4123 `lineup:223:4` beside `hold:223` (allow 17, 10): 16 actions at the hold's loss.
+- `breaks` on 4203-4312 (10 boards): live allowance 0/10, 12: 2, 21: 9, 76: 10.
+- cells/action 0.34 (lived p25/med/p75 0.53/0.72/0.99; 9 lived <= 0.25).
+- Shape count (same.py: under, allow<=20, line played with lost <= hold's): 51/71/55 decisions in 28644/28484/28288; broke<6 and allow<=12: 22/28/20. Too common for a clause from log fields; rank's reason at 4069/4123 unread.
+- Fill #28707 on dc8d0315 (base 2137) playing: Ranmaru's row clause + my row case.
