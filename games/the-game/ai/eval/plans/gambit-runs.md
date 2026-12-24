@@ -87,7 +87,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    17. isSave refuses such a break where its three cuts the board's own chain short or makes the rise's three out of danger, whatever
    it outlives by -- in the sampled boards 11 of 268 refused that way though they outlived the kept line by the margin. Next (Ranmaru
    Extra): under garbage a breaking line that outlives every kept line by the save's margin is not refused for either; its replay at
-   1300 from 2753, the one losing takeover ahead of 2775.
+   1300 from 2753, the one losing takeover ahead of 2775. Its replay (51468736103): both builds lost at 3124, the logs alike -- the
+   takeover's first played decision (2775) had 149 ms and found no break, where the game's found two; the w1 cut never comes up, and
+   the harness on the logged boards offers no break either. Untested on this death; left on its branch (2e92c885).
+   70543a46 (b2b628a9 with the swap-back cut leaving a lasting break, 7b4c61f5; Ranmaru Extra's readiness memo, 42f40458; the flip-back
+   check fitted to it): fill on 2057, run 27789.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
