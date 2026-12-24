@@ -303,6 +303,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    of 2856); 21.7 blocks and 108 garbage cells a minute; 240 wasted threes (1.46 a minute). Case run28792_factory_5_finish_them; find
    at +600. 609fbb9b (Ranmaru Extra: fillChainOverPlain keeps the hold under garbage over a line lost no later that leaves the window
    under a break's walk at the landing; test/chain.txt): its replay of combo_storm 8 from 4047 playing (51593188477).
+   That replay: dc8d0315 and 609fbb9b both live from 4047 at 900-1465, decision for decision (the takeover's 4069 offers an extend
+   lost at 307, 30 after the hold, and plays it; the game's 4069 ranked it below the 277 by fillNoComboOver, 1582). Factory 5's find
+   (51593467846): dc8d0315 loses from 11722 at 900-1300; at 1465 from 11948, lives from 11940. The game's 11948 played a survive of 3
+   swaps, 3,3;3,2;3,3, walking 6 of a window of 7, beside the hold lost at 90 -- the same line taken out by the landing's spend test
+   (37) as it was offered within the list and kept as offered outside it (c3 x2); the window 1 from 11990. The 11940 takeover held,
+   played a clear of one swap at 11981 (window 7 to 4) and lived. Switching on 1183 on dc8d0315 next (run 28835).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
