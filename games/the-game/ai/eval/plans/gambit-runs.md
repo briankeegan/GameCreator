@@ -91,7 +91,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    takeover's first played decision (2775) had 149 ms and found no break, where the game's found two; the w1 cut never comes up, and
    the harness on the logged boards offers no break either. Untested on this death; left on its branch (2e92c885).
    70543a46 (b2b628a9 with the swap-back cut leaving a lasting break, 7b4c61f5; Ranmaru Extra's readiness memo, 42f40458; the flip-back
-   check fitted to it): fill on 2057, run 27789.
+   check fitted to it): fill 23 on base 2057 (run 27789, panel_ref 0fddef19; 0 divergences; as judged 7 swaps late in 1 game, at most
+   7 frames) -- combo_storm 4 at 3888 (board), combo_storm 7 at 5321 (window: at 5 or fewer through all 36 decisions after its last
+   break; small breaks of four cells in 4-5 swaps took the window 17 to 0), combo_storm 8 at 13470 (window), factory 4 at 8277
+   (reach: the search cut by the clock on 18), factory 7 at 10507 (window). 53% met its aim (888 of 1662); 22.8 blocks and 131
+   garbage cells a minute; 227 wasted threes (1.53 a minute). Two changes in one build: each loss replayed from 600 frames before on
+   b2b628a9 and 70543a46 at 1100 and 1465 to tell which.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
