@@ -337,6 +337,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    6926, under garbage, no break found and no wait, a survive lost at 315 taken out by the overspend cut (31) beside the hold lost at
    156, the hold played). Fill 49% met its aim (457 of 942), finish them 53% (726 of 1367); 22.3 blocks and 119 garbage cells a
    minute; 240 wasted threes (1.48 a minute), 12 of them the board's save. Case run28911_factory_6; find at +600.
+   Factory 6 read (Ranmaru Extra): 6926-6971 is the overspend cut's own wait (a slab popping, waitOf 135-90), followed by a break 93-95%
+   of the time across four runs; the clock's 23 cuts in its last 48 decisions are ordinary (8 lived games a run have 20 or more), and
+   the harness given all the time finds no break on any board from 7132 to the loss. The last break offered, 7076, was a break of a row
+   lost 130 sooner than a survive breaking nothing played over it by the board's own loss (1548) -- 13-29 a run, a break following 90-100%.
+   f0c0111d: fill 27 on base 2147 (run 28975, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- factory 8 at 7262 (board:
+   last break 6102, then 73 decisions with no break; fill's chains after it -- 6122 a lineup to 5, 6163 to 6, 6215 an extend to 8 --
+   panels 56 to 35 by 6480 and 10 at the loss, the window 18 to 2). 53% met its aim (963 of 1816); 22.8 blocks and 131 garbage cells
+   a minute; 215 wasted threes (1.32 a minute), 10 of them the board's save. Case run28975_factory_8_fill; find at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
