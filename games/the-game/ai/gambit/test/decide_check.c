@@ -699,18 +699,11 @@ EXPORT(gb_over_last) int gb_over_last(void) {
 }
 // NO FLIP AND BACK ACROSS DECISIONS (gb_undo_cut, after a replay): the order's first line that is no hold and does not live made the
 // one that swaps straight back the swap just pressed -- its first swap's two panels named as that swap left them -- and the order cut as
-// the decision cuts it: 1 where it is taken out, 0 kept, -1 none to try -- decide.c undoesLast. Not a line that breaks garbage and
-// stands a break's time past the hold: the rule leaves those
+// the decision cuts it: 1 where it is taken out, 0 kept, -1 none to try -- decide.c undoesLast
 EXPORT(gb_undo_cut) int gb_undo_cut(void) {
   const Judge *T = 0, *H = 0;
-  for (int i = 0; i < orderN; i++) if (order[i]->hold && !H) H = order[i];
-  if (!H) return -1;
-  for (int i = 0; i < orderN && !T; i++) { const Judge *J = order[i];
-    if (J->hold || J->o.lives || J->o.dead || J->k.nseq < 1) continue;
-    if (J->apBroke > 0 && !H->o.lives && diesAt(J) >= diesAt(H) + rankSave) continue;
-    T = J; }
-  if (!T) return -1;
-  undoHold = H;
+  for (int i = 0; i < orderN; i++) { if (order[i]->hold) { if (!H) H = order[i]; } else if (!T && !order[i]->o.lives && !order[i]->o.dead && order[i]->k.nseq >= 1) T = order[i]; }
+  if (!T || !H) return -1;
   int r = CR(T->k.seq[0]), c = CC(T->k.seq[0]);
   if (r < 0 || r >= decQ.b->nrows || c < 1 || c + 1 > W) return -1;
   undoIdL = decQ.b->p[r][c].f[ID]; undoIdR = decQ.b->p[r][c + 1].f[ID]; undoFresh = 1;
