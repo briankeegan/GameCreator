@@ -457,6 +457,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    the search cut by the clock 40, lines 13 deep), large_garbage 2 at 18932 (board: topped in all of its last 79). 55% met its aim (990
    of 1815); 22.9 blocks and 132 garbage cells a minute; 226 wasted threes (1.40 a minute), 17 of them the board's save. SWAPLOST 52.
    Cases run29450_*; finds at +600.
+   SWAPLOST in #29450 (Ranmaru Extra): 13 acted (by=drop, each the line in hand's own idx 1), 40 by=answer logged; another line's
+   swap cleared 0 times; neither loss has one. Factory 5 at 6497: the ten-swap b6 is cut dead by the floor (w2), the second net puts
+   it back on its lostAt (NET_DEADOK, 470 over the bar 218, first in the order), and the reach step (decide.c 2969-2973, reach=1)
+   replaces it with the carry losing 121 -- its guard reads `!P.line->o.dead && outlives(...)`, so a dead line the net returned for
+   its life is never read by that life. Net-returned dead lines then replaced by the reach step: 19 / 10 / 10 a run (#29450, #29376,
+   #29209), deaths within 600 frames 1 (f5). reachdead (to build): the guard reads such a line as the net does (NET_DEADOK, NET_LOST).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
