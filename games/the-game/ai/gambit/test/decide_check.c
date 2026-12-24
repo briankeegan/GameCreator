@@ -608,6 +608,24 @@ EXPORT(gb_carry_short) int gb_carry_short(const int32_t *rest, int n) {
   clockIgnore = 0;
   return got;
 }
+// THE LINE IN PROGRESS HELD BY ITS OWN SWAPS, JUDGED AS IT WAS KEPT (gb_carry_held, after a replay): the board just answered with the
+// swaps `rest` in hand, each due as soon as the one before is pressed -- carriedCand's answer and then judgeCand's of the candidate it
+// made, as the decision judges the line in progress first. -1 no board or anchor, 0 carriedCand let it go, 1 kept without the wait for
+// a pair its own swaps hold (not this case), 2 kept by that wait and cut by judgeCand, 3 kept by it and judged whole
+EXPORT(gb_carry_held) int gb_carry_held(const int32_t *rest, int n) {
+  Read R; Cand k; int wait; static Judge J;
+  if (!readBoard_(&R) || n < 1 || n > MAXLINE) return -1;
+  int32_t row1[W + 2]; for (int c = 1; c <= W; c++) row1[c] = decQ.b->p[1][c].f[ID];
+  Carry *C = &theCarry; memset(C, 0, sizeof *C);
+  if (!anchorOf(row1, rest, n)) return -1;
+  C->set = 1; C->id = carryFrom; carryPressed = 0; carryMoveOff = 0; C->nrest = n; C->rule = R.rule; C->broke = 1;
+  for (int i = 0; i < n; i++) C->rest[i] = rest[i];
+  clockIgnore = 1; carryHeldWait = 0;
+  int got = carriedCand(&R, &k, &wait) ? k.nseq : 0, held = carryHeldWait > 0 && !wait, ok = 0;
+  if (got == n && held) { lastDrop = -1; ok = judgeCand(&R, &k, &J); }
+  clockIgnore = 0;
+  return got != n ? 0 : !held ? 1 : ok ? 3 : 2;
+}
 // THE SPEND BESIDE WHAT IS KEPT (gb_spend_first, after a replay): two lines of the board just answered, judged as the decision judges a
 // line, and the order put on the two. `keep`: none (nkeep 0) the decision's hold; else a break the break search found on the board,
 // firing `keepAt` frames on. `spend`: a line of the game's own that clears panels for a later loss. 1 the spend is put first, 0 the

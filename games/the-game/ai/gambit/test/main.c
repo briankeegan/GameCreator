@@ -28,6 +28,7 @@ void gb_replay_low(int keep);
 void gb_replay_raise(int on);
 int gb_front_raise(int32_t *out);
 int gb_carry_short(const int32_t *rest, int n);
+int gb_carry_held(const int32_t *rest, int n);
 void gb_replay_allow(int allow);
 int gb_wait_last(int which);
 void gb_replay_enemy(int top, int out, int stop);
@@ -418,8 +419,30 @@ static int carryClock(const char *dir) {
     }
     fclose(f); }
   printf("%s: the line in progress, the window short -- %d lines in hand cut at a later swap, %d let go whole\n", whole || !shorts ? "FAIL" : "ok", shorts, whole);
+  // (HELD BY ITS OWN SWAPS: held.txt, as short.txt -- a line in hand whose later swap's pair its own first swap holds (the pair in that
+  // swap's clear). carriedCand lets the board settle before the held swap and keeps the line whole; judgeCand judges the candidate it
+  // made with the same wait, never cutting the swap carriedCand kept. Run 28062 fill factory 4, 11675)
+  snprintf(path, sizeof path, "%s/held.txt", dir);
+  int helds = 0, heldCut = 0;
+  { FILE *f = fopen(path, "r");
+    if (!f) { fprintf(stderr, "test: no %s\n", path); return 2; }
+    while (fgets(line, sizeof line, f)) {
+      int mode = atoi(line); char hand[256];
+      const char *b = strstr(line, "GAMBITL ");
+      if (!b || sscanf(line, "%*d %255s", hand) != 1) continue;
+      int narr, n = loadLine(b, &narr);
+      const char *al = strstr(b, "] a");
+      gb_replay_allow(al ? atoi(al + 3) : -1);
+      if (n < 0 || gb_replay(n, narr, mode, REPLAY_WORK, rec, sizeof rec) < 0) continue;
+      int32_t sq[64]; int ns = seqOf(hand, sq, 64), got = gb_carry_held(sq, ns);
+      if (got < 2) continue;
+      helds++;
+      if (got == 2) { heldCut++; printf("  the line in hand kept by its wait and cut in its judging (board %d)\n", atoi(b + 8)); }
+    }
+    fclose(f); }
+  printf("%s: the line in progress held by its own swaps -- %d lines in hand kept by the wait, %d cut in their judging\n", heldCut || !helds ? "FAIL" : "ok", helds, heldCut);
   printf("%s: the line in progress past the clock -- %d pairs with a line in hand, the clock out with lines judged %d times, the line in hand let go unread %d\n", unread || !outs ? "FAIL" : "ok", pairs, outs, unread);
-  return unread || !outs || whole || !shorts;
+  return unread || !outs || whole || !shorts || heldCut || !helds;
 }
 // THE RAISE PRESSED AS ANSWERED (test DIR raise, its own process: the game's own profile, wait.words): boards of games lost to a
 // raise, the row partway in when the raise was answered (raise.txt: the mode, then the board). Each is answered, the raise offered, and
