@@ -197,3 +197,5 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - boards_diff tool: claude/ranmaru-extra-boardsdiff ce03dd5b (eval/breakpoints/boards_diff.py, --self-test). cs7 fill: 1 of 128 differs (5020).
   #27893 six finish deaths 8bd29584 vs 9d9dba3b: 0 of 606 differ (commit msg wrongly says 566). Scratch equivalents: tools/l128.py, l128run.sh (workers ON needed for 5020).
   Words: gambit.json == gambit-fill.json words; finish = mode 1, fill = 2, opener = 6.
+- #27893 early deaths: cs2 (797) window: opener-mode break_search 12 swaps walk 28 + 8 swaps walk 20 for 8 cells each, allow 31->4. cs1 (856): pan=15, nothing matches; loss made before 686.
+  Count "20+ actions for <=8 cells with allow<38": ~3/1200 frames in lived AND lost games alike -> no rule. Window deaths are particular boards.
