@@ -215,7 +215,7 @@ static int spendKeptOn(const char *dir, const char *file, const char *what) {
 static int spendKept(const char *dir) { return spendKeptOn(dir, "spend.txt", "the later loss bought"); }
 // THE CHAIN THAT BUYS NO LIFE (test DIR chain, the game's own profile, wait.words): boards of games under garbage on which fill's
 // chain line, breaking a block and lost on the hold's own frame, was played over the hold and left the window under a break's walk at
-// the next landing (chain.txt: the mode, the game, the board). Each is answered as its game asked it: the hold is played -- rank.c
+// the next landing (chain.txt: the mode, the enemy's top row / topped out / stop time as the decision logged it, the game, the board). Each is answered as its game asked it: the hold is played -- rank.c
 // fillChainOverPlain
 #define CHAIN_WORK 2000000   // (the work the game's own decision had, near enough: at a replay's 20,000 the chain's line is not found)
 static int chainKeptOn(const char *dir, const char *name, int row) {
@@ -229,7 +229,10 @@ static int chainKeptOn(const char *dir, const char *name, int row) {
   while (fgets(line, sizeof line, f)) {
     const char *b = strstr(line, "GAMBITL ");
     if (!b) continue;
-    int mode = atoi(line), narr, n = loadLine(b, &narr);
+    int mode = 0, top = -1, out = 0, stop = 0, narr, n;
+    if (sscanf(line, "%d %d/%d/%d", &mode, &top, &out, &stop) != 4) continue;
+    n = loadLine(b, &narr);
+    gb_replay_enemy(top, out, stop);   // (the enemy as the game had it: without it the board is not the decision's -- run 28644 combo_storm 8, 4069, answers the game's play on the bare board and another line with the enemy, on every build: no row of this file)
     const char *al = strstr(b, "] a");
     gb_replay_allow(al ? atoi(al + 3) : -1);
     if (n < 0 || gb_replay(n, narr, mode, CHAIN_WORK, rec, sizeof rec) < 0) continue;
@@ -237,7 +240,7 @@ static int chainKeptOn(const char *dir, const char *name, int row) {
     if (!strncmp(rec, "move 0 ", 7)) held++; else if (!row) printf("  a line played over the hold (board %d): %.60s\n", atoi(b + 8), rec);
   }
   fclose(f);
-  gb_replay_allow(-1);
+  gb_replay_allow(-1); gb_replay_enemy(-1, 0, 0);
   if (row) { printf("%s: a row broken on the hold's own frame stays over the hold -- %d boards, the hold played on %d\n", boards && !held ? "ok" : "FAIL", boards, held); return !(boards && !held); }
   printf("%s: the chain that buys no life is not played over the hold -- %d boards, the hold played on %d\n", boards && held == boards ? "ok" : "FAIL", boards, held);
   return !(boards && held == boards);
