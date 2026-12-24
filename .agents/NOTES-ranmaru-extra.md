@@ -411,3 +411,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Real path: vs=-2016 break first head to head, then sortJudged's last step (rank.c 2642) carriedKept puts the carry back: `bigger` needs dn>=dc on playedOnLost (walk-charged: carry 172, break 85) when allow < 2*BREAK_WALK. 1663 was not decisive.
 - Lesson: read sortJudged's post-passes (carriedKept, eights) before naming a key decisive; vs= with '-' and the carry still on top = carriedKept.
 - rank.c 1380 owedCarried has the same !o->o.j.dead term (untouched).
+
+## lg6 #29042 12027 (owedbreak merged anyway as 4f27b83f; fill #29121 on 2167 running)
+
+- 12017 carry 5 swaps row 5 (ats=0, wallMs=328); bottom row 111 cleared before any swap pressed; 12027 judge: swap k=1 at 5,4 null (both cells empty) -> decide.c 3586 drops rest whole, hold only, br=0 to 12212.
+- Harness reproduces the drop: /tmp/gambit-work/f6/lg6pairs.txt, probe binary h_show (gc-h scratch: gb_show_board, NULLSWAP print in judge.c).
+- carryDrop=2 count (cd.py): 42/34/34 a run, 108 of 110 followed by a break; exceptions lg6 (lost), f7 1536 #28975 (lived). No clause.
+- Open: was 12017's judgement aware of the 111 clear; 12027/12031 decisions; cs4 from 8144.
