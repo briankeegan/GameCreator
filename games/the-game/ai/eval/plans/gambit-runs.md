@@ -272,6 +272,16 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    Factory 8 of 28386 read (Ranmaru Extra): the game's 7580 and the 7552 takeover's are one board; the survive of 4 swaps from 1,3,
    lost at 229, is proposed on both and cut live by the landing's spend test (37) against the hold as keeper, the hold's own board lost
    at 55 -- the landing -- and kept on its played guess of 173. 28 such cuts in 56 games (#28288, #28386), f8 the only one near a loss.
+   28484's finds: combo_storm 4 loses from 2094 at 900-1465, lives from 2060 (51580256439); combo_storm 7 from 17991 at 1100 and
+   1465, 17898 at 900, 18103 at 1300 (51580258805). Combo_storm 4: the 2060 takeover plays the break of 32 (2 swaps, lost at 410) and
+   lives; live the frame loop's commitment to the survive of 1854 (breaking 4, lost at 196, its three made) passed over the 2060
+   answer and those to 2134 (GAMBITCP at=2060 cv=0 made=1) -- a block in the air (under=0), so the break-first clause never read it.
+   ccce7279 (Ranmaru Extra: in the landing's spend test a hold keeper lost by the landing on its own board is compared on that board,
+   not its played guess; test/land.txt): factory 8 of 28386 from 7575 and 7578 as bf9e9b5f (51580844839, 51582788260; no takeover
+   plays the game's 7580 with its line in hand).
+   2fa32361 (ccce7279 on this branch): switching **28** on base 1173 (run 28591, panel_ref 0fddef19; 0 divergences; as judged 3 swaps
+   late in 3 games, at most 12 frames). Fill 47% met its aim (474 of 1004), finish them 53% (729 of 1370); 22.3 blocks and 120
+   garbage cells a minute; 264 wasted threes (1.59 a minute), 10 of them the board's save. Fill on 2127 next (run 28644).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
