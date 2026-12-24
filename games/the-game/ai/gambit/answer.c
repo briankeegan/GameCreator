@@ -1201,6 +1201,9 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
   if (cutLogN) { L_s(" cut="); for (int i = 0; i < cutLogN; i++) { if (i) L_s(",");   // (the lines the order's cuts took out: rank.c xdCutBy)
       L_play(cutLogPlay[i]); L_s(":"); if (cutLogLost[i] == -2) L_s("d"); else if (cutLogLost[i] == -1) L_s("L"); else if (cutLogLost[i] == FOREVER) L_s("inf"); else L_i(cutLogLost[i]);
       L_s(":w"); L_i(cutLogWhy[i]); } }
+  { int any = 0; for (int i = 0; i < cutLogN; i++) { if (!cutLogSave[i]) continue; L_s(any++ ? "," : " saveNo=");   // (decide.c saveNoLog)
+      L_play(cutLogPlay[i]); L_s(":"); if (cutLogLost[i] == -2) L_s("d"); else if (cutLogLost[i] == -1) L_s("L"); else if (cutLogLost[i] == FOREVER) L_s("inf"); else L_i(cutLogLost[i]);
+      { char c[4] = { ':', (char)cutLogSave[i], ':', 0 }; L_s(c); } L_i(cutLogKept[i]); } }
   // (the line put back after every cut -- its play, its loss, the hold's, the cut that took it: decide.c DYING IS NOT AN OPTION, AFTER
   // EVERY CUT)
   if (aimDropped) L_s(" aimNo=1");   // (a hold with lines offered and none of them work: the cursor not walked)
