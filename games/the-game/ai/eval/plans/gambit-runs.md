@@ -249,6 +249,21 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    swaps, and lives; live the hold had it by the reserve key, the two alike through boughtWithPanels (37 panels under fill's floor of
    40, the survive's x2 breaking nothing) though their own boards are lost 105 frames apart, the board topped. Combo_storm 6 loses
    from 9370 at 900-1465, lives from 9344 (51562826671). Switching on b8d4de85 meanwhile (run 28386, base 1163).
+   b8d4de85: switching 26 on base 1163 (run 28386, panel_ref 0fddef19; 0 divergences; as judged 13 swaps late in 1 game, at most 13
+   frames) -- combo_storm 7 at 765 (window: from 392 to 500 four breaks of 28, 28, 16 and 28 cells walked the window 35 to 8; every line
+   cut for spending it from 530) and factory 8 at 7644 (board: last break 7374, then 23 decisions, panels 59 to 41). Fill 46% met its
+   aim (407 of 883), finish them 54% (732 of 1365); 21.8 blocks and 117 garbage cells a minute; 240 wasted threes (1.53 a minute).
+   Finds (51569924064, 51569926969): combo_storm 7 loses from 627 at 900-1465, lives from 614 (its 620 plays a survive of one swap at
+   2,2, lost at 142, that the game's 627 did not offer); factory 8 loses from 7580, lives from 7552 (its 7580 plays a survive of 4 swaps
+   from 1,3 lost at 229 and a break of 18 at 7612; the game's 7580 judged the 5-swap survive from 1,3 dead).
+   Combo_storm 1 read (Ranmaru Extra): the 10814 answer was never taken -- the frame loop's commitment pressed the last swap 7,5 of the
+   break begun at 10718, judged at 10814 to break 0 (GAMBITCP 10805 at=10814 cv=1 made=1), walking six moves to 10835; the allowance 14
+   to 7 by 10848 and the survive of 206 cut at 87. ff42d969 (b8d4de85 with boughtWithPanels not alike near the loss where the boards
+   are a break's time apart, reverted): no case changed, combo_storm 1 from 10778 lost at 1465 where b8d4de85 lives (51575214340).
+   4732e54d (Ranmaru Extra: under garbage a line in hand begun for a break whose rest breaks none ends the commitment, test/dead.txt):
+   combo_storm 1 from 10778 and 10718 at 900-1465 as b8d4de85 (no takeover carries the game's commitment). Combo_storm 6 (Ranmaru
+   Extra): from 9392 a break on every board at 18-24 actions, the hand 9; 4 cells for 68 actions in its last two windows, as poor as 3
+   of 771 windows in games that lived. Fill on 2117 next (bf9e9b5f, run 28484).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
