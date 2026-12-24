@@ -113,6 +113,11 @@ static const Judge *xdJ[XDN]; static int32_t xdSkip, xdN, xdCut[XDN], xdChain[XD
 // from opts= reads off this. The log only: no decision reads it)
 #define CUTN 12
 static int32_t cutLogN, cutLogPlay[CUTN], cutLogLost[CUTN], cutLogWhy[CUTN];
+// (and of each, for the log: its first swap and how many, the garbage cells it breaks, and for the waste cut which test of wastesThree
+// named it -- 1 a three not followed through or paid late, 2 a combo the mode does not ask for, 3 the board's own chain cut short, 4 a
+// three for nothing, 5 a rise made; the line in progress unpaid reads 1 as well)
+static int32_t cutLogSw[CUTN], cutLogNs[CUTN], cutLogBroke[CUTN], cutLogWaste[CUTN];
+static int32_t wasteWhy;   // (below)
 static int32_t w3xCut;   // (lines the waste cut took out whose three a payoff follows in time and does not use: judge.c THE THREE USED)
 // (and the lines themselves with their cut, for decide.c's DYING IS NOT AN OPTION, AFTER EVERY CUT: the line in progress among them
 // and what carryNone read before its cut)
@@ -123,7 +128,7 @@ static const Judge *carriedJ;   // (decide.c)
 static int32_t carryNone;       // (decide.c)
 static void xdCutBy(const Judge *J, int why) {
   if (netN < NETN && !J->hold) { netJ[netN] = (Judge *)J; netWhy[netN++] = why; if (J == carriedJ) { netCarried = (Judge *)J; netNone = carryNone; } }
-  if (cutLogN < CUTN) { cutLogPlay[cutLogN] = J->hold ? PLAY_HOLD : J->k.play; cutLogLost[cutLogN] = J->o.dead ? -2 : J->o.lives ? -1 : J->o.lostAt; cutLogWhy[cutLogN] = why; cutLogN++; }
+  if (cutLogN < CUTN) { cutLogPlay[cutLogN] = J->hold ? PLAY_HOLD : J->k.play; cutLogLost[cutLogN] = J->o.dead ? -2 : J->o.lives ? -1 : J->o.lostAt; cutLogWhy[cutLogN] = why; cutLogSw[cutLogN] = J->hold || J->k.nseq < 1 ? -1 : J->k.seq[0]; cutLogNs[cutLogN] = J->hold ? 0 : J->k.nseq; cutLogBroke[cutLogN] = J->apBroke; cutLogWaste[cutLogN] = why == 1 ? wasteWhy : 0; cutLogN++; }
   if (why == 1 && J->o.j.threesUnused > 0) w3xCut++;
   for (int i = 0; i < xdN; i++) if (xdJ[i] == J && !xdCut[i]) xdCut[i] = why;
 }

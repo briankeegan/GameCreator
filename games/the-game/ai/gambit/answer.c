@@ -407,6 +407,7 @@ static void L_d(double v) {
   for (int i = 0; i < n; i++) { char c[2] = { d[i], 0 }; L_s(c); }
 }
 static void L_mv(int32_t mv) { L_i(CR(mv)); L_s(","); L_i(CC(mv)); }
+static int swLogged(int p) { return p == PLAY_BREAKSEARCH || p == PLAY_BREAKLINE || p == PLAY_NEAREST || p == PLAY_ENTRY || p == PLAY_SURVIVE || p == PLAY_CARRY || p == PLAY_CARRYWAIT; }
 static void L_play(int p) { const char *s = p == -2 ? "raise" : PLAY_NAME[p]; for (; *s; s++) { char c[2] = { *s == ' ' ? '_' : *s, 0 }; L_s(c); } }
 static int32_t tsplit[6], tjudge[5];   // (the decision's time: answer.c answerTurn, the log's tsplit= and tjudge=)
 static const char DROP_CHAR[NDROPS] = { 'b', 'o', 't', 'f', 'r', 'u', 'c', 'w', 'j', '2' };
@@ -1203,7 +1204,10 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
       L_s(" chainBy=k"); L_i(c < 0 ? cmpKey : 0); L_s(":"); L_play(cj->k.play); L_s(":x"); L_i(cj->apChainAll); cmpKey = keepKey; } }
   if (cutLogN) { L_s(" cut="); for (int i = 0; i < cutLogN; i++) { if (i) L_s(",");   // (the lines the order's cuts took out: rank.c xdCutBy)
       L_play(cutLogPlay[i]); L_s(":"); if (cutLogLost[i] == -2) L_s("d"); else if (cutLogLost[i] == -1) L_s("L"); else if (cutLogLost[i] == FOREVER) L_s("inf"); else L_i(cutLogLost[i]);
-      L_s(":w"); L_i(cutLogWhy[i]); } }
+      L_s(":w"); L_i(cutLogWhy[i]); if (cutLogWhy[i] == 1 && cutLogWaste[i] > 0) { L_s("."); L_i(cutLogWaste[i]); }
+      // (under garbage, of a break, a nearest, an entry, a survive or the line in progress: its first swap -- row.column -- and its
+      // swaps, then the garbage cells it breaks: the log only)
+      if (decF.under && cutLogSw[i] >= 0 && swLogged(cutLogPlay[i])) { L_s(":s"); L_i(CR(cutLogSw[i])); L_s("."); L_i(CC(cutLogSw[i])); L_s("/"); L_i(cutLogNs[i]); L_s(":b"); L_i(cutLogBroke[i]); } } }
   // (the line put back after every cut -- its play, its loss, the hold's, the cut that took it: decide.c DYING IS NOT AN OPTION, AFTER
   // EVERY CUT)
   if (aimDropped) L_s(" aimNo=1");   // (a hold with lines offered and none of them work: the cursor not walked)
@@ -1230,6 +1234,8 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (!j->hold && j->extLost != NOT_ASKED && !j->o.lives) { L_s(":then"); if (j->extLost == FOREVER) L_s("inf"); else L_i(j->extLost); }   // (lost with the next moves played: readiness's break or the survival search after it)
     if (!j->hold && j->apCombo >= 3) { L_s(":c"); L_i(j->apCombo); }   // (the biggest clear it makes)
     if (j->apChainAll >= 2) { L_s(":x"); L_i(j->apChainAll); }   // (the whole chain it ends in, the board's own falling chain with it)
+    // (under garbage, of a break, a nearest, an entry, a survive or the line in progress: its first swap -- row.column -- and its swaps)
+    if (decF.under && !j->hold && j->k.nseq >= 1 && swLogged(j->k.play)) { L_s(":s"); L_i(CR(j->k.seq[0])); L_s("."); L_i(CC(j->k.seq[0])); L_s("/"); L_i(j->k.nseq); }
   }
   // (WHAT EACH SWAP OF THE LINE PLAYED DOES: the line judged again without it -- n nothing lost without it (it does nothing), else what
   // is lost: Lf the board lost f frames sooner, bN N garbage cells fewer broken, cN a chain N links shorter, kN a combo N panels smaller,
