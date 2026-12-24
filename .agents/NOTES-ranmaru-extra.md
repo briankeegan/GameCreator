@@ -468,3 +468,4 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - REVEALCLEAR 68/65/63/52 a run; deaths within 200 frames: 1 of 248. No rule proposed.
 - Tool: /tmp/gambit-work/f6/h_raw (gc-h scratch; run from gc-h gambit dir) `test putdown FILE` prints RAW rows.
 - #1661 (f1 from 10232): both builds lost at 900, lived 1100/1300/1465. Living log: board drop 10227-10231 -> fresh break 8,4;8,1;6,2;6,3 (8,4 moves the 3 id 509 to col 4, away from hidden 503); no REVEALCLEAR; lives. Confirms the hidden-colour reading. dropline never exercised.
+- f1 live 10226/10240 opts: carry* and break_search s8.4 level (same lost, same b18, 4 swaps vs 5). Carry kept. Count (eq.py): carried break on top with an equal fresh line in fewer swaps: 78/119/111/68 a run, 1 death (f1). No rule.
