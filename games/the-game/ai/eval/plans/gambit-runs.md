@@ -131,7 +131,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    27937, 27838): a line of 20 actions or more for 8 cells or fewer with the window under half, about 3 every 1200 frames in the
    games that lived and in the lost ends alike -- no rule. Factory 8's find (51487572607): c47ff93a lives from 14657 at 900-1465, the
    window 3-8 there: a way out the live game's cut searches did not find. Next: its boards from 14261 at more work, each break and
-   its walk.
+   its walk. Ranmaru Extra at 20,000,000 on its boards: breaks offered on three in its last 1140 frames (13870: 6 cells walking 23,
+   cut w1 at 63 frames past the hold, under the save's margin; 14317: 6 walking 43; 14351: 6 walking 36), none anywhere else.
+   c47ff93a: fill 26 on base 2077 (run 28062, panel_ref 0fddef19; 0 divergences) -- factory 3 at 15838 (window: at 5 or fewer
+   through 22 of its last 24 decisions), factory 4 at 11847 (window: 21 of 25). 53% met its aim (970 of 1825); 22.9 blocks and 132
+   garbage cells a minute; 230 wasted threes (1.42 a minute), 16 of them the board's save. c47ff93a: fill 26, finish them 28,
+   switching 27. The window is the leading death: of the last 14 losses, 8 with the window at 5 or fewer through most of the end.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
