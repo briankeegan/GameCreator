@@ -345,6 +345,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    last break 6102, then 73 decisions with no break; fill's chains after it -- 6122 a lineup to 5, 6163 to 6, 6215 an extend to 8 --
    panels 56 to 35 by 6480 and 10 at the loss, the window 18 to 2). 53% met its aim (963 of 1816); 22.8 blocks and 131 garbage cells
    a minute; 215 wasted threes (1.32 a minute), 10 of them the board's save. Case run28975_factory_8_fill; find at +600.
+   Factory 8 read (Ranmaru Extra): with garbage told and none on the board (under=0, 6193-6551), five short lines in 400 frames, each
+   lost later than the hold by less than a break's time, took the window 18 to 4; the block landed at 6602 on 29 panels and a window of
+   9, and no break came. Landings with few panels and a short window are 23 of 1,798 over six runs, 21 of them broke. One such line is
+   ~40 a fill run, a break following at the next landing every time but f8's. The sum: a landing reached after two or more such lines
+   with the window under a break's walk is 35 of 1,798; 33 broke; the two that did not are f8 (6602) and combo_storm 7 of #28835
+   (21270, lost 21432). Candidate (Ranmaru Extra, to build): with garbage told and none on the board, a line that does not outlive the
+   hold by a break's time and leaves the window under a break's walk at the landing does not go over the hold where such a line has
+   been played since the last landing.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
