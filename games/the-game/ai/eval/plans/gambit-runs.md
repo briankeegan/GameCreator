@@ -148,6 +148,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    won by k2021, the walk charged) -- walkTurns gave the order to the walk's charge through fewOverHold (3 frames under 39/8). After
    the hold the survive line was dead at 14692; after the level the takeover's was lost at 212. Next (Ranmaru Extra): boards_diff of
    FEW_OF_LIFE 16 (factory 8's d=3 at 39 over 39/16; run 20679's d=5 at 87 still under 87/16) on its recorded boards and survivors.
+   Fill's two at T1=+600 (51489921578, 51489924608) replay: factory 3 lives from 15659 and loses from 15671 at 900-1465; factory 4
+   loses from 11675 (11668 at 900). Factory 3's mistake, 15702 to 15706: the break begun at 15623 (2,3;3,2;4,1) carried with one swap
+   left, 4,1 -- a combo of 3 breaking 30, lost at 374, its walk begun at once and the swap pressed at 15720 (the window 3, the walk
+   spaced). Four frames later, two of the walk's actions pressed and the window 6, the carry judged its rest with the walk begun no
+   sooner than its begin (15702): the swap pressed at once, breaking nothing (carryNone 38, carryDrop 5), lost at 39; the hold (82)
+   played, the board lost at 15838. 5df7b721: the carry keeps each swap's judged press frame; a break in progress whose rest breaks
+   nothing is judged again with its next swap's walk begun no sooner than that frame less the actions its walk has left (cpress=1).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
