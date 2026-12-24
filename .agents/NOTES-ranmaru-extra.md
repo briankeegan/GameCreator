@@ -244,3 +244,11 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Log build claude/ranmaru-extra-optsswap 242c908f (opts/cut :s<r>.<c>/<n>, cut :b<broke>, w1.<wasteWhy>). test/golden/tsan/tell clean.
 - f7 replays on it (1465,+600): from 10683 survived (51534629244): 10696 cut=carry:236:w1.5 (rise made), plays break_search:194:6 s4.4/7. From 10696 lost 11032 (51535514144): 10710 cut=break_search:287:w1.1:s4.4/9:b6, carry kept (236, b0). => waste cut test 1 refuses a real 6-cell break +51 frames (< rankSave). 0/6 judging-bug suspicion withdrawn (two different lines).
 - Proposed: waste cut exempts a line that breaks garbage under garbage where no kept line breaks any and it's lost no sooner. Sizing needs :b on a real run (old logs: 2,117 unfiltered).
+
+## Waste-cut clause built by Ranmaru (b8d4de85); first count on recorded boards
+
+- Ranmaru took (a): b8d4de85 = 242c908f + one line in decide.c isSave: `if (breaks && saveKeptBroke <= 0 && diesAt(J) >= keptLost) return 1;` (after the `keepLives` return 0). He replays factory 7 from 10696 and large_garbage 1 from 6897 at 900/1100/1300/1465; if factory 7 lives it goes as the next fill 28 on base 2107.
+- My own version of the clause (waste cut arm): `claude/ranmaru-extra-breakkept` 606401d7 — test 0, golden identical to 242c908f, tell 0. Reference only.
+- boards_diff 242c908f vs 606401d7, 28234, work 2M, two games before I stopped it: combo_storm 1 0/128; combo_storm 2 (lived) 9/128 — holds at 18956, 19891, 19937, 19960, 19983 and a level at 19914 replaced by a break of 8; 21325 by a break of 20; 20013, 20046 in hand.
+- Live log at those frames: 19891 `play=hold lost=451 unbroken=break_search:4,4;5,5:6/0/20`, cut list has `entry:499:w1, nearest:499:w1, break_line:499:w1`; 19937 hold 405 with `break_line:453:w1`; 19960 hold 382 with `break_line:430:w1`; then 19983 live played `break_line broke=12 lost=587`. So the clause takes a break of 8 up to 92 frames before the live game's break of 12. Not known which is better.
+- Running: same diff against b8d4de85 over all 28 games (out in /tmp/gambit-work/bk2).
