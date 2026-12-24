@@ -1145,6 +1145,7 @@ static void answerTurn(int32_t qid, int32_t at, int32_t allowanceKnown, int32_t 
     if (carryNone == 31) { L_s(" cut31="); L_i(carryCut31[0]); L_s("/"); L_i(carryCut31[1]); }
     if (carryNone == 20) { L_s(" waste="); for (int i = 0; i < 5; i++) { if (i) L_s("/"); L_i(carryWaste[i]); } L_s(" cw3="); L_i(carryWaste[5]); L_s(":"); L_i(carryWaste[6]); L_s(":"); L_i(carryWaste[7]); L_s(":"); L_i(carryWaste[8]);  L_s(" csv="); for (int i = 0; i < 7; i++) { if (i) L_s(":"); L_i(carrySaveOf[i]); } }
     if (carryNone == 19 && carryJudgeDrop >= 0 && carryJudgeDrop < NDROPS) { char c[3] = { ':', "botfrucwj2"[carryJudgeDrop], 0 }; L_s(c); if (carryJudgeDrop == DROP_BACK) { L_s(":"); L_i(carryBackWhy); L_s(":"); L_i(carryPressed); L_s(":"); L_i(carryFrom); } }
+    if (carryNone == 19 && carryJudgeDrop == DROP_CUT) { L_s(" cpre="); L_i(carryPreCut[0]); L_s("/"); L_i(carryPreCut[1]); L_s("/"); L_i(carryPreCut[2] >= 0 ? carryPreCut[2] / 8 : -1); L_s(","); L_i(carryPreCut[2] >= 0 ? carryPreCut[2] % 8 : -1); L_s("/+"); L_i(carryPreCut[3]); L_s("/"); L_i(carryPreCut[4]); L_s("/w"); L_i(carryPreCut[5]); }
   }
   // (A LATER LOSS PASSED OVER: where nothing lives, the line offered that is lost latest, where that is a break's time (rankSave) or more
   // after the line played -- its play, the frames to its loss, the garbage cells it breaks, and the order's key that put the line played
