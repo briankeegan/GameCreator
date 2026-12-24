@@ -317,3 +317,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Clause: `claude/ranmaru-extra-landguess` ccce7279 (off 6ab6b4f6; hold lost by the landing compared on diesAt), test/land.txt + `test DIR land`; test 0 (31 ok), golden identical, tsan 0, tell 0; BUILT+wasm committed.
 - Replays bf9e9b5f vs ccce7279: from 7575 (run 51580844839) both live at all rates; from 7578 (run 51582788260) both lost 7635/7636. No takeover reaches the live 7580 (watched 7580 has lg=55/0/1, no keepers).
 - bf9e9b5f = b8d4de85 + my deadcarry clause, playing fill #28484 on 2117.
+
+## 28591 switching 28/28 on 2fa32361 (= my landguess ccce7279 merged); fill #28644 on 2127 playing
+
+- Ranmaru's next clause (b0160dce, fixed 61e871b8): a break a row more, a break's time later, with garbage on or coming, ends the commitment (2). From cs4 #28484 (lost 2273).
+- cs4 2060 is NOT harness-reproducible: live `break_line~:410:32` came from the break search carried on between decisions (answer.c 147, `on=19/0`); one replayed board gives hold 106 + break line 124/0 at work 2M. Live words vs test words: same.
+- Play names: facts.c PLAY_NAME (index 2 = "break line", 16 = hold). Test words have 4 modes, live 7 (fill = 2); `void`/`putdown` take the dir's rules.words.
+- Test: `claude/ranmaru-extra-rowcase` b5fcb7cc (off 61e871b8): test/row.txt = cs1 #28484 20306 -> 20324 `3,2;6,3;4,2` pressed 1; commitVoid 2 with clause, 1 on 2fa32361's answer.c. rowKept asks == 2 (voidKept's >= 1 passes on base).
+- `void` prints raw lost; putdown record's `hand a/b` = raw/diesAt. Scan script: /tmp/gambit-work/f6/rowscan.py.
