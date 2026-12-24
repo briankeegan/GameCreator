@@ -221,6 +221,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    minute; 213 wasted threes (1.33 a minute; 236 on 82fe7ae0). Its test (Ranmaru Extra, c7d59327, test/void.txt): two recorded pairs
    -- combo_storm 8 19518 and factory 5 21469 of #28062 -- the commitment ended (commitVoid 0 to 1) with the clause, not without; 3933
    itself does not answer in the harness as the game did. Cases run28234_*; finds at +600.
+   28234's finds: both replay. Factory 7 lives from 10683, loses from 10696 at 900-1465 (51526750448): the 10683 takeover's 10696
+   plays break_search:194:6 over survive 220 and carry 240 (k2381), breaks 6 again and again and lives; the game (and the 10696
+   takeover) carries the 10678 survive (no break) with break_search:277 cut w1 (59 frames past the carry, the board's x2 falling) and
+   finds no break after 10718. Large_garbage 1 loses from 6711 (900, 1100), 6897 (1465), 6975 (1300) (51526753189).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
