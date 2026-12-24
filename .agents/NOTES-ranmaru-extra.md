@@ -520,3 +520,6 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 ## Count (1): hold re-asked on unchanged board (GAMBITL only kept for last 128 decisions/game)
 - scratch: /tmp/gambit-work/f6/h_bd (gc-h test/main.c "boards" mode prints hash per GAMBITL) + same.py
 - 29-33% of hold->next pairs under garbage are on an unchanged board; 26-30% of hold frames. Losses' last 1200: 81/199/226/137/209 frames vs living median 62-73, max 230. Not a mark of losing. f6 2901->2921 was a CHANGED board, so a same-board skip would not catch 2915. Not built.
+
+## f1 #29526 find: lives 6032, loses 6045. 6045 level~ 115 vs hold 93 at allow 5 walks 5, back=level:115:93:w2 (first net returned it).
+- Count (outside.py / outside2.py): outside top, under, gain<97 over hold, walks>=allow-1: 54-85 a run. Narrowed (broke 0, not carry, allow<=8): 12/17/21/11/17/19 = 97 in six runs, 1 death (f1). Via back=: 0-2 a run. Not built; two candidate places offered (c102).
