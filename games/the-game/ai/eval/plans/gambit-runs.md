@@ -468,7 +468,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (k1664) over entry/nearest b6 walking 6, lost 222; 18788 the same by carriedKept, k1479). e97471ed (reachdead) against 21fa2c71:
    factory 5 from 6497 (51670661204) the same at every rate (lost 6623, 6749; lived at 1300 and 1465) -- the takeover arrives with no
    line in hand and never meets the live 6497 decision; large_garbage 2 from 18788 (51670546845) both lost at 18933 at every rate.
-   e97471ed run on its live mechanism and count: fill on 2197 (run 29526).
+   e97471ed (21fa2c71 with reachdead) run on its live mechanism and count: fill 26 on base 2197 (run 29526, panel_ref 0fddef19; 0
+   divergences; as judged 1 swap late in 1 game, 2 frames) -- factory 1 at 6203 (window: last break 5998, then 19 decisions, window
+   min 2), factory 6 at 2982 (board: last break 2496, then 36 decisions, the search cut by the clock 11). 51% met its aim (892 of
+   1764); 22.6 blocks and 130 garbage cells a minute; 243 wasted threes (1.55 a minute), 15 of them the board's save. Cases
+   run29526_*; finds at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
