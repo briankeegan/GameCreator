@@ -424,7 +424,7 @@ static int setupKind(const Judge *J), landingAt(void);
 // (a few frames as the guess is wide: under a FEW_OF_LIFE-th of the hold's own life -- the further off a loss, the wider its guess;
 // run 26479 combo_storm 3, 19875 and 19896: levels of 8 lost 11 frames past the hold lost at 80 and 17 past the hold lost at 59, held
 // twice, the board lost at 20001)
-#define FEW_OF_LIFE 8
+#define FEW_OF_LIFE 16
 static int lineWalk(const Judge *J);
 static int fewOverHold(const Judge *later, const Judge *sooner, double soonAt, double d) {
   return sooner->hold && !later->hold && d >= 0 && d < rankSave / 3 && d < soonAt / FEW_OF_LIFE && d <= (double)WALK_FRAMES * lineWalk(later) && soonAt >= rankSave / 3;
