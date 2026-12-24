@@ -404,3 +404,10 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - cs4: window. acts 50-65 of 76 used all through 7450-8059; 8059 survive 8 swaps walk 43 (only option beside hold:139), 8085-8249 carry, allow 24 -> 9, last break 8249, then br=0, allow 6 -> 1, lost 8443. No single turn found.
 - lg6 not read yet.
 - boards_diff 507c8d10 vs a7bcc2c3 over #28975: f8, f1-f4: 0 turns (still running, /tmp/gambit-work/bk4).
+
+## owedbreak a2edd023 (branch claude/ranmaru-extra-owedbreak2) WITHDRAWN
+
+- Replays #1652 (51629387438, from 8640), #1653 (51629405395, from 8644): identical to 67b85e7b at all rates. (#1650/#1651 void: dispatched before push; old branch name owedbreak already on remote from 23 Dec.)
+- Real path: vs=-2016 break first head to head, then sortJudged's last step (rank.c 2642) carriedKept puts the carry back: `bigger` needs dn>=dc on playedOnLost (walk-charged: carry 172, break 85) when allow < 2*BREAK_WALK. 1663 was not decisive.
+- Lesson: read sortJudged's post-passes (carriedKept, eights) before naming a key decisive; vs= with '-' and the carry still on top = carriedKept.
+- rank.c 1380 owedCarried has the same !o->o.j.dead term (untouched).
