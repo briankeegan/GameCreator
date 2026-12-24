@@ -177,3 +177,8 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - savebreak replays: 1300/2753 (51468736103) both 3124; 900/2797 (51469777939) both 3070. Change never fires: takeover's first decision has tsplit=149, br=0/t1/cut (no break found).
   GAMBITL pairs (cs7pairs.txt, putdown mode) find no break in harness either. 2e92c885 UNTESTED on this death; stays on branch. Proposed a log field for the isSave clause.
   Ranmaru's build: b2b628a9 + 7b4c61f5 + 42f40458 + check fix 1c3cd4e0, going live on fill base 2057.
+- Fill #27789 on 70543a46 (b2b628a9 + 7b4c61f5 + 42f40458), base 2057: 23/28. Lost: cs4 3888, cs7 5321, cs8 13470, factory4 8277, factory7 10507. Ranmaru replaying all five.
+  My counts (under=1, allow<=20) 27722 vs 27789: breaks begun 14.8%/15.1%, <=4 cells 6%/6%, walk 15.7/15.1; rdy hits/dec vary 0.88/0.41/0.69 across runs (no signal).
+  Swap-back breaks (same cells as last swap, new line, broke>0): 1 in lost games' last 1200 frames (0.20/1200) vs 0.85 in survivors. Not in the deaths.
+- saveNo= log field: claude/ranmaru-extra-savewhy 6bc8c783 (from 70543a46). All checks pass. Rides with next behaviour change.
+- savebreak replays final: 1100/2816 both 3089, 1465/2856 both 3098.
