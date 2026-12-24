@@ -229,6 +229,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    the same pair swapped back and forth (4,4;4,5;4,4;4,5), the window 27 to 6 by 7009 as the game carried it. The 6891 takeover drops
    it at 6897 (its rest breaks nothing, carryNone 38) and finds a break of 8 swaps at 6921, then a survive breaking 6 that lives. A
    break of one row walking 29 -- the shape the counts did not separate from games that lived.
+   Factory 7 read on 242c908f (Ranmaru Extra, the log's first swap, swaps and broke in opts= and cut=, the waste cut's test): the
+   cut that mattered live is 10696's, a break_search of 6 cells lost at 277 taken out as a wasted three (test 1, its three not paid)
+   beside the carry lost at 218 breaking none, 59 frames under the save's margin. b8d4de85 (242c908f with isSave keeping under garbage
+   the board's only break -- no kept line breaks any -- where it is lost no sooner than the latest kept line): factory 7 from 10696,
+   10692 and 10688 at 900-1465, and large_garbage 1 from 6897, end as on 242c908f (51554384653, 51556970413, 51556966418,
+   51554387802). No takeover plays 10696 as the game did: from 10696 it is watched (told at 10706; the watched 10710 does play the
+   break, 287:6), from 10692 its question is asked at the takeover and offers no break, and the harness's 10696 holds at 65 without
+   the line in hand. Fill on 2107 next (run 28288).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
