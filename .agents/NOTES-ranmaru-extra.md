@@ -336,3 +336,12 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - cs8 mechanism: key 1579 = rank.c fillChainOverPlain; reserveKeptOver compares reserveShort with need 2*BREAK_WALK(20) for a breaking line vs 3* for hold: 4069 `short line=32 (need 40 left 8) hold=43 (need 60 left 17)`. spendsLanding exempts apBroke>0.
 - Count (fcop.py; key 1579, allow-walk<20, lost<=hold): 19/16/17 decisions in 28644/28484/28288; deaths: cs8 both, cs1 #28288 10589.
 - Clause proposed (not built): in fillChainOverPlain `if (decF.under && t->hold && !o->o.lives && !t->o.lives && diesAt(o) <= diesAt(t) && pressAllowance >= 0 && allowAtLanding(lineWalk(o)) < BREAK_WALK) return 0;` -> harness holds at 4069 and 4123. Awaiting go; branch would be claude/ranmaru-extra-chainhold.
+
+## dc8d0315: fill 28/28 (#28707); finish 27/28 (#28792, factory 5 lost 12118, window death)
+
+- chainhold pushed: `claude/ranmaru-extra-chainhold` 609fbb9b (off dc8d0315): rank.c fillChainOverPlain clause; test/chain.txt (cs8 #28644 4069, 4123; wait.words; CHAIN_WORK 2M), `test DIR chain`. test 0 (33 ok), golden identical, tsan 0, tell 0, built.
+- Replay 51593188477 (cs8 from 4047, dc8d0315 vs 609fbb9b): both live at all rates, identical decisions; replay's 4069 has extend~:307 first (outlives hold), clause silent. Not a test.
+- Live 4069 keys: 1582 fillNoComboOver (277 no-combo over 331 combo), 1579 fillChainOverPlain over hold, 2508 = compareJudged's final equal.
+- Ranmaru's free-pass idea (BREAKS reads window before the line): free.py — 53/47/51 per run lived, f5 11504 the only death and it outlives next best by 161. Dropped.
+- rate.py: life frames per action on begun breaks (vs hold), 600 frames before window<=9: lived p25/med/p75 ~8.4/10.2/12.8 (refill 7.9); f5 5.0 (9 lived as low in its run); cs8 0.0 (alone in 1,116). Put-down of a <=4-swap break for a 3x-walk line: ~200 a run lived. Nothing separates f5.
+- boards_diff caveat: `ended <key>` differs between builds when rank.c line numbers shift (my clause adds 7 lines: 1539 -> 1546); filter those before counting differing decisions.
