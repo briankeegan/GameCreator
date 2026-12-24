@@ -264,6 +264,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    combo_storm 1 from 10778 and 10718 at 900-1465 as b8d4de85 (no takeover carries the game's commitment). Combo_storm 6 (Ranmaru
    Extra): from 9392 a break on every board at 18-24 actions, the hand 9; 4 cells for 68 actions in its last two windows, as poor as 3
    of 771 windows in games that lived. Fill on 2117 next (bf9e9b5f, run 28484).
+   bf9e9b5f: fill 26 on base 2117 (run 28484, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 1 frame) --
+   combo_storm 4 at 2273 (window: from 1854 a survive of 9 swaps breaking 4, walk 53, carried to 2094 beside breaks of 32; the window
+   28 to 0 by 2206, panels 19 to 20) and combo_storm 7 at 18197 (window: 17809 a convert of 8 swaps breaking 4, walk 30; 18009 a break
+   of 4 in 4 swaps, walk 11; 18103 a toward of 6 swaps at 4; the window 38 to 2). 55% met its aim (986 of 1786); 23.0 blocks and 132
+   garbage cells a minute; 227 wasted threes (1.42 a minute), 12 of them the board's save. Cases run28484_*; finds at +600.
+   Factory 8 of 28386 read (Ranmaru Extra): the game's 7580 and the 7552 takeover's are one board; the survive of 4 swaps from 1,3,
+   lost at 229, is proposed on both and cut live by the landing's spend test (37) against the hold as keeper, the hold's own board lost
+   at 55 -- the landing -- and kept on its played guess of 173. 28 such cuts in 56 games (#28288, #28386), f8 the only one near a loss.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
