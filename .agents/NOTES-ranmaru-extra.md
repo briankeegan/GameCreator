@@ -467,3 +467,4 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Hidden 503 at r6c5 was a 3: 495/503/509 matched by themselves at 10277, slab still at r9 (three tops at r7; engine needs mp.row == g.bottom-1) -> no break; pan 39->36. After: br=0, allow 8, land 102. Lost.
 - REVEALCLEAR 68/65/63/52 a run; deaths within 200 frames: 1 of 248. No rule proposed.
 - Tool: /tmp/gambit-work/f6/h_raw (gc-h scratch; run from gc-h gambit dir) `test putdown FILE` prints RAW rows.
+- #1661 (f1 from 10232): both builds lost at 900, lived 1100/1300/1465. Living log: board drop 10227-10231 -> fresh break 8,4;8,1;6,2;6,3 (8,4 moves the 3 id 509 to col 4, away from hidden 503); no REVEALCLEAR; lives. Confirms the hidden-colour reading. dropline never exercised.
