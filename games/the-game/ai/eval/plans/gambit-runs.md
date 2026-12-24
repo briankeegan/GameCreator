@@ -96,7 +96,18 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    break; small breaks of four cells in 4-5 swaps took the window 17 to 0), combo_storm 8 at 13470 (window), factory 4 at 8277
    (reach: the search cut by the clock on 18), factory 7 at 10507 (window). 53% met its aim (888 of 1662); 22.8 blocks and 131
    garbage cells a minute; 227 wasted threes (1.53 a minute). Two changes in one build: each loss replayed from 600 frames before on
-   b2b628a9 and 70543a46 at 1100 and 1465 to tell which.
+   b2b628a9 and 70543a46 at 1100 and 1465 to tell which. From 600 frames before (51473041806-51473055218) both builds lived in four
+   of five, and both lost combo_storm 4 at 1465 at 3965: no difference between them. In the logs (Ranmaru Extra) the swap-back
+   breaks are not in the deaths (1 in the five games' last 1200 frames, 0.20 a game against 0.85 in the 23 that lived), and the
+   breaks begun under a small window are alike in size and walk on both builds. Still one change a run: 7b4c61f5 taken out (42fbdea4),
+   the memo alone (build 8bd29584) on fill 2067.
+   The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
+   for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
+   window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
+   a break of 36 lost at 601 cut as a wasted three (cutsShort: the line in progress's own three) beside the carry breaking 4 lost at
+   211; the window then 18 to 0 on two breaks of 4. On the logged boards in the harness the cut reproduces, and isSave without the
+   chain's clause plays the 36. Next (Ranmaru Extra): isSave lets a lasting break through where it breaks a row more than any kept
+   line.
    Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
    decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
    a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
