@@ -193,3 +193,7 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - saverow 9d9dba3b: tsan 0, tell 0, 2/854 moves differ. Find 51476873699: loses 900@5020, 1100@4962, 1300@5038, 1465@5052. Replays 51480119877 (1100/4962) all 5316;
   51481359004 (900/5020) all 5311: the 36-cell nearest is never on the replay's board. Ranmaru carried it anyway as bd07d427 -> live finish on 1111.
 - Clock check: lost ends are NOT later than survivors (wallMs>given 40% vs 55%). Takeovers diverge within one decision; proposed a GAMBITL board-by-board two-build diff tool. Need finish/switching words files.
+- Finish 28/28 on 1111 with c47ff93a (8bd29584 + 9d9dba3b), run 27937. Switching on 1143 live, then fill 2077; three 28s -> merge.
+- boards_diff tool: claude/ranmaru-extra-boardsdiff ce03dd5b (eval/breakpoints/boards_diff.py, --self-test). cs7 fill: 1 of 128 differs (5020).
+  #27893 six finish deaths 8bd29584 vs 9d9dba3b: 0 of 606 differ (commit msg wrongly says 566). Scratch equivalents: tools/l128.py, l128run.sh (workers ON needed for 5020).
+  Words: gambit.json == gambit-fill.json words; finish = mode 1, fill = 2, opener = 6.
