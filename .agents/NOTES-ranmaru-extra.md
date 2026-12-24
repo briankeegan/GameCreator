@@ -508,3 +508,9 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f6 2496: break_line b18 lost 472 cut w29 (undoesLast, starts 8,3 just pressed 2483); survive b12 327 played. Then holds 2562-2958 with allow recovering to 40 and br=0 throughout (no break found, clock-cut).
 - cutAlways(undoesLast, 29) at decide.c ~1574 has NO life check; nets never return w29. Count (w29b.py): cut w29 living rankSave+ longer AND breaking more under garbage: 30/24/24/15/24 a run; 1 death.
 - Candidate offered (c96): let the second net return w29 cuts (add 29 to netWhy list ~1765). Not built. TODO if go: f6 find first; harness on f6 2600-2900 boards for breaks.
+
+## undonet (go from Ranmaru on the third put-back as built)
+
+- Second net would NOT reach f6 2496 (carry*:199:12 stops it). Built: third put-back for cut 29 only (under, neither net acted, no line lives, apBroke > every line left, NET_LOST >= M + rankSave, nets' exclusions), back=…:w4029. Branch claude/ranmaru-extra-undonet off b0e9f271; local until checks pass. Replay to request: f6 from 2490 vs e97471ed.
+- Harness breaks on f6 boards (use test/wait.words, it has the fill mode; rules.words does not): 2540-2958 with game allowance 0/24 even at 4x work; no allowance 13/24 (2562-2796 + 2817, all 10-15 swaps for 2-3 cells); 2840-2958 none.
+- f6 find: lives from 2901, loses from 2921: takeover's question at 2915 caught a toward. Hold cadence = the hold's own think time (median gap 21 frames, wallMs 345; brMs 268 of it an empty break search). No timer.
