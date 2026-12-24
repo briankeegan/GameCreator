@@ -367,3 +367,11 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - boards_diff dc8d0315 vs 609fbb9b on #28644: 9/28 done; real turns cs2 19286, cs8 4123 only.
 - #28835 finds (Ranmaru): cs5 462-587, cs7 21244-21339, f7 10621-10639.
 - Finish: fin.py — equal-to-hold spends under a row, allow-walk<20: 20/7/4 a run, none in f5/f7. Conclusion posted: no finish clause until a second finish death shares a shape.
+
+## #28911 switching f0c0111d 27/28 (1193): f6 lost 7818
+
+- chaintest branch `claude/ranmaru-extra-chaintest` pushed (enemy facts in chain.txt/chainrow.txt; 4123 + 19286 kept, 4069 dropped). Separates dc8d0315 / e2b4b800 / f0c0111d.
+- f6 6926/6949/6971 overspend cut: the NO BREAK OFFERED clause's `!waitOf()` (waitOf 135/112/90, slab popping). Not the played guess. wt.py: 245-755 such holds a run, break follows within 300 in 93-95%. Leave.
+- f6 clock cuts: ordinary (54% of searches cut everywhere; 8 lived games a run have >=20 cuts in a no-break stretch). Harness `breaks -v`: found 0, cut 0 on every board 7132-7818 -> no break existed.
+- f6 last break: 7076 survive 358:0 (walk 29 of allow 28) over break_search 228:6 by key 1548, put back by the net (back=survive:358:194:w2); 7110 carried over 244:6. rowpass.py: shape 13-29 a run, break follows within 400 in 90-100%. Not a clause by the rare-in-lived test; candidate offered (net does not put back a non-breaking line over a listed row break when window left < BREAK_WALK).
+- Fill on f0c0111d: #28975 (base 2147) running.
