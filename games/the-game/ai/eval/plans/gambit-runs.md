@@ -142,6 +142,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    Factory 8's takeover from 14657 "survived" at 14837 with the window at 0 and its board lost about 220 frames later. Every no-replay
    verdict on a death by the window since is unproven. 91864997: BP_T1 a frame or +N past the game's own loss, bp-dispatch's T1
    passed to the workflow's t1. Finds again at T1=+600 for 28062's two and 28002's factory 8.
+   Factory 8 at T1=+600 (51489927903): c47ff93a lives from 14657 at 900-1465, to 15317 -- the window 0 at 14821-14853, then a
+   survive line (lost at 246) at 14866 and a break of 30 at 14908, the window 32 by 15319. Where the takeover parts from the game:
+   at 14684 it plays a level of 2 swaps (42 over the hold's 33); the game, at 14678, held (hold 39, level 42 walking 8, toward 40;
+   won by k2021, the walk charged) -- walkTurns gave the order to the walk's charge through fewOverHold (3 frames under 39/8). After
+   the hold the survive line was dead at 14692; after the level the takeover's was lost at 212. Next (Ranmaru Extra): boards_diff of
+   FEW_OF_LIFE 16 (factory 8's d=3 at 39 over 39/16; run 20679's d=5 at 87 still under 87/16) on its recorded boards and survivors.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
