@@ -155,6 +155,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    sooner than its begin (15702): the swap pressed at once, breaking nothing (carryNone 38, carryDrop 5), lost at 39; the hold (82)
    played, the board lost at 15838. 5df7b721: the carry keeps each swap's judged press frame; a break in progress whose rest breaks
    nothing is judged again with its next swap's walk begun no sooner than that frame less the actions its walk has left (cpress=1).
+   c47ff93a against 5df7b721 at T1=+600, 900-1465 (51496772892, 51496776440): factory 3 from 15671 lost at 15788-15795 by both,
+   factory 4 from 11675 lost at 11845-11850 by both. The replay never reaches the live game's 15706: its line in progress is gone by
+   15705 with no carry asked (no cpress anywhere in either log), and the harness's putdown takes the swap as already pressed (ended 18)
+   on 15702's own board. Not a fix by its case; reverted.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
