@@ -171,3 +171,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Fill #27722 cs7 (lost 3092): 2753/2775 `cut=break_search:466:w1` (wasted-three filter) with carry*~:220:0 played. isSave refuses via cutsShort/riseMade.
   Sample print (aim_ws, ws/*.sv): of 268 breaking wasters, 7 cutsShort + 4 riseMade refused though outliving by margin (~350/run). Log count 130-400 decisions/run.
   Proposed: under garbage a breaking line is not refused for cutsShort/riseMade in isSave. Waiting for go + find frame.
+- savebreak built: claude/ranmaru-extra-savebreak 2e92c885 (db719252 + isSave exemption, only where no kept line breaks — paid.txt test forced that).
+  Recount: 6 of 11 let through, 2/778 moves differ. test 0, golden same, tell 0, tsan 0 warnings (base's own FAIL "1 of 108 flips back kept").
+  Find 51461991858: loses 2797@900, 2816@1100, 2753@1300, 2856@1465. Replays via tools/disp2.sh -> sbrep/<rate>; first run 51468736103.
