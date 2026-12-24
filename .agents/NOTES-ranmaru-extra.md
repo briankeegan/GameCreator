@@ -394,3 +394,13 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Harness cannot reproduce 7000 (judge cuts the 11-swap line at 8 without window ages) -> no test row; hook removed.
 - boards_diff 507c8d10 vs a7bcc2c3 over #28975 running -> /tmp/gambit-work/bk4. Old #28644 diff stopped at 21/28, no turn beyond cs2 19286, cs8 4123.
 - Log fields on the branch: GAMBITD spent=, GAMBITA x N c M.
+
+## netcarry merged 67b85e7b; fill #29042 (base 2157) 25/28: cs4 8443, lg3 9031, lg6 12212
+
+- Replay #1646 (51617604929) f8 from 6992: f0c0111d dies 4/4 rates; a7bcc2c3 lives 1300, 1465 (7028 back=break_search:475:259:w3001), same death 900/1100.
+- lg3: last break offered 8630/8648 (break_search:257:6 / 243:6) passed over for carry breaking 0 by rank.c 1663 (three owed). breakFirst (1661) false only because the break is dead-judged (xtra=D). Not netcarry (break on the list).
+  Count vs=1663, carry top, breaks 0, listed >=6 lost no sooner: 4 (#29042) / 3 (#28975) / 2 (#28911); all followed by a break but lg3's two. Scripts: /tmp/gambit-work/f6/cob.py, xd.py.
+  Candidate (c60, awaiting Ranmaru): drop `!o->o.j.dead` from 1661. Not built. Harness doesn't offer the break (putdown 8603->8630).
+- cs4: window. acts 50-65 of 76 used all through 7450-8059; 8059 survive 8 swaps walk 43 (only option beside hold:139), 8085-8249 carry, allow 24 -> 9, last break 8249, then br=0, allow 6 -> 1, lost 8443. No single turn found.
+- lg6 not read yet.
+- boards_diff 507c8d10 vs a7bcc2c3 over #28975: f8, f1-f4: 0 turns (still running, /tmp/gambit-work/bk4).
