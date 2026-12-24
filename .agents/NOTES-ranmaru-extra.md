@@ -217,3 +217,6 @@ Board: PR #36 (branch claude/agent-board). My branch: `claude/ranmaru-extra-cs6`
 - Hypothesis for f4 11675 (carryNone=19:c, cwait=1): carriedCand case 2 (later pair held by own swap; decide.c ~3536, waitAt=j.cut) keeps the rest whole but candidate stays PLAY_CARRY; rank.c judgeCand judges PLAY_CARRY with plain outcome() and skips its "break waited for" re-judge for carries -> cut. Confirm with cpre = swap 1 / cutWhy 2 / w0.
 - putdown "ended 18" also happens with 2 of 4 pressed (f4 11631->11675); not only last swap. swappedBack skip loop suspected.
 - Ranmaru's tell fixes so far: 1f10e44f (toldBreaks by begun play), b84e0112 (settled=0), 730074d8 (toldAt). f3 find re-running.
+- Case 2 CONFIRMED: run 51510270333 (cb286027, f4 from 11668): 11675 cpre=1/2/-1,-1/+-1/-1/w0.
+- Fix: claude/ranmaru-extra-carrywait 1f2eb65b = c47ff93a + b51942ca (cpre) + carryWaitAt (outcome.c, decide.c, rank.c). test 0, golden same, tsan 0, tell 0. No decide_check case (putdown ended 18). Ranmaru replays it from 11668/11675 after the switching 28.
+- f5dac4b4 (FEW_OF_LIFE 16) queued by Ranmaru as switching 28 on base 1153; I hold all jobs meanwhile.
