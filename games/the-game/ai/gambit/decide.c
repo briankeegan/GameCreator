@@ -1770,6 +1770,15 @@ static int ranked(const Read *R, const Found *S) {
         #define NET_DEADOK(J) ((J)->o.dead && (J)->o.j.made.broke > 0 && (J)->o.lostAt > 0 && (J)->o.lostAt != FOREVER && (J)->o.lostAt != NOT_ASKED)
         #define NET_LOST(J) ((J)->o.dead ? (double)(J)->o.lostAt : diesAt(J))
         if (in || J->hold || (J->o.dead && !NET_DEADOK(J)) || cutsShort(J) || (J->o.j.riseMade && !danger) || waitSpent(J, H) || !(J->o.lives || NET_LOST(J) >= diesAt(H) + mg)) continue;
+        // (AND NOT THE LINE THAT BREAKS NOTHING AND WALKS THE WINDOW OUT FOR LESS THAN A SAVE'S TIME: in danger the bar above is a
+        // reaction's time, and a line a few frames past the hold goes back whatever it spends. One that breaks no garbage and walks the
+        // allowance to within one where the allowance is eight or under (a long toward at fifteen or twenty is the net's to return as
+        // before), lost a few frames after the hold -- under a third of a break's time, rank.c fewOverHold's bar: run 29732 fill factory 3,
+        // 10359, a setup of two lost 66 frames after the hold walked eight of eight and the board lived by it -- buys those frames with the window the next
+        // break needs: it stays cut. Run 29526 fill factory 1, 6045: a level of two swaps lost at 115 beside the hold lost at 93, cut by
+        // the floor and put back, walked five of an allowance of five; the hold there found a survive lost at 363 at 6063 and a break
+        // at 6077 (the takeover from 6032), the game none, the board lost at 6203)
+        if (!in && !J->hold && J->apBroke <= 0 && !J->o.lives && pressAllowance >= 0 && pressAllowance <= 8 && lineWalk(J) >= pressAllowance - 1 && NET_LOST(J) < diesAt(H) + rankSave / 3) continue;
         if (!B || (J->o.lives && !B->o.lives) || (J->o.lives == B->o.lives && (NET_LOST(J) > NET_LOST(B) || (NET_LOST(J) == NET_LOST(B) && J == netCarried)))) { B = J; bw = netWhy[k]; } }
       // (the log's netNo=: nothing put back -- the line the four cuts took that the judge has lost latest, and what refused it: 1 dead,
       // 2 the board's chain cut short, 3 the rise's three, 4 the wait's window spent, 5 its loss, played on, inside the margin)
