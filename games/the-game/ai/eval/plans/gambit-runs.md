@@ -513,6 +513,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    none at any work. An edge, no rule. Combo_storm 6 loses from 13862 (1465), lives from 13848.
    Fill finds on be292020: factory 4 loses from 21346, lives from 21312 (every rate); factory 3 loses from 10401 (900-1300) and
    10199 (1465), lives from 10186. Replays 4446d270 against be292020 from those.
+   Replays 4446d270 against be292020: factory 4 from 21346 the same (lost 21411-21413 both); factory 3 from 10401 the same (lost
+   10486 both); factory 3 from 10199 -- 4446d270 lives at 1100, 1300, 1465 (lost 10505 at 900), be292020 lives at 900 and 1100 and
+   loses at 1300 and 1465 (10482). Netwindow as built is in factory 3's loss at the runner's rate; out. 4e0fac13 (netwindow8)
+   against e97471ed on factory 1 from 6038: e97471ed lost at every rate, 4e0fac13 lived at every rate. a7bda982 (4446d270 with
+   netwindow8; netwindow reverted): fill on 2227 (run 29798); 4e0fac13 on factory 3 from 10199 alongside.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
