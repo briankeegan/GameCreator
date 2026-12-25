@@ -525,3 +525,6 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Count (outside.py / outside2.py): outside top, under, gain<97 over hold, walks>=allow-1: 54-85 a run. Narrowed (broke 0, not carry, allow<=8): 12/17/21/11/17/19 = 97 in six runs, 1 death (f1). Via back=: 0-2 a run. Not built; two candidate places offered (c102).
 
 ## netwindow pushed: claude/ranmaru-extra-netwindow 68be0acd3206819632aff06f72556ea91072958c (off undonet 4446d270). First net: cut line with apBroke<=0, not living, lineWalk >= pressAllowance-1, lost < hold+rankSave stays cut (bites only in danger, where the bar was rankReact). All checks pass. Order: undonet fill 2207 first; netwindow next if it loses. Replay: f1 takeover 6038-6042 vs e97471ed.
+
+## 4446d270 (undonet) fill 28/28 on 2207 (#29588). w4029/w5029 acted on 17 decisions in 14 games, 16 played as returned. Switching #29678 on 1223 running, then finish 1131; merges if both 28.
+## netwindow replay: f1 from 6038 e97471ed lost x4, 68be0acd lived x4; from 6042 both lost. Next change if 4446d270 loses a game.
