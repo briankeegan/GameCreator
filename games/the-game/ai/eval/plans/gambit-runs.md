@@ -558,6 +558,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    break with the window on however long its frontier is carried; with the window and the walk charge lifted, breaks on 3 of 5 by
    the 1st, 2nd and 10th ask. Handed to the decision as the frontier's first line, two are chosen over the hold (lost 399 vs 193, 533
    vs 206). threadreach (to build): the window tests and the walk charge lifted in the between-decisions thread's search only.
+   e1455038 (threadreach) against 232ce571, the suite's 28 points at 1465: three deaths turned -- combo_storm 3 #29678 from 574
+   (lost 969 -> lived), combo_storm 8 #29376 from 7127 (lost 7330 -> lived), factory 6 #29526 from 2921 (lost 2982 -> lived) -- and
+   one living point lost, factory 1 #29886 from 15801 (lived -> lost 15977); the other 24 the same. Fails the rule on the living
+   point. The thread's search (Ranmaru Extra, harness at frame-sized slices): each slice a fresh breakMoves, its 60 kept lines
+   replayed from the root before any level grows, the board's first swaps re-added, carried lines held to half the beam, the
+   level's first 60 children handed on -- depth 2-3 however many slices. threadreach2 (to build, on e1455038): the slices of one
+   decision one unbroken search, a cut level's own sorted lines kept, no first swaps re-added and no carried cap on the same board,
+   a level's children handed on parent by parent; harness: depth 23 against 3, f1's breaks by the fifth decision of a hold.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
