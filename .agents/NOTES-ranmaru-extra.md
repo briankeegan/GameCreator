@@ -542,3 +542,6 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - f3 replay 51699349485 (from 10199): builds part at 10359 allow 8: 4446d270 back=setup:159:93:w37 walks 8 (+66) lives; be292020 declined it -> toward:122, lost 10482. netwindow8 (4e0fac13, in a7bda982 fill #29798) declines it too. LESSON: narrow on the variable the two boards differ in (gain: f1 22, f3 66), not the one I counted by.
 - netwindow3 pushed: claude/ranmaru-extra-netwindow3 bffd317869d0ed5c3a8cebff017aef74d630d51a (off 4446d270): allow<=8, walks>=allow-1, b0, gain < rankSave/3. All checks pass. Expected 1 of 32. Replays: f3 10199, f1 6038 vs 4446d270.
 - cs6 #29678 (14200): window death, allow 0 at 13862; not read before 13788.
+
+## a7bda982 (undonet+netwindow8) fill 27 on 2227 (#29798): lg5 lost 19235. netwindow8 lost f3 from 10199 as predicted. netwindow3 (bffd3178) replays out (f3 10199, f1 6038); runs fill 2237 if it keeps f3 and turns f1.
+- lg5: starved board. 19-row full-width pile over 2 swappable rows, pan 8-20; no break exists 18895-19235 (harness 16x: none). Panels 47 (15511) -> ~30 (to 17800) -> 8 (18521): clears w/o break at 17843-17946 and 18226-18521. Offered counts (panels as resource), nothing built.
