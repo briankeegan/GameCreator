@@ -518,6 +518,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    loses at 1300 and 1465 (10482). Netwindow as built is in factory 3's loss at the runner's rate; out. 4e0fac13 (netwindow8)
    against e97471ed on factory 1 from 6038: e97471ed lost at every rate, 4e0fac13 lived at every rate. a7bda982 (4446d270 with
    netwindow8; netwindow reverted): fill on 2227 (run 29798); 4e0fac13 on factory 3 from 10199 alongside.
+   f3's replay (Ranmaru Extra): the builds part at 10359 (allow 8, hold 93) -- 4446d270 plays a setup of two swaps lost 159, 66
+   frames past the hold, walking 8 (then a clear at 10417 and a b24 at 10495, lives); netwindow declines it and plays a toward lost
+   122, holds at allow 4, lost 10482. Netwindow8 declines it too (allow 8). What parts f1 (22 frames over the hold) from f3 (66) is
+   the gain: netwindow3 (to build) adds a gain under rankSave/3 to netwindow8 -- 1 of #29732's 32 declines.
+   a7bda982: fill 27 on base 2227 (run 29798, panel_ref 0fddef19; 0 divergences; as judged 16 swaps late in 2 games, at most 12
+   frames) -- large_garbage 5 at 19235 (board: last break 18877, then 30 decisions, window min 34, lines 13 deep, clock-cut 6). 52%
+   met its aim (986 of 1882); 22.8 blocks and 131 garbage cells a minute; 229 wasted threes (1.38 a minute), 19 of them the board's
+   save. Case run29798_large_garbage_5_fill; find at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
