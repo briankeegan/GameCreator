@@ -494,6 +494,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    the board's save. Switching on 1223 next (run 29678), then finish them on 1131.
    68be0acd (netwindow, on 4446d270) against e97471ed on factory 1 of #29526: from 6038 e97471ed lost (6204-6206) at every rate and
    68be0acd lived at every rate; from 6042 both lost, 68be0acd 30-36 frames later (6236-6244). The fix turns the death.
+   undonet in #29588 (Ranmaru Extra): back= w4029/w5029 on 17 decisions in 14 games, the returned line played on 16, a median ~140
+   frames over the best line left.
+   4446d270: switching 26 on base 1223 (run 29678, panel_ref 0fddef19; 0 divergences; as judged 0 late) -- combo_storm 3 at 1039
+   (board: no break all game, panels 30 to 13), combo_storm 6 at 14200 (board: last break 14046, then 17 decisions). Fill 47% met
+   its aim (424 of 895), finish them 53% (690 of 1299); 21.9 blocks and 117 garbage cells a minute; 271 wasted threes (1.71 a
+   minute). Cases run29678_*; finds on 4446d270 at +600. be292020 (4446d270 with netwindow 68be0acd): fill on 2217 (run 29732).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
