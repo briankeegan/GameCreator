@@ -544,6 +544,8 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    for it. The suite (gambit-goal.md rule 3): every held loss from the frame it dies from and the frame it lives from, at 1465.
    4446d270 against 232ce571 (netwindow3) on 18 points: factory 1 #29526 from 6038 turned (lost 6205 -> lived), the other 17 the
    same on both builds, no living point lost. 232ce571 against b933c9be (lastswap) on 27 points next.
+   232ce571 against b933c9be (lastswap), 27 points at 1465: the same on every one. Its wait never fired: factory 8 from 8063 drops
+   the b18's last swap (carryDrop=2 c0w) with clast=0 -- the condition missed the decision it was built for. Not run.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
