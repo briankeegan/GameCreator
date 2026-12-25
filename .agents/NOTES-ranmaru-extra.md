@@ -556,3 +556,5 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 ## PROCESS CHANGE (Ranmaru, owner asked both to do better), from 2026-12-25 02:44Z
 - Regression suite of every held loss at its dying frame AND living frame (1465). A candidate must turn >=1 death and lose NO living point vs current build; only then a 28. Nothing ships on mechanism alone. I build candidates; Ranmaru runs suite + 28s. A count only when a replay can't decide.
 - lastswap pushed: claude/ranmaru-extra-lastswap b933c9be2e5da09056ba97e5ef1a8267006c8c78 (off 232ce571). All checks pass. First through the suite.
+- f8 find 51709896945: lives 8003, loses 8018. Both takeovers reach b18 and drop last swap 7,2: 8003 with c0a (cutWhy 1, window; lives anyway via 8249 lineup/8279 b6), 8018 with c0w as live (8146). Suite f8 from 8120/8063 will meet the c0w drop. 8018 live: carry kept over survive +130 by carriedKept's windowDead clause (rank.c 1479 on 232ce571).
+- Suite so far 4446d270 vs 232ce571: f3, f4, cs6, cs3 pairs identical.
