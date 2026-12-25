@@ -3431,6 +3431,7 @@ static int routeJudged(const Read *R, int n) {
 // press, 3 it no longer breaks and its swaps pressed did not, 4 it no longer makes what it was begun for)
 static int carryDrop;
 static int32_t carryLandWait;   // (lines in progress whose last swap waits for the block on its way to land, breaking more: the log's cland=)
+static int32_t carryLastWait;   // (the last swap of a break kept waiting where its walk cannot begin within a reaction: the log's clast=)
 static int32_t carryHeldWait;   // (lines in progress the board held at their next pair, kept waiting for it this decision: the log's cwait=)
 static int32_t carrySoonest;   // (lines in progress begun for a break, judged again pressed as soon as they can be: the log's csoon=)
 static int carryLate;   // (the line in progress dropped only because the clock stopped its judging: answer.c gives no answer then)
@@ -3498,7 +3499,7 @@ static void pvCheck(int32_t skip) {
 }
 static int carriedCand(const Read *R, Cand *k, int *wait) {
   Carry *C = &theCarry;
-  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLandWait = 0; carrySoonest = 0;
+  *wait = 0; carryDrop = 0; carryLate = 0; carryAsAny = 0; carryHeldWait = 0; carryLastWait = 0; carryLandWait = 0; carrySoonest = 0;
   if (carryMoveOff && theCarryOff.set && theCarryOff.id == carryFrom) {
     *C = theCarryOff; memset(&theCarryOff, 0, sizeof theCarryOff); memset(&theCarryNext, 0, sizeof theCarryNext); carriedSunk = -1; carryPressed = 0;
   }
@@ -3597,6 +3598,17 @@ static int carriedCand(const Read *R, Cand *k, int *wait) {
     JudgeOpts jw = jo; jw.waitTo = 1; jw.waitAt = j.cut; Judged jl;
     judge(&decQ, rest, nrest, &jw, &jl);
     if (!jl.dead && jl.nats == nrest) { carryWaitAt = j.cut; j = jl; jo = jw; carryHeldWait++; }   // (the wait handed on: outcome.c carryWaitAt)
+  }
+  // (AND THE LAST SWAP OF A BREAK WHOSE WALK CANNOT BEGIN WITHIN A REACTION: the judge cuts a line's first swap there (judge.c cutWhy 3) --
+  // the frame loop does not press it yet -- and a line in progress with one swap left was dropped at it, its break with it. A line begun
+  // for a break, one swap from its end, waits for the board as the lines above do, where pressed on the board settled it breaks garbage:
+  // offered as carry_wait and ranked as any line. Run 29886 fill factory 8, 8146: a break of eighteen in six swaps, five pressed, the
+  // last beside the cursor with two of the window left, cut at its walk and dropped; no break again, the board lost at 8242. The log's
+  // clast=)
+  else if (!j.dead && nrest == 1 && j.nats == 0 && j.cutWhy == 3 && !moving && C->broke > 0) {
+    JudgeOpts jw = jo; jw.waitTo = 1; Judged jl;
+    judge(&decQ, rest, nrest, &jw, &jl);
+    if (!jl.dead && jl.nats == nrest && jl.made.broke > 0) { j = jl; jo = jw; moving = 1; carryHeldWait++; carryLastWait = 1; }
   }
   // (A BREAK PRESSED ONCE THE BLOCK HAS LANDED -- the owner: breaking sooner is better, but wait till everything lands: under garbage, a
   // line in progress that breaks, with a block on its way landing after its last swap would be pressed, is judged too with that swap
