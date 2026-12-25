@@ -23,6 +23,17 @@
 #define TRIM_MS 5        // the ms a found line is trimmed in, past the search's share (trimPath)
 // (the touch beam from its wider beam on, its narrower left to another thread searching the same board: answer.c's wide job)
 static LOCAL int32_t touchFrom;
+// (THE WINDOW LIFTED IN THE SEARCH BETWEEN DECISIONS, answer.c onThread: the touch beam grows a line no further than the input window
+// holds at each swap's frame, so a break whose walk the window pays for only later -- its oldest presses leaving it -- is never found,
+// though the judge presses one handed to it (judge.c, the break the window pays for later). The search between decisions, which runs
+// beside the decision's own and is handed on only where the decision found no break, grows its lines past the window: what it finds is
+// the next decision's first line, judged there in the window as any line is -- and its lines are placed by how near a break they are
+// alone, the walk spent uncharged: charged, the beam keeps to the short lines and reaches none of these. The decision's own beam keeps
+// to the window. Run 29886
+// fill factory 1, 15343-15601: no break found in 26 searches, the frontier carried on 13 of them; with the window lifted in the carried
+// search, a line on three of five of its boards by the first, second and tenth search)
+static LOCAL int32_t beamLift;
+#define BEAM_WIN (pressAllowance >= 0 && !beamLift)
 #define LIST_PAST 3   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
 #define LINEUP_DEPTH 8
 #define LINEUP_BEAM 12
@@ -487,7 +498,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     }
   int n0 = 0;
   for (int i = 0; i < nseeds; i++) tl0[n0++] = seeds[i];
-  for (int i = 0; i < nfirsts && !(s->again && nseeds); i++) if (liveNode(x, firsts[i]->n) && within(s, firsts[i]->n) && (pressAllowance < 0 || spentOn(s, firsts[i]->path, 1) <= allowLeftAt(0, 0))) tl0[n0++] = firsts[i];
+  for (int i = 0; i < nfirsts && !(s->again && nseeds); i++) if (liveNode(x, firsts[i]->n) && within(s, firsts[i]->n) && (!BEAM_WIN || spentOn(s, firsts[i]->path, 1) <= allowLeftAt(0, 0))) tl0[n0++] = firsts[i];
   int tpath = 0;
   for (int tb = touchFrom; tb < 2 && !tpath && !SEARCH_OUT(); tb++) {
     int beam = tb ? TOUCH_WIDE : TOUCH_BEAM, ntl = n0;
@@ -516,7 +527,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         if (sAt[i] >= 0) { int w = stepTake(x, sAt[i], l->n, MK_SETTLE, 0); if (liveNode(x, w)) { int32_t s2 = nearScore(ensureBoard(x, w)); if (s2 > sc) sc = s2; } }
         // (THE WALK SPENT: with an input allowance to keep, a line's place is its estimated actions to a break -- those walked so far
         // and a swap's worth (BEAM_SWAP_ACTS) for each swap still to go -- so of two as near a break the one that walked less leads)
-        if (pressAllowance >= 0) sc -= (1000 / BEAM_SWAP_ACTS) * spentOn(s, l->path, l->len);
+        if (BEAM_WIN) sc -= (1000 / BEAM_SWAP_ACTS) * spentOn(s, l->path, l->len);
         l->s = sc; l->h = (int32_t)NODE(x, l->n)->hash;
         idx[i] = i; keyS[i] = sc;
       }
@@ -559,7 +570,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         int32_t path[MAXPATH]; int len = l->len, node = l->n, ok = 1;
         for (int k = 0; k < len; k++) path[k] = l->path[k];
         for (int k = 0; k < dn && ok; k++) {
-          if (pressAllowance >= 0) {
+          if (BEAM_WIN) {
             const Board *nb = ensureBoard(x, node);
             int left = allowLeftAt(NODE(x, node)->t - NODE(x, s->root)->t, spentOn(s, path, len));
             if (!nb || actionsFor(nb->curRow, nb->curCol, CR(dl[k]), CC(dl[k]), left) > left) { ok = 0; break; }
@@ -586,7 +597,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         // (THE WINDOW AS THE JUDGE PRESSES IN IT: a swap whose walk is over what the window leaves at its frame is never pressed -- the
         // judge cuts the line there -- so the beam does not grow it: its width goes to lines the window pays for (8b8a9618))
         int left = -1; const Board *lb = 0;
-        if (pressAllowance >= 0) { lb = ensureBoard(x, tl[i]->n); left = allowLeftAt(NODE(x, tl[i]->n)->t - NODE(x, s->root)->t, spentOn(s, tl[i]->path, tl[i]->len)); }
+        if (BEAM_WIN) { lb = ensureBoard(x, tl[i]->n); left = allowLeftAt(NODE(x, tl[i]->n)->t - NODE(x, s->root)->t, spentOn(s, tl[i]->path, tl[i]->len)); }
         for (int j = 0; j < nm && nb < (int)(sizeof bPar / sizeof bPar[0]); j++) {
           if (lb && actionsFor(lb->curRow, lb->curCol, CR(ms[j]), CC(ms[j]), left) > left) continue;
           bPar[nb] = tl[i]->n; bMv[nb++] = ms[j];

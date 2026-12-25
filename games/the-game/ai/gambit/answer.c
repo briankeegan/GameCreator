@@ -185,7 +185,7 @@ static void keepFrontier(const Broke *br, int kind, int32_t move, const int32_t 
 static int32_t onThreadOn, onQuit;
 static void onThread(int k) {
   OnT *T = &onT[k];
-  inJob = 2; touchFrom = k;
+  inJob = 2; touchFrom = k; beamLift = 1;   // (search/break.c: the window lifted in this search alone)
   for (;;) {
     int32_t st;
     while ((st = __atomic_load_n(&T->state, __ATOMIC_ACQUIRE)) != 1) __builtin_wasm_memory_atomic_wait32(&T->state, st, -1);
