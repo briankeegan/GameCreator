@@ -533,6 +533,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    nineteen rows deep on two rows of panels (8 at 18521-18775); no break exists on the 38 boards 18895-19235 at any work. Lost from
    30 panels at 17800 to 8 at 18521 in two clears-without-a-break stretches -- board. 232ce571 (4446d270 with netwindow3; netwindow8
    reverted): fill on 2237 (run 29886).
+   232ce571: fill 25 on base 2237 (run 29886, panel_ref 0fddef19; 0 divergences; as judged 8 swaps late in 3 games, at most 6
+   frames) -- combo_storm 7 at 14293 (board), factory 1 at 15973 (reach: last break 15289, clock-cut 25, panels 46 to 19), factory 8
+   at 8242 (window: min 2, 21 decisions at 5 or fewer). 51% met its aim (926 of 1812); 22.9 blocks and 131 garbage cells a minute;
+   266 wasted threes (1.67 a minute). Cases run29886_*; finds at +600.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
