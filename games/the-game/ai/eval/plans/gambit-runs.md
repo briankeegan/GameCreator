@@ -505,6 +505,14 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    10485 (window), factory 4 at 21419 (board: lines 12 deep, clock-cut 7). 51% met its aim (888 of 1731); 22.3 blocks and 128
    garbage cells a minute; 239 wasted threes (1.53 a minute). Cases run29732_*; finds on be292020 at +600, then 4446d270 against
    be292020 from each turn.
+   netwindow in #29732 (Ranmaru Extra): the first net declined a line 13-96 past a hold in danger 32 times in 17 games (0 on
+   4446d270) -- not 0-2: lineWalk >= allow - 1 also catches long toward/survive lines at allow 15-23. None within 600 frames of a
+   loss (nearest cs5's, 1,096). netwindow8 (to build): the same with pressAllowance <= 8.
+   Switching finds on 4446d270: combo_storm 3 loses from 574 (1465), lives from 560 and 661 -- not monotone; the living takeovers
+   make live's holds and find a ten-swap b36 at 841-863 on a board one row lower under the pile, where live's boards 633-1008 have
+   none at any work. An edge, no rule. Combo_storm 6 loses from 13862 (1465), lives from 13848.
+   Fill finds on be292020: factory 4 loses from 21346, lives from 21312 (every rate); factory 3 loses from 10401 (900-1300) and
+   10199 (1465), lives from 10186. Replays 4446d270 against be292020 from those.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
