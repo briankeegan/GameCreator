@@ -489,6 +489,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    1 death (f1); the first net's share of them 0-2 a run. netwindow (to build, on undonet): the first net does not return such a line.
    4446d270 (undonet) against e97471ed on factory 6 from 2490 (51677443397): both live at every rate -- the takeover is told 2496's
    line and never meets the decision. 4446d270 run on its live mechanism and count: fill on 2207 (run 29588).
+   4446d270: fill **28** on base 2207 (run 29588, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 1 game, at most 12
+   frames). 54% met its aim (996 of 1860); 23.0 blocks and 132 garbage cells a minute; 238 wasted threes (1.43 a minute), 15 of them
+   the board's save. Switching on 1223 next (run 29678), then finish them on 1131.
+   68be0acd (netwindow, on 4446d270) against e97471ed on factory 1 of #29526: from 6038 e97471ed lost (6204-6206) at every rate and
+   68be0acd lived at every rate; from 6042 both lost, 68be0acd 30-36 frames later (6236-6244). The fix turns the death.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
