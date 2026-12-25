@@ -1330,8 +1330,21 @@ static int attackBegun(const Judge *c, const Judge *n) {
 }
 static int32_t carryDearer;   // (this decision: the comparisons in which a fresh line that breaks no more and walks more than the line in
                               // progress has left was held to a break's time -- the log's dear=)
+// (THE LINE IN PROGRESS THAT WALKS THE WINDOW OUT, beside a cheaper equal break: under garbage, another line breaking at least as much
+// garbage, its board lost no sooner, where the line in progress's walk leaves the window no break's walk before its board is lost (windowDead)
+// and the other's leaves one, or walks less -- the line in progress is the window spent to its end for a break the other makes cheaper.
+// It is not kept, nor does the three it owes keep it (owedCarried). Run 29450 fill large_garbage 2, 18760: the line in progress walks 11
+// of a window of 11 for a break of six, lost at 173, kept over a break of six walking 6 lost at 200; the window at 2 from 18828, held
+// to the loss at 18932. The log's walksOut=)
+static int32_t carryWalksOutN;
+static int carryWalksOut(const Judge *c, const Judge *n, double dc, double dn) {
+  if (!(decF.under && !c->hold && !n->hold && c->apBroke > 0 && n->apBroke >= c->apBroke && !n->o.dead && dn >= dc && windowDead(c) && (!windowDead(n) || lineWalk(n) < lineWalk(c)))) return 0;
+  carryWalksOutN++;
+  return 1;
+}
 static int carriedKept(const Judge *c, const Judge *n) {
   if (abandonNow) return 0;
+  if (!n->o.lives && carryWalksOut(c, n, playedOnLost(c), playedOnLost(n))) return 0;
   double dc = playedOnLost(c), dn = n->o.lives ? 1e300 : playedOnLost(n);
   // (each line's next moves counted as diesAt counts them (extCounts): a line whose promise stands a break's time past the line in
   // progress's puts it down, however near their own losses)
@@ -1378,6 +1391,7 @@ static int extraAttack(const Judge *J) { return !J->hold && J->outside && (J->ap
 static int owedCarried(const Judge *c, const Judge *o) {
   if (!carryOwed || !c->carried || o->carried || c->hold || c->o.dead || !(c->apBroke > 0 || c->apChain >= 2 || c->apCombo >= 4)) return 0;
   int breakFirst = decF.under && !(c->apBroke > 0) && o->apBroke > 0 && !o->o.j.dead && (o->o.lives || lostAtOf(o->o.lostAt, o->hold) >= lostAtOf(c->o.lostAt, 0));
+  if (!o->o.lives && !o->hold && carryWalksOut(c, o, lostAtOf(c->o.lostAt, 0), lostAtOf(o->o.lostAt, 0))) return 0;
   return !outlives(o, c) && !breakFirst;
 }
 // (THE BREAK THAT PAYS, asked of two lines -- compareJudged's key below, in its own words: under garbage below the floor, two breaks
@@ -1670,7 +1684,7 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->carried != y->carried && !x->hold && !y->hold) {
     const Judge *c = x->carried ? x : y, *o = x->carried ? y : x;
     if (carriedSame(c) && (c->o.lives || diesAt(c) >= rankSave) && !o->o.dead && !fillOver(o, c) && imax(0, brokeSeen(o)) <= imax(0, brokeSeen(c)) && imax(0, o->apBroke) <= imax(0, c->apBroke) &&
-        !outlives(o, c) && !finishEightBy(o, c))
+        !outlives(o, c) && !finishEightBy(o, c) && !carryWalksOut(c, o, lostAtOf(c->o.lostAt, 0), lostAtOf(o->o.lostAt, 0)))
       return (cmpKey = __LINE__, (x->carried ? -1 : 1));
     // (A BREAK IN PROGRESS IS NOT PUT DOWN FOR LESS: under garbage, the line in progress that breaks garbage, no worse than when it was
     // played and its board standing a break's time, before a line that breaks less however much later that one is lost -- garbage
