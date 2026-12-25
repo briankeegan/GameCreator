@@ -551,6 +551,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    in the plan-kept clause, carriedKept and owedCarried, over a line breaking as much and lost no sooner where the carry is
    window-dead and the other is not or walks less) against 232ce571, 28 points at 1465: the same on every one. Not run. The headless
    28 of #29886's games on 232ce571 next, the baseline for candidates acting earlier than the suite's takeovers.
+   Headless 28 of #29886's games on 232ce571 at 1465 (51733582211): 27 -- factory 3 at 1560; 54% met its aim (975 of 1810); 23.0
+   blocks and 132 garbage cells a minute. The games the live run lost (cs7, f1, f8) live here: a build's verdict is its headless 28
+   against this one, on the same games.
+   Out-of-reach breaks (Ranmaru Extra, harness with the window's ages rebuilt from acts=): on f1 #29886's boards the search finds no
+   break with the window on however long its frontier is carried; with the window and the walk charge lifted, breaks on 3 of 5 by
+   the 1st, 2nd and 10th ask. Handed to the decision as the frontier's first line, two are chosen over the hold (lost 399 vs 193, 533
+   vs 206). threadreach (to build): the window tests and the walk charge lifted in the between-decisions thread's search only.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
