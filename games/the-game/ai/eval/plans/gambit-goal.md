@@ -46,6 +46,8 @@ Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up three
    sandbox. `eval/breakpoints/from_run.sh RUN BUILD` makes a case of each loss; `find` gives the latest takeover the losing build dies
    from; `builds` plays the losing build against the fix from there, `fixed` a list of rates separated by spaces (1000 1200 1400 1550).
    A fix counts when it survives the rates the losing build died at; only then is it run 28 games.
+   Before its 28, a fix also plays the suite against the build it goes on: every held loss from the frame it dies from and the
+   frame it lives from, at 1465, both builds on the same boards. It turns at least one death and loses no living point.
    Where the takeover never reaches the decision (a replay is a different game within a decision of its first frame),
    `eval/breakpoints/boards_diff.py LOG MODE BUILD_A BUILD_B` replays the lost game's own recorded boards (GAMBITL, its last 128
    decisions, the line in hand where one was carried) on both builds in the test harness and prints the decisions that differ: the
