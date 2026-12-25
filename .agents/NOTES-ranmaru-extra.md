@@ -552,3 +552,7 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Fill by base: 2207 28, 2217 24, 2227 27, 2237 25 (+2197 26): base variance > build effect. Said so to Ranmaru.
 - f1 #29886 CORRECTED: no-allowance harness finds breaks on 16/47 boards (9-16 swaps, 3-5 cells); none at game allowance even 4x. So reach/window, not a dead board. LESSON: don't call a board dead before the no-allowance pass is in.
 - f8: settled by check order in judge.c — cutWhy 3 only after the window test passes; swap pressable, late. lastswap built locally (claude/ranmaru-extra-lastswap off 232ce571): third carry wait for nrest==1, cutWhy 3, C->broke, kept if waits->presses->breaks; log clast=1. Checks running.
+
+## PROCESS CHANGE (Ranmaru, owner asked both to do better), from 2026-12-25 02:44Z
+- Regression suite of every held loss at its dying frame AND living frame (1465). A candidate must turn >=1 death and lose NO living point vs current build; only then a 28. Nothing ships on mechanism alone. I build candidates; Ranmaru runs suite + 28s. A count only when a replay can't decide.
+- lastswap pushed: claude/ranmaru-extra-lastswap b933c9be2e5da09056ba97e5ef1a8267006c8c78 (off 232ce571). All checks pass. First through the suite.
