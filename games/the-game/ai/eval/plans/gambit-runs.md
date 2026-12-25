@@ -526,6 +526,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    frames) -- large_garbage 5 at 19235 (board: last break 18877, then 30 decisions, window min 34, lines 13 deep, clock-cut 6). 52%
    met its aim (986 of 1882); 22.8 blocks and 131 garbage cells a minute; 229 wasted threes (1.38 a minute), 19 of them the board's
    save. Case run29798_large_garbage_5_fill; find at +600.
+   4e0fac13 (netwindow8) against 4446d270 on factory 3 from 10199: 4e0fac13 loses at 1300 and 1465 (10482) where 4446d270 lives --
+   out. bffd3178 (netwindow3) against 4446d270: factory 1 from 6038 lost at every rate on 4446d270, lived at every rate on bffd3178;
+   factory 3 from 10199 the same on both (lost 10505 at 900, lived at 1100-1465). Large_garbage 5's find on a7bda982: lives from
+   18720 (1465), loses from 18756 (18793 / 18737 / 18456 at 900 / 1100 / 1300). Large_garbage 5 (Ranmaru Extra): a full-width pile
+   nineteen rows deep on two rows of panels (8 at 18521-18775); no break exists on the 38 boards 18895-19235 at any work. Lost from
+   30 panels at 17800 to 8 at 18521 in two clears-without-a-break stretches -- board. 232ce571 (4446d270 with netwindow3; netwindow8
+   reverted): fill on 2237 (run 29886).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
