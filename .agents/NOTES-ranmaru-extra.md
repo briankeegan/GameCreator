@@ -528,3 +528,6 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 
 ## 4446d270 (undonet) fill 28/28 on 2207 (#29588). w4029/w5029 acted on 17 decisions in 14 games, 16 played as returned. Switching #29678 on 1223 running, then finish 1131; merges if both 28.
 ## netwindow replay: f1 from 6038 e97471ed lost x4, 68be0acd lived x4; from 6042 both lost. Next change if 4446d270 loses a game.
+
+## 4446d270 switching 26 on 1223 (#29678): cs3 lost 1039, cs6 lost 14200. Not the merge build. be292020 (= 4446d270 + netwindow 68be0acd) fill on 2217 (#29732) playing.
+- cs3: start board col 1 tower (height 7 vs 4), opener x5 chain, 13 pieces queued at 348; hold x12 348-574 (allow 49); first piece lands ON col 1 at row 9 (633); pile rests on one column, nothing adjacent to match -> br=0 all game. Miss is before landing. Open: does flattening col 1 change judged life (my chaintrace gave same loss for all; untrusted).
