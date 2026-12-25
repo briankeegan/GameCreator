@@ -576,3 +576,8 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
   Judged in hand with ages: 15343 9sw b18 lost 391; 8sw b0 lost 474 (game 318); 15455 12sw b0 lost 572 (hold 206).
 - Proposed to Ranmaru: lift window limit only in the between-decisions search (answer.c onThread), 3 window tests in touchBeam (~490, ~562, ~589). Awaiting go.
 - LESSON: print the switch's value in the output of every A/B harness run; identical A and B rows = suspect the switch first.
+- threadreach pushed: claude/ranmaru-extra-threadreach e1455038 (off 232ce571): beamLift (LOCAL) set in answer.c onThread; BEAM_WIN macro lifts 3 window tests + the walk-spent score charge in touchBeam. All checks pass; gambit.wasm byte-identical (thread path only native).
+- Harness chain check at 160k/ask (8 decisions' work in one piece): 15343 found ask 2 -> decision plays first swap, lost 399 vs hold 193; 15455 ask 1 -> 533 vs 206; 15477 23sw not taken.
+- BUT live thread runs frame-sized slices: f1 log on=15-27/0 onDeep=3-5. Harness at slice 1/9, 1/3, 1: stalls depth 1-3 over 400 slices (15455 found at slice 10 with whole-decision slices). => e1455038 likely inert live. Told Ranmaru to hold the suite (c134). One-line fix (no firsts on cont, GC_XC) mixed. Proper fix: resumable level loop across slices.
+- Scratch harness script: /tmp/gambit-work/f6/scratch_thr.py (apply in gambit dir, build to /tmp, git checkout the test files). Env: GC_ACCUM asks, GC_LIFT 0/1, GC_SLICE per-mille of a decision's work, GC_AGES, GC_RECDUMP.
+- LESSON: match the harness budget to how the code really runs (slices) before calling a check passed.
