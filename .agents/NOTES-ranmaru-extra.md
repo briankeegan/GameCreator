@@ -545,3 +545,8 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 
 ## a7bda982 (undonet+netwindow8) fill 27 on 2227 (#29798): lg5 lost 19235. netwindow8 lost f3 from 10199 as predicted. netwindow3 (bffd3178) replays out (f3 10199, f1 6038); runs fill 2237 if it keeps f3 and turns f1.
 - lg5: starved board. 19-row full-width pile over 2 swappable rows, pan 8-20; no break exists 18895-19235 (harness 16x: none). Panels 47 (15511) -> ~30 (to 17800) -> 8 (18521): clears w/o break at 17843-17946 and 18226-18521. Offered counts (panels as resource), nothing built.
+
+## 232ce571 (undonet+netwindow3) fill 25 on 2237 (#29886): cs7 14293, f1 15973, f8 8242. netwindow3 acted 5x; in none of the losses.
+- f8: break_search b18 6 swaps walks 21 at allow 13 (8040); 5 pressed; 8146 allow 2, last swap 7,2 dropped: carryDrop=2:d-1:c0w (decide.c 3626; judge.c 785 cutWhy 3: first swap's walk can't begin within a reaction). No wait path for first of rest (3596 handles cutWhy 2, nats>0). acts stays 74 for 96 frames. Count (cdrop.py): breaking line under garbage dropped that way 2-4 a run, 1 death. Unknown: was allow 2 enough under tight.
+- f1: slab on towers over empty middle from 15477; harness: no break on 47 boards at 1x. Support<=2 measure (h_bd2, perch2.py) is everyday (80/128 boards living) -> not a class.
+- Fill by base: 2207 28, 2217 24, 2227 27, 2237 25 (+2197 26): base variance > build effect. Said so to Ranmaru.
