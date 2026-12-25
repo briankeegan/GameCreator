@@ -571,3 +571,8 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - Break search ALREADY carries over: keepOut/resume (KEEPN 60 lines, LONGEST 24, cont on same board; answer.c ~150-300 anchor). Log: br=.../rN, brDeep=. f1#29886: r60 on 13 of 26 searches, brDeep hits cap 12 twice, no break. Limits are the beam's window limit + TOUCH_DEPTH 12, not restart.
 - f1 pressable check (h_ag, ages, 100x-found lines in hand on own board): 15343 9sw walk30 allow19 -> pressed, b18, lost 391 (game: 318 no break); 15477 14sw cut; 15765 14sw pressed, b0, lost 124. 1 of 3. Harness doesn't pass resume between replays (gap). Offered: harness resume + window-lifted beam test over 15317-15601.
 - h_ag prints PATH (GC_REC=1) of found break in `breaks`.
+- CARRIED-SEARCH TEST (h_acc: scratch gb_accum in decide_check.c, GC_ACCUM=N asks, GC_LIFT must be UNSET for window on — empty string counts as set, that bug made me post a wrong "window doesn't matter" claim; corrected in c131). -w N = N/2 x 20000 work.
+  f1#29886 at 160k/ask x12: window on 0/5 boards; lifted 3/5 (15343 ask 2 8sw/29a; 15455 ask 1 12sw/41a; 15477 ask 10 23sw/81a). At 20k/ask: fixed point depth 2 (re-expands same level, keeps same 60).
+  Judged in hand with ages: 15343 9sw b18 lost 391; 8sw b0 lost 474 (game 318); 15455 12sw b0 lost 572 (hold 206).
+- Proposed to Ranmaru: lift window limit only in the between-decisions search (answer.c onThread), 3 window tests in touchBeam (~490, ~562, ~589). Awaiting go.
+- LESSON: print the switch's value in the output of every A/B harness run; identical A and B rows = suspect the switch first.
