@@ -538,3 +538,4 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 - LESSON: count the guard's condition over ALL cut lines the net could return, not over lines played.
 - cs3 find (run 51695217850, /tmp/gambit-work/find51695217850): lives 140-560 and 661, loses 574/597/620. Both late living takeovers found a 10-swap break_search broke=36 at 841/863; live boards 633-1008 have NO break at 16x work (harness). 560 takeover made the same holds as live through 620 -> the 348-574 hold is NOT the turn (I was wrong). No rule. Possible measurement: perturb live 853 board cell by cell.
 - netwindow8 (allow<=8 added) local on claude/ranmaru-extra-netwindow8 off 4446d270, checks running.
+- netwindow8 pushed: claude/ranmaru-extra-netwindow8 4e0fac135a22e8954880407fafb29fe2dee033d4 (off 4446d270). All checks pass. Expect ~12 a run. Replay check: f1 from 6038.
