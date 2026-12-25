@@ -536,3 +536,5 @@ cs2 9, f2 3, lg6 3, cs5 2, cs8 2, cs6 1, f6 1, f7 1. 12 hold->break. f7 10696 un
 ## be292020 (undonet+netwindow) fill 24 on 2217 (#29732): cs4 7759, cs5 11053, f3 10485, f4 21419.
 - netwindow acted ~32 times (netno2.py: netNo why 5, gain 13..96, hold<194: 0 on 4446d270 #29588, 32 on be292020), NOT 0-2 as I forecast: I had counted played lines at allow<=8; guard's lineWalk>=allow-1 also catches long towards at allow 15-23. No loss within 600 of one (cs5 nearest: 9957, 1096 off). Told Ranmaru (c107); narrowing offered (allow<=8 -> 12 of 32), not built.
 - LESSON: count the guard's condition over ALL cut lines the net could return, not over lines played.
+- cs3 find (run 51695217850, /tmp/gambit-work/find51695217850): lives 140-560 and 661, loses 574/597/620. Both late living takeovers found a 10-swap break_search broke=36 at 841/863; live boards 633-1008 have NO break at 16x work (harness). 560 takeover made the same holds as live through 620 -> the 348-574 hold is NOT the turn (I was wrong). No rule. Possible measurement: perturb live 853 board cell by cell.
+- netwindow8 (allow<=8 added) local on claude/ranmaru-extra-netwindow8 off 4446d270, checks running.
