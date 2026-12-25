@@ -537,6 +537,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    frames) -- combo_storm 7 at 14293 (board), factory 1 at 15973 (reach: last break 15289, clock-cut 25, panels 46 to 19), factory 8
    at 8242 (window: min 2, 21 decisions at 5 or fewer). 51% met its aim (926 of 1812); 22.9 blocks and 131 garbage cells a minute;
    266 wasted threes (1.67 a minute). Cases run29886_*; finds at +600.
+   #29886's finds on 232ce571 (1465): factory 1 lives from 15801, loses from 15822; combo_storm 7 lives from 14174, loses from 14175;
+   factory 8 lives from 8003, loses from 8018 (before 8040's b18). #29732's combo_storm 4 lives from 7670, loses from 7684. Factory
+   1 (Ranmaru Extra): breaks exist on 16 of its last 47 boards with no allowance, each 9-16 swaps, beyond the window -- reach.
+   Factory 8: a b18's last swap (7,2 beside the cursor) dropped at 8146 by cutWhy 3 with two actions left; lastswap (b933c9be) waits
+   for it. The suite (gambit-goal.md rule 3): every held loss from the frame it dies from and the frame it lives from, at 1465.
+   4446d270 against 232ce571 (netwindow3) on 18 points: factory 1 #29526 from 6038 turned (lost 6205 -> lived), the other 17 the
+   same on both builds, no living point lost. 232ce571 against b933c9be (lastswap) on 27 points next.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
