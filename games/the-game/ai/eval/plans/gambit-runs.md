@@ -546,6 +546,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    same on both builds, no living point lost. 232ce571 against b933c9be (lastswap) on 27 points next.
    232ce571 against b933c9be (lastswap), 27 points at 1465: the same on every one. Its wait never fired: factory 8 from 8063 drops
    the b18's last swap (carryDrop=2 c0w) with clast=0 -- the condition missed the decision it was built for. Not run.
+   Factory 8 (Ranmaru Extra): the walk to 7,2 refused for 15 frames at 8146 because a panel shown after 8120 came up a 6 and made a
+   three in column 3 by itself -- the b18 planned across a hidden panel, board. b1c8555e (carrywindow: the line in progress not kept,
+   in the plan-kept clause, carriedKept and owedCarried, over a line breaking as much and lost no sooner where the carry is
+   window-dead and the other is not or walks less) against 232ce571, 28 points at 1465: the same on every one. Not run. The headless
+   28 of #29886's games on 232ce571 next, the baseline for candidates acting earlier than the suite's takeovers.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
