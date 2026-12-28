@@ -2391,9 +2391,16 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // (neither lives, lost alike) THE ALLOWANCE'S RESERVE: a line that walks the input allowance below a break's walk (BREAK_WALK) after
     // one that keeps it, two breaks as two of anything else -- the break the next decisions find has to be pressed out of what is left
     // (nor over a combo the finish asks, lost no sooner: set 86 combo_storm 1, 7638, a 6x kept, lost at 300, over a 4 lost at 507)
+    // (but a line whose own board is lost half a break's time or more after the hold's goes first: alike there only by the walk charged
+    // on it, and a reserve the hold keeps on a board lost sooner is no break's -- the owner: it prefers not dying)
     if (pressAllowance >= 0) {
       int rx = reserveShort(x), ry = reserveShort(y);
-      if (rx != ry && !finishAsks(rx < ry ? y : x, rx < ry ? x : y)) return (cmpKey = __LINE__, (rx - ry));
+      if (rx != ry) {
+        const Judge *keep = rx < ry ? x : y, *spend = rx < ry ? y : x;
+        double ok = lostAtOf(keep->o.lostAt, keep->hold), os = spend->o.lives ? 1e300 : lostAtOf(spend->o.lostAt, spend->hold);
+        if (keep->hold && !spend->hold && ok >= 0 && os >= ok + rankSave / 2) return (cmpKey = __LINE__, (spend == x ? -1 : 1));
+        if (!finishAsks(keep, spend)) return (cmpKey = __LINE__, (rx - ry));
+      }
     }
     // 4. (neither lives) a break in reach once the next block lands
     if (x->readyNext != NOT_ASKED && y->readyNext != NOT_ASKED && x->readyNext != y->readyNext) return (cmpKey = __LINE__, (x->readyNext ? -1 : 1));
