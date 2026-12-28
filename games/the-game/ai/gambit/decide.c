@@ -1750,13 +1750,13 @@ static int ranked(const Read *R, const Found *S) {
   // measured against cut by the floor and the landing, the hold lost at 23 played, the board lost at 19464; the same run's factory 6,
   // 10435: a break lost at 305 cut by the floor beside the hold lost at 51; run 26811 factory 1, 12476: survive lost at 140 cut as waste
   // beside the hold lost at 33. The log's back=play:lost:the hold's:the cut
-  // (the margin a line outlives the hold by: a break's time, and in danger -- the hold lost within DANGER_BREAKS breaks' time -- a
-  // reaction's, as the save test's (isSave). Run 27110 switching factory 2, 2458-2630: a line cut by the floor or the landing outliving
-  // the hold by about 70 frames at each decision, the hold played each time to the loss)
+  // (the margin a line outlives the hold by: half a break's time, and in danger -- the hold lost within DANGER_BREAKS breaks' time -- a
+  // reaction's, as the save test's (isSave): a line cut by the floor or the landing that outlives the hold by most of a break's time,
+  // decision after decision, leaves the hold played each time to the loss)
   if (netN && n) {
     Judge *H = 0, *B = 0; int out = 0, bw = 0;
     for (int i = 0; i < n; i++) if (order[i]->hold) H = order[i];
-    double mg = H && inDanger(0, diesAt(H)) ? rankReact : rankSave;
+    double mg = H && inDanger(0, diesAt(H)) ? rankReact : rankSave / 2;
     for (int i = 0; i < n && H && !out; i++) if (!order[i]->hold && (order[i]->carried || (!order[i]->o.dead && (order[i]->o.lives || diesAt(order[i]) >= diesAt(H) + mg)))) out = 1;
     if (H && !H->o.lives && !out) {
       int danger = inDanger(0, diesAt(H));
