@@ -582,6 +582,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (window: min 0), factory 7 at 16359 (board: last break 15276, panels 45 to 19, clock-cut 23), large_garbage 4 at 7070 (board; a
    break lost no sooner passed over once, by the hold). 53% met its aim (1443 of 2712); 21.2 blocks and 106 garbage cells a minute;
    254 wasted threes (1.59 a minute). Cases run30101_*; finds at +600.
+   Finds on 5fd392ab (1465): large_garbage 4 lives from 6788, loses from 6816; factory 7 lives from 15991, loses from 16000;
+   combo_storm 8 lives from 17422, loses from 17425. Large_garbage 4 at 6788: a b6 of 12 swaps walking 31 at allow 17 (br=1/12, the
+   thread having found one: on=17/1), lost 285 against the hold's 184, carried; the game lost at 7071, the judged 7073. Replays
+   232ce571 against 5fd392ab from the three turns next.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
