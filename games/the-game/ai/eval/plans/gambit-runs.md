@@ -566,6 +566,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    level's first 60 children handed on -- depth 2-3 however many slices. threadreach2 (to build, on e1455038): the slices of one
    decision one unbroken search, a cut level's own sorted lines kept, no first swaps re-added and no carried cap on the same board,
    a level's children handed on parent by parent; harness: depth 23 against 3, f1's breaks by the fifth decision of a hold.
+   6f527144 (threadreach2: e1455038, the thread keeping its own frontier and handing the decision only a break it found, the
+   carried lines grown alone and uncapped on the same board, a cut level keeping its own lines, a completed level spread through its
+   parents) against 232ce571, the suite's 28 points at 1465: combo_storm 8 #29376 from 7127 turned (lost 7330 -> lived), no living
+   point lost (factory 1 #29886 from 15801 lives on both), the other 26 the same. Passes; headless 28 on #29886's games next.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
