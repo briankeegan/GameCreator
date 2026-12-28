@@ -594,6 +594,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    half a break's time or more after the hold's goes first): the suite's 34 points the same on both builds; boards_diff on factory
    7's 128 boards 0 decisions differ (the harness has no window). Finish them on 1141 (run 30160); Ranmaru Extra checks 15991 with
    the window's ages.
+   748c5daa: finish them **28** on base 1141 (run 30160, panel_ref 0fddef19; 0 divergences; as judged 0 late). 56% met its aim
+   (1591 of 2864); 21.7 blocks and 107 garbage cells a minute; 272 wasted threes (1.63 a minute), 8 of them the board's save. Fill on
+   2257 next (run 30254), then switching on 1243.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
