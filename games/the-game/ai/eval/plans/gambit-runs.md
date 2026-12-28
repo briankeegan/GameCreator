@@ -610,6 +610,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    played decision after decision beside lines cut by the floor, the window or the landing that outlive it by 50-90 frames (large
    garbage 7, 12785-12821: the hold 193/178/157 beside cut lines lost 245-267). c3e6dfb1 (748c5daa with the first net's margin half
    a break's time out of danger): the suite's 40 points the same on both builds. Fill on 2267 (run 30326).
+   c3e6dfb1: fill **28** on base 2267 (run 30326, panel_ref 0fddef19; 0 divergences; as judged 7 swaps late in 3 games, at most 14
+   frames). 53% met its aim (975 of 1855); 22.5 blocks and 129 garbage cells a minute; 270 wasted threes (1.62 a minute), 16 of them
+   the board's save. Switching on 1243 next (run 30379), then finish them on 1151.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
