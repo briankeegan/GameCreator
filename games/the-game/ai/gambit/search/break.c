@@ -29,7 +29,11 @@ static LOCAL int32_t touchFrom;
 // beside the decision's own and is handed on only where the decision found no break, grows its lines past the window: what it finds is
 // the next decision's first line, judged there in the window as any line is -- and its lines are placed by how near a break they are
 // alone, the walk spent uncharged: charged, the beam keeps to the short lines and reaches none of these. The decision's own beam keeps
-// to the window. Run 29886
+// to the window.
+// (AND ITS FRONTIER CARRIED ON, the same flag: on the same board (resume->cont) the lines carried are grown alone -- the board's first
+// swaps were grown when the frontier was made, as within one search (s->again); re-added they take half the beam every time and the
+// frontier never passes the level it is at)
+// (and on the same board the lines carried are the board's own: not held to half the beam, as lines carried from a board since changed are) Run 29886
 // fill factory 1, 15343-15601: no break found in 26 searches, the frontier carried on 13 of them; with the window lifted in the carried
 // search, a line on three of five of its boards by the first, second and tenth search)
 static LOCAL int32_t beamLift;
@@ -498,7 +502,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     }
   int n0 = 0;
   for (int i = 0; i < nseeds; i++) tl0[n0++] = seeds[i];
-  for (int i = 0; i < nfirsts && !(s->again && nseeds); i++) if (liveNode(x, firsts[i]->n) && within(s, firsts[i]->n) && (!BEAM_WIN || spentOn(s, firsts[i]->path, 1) <= allowLeftAt(0, 0))) tl0[n0++] = firsts[i];
+  for (int i = 0; i < nfirsts && !((s->again || (beamLift && cont)) && nseeds); i++) if (liveNode(x, firsts[i]->n) && within(s, firsts[i]->n) && (!BEAM_WIN || spentOn(s, firsts[i]->path, 1) <= allowLeftAt(0, 0))) tl0[n0++] = firsts[i];
   int tpath = 0;
   for (int tb = touchFrom; tb < 2 && !tpath && !SEARCH_OUT(); tb++) {
     int beam = tb ? TOUCH_WIDE : TOUCH_BEAM, ntl = n0;
@@ -547,7 +551,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       for (int pass = 0; pass < 2 && nk < beam; pass++)
         for (int i = 0; i < ntl && nk < beam; i++) {
           Line *l = tl[i];
-          if (pass == 0) { skipped[i] = 0; if (l->carried && nc >= beam / 2) { skipped[i] = 1; continue; } }
+          if (pass == 0) { skipped[i] = 0; if (l->carried && nc >= beam / 2 && !(beamLift && cont)) { skipped[i] = 1; continue; } }
           else if (!skipped[i]) continue;
           Node *ln = NODE(x, l->n);
           int dup = 0;
@@ -653,7 +657,16 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       if (listMore) { listTd = td + 1; cheapDue = starved && 255 - ((heldB >> 24) & 255) > CHEAP_BREAK; shallowB = heldB; shallowLen = o->pathLen; shallowAt = o->at; for (int k = 0; k < o->pathLen; k++) shallowPath[k] = o->path[k]; }
       if (!listMore && !listGo && !tpath && foundTd >= 0 && (!starved || td > foundTd || 255 - ((heldB >> 24) & 255) <= CHEAP_BREAK || td == TOUCH_DEPTH)) tpath = 1;
       // (and the level expanded: its boards are its children's now -- the frontier the next decision carries on, in its parents' order)
-      if (ntn) keepPaths(&o->keepOut, tn, ntn < KEEPN ? ntn : KEEPN);
+      // (but a level the clock cut, in the search between decisions: its own lines stay the frontier -- kept above, best first -- where
+      // the children grown so far are the first few lines' alone, and carried on they are the same level grown again)
+      // (and a level it grew whole is handed on across its parents -- every few of the children, evenly through their parents' order --
+      // where the first KEEPN are one or two parents' alone and the beam's breadth is let go at every handing on)
+      if (ntn && beamLift && !SEARCH_OUT() && ntn > KEEPN) {
+        static LOCAL Line *spread[KEEPN];
+        for (int i = 0; i < KEEPN; i++) spread[i] = tn[(int)((int64_t)i * ntn / KEEPN)];
+        keepPaths(&o->keepOut, spread, KEEPN);
+      } else
+      if (ntn && !(beamLift && SEARCH_OUT())) keepPaths(&o->keepOut, tn, ntn < KEEPN ? ntn : KEEPN);
       if (listMore || listGo) for (int i = 0; i < ntx && ntn < LINEPOOL; i++) tn[ntn++] = tx[i];
       for (int i = 0; i < ntn; i++) tl[i] = tn[i];
       ntl = ntn;
