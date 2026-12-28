@@ -586,6 +586,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    combo_storm 8 lives from 17422, loses from 17425. Large_garbage 4 at 6788: a b6 of 12 swaps walking 31 at allow 17 (br=1/12, the
    thread having found one: on=17/1), lost 285 against the hold's 184, carried; the game lost at 7071, the judged 7073. Replays
    232ce571 against 5fd392ab from the three turns next.
+   232ce571 against 5fd392ab from the finish turns (1465): large_garbage 4 from 6816 and factory 7 from 16000 lost alike on both
+   (7073, 16300), and lived alike from 6788 and 15991; combo_storm 8 from 17425 lost on both, from 17422 232ce571 lost (17477) and
+   5fd392ab lived. threadreach2 is in none of the three losses: they are the older build's too.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
