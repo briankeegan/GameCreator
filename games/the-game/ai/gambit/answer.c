@@ -154,6 +154,12 @@ static int plannedPaths(const Board *b, int32_t lineFrom, int32_t linePressed, P
 // frontier -- as the decision's break and wide jobs split it -- each into its own; a break either finds is handed on, the first's first)
 #define ONN 2
 typedef struct { int32_t state, done, slices, found; Broke br; Paths seeds; } OnT;
+// (ITS OWN FRONTIER, ITS OWN: grown with the window lifted (search/break.c beamLift), its lines are not the decision's to resume -- the
+// decision's beam grows a line no further than the window holds, and handed these in place of its own frontier it grows nothing: run
+// 51738030757, fill factory 1 of 29886 at 15822, 60 lines resumed and none past 5 swaps where its own 27 reached 18 and broke. So the
+// search keeps its frontier here, with the board it was grown on, and goes on from it while the board is the same; the decision is
+// handed a break it finds alone, its own frontier behind it)
+static Paths onOwn; static char onOwnKey[KEYLEN], onKey[KEYLEN]; static int32_t onOwnSet;
 static OnT onT[ONN];
 static int32_t onThreads, onNext;
 static int32_t onWanted; static double onDecMs;   // (the decision kept a frontier, and the time its own break search took)
@@ -185,7 +191,7 @@ static void keepFrontier(const Broke *br, int kind, int32_t move, const int32_t 
 static int32_t onThreadOn, onQuit;
 static void onThread(int k) {
   OnT *T = &onT[k];
-  inJob = 2; touchFrom = k;
+  inJob = 2; touchFrom = k; beamLift = 1;   // (search/break.c: the window lifted in this search alone)
   for (;;) {
     int32_t st;
     while ((st = __atomic_load_n(&T->state, __ATOMIC_ACQUIRE)) != 1) __builtin_wasm_memory_atomic_wait32(&T->state, st, -1);
@@ -226,6 +232,9 @@ static void onStart(const Paths *seeds) {
   if (!onThreadOn) return;
   __atomic_store_n(&onStopReq, 0, __ATOMIC_SEQ_CST);
   int32_t g = __atomic_load_n(&onGranted, __ATOMIC_ACQUIRE);
+  keyOf(decQ.b, onKey);
+  if (onOwnSet && onOwn.n && sameDigKey(onOwnKey, onKey)) seeds = &onOwn;
+  onOwnSet = 0;
   for (int k = 0; k < onThreads; k++) { OnT *T = &onT[k]; if (seeds) T->seeds = *seeds; else T->seeds.n = 0; __atomic_store_n(&T->done, g, __ATOMIC_RELEASE); }
   __atomic_store_n(&onActive, 1, __ATOMIC_RELEASE);
   for (int k = 0; k < onThreads; k++) { __atomic_store_n(&onT[k].state, 1, __ATOMIC_RELEASE); __builtin_wasm_memory_atomic_notify(&onT[k].state, 1); }
@@ -253,16 +262,16 @@ static void onStop(void) {
   const OnT *A = &onT[0], *F = A->found ? A : onThreads > 1 && onT[1].found ? &onT[1] : 0;
   onLogSlices = A->slices; onLogFound = F != 0;
   onLogDeep = 0; for (int i = 0; i < A->seeds.n; i++) onLogDeep = imax(onLogDeep, A->seeds.len[i]);
-  // (handed on only where the decision kept a frontier, found no break, and the first thread searched longer than it did, reached deeper
-  // than the frontier it kept, or either found one)
-  int keptDeep = 0; for (int i = 0; theKept.set && i < theKept.paths.n; i++) keptDeep = imax(keptDeep, theKept.paths.len[i]);
+  // (handed on only where the decision kept a frontier and found no break, and either thread found one)
   onLogKept = 0;
-  if (!A->slices || !onWanted || (!F && onLogDeep <= keptDeep && A->slices * ON_SLICE_MS <= onDecMs)) return;
-  // (kept as the decision kept it -- its board, its move and the swaps it handed on -- the break found first)
+  // (no break found: its frontier is its own, kept for the same board -- onOwn)
+  if (A->slices && !F && A->seeds.n) { onOwn = A->seeds; onOwn.cont = 1; memcpy(onOwnKey, onKey, sizeof onOwnKey); onOwnSet = 1; }
+  if (!A->slices || !onWanted || !F) return;
+  // (kept as the decision kept it -- its board, its move and the swaps it handed on -- the break found first, the decision's own lines after)
   static Paths kept;
-  kept.n = 0; kept.cont = F ? 0 : A->seeds.cont;
-  if (F && F->br.pathLen > 0) { kept.len[0] = F->br.pathLen; for (int k = 0; k < F->br.pathLen && k < MAXPATH; k++) kept.path[0][k] = F->br.path[k]; kept.n = 1; }
-  const Paths *from = F ? &F->br.keepOut : &A->seeds;
+  kept.n = 0; kept.cont = 0;
+  if (F->br.pathLen > 0) { kept.len[0] = F->br.pathLen; for (int k = 0; k < F->br.pathLen && k < MAXPATH; k++) kept.path[0][k] = F->br.path[k]; kept.n = 1; }
+  const Paths *from = &theKept.paths;
   for (int i = 0; i < from->n && kept.n < KEEPN; i++, kept.n++) { kept.len[kept.n] = from->len[i]; for (int k = 0; k < from->len[i]; k++) kept.path[kept.n][k] = from->path[i][k]; }
   if (kept.n && theKept.set) { theKept.paths = kept; onLogKept = 1; }
 }
