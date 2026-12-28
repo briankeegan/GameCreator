@@ -605,6 +605,11 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    lives from 3466, lost 4683 from 4366; combo_storm 5 lives from 3246 and 3546, both builds. The hold's reserve is in none of the
    three: 5fd392ab loses them as 748c5daa does. Combo_storm 5 buried from ~2600 (no line lives past ~3900 from 3250); large_garbage 7
    starved (12-21 panels for 900 frames); factory 1 reach (last break 3536, the window 6-9, clock-cut 36).
+   Finds on 748c5daa (1465): combo_storm 5 lives from 3714, loses from 3726; factory 1 lives from 4271, loses from 4306; large_garbage
+   7 lives from 12681, loses from 12697. Each turn is timing (the takeovers play their own lines); what the three share is the hold
+   played decision after decision beside lines cut by the floor, the window or the landing that outlive it by 50-90 frames (large
+   garbage 7, 12785-12821: the hold 193/178/157 beside cut lines lost 245-267). c3e6dfb1 (748c5daa with the first net's margin half
+   a break's time out of danger): the suite's 40 points the same on both builds. Fill on 2267 (run 30326).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
