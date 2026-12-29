@@ -619,6 +619,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    each loss play alike at every point (factory 2 and large_garbage 2 live from both on all three; large_garbage 3 lives from 14049,
    lost 14647 from 14349 on all three): neither the hold's reserve nor the half-break net is in them, on the base 5fd392ab played 28
    on. Finds on c3e6dfb1 next.
+   Finds on c3e6dfb1 (1465): factory 2 lives from 6985, loses from 6999 (the b6's last swap; the takeovers play alike until a swap
+   lands 14 frames apart); large_garbage 2 lives from 18826, loses from 18849; large_garbage 3 lives from 14236, loses from 14266.
+   c3e6dfb1: finish them 26 of 27 on base 1151 (run 30427; combo_storm 4 sent to another runner, run 30435, not counted) --
+   factory 6 at 16533 (board: last break 16494, window min 18). 56% met its aim (1481 of 2642); 21.1 blocks a minute.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
