@@ -623,6 +623,10 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    lands 14 frames apart); large_garbage 2 lives from 18826, loses from 18849; large_garbage 3 lives from 14236, loses from 14266.
    c3e6dfb1: finish them 26 of 27 on base 1151 (run 30427; combo_storm 4 sent to another runner, run 30435, not counted) --
    factory 6 at 16533 (board: last break 16494, window min 18). 56% met its aim (1481 of 2642); 21.1 blocks a minute.
+   Large_garbage 2 #30379 at 18826: the hold (lost 154) over a lineup lost 260 by the perch floor (rank.c THE PERCH FLOOR), the
+   lineup's loss read with its walk charged (88). 829abf39 (c3e6dfb1 with the perch floor never putting the hold over a line whose
+   own board is lost half a break's time or more later): the suite's 46 points the same on both builds. Switching on 1253 (run
+   30497).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
