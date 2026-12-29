@@ -627,6 +627,12 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    lineup's loss read with its walk charged (88). 829abf39 (c3e6dfb1 with the perch floor never putting the hold over a line whose
    own board is lost half a break's time or more later): the suite's 46 points the same on both builds. Switching on 1253 (run
    30497).
+   829abf39: switching 27 on base 1253 (run 30497, panel_ref 0fddef19; 0 divergences; as judged 0 late) -- combo_storm 5 at 14072
+   (window: a b12 of 11 swaps from 13633, the only line living past the hold's 26, walked the window 19 to 0; lives from 13912 and
+   loses from 13934 -- the takeover asks at 13924 and plays another survive; 13948 the hold put over the survive in progress, its
+   next moves lost 167 against 99, by THE HOLD COLLECTS THE MOVES). Fill 46%, finish them 53%; 22.1 blocks a minute. e4c2ce4f
+   (829abf39 with the hold not collecting the moves over a line in progress whose next moves outlive it by half a break's time):
+   the suite's 48 points the same. Switching on 1263 (run 30570).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
