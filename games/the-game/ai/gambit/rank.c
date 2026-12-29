@@ -1720,7 +1720,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.perch >= 0 && y->o.j.perch >= 0 && x->o.j.perch != y->o.j.perch && imax(x->o.j.perch, y->o.j.perch) >= PERCH_HIGH &&
       (decF.under || garbageComing())) {
     const Judge *f = x->o.j.perch < y->o.j.perch ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
+    // (never the hold over a line whose own board is lost half a break's time or more after the hold's: lower there only by the walk
+    // charged on that line -- the owner: it prefers not dying)
+    int holdSooner = f->hold && !t->hold && !lx && lostAtOf(t->o.lostAt, t->hold) >= lostAtOf(f->o.lostAt, f->hold) + rankSave / 2;
+    if (!holdSooner && (lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) && (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
   }
