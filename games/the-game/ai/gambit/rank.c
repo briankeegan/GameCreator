@@ -1461,8 +1461,11 @@ static int compareJudged(const Judge *x, const Judge *y) {
     // breaks nothing and leaves the window less than a break's walk at the next landing, its own board lost less than a break's time
     // after the hold's, goes after the hold wherever the hold's own board stands a break's time -- the actions it would spend are the
     // next break's, and the window comes back only as its oldest presses leave it)
+    // (but not the line in progress whose next moves outlive the hold by half a break's time: a line begun is pressed to its end -- the
+    // owner -- and its swaps pressed are the moves already spent)
+    int begunOn = l->carried && l->extLost != NOT_ASKED && lostAtOf(l->extLost, 0) >= dh + rankSave / 2;
     if (!h->o.lives && !h->o.dead && !l->o.lives && dh >= rankSave && dh < 1e299 && dl >= 0 && dl < 1e299 && dl - dh < rankSave &&
-        !(l->apBroke > 0) && pressAllowance >= 0 && !ruleNoEnemy && allowAtLanding(lineWalk(l)) < BREAK_WALK)
+        !(l->apBroke > 0) && pressAllowance >= 0 && !ruleNoEnemy && allowAtLanding(lineWalk(l)) < BREAK_WALK && !begunOn)
       return (cmpKey = __LINE__, (h == x ? -1 : 1));
   }
   // THE ATTACK FIRST (the owner: attack first, then every mode to 28): of two whose boards do not live, neither lost within a break's
