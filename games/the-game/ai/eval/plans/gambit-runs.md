@@ -642,6 +642,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    (k1714) then puts the same hold over the same line (its next moves 167 against the hold's 99): both builds lost at 14070.
    a9614d3b (e4c2ce4f with the floors keeping a line in progress beside the hold whose next moves outlive it by half a break's time,
    keptOverFloor): replays of combo_storm 5 #30497 and large_garbage 5 #30570 against e4c2ce4f next.
+   keptOverFloor): the suite's 50 points the same on both builds, every loss on the same frame -- a change that turns nothing, not
+   run 28 games. Combo_storm 5 replayed from 13940 and 13944 (inside the live line 6,2;6,3) on 829abf39, e4c2ce4f and a9614d3b: all lose
+   (14083, 14070). The takeover's own decisions before it differ from the game's (at 13938 the line 4,2, every proposed line unjudged
+   by the clock), so no replay reaches the game's 13948 decision. Large_garbage 5's two takeovers differ by the window: the losing one
+   presses the survive line's last two swaps (3,3;3,4) by 19760, the window 3 from 19776 and no break found at 19789-19817 (br=0); the
+   living one has them unpressed at 19760, the window 5, and at 19795 finds a break of 6 in 4 swaps that begins with them. Four of the
+   last nine losses end with the window at 0-3. The reserve (break_reserve, 20 actions) on the suite at 26 (b8245648) and 32 (214e136c).
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
