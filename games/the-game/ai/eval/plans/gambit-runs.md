@@ -633,6 +633,15 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    next moves lost 167 against 99, by THE HOLD COLLECTS THE MOVES). Fill 46%, finish them 53%; 22.1 blocks a minute. e4c2ce4f
    (829abf39 with the hold not collecting the moves over a line in progress whose next moves outlive it by half a break's time):
    the suite's 48 points the same. Switching on 1263 (run 30570).
+   e4c2ce4f: switching 27 on base 1263 (run 30570, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
+   frames) -- large_garbage 5 at 19972 (board: last break 19661, window min 3). Fill 45%, finish them 53%; 21.9 blocks a minute; 271
+   wasted threes. Find (1465): lives from 19719, loses from 19733. Every line's own reading had the board lost by 19950 from 19677 on:
+   a survive of six swaps breaking nothing walked the window 9 to 3 and nothing broke after; the takeover from 19719 lives as the same
+   line's last two swaps land later, its hold then lost at 163 and a break of 6 found at 19795. No decision of the losing path ranks a
+   line its own board keeps longer. On the suite, e4c2ce4f's fix acts at combo_storm 5 #30497's 13948 and the flatness floor
+   (k1714) then puts the same hold over the same line (its next moves 167 against the hold's 99): both builds lost at 14070.
+   a9614d3b (e4c2ce4f with the floors keeping a line in progress beside the hold whose next moves outlive it by half a break's time,
+   keptOverFloor): replays of combo_storm 5 #30497 and large_garbage 5 #30570 against e4c2ce4f next.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
