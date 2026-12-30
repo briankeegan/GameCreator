@@ -1,0 +1,63 @@
+{
+ "game": "r8264",
+ "note": "live loss to Spyda1221_TTV, 38s",
+ "replay": "r8264.replay.json.gz",
+ "live": "5c7ae09e",
+ "level": 11,
+ "t0": 1658,
+ "t1": 2318,
+ "lost": 2258,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 257,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 422,
+    "metal": false
+   },
+   {
+    "chain": [
+     900,
+     1174,
+     1323,
+     1453,
+     1528,
+     1595
+    ],
+    "chainEndTime": 1686
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 1323,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1760,
+    "metal": false
+   },
+   {
+    "chain": [
+     1828
+    ],
+    "chainEndTime": 1919
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2038,
+    "metal": false
+   }
+  ]
+ }
+}
