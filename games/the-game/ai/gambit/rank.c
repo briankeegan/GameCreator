@@ -2632,14 +2632,20 @@ static int judgeWalked(const Read *R, const Cand *k, Judge *J) { return judgeWal
 // (lost later than the top played on, the two not alike, rank.c lostOf, lostAlike: the line played is never lost sooner than one offered
 // that beats it alone -- answer.c sooner)
 static int lostLaterApart(const Judge *o, const Judge *c) { return !c->o.lives && !o->o.lives && !o->o.dead && lostOf(o) > lostOf(c) && !lostAlike(c, o); }
+// (the top the hold lost within a break's time, the line lost NEAR_GAIN frames later or more on its own board -- NO HOLDING INTO A LOSS)
+static int holdIntoLoss(const Judge *o, const Judge *h) {
+  return h->hold && !o->hold && !h->o.lives && !o->o.dead && diesAt(h) >= 0 && diesAt(h) < rankSave && diesAt(o) < 1e299 && diesAt(o) - diesAt(h) >= NEAR_GAIN;
+}
 static void outlivingFirst(Judge **a, int n) {
   // (THE LINE THAT OUTLIVES THE TOP AND BEATS IT IS THE TOP: the keys are not transitive, and a line that loses to another head to head
   // on survival can end on top through a third -- r1350, 4490: the hold played, lost at 156, over a break in progress lost at 264 that
-  // beats it alone. Each line that outlives the top by a break's time and beats it compared alone moves up, a bounded number of times --
+  // beats it alone. Each line that outlives the top by a break's time, or the hold dying inside one by NEAR_GAIN frames (run 30497
+  // combo_storm 5, 13917: the hold lost at 82 first over a toward lost at 130 that beats it alone, through a level), and beats it
+  // compared alone moves up, a bounded number of times --
   // after the sort, and after the hold is put on top in place of a line that does nothing: decide.c)
   { int32_t keep = cmpKey;
     for (int pass = 0; pass < 4 && n > 1; pass++) { int moved = 0;
-      for (int i = 1; i < n; i++) if (!a[i]->o.dead && (outlives(a[i], a[0]) || lostLaterApart(a[i], a[0])) && compareJudged(a[i], a[0]) < 0) {
+      for (int i = 1; i < n; i++) if (!a[i]->o.dead && (outlives(a[i], a[0]) || lostLaterApart(a[i], a[0]) || holdIntoLoss(a[i], a[0])) && compareJudged(a[i], a[0]) < 0) {
         Judge *e = a[i]; for (int q = i; q > 0; q--) a[q] = a[q - 1]; a[0] = e; moved = 1; break; }
       if (!moved) break; }
     cmpKey = keep; }
