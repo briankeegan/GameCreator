@@ -1057,7 +1057,13 @@ static int32_t raceOn;   // (the enemy topped out: the game is the race of two b
 static int32_t livedPrev;   // (the last decision offered a line, not the one in progress, that lives: answer.c)
 static int32_t inOpener;   // (the opener still playing: its chain is the opener's to build -- decide.c read)
 #define NEAR_GAIN DIAL(NEAR_GAIN)
-static int keptOverFloor(const Judge *c, const Judge *f) { return c->carried && !c->hold && !f->carried && !c->o.dead && !f->o.lives && (c->o.lives || diesAt(c) >= diesAt(f) + rankSave); }
+// (beside the hold, a line in progress whose next moves outlive the hold's board by half a break's time is kept too, as the hold
+// collecting the moves keeps it: its swaps pressed are the window spent, and the hold puts the line down for a board lost first)
+static int keptOverFloor(const Judge *c, const Judge *f) {
+  return c->carried && !c->hold && !f->carried && !c->o.dead && !f->o.lives &&
+         (c->o.lives || diesAt(c) >= diesAt(f) + rankSave ||
+          (f->hold && c->extLost != NOT_ASKED && lostAtOf(c->extLost, 0) >= diesAt(f) + rankSave / 2));
+}
 static int lostAlike(const Judge *x, const Judge *y) {
   // (never alike where the board itself is lost a break's time apart: the walk's charge is a preference, not a loss -- r1362, 16608: a
   // cut lost at 158 over a line lost at 414, alike on the walk charged; r1351, 478-513: a ready lost at 160 over 315)
