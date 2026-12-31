@@ -1,0 +1,67 @@
+{
+ "game": "r6250",
+ "note": "GM live game, main then 5ab48671",
+ "replay": "r6250.replay.json.gz",
+ "live": "5ab486717797e5c943d491c9a844a2c1b8eaab4c",
+ "level": 10,
+ "t0": 656,
+ "t1": 1316,
+ "lost": 1256,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "chain": [
+     478,
+     545
+    ],
+    "chainEndTime": 637
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 545,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 738,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 815,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 912,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 912,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1020,
+    "metal": false
+   },
+   {
+    "chain": [
+     1025,
+     1092,
+     1159
+    ],
+    "chainEndTime": 1250
+   }
+  ]
+ }
+}

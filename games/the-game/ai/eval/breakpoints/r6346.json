@@ -1,0 +1,117 @@
+{
+ "game": "r6346",
+ "note": "GM live game, main then ea4efbdb",
+ "replay": "r6346.replay.json.gz",
+ "live": "ea4efbdb60061b678dd4b186eb8b1679e226346d",
+ "level": 10,
+ "t0": 2774,
+ "t1": 3434,
+ "lost": 3374,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "chain": [
+     491,
+     560,
+     627,
+     709
+    ],
+    "chainEndTime": 800
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 627,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 709,
+    "metal": false
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 1049,
+    "metal": false
+   },
+   {
+    "chain": [
+     1049
+    ],
+    "chainEndTime": 1221
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1324,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1491,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1491,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1792,
+    "metal": false
+   },
+   {
+    "chain": [
+     1877,
+     1950,
+     2017
+    ],
+    "chainEndTime": 2108
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2223,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2381,
+    "metal": false
+   },
+   {
+    "chain": [
+     2468
+    ],
+    "chainEndTime": 2559
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2534,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 2644,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2644,
+    "metal": false
+   }
+  ]
+ }
+}
