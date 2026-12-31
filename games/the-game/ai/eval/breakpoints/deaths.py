@@ -5,7 +5,7 @@
 # cannot be read.
 #   python3 deaths.py            the unworked deaths
 import json, os, sys, urllib.request
-SINCE = "2026-12-14T00:00:00Z"
+SINCE = "2026-12-11T00:00:00Z"
 URL = "https://ranmaru-stats-data.pages.dev/data/games.json"
 LEDGER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "deaths.tsv")
 worked = set()
