@@ -9,7 +9,7 @@
 #                                                      (breakpoint_tell.py); -f 0: the clock, four runs, this machine's rate printed; and
 #                                                      the frame of each loss
 #   ./breakpoint.sh [-n RUNS] all BUILD                every case: exits 1 unless BUILD survives every run of every one
-#   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame, or where not
+#   ./breakpoint.sh check CASE                         the rebuild alone, to the loss: matches the replay frame for frame (or differs first at the case's rebuildsTo), or where not
 #   ./breakpoint.sh [-n RUNS] find CASE BUILD          the breakpoint: the takeover bisected back from the loss, a second at a time,
 #                                                      BUILD (the one that lost it) playing each RUNS times, then over the game's
 #                                                      decision frames in the second it lived from, to the earliest from which it loses
@@ -78,7 +78,8 @@ built() {
 wordsOf() { echo "$1.words-$2"; }
 
 # the Gambit settings the case's game played under (a saved game's mode: GC_GAMBIT_THEN and the like), as NAME=VALUE words
-envOf() { python3 -c "import json,sys; print(' '.join('%s=%s' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
+# (one word a line, read into an array: a value with a space in it -- GC_GAMBIT_THEN=finish them -- is one word)
+envOf() { python3 -c "import json,sys; sys.stdout.write(''.join('%s=%s\n' % kv for kv in json.load(open(sys.argv[1])).get('env', {}).items()))" "$CASES/$1.json"; }
 # the frames Gambit watches the game before it takes over, to take over with the searches the game's had grown: the case's shadow, else
 # two seconds (BP_SHADOW overrides)
 shadowOf() { python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('shadow', -120))" "$CASES/$1.json"; }
@@ -88,7 +89,8 @@ shadowOf() { python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get
 playOnce() {
   local root=$1 c=$2 log=$3
   : > "$log.log"   # (GambitNative appends to its log)
-  (cd "$PANEL" && { env $(envOf "$c") BP_T0=$T0 BP_SHADOW=${BP_SHADOW:-$(shadowOf "$c")} GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
+  local envs; mapfile -t envs < <(envOf "$c")
+  (cd "$PANEL" && { env "${envs[@]}" BP_T0=$T0 BP_SHADOW=${BP_SHADOW:-$(shadowOf "$c")} GC_GAMBIT_DIR=$root/games/the-game/ai/gambit GC_GAMBIT_LUA=$root/games/the-game/ai/gambit/lua \
     GC_GAMBIT_WORDS=$(wordsOf "$root" "$(profileOf "$c")") GC_GAMBIT_LOG=$log.log GC_GAMBIT_WORKERS=${GC_GAMBIT_WORKERS:-4} GC_GAMBIT_FIXED=$FIXED \
     timeout -k 30 "${BP_HANG:-900}" luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$c.json"; [ $? != 124 ] || echo "HUNG: still playing after ${BP_HANG:-900} s"; } 2>&1 | awk '/^breakpoint: told/ { print } { last = $0 } END { print last }' > "$log.txt")
 }
@@ -102,12 +104,15 @@ rateOf() {
 }
 
 # CASE BUILD... -> RUNS of each, two at a time; prints a line a build; returns 1 if any run was lost or the rebuild differed
+# (the frame a replay's window ends at: BP_T1 as given, +N past the game's own loss ($1), or $2 past it)
+t1Of() { case "${BP_T1:-}" in +*) echo $(( $1 + ${BP_T1#+} )) ;; '') echo $(( $1 + $2 )) ;; *) echo "$BP_T1" ;; esac; }
 window() {
   local c=$1; shift
   local -a names roots
   local b r i bad=0 began=$SECONDS
-  # (played to three seconds past the game's own loss: past it, or dead where the game died -- the run of 28 is the fix's test)
-  export BP_T1=${BP_T1:-$(( $(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json") + 180 ))}
+  # (played to three seconds past the game's own loss: past it, or dead where the game died -- the run of 28 is the fix's test;
+  # BP_T1 a frame, or +N: N frames past the game's own loss -- a death by the window is a board lost hundreds of frames before it tops)
+  export BP_T1=$(t1Of "$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['lost'])" "$CASES/$c.json")" 180)
   for b in "$@"; do r=$(built "$b" "$c") || return 2; names+=("$b"); roots+=("$r"); done
   mkdir -p "$OUT/$c"
   for i in $(seq 1 "$N"); do
@@ -154,12 +159,15 @@ findBreak() {
   probe() {
     local t i
     for t in "$@"; do for i in $(seq 1 "$N"); do
-      T0=$t BP_T1=$((lost + 120)) playOnce "$root" "$c" "$OUT/$c/find/$t-$i" &
+      T0=$t BP_T1=$(t1Of "$lost" 120) playOnce "$root" "$c" "$OUT/$c/find/$t-$i" &
       while [ "$(jobs -rp | wc -l)" -ge "$FJOBS" ]; do wait -n; done
     done; done
     wait
     for t in "$@"; do
       local k; k=$(cat "$OUT/$c/find/$t"-*.txt | grep -c LOST)
+      # (a takeover that ended neither survived nor LOST never played: the find stops there, saying what it printed)
+      local s; s=$(cat "$OUT/$c/find/$t"-*.txt | grep -c survived)
+      [ $((k + s)) = "$N" ] || { echo "breakpoint: the takeover from $t gave no result: $(tail -qn1 "$OUT/$c/find/$t"-*.txt | head -1)" >&2; : > "$OUT/$c/find/broken"; echo "$t 1"; continue; }
       local sb; sb=$(for f in "$OUT/$c/find/$t"-*.log; do awk -v t="$t" '$1 == "GAMBITSB" && $2 >= t && $2 <= t + 60 { printf " %d", $2; exit }' "$f"; done 2> /dev/null)
       echo "  from $t: lost $k/$N${sb:+ (SUSPECT, a swap pressed back just after the takeover at$sb)}" >&2
       echo "$t $([ "$k" = "$N" ] && echo 1 || echo 0)"
@@ -169,11 +177,15 @@ findBreak() {
   # deaths that runs to the loss; ALIVE empty where none lived, DEAD then the earliest)
   edge() { sort -n | awk '{ t[NR] = $1; s[NR] = $2 } END { la = 0; for (i = 1; i <= NR; i++) if (s[i] == 0) la = i; print (la ? t[la] : ""), t[la + 1] }'; }
   local dead=$((lost - 60)) alive= r pts step t i
-  [ "$(probe "$dead" | cut -d' ' -f2)" = 1 ] || { echo "$c: $b loses every run from no takeover at all (the loss at $lost)"; return 1; }
+  rm -f "$OUT/$c/find/broken"
+  broken() { [ -e "$OUT/$c/find/broken" ] && echo "$c: a takeover gave no result -- the find says nothing (the line it printed is above)"; }
+  [ "$(probe "$dead" | cut -d' ' -f2)" = 1 ] || { broken && return 2; echo "$c: $b loses every run from no takeover at all (the loss at $lost)"; return 1; }
+  broken && return 2
   step=120
   while [ -z "$alive" ] && [ "$dead" -gt 60 ]; do
     pts=(); t=$dead; for ((i = 0; i < FJOBS; i++)); do t=$((t - step)); [ "$t" -lt 60 ] && t=60; pts+=("$t"); step=$((step * 2)); [ "$t" = 60 ] && break; done
     r=$( (probe "${pts[@]}"; echo "$dead 1") | edge)
+    broken && return 2
     alive=${r% *}; dead=${r#* }
   done
   # (between: JOBS points evenly spaced, on the second; then on the game's decision frames)
@@ -197,11 +209,13 @@ print(' '.join(str(f) for f in sorted({x[0] for x in d if lo < x[0] < hi})))" "$
       fi
       cand=($(printf '%s\n' "${cand[@]}" | sort -nu))
       r=$( (echo "$alive 0"; probe "${cand[@]}"; echo "$dead 1") | edge)
+      broken && return 2
       [ "$r" = "$alive $dead" ] && break
       alive=${r% *}; dead=${r#* }
     done
+    return 0
   }
-  narrow s; narrow d
+  narrow s || return 2; narrow d || return 2
   echo "$c: $b loses every run from $dead (the loss at $lost)"
 }
 
@@ -210,7 +224,10 @@ case "$1" in
     findBreak "$2" "$3"; exit $? ;;
   check)
     out=$(cd "$PANEL" && BP_REBUILD=1 luajit "$GAMBIT/lua/breakpoint.lua" "$CASES/$2.json" 2>&1 | tail -1); code=$?
-    echo "$out"; [[ "$out" == *matches* ]] ;;
+    # (a live case rebuilt from our recorded boards and the enemy's attacks that parts from the replay where the replay holds what they
+    # cannot give -- its `rebuildsTo`: the frame it differs at, recorded -- passes while it differs at exactly that frame and nowhere sooner)
+    to=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1])).get('rebuildsTo', ''))" "$CASES/$2.json")
+    echo "$out"; [[ "$out" == *matches* ]] || { [ -n "$to" ] && [[ "$out" == *"differs at frame $to,"* ]]; } ;;
   all)
     fail=0
     for f in "$CASES"/*.json; do window "$(basename "$f" .json)" "$2" || fail=1; done

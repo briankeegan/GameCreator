@@ -16,5 +16,5 @@ until [ "$(curl -s "${H[@]}" "$API/runs/$r" | python3 -c "import json,sys; print
 rm -rf $out && mkdir $out && curl -s "${H[@]}" "$API/runs/$r/artifacts?per_page=100" | python3 -c "
 import json,sys
 for a in json.load(sys.stdin)['artifacts']:
-  if a['name'].startswith('whole-'): print(a['id'], a['name'])" | while read id name; do (cd $out && curl -sSfL "${H[@]}" -o $name.zip "$API/artifacts/$id/zip" && unzip -oq $name.zip -d $name && rm $name.zip); done
+  if a['name'].startswith('whole-'): print(str(a['id']) + '\t' + a['name'].replace(' ', '_'))" | while IFS=$'\t' read -r id name; do (cd $out && curl -sSfL "${H[@]}" -o "$name.zip" "$API/artifacts/$id/zip" && unzip -oq "$name.zip" -d "$name" && rm "$name.zip"); done
 grep -h "^SURVIVED\|the measure, fill\|the measure, finish\|the measure, waste\|the measure, input spent\|put down with nothing new\|^aggression\|^truth\|garbage sent, fill" $out/whole-report*/summary.txt | cut -c1-260

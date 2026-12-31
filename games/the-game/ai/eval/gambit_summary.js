@@ -59,7 +59,7 @@ var moves = { clear: 0, setup: 0, break: 0, none: 0, open: 0, cells: 0, together
 // SEVERAL IDEAS AT ONCE: the lines firing two ideas offered and played (pair=N/played), the blocks the lines played threw (thrown=), and
 // the ideas left ready on the board a line played leaves, where the rank asked (ideas=)
 var several = { pairOff: 0, pairPlayed: 0, thrownLines: 0, thrown: 0, thrown2: 0, ideasN: 0, ideas: 0, ideas2: 0 };
-var modes = {}, links = {}, turns = {}, nturns = 0, lostIn = {}, budget = { over: 0, worst: 0, dropped: 0, late: 0, lateWorst: 0, pastFrame: 0, games: 0, decisions: 0, out: 0, diverged: 0, divergedGames: 0, behind: 0, behindGames: 0, behindWorst: 0, starved: 0, inHand: 0, guarded: 0, refused: 0 };
+var modes = {}, links = {}, turns = {}, nturns = 0, lostIn = {}, budget = { lateDecisions: 0, lateLines: 0, lateBreaks: 0, over: 0, worst: 0, dropped: 0, late: 0, lateWorst: 0, pastFrame: 0, games: 0, decisions: 0, out: 0, diverged: 0, divergedGames: 0, behind: 0, behindGames: 0, behindWorst: 0, starved: 0, inHand: 0, guarded: 0, refused: 0 };
 var kept = { n: 0, held: 0 };
 // (the next break held at each landing, by pattern and outcome: the floor is every landing -- HELD_NEAR the frames off a landing is read
 // at, HELD_NEW how much later the next block must come for the last to have landed)
@@ -277,6 +277,7 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
       if (lossAt2 !== null) { collapse.losses++; if (nearOne) collapse.lossesWith++; } }
     // (the decisions the clock cut: what a faster or slower machine would have played differently)
     lines.forEach(function (l) { if (l.indexOf('GAMBITD ') !== 0) return; var c = / out=(\d+)/.exec(l); if (!c) return; budget.decisions++; if (+c[1]) budget.out++; });
+    lines.forEach(function (l) { if (l.indexOf('GAMBITD ') !== 0) return; var c = / lateDead=(\d+)\/(\d+)/.exec(l); if (!c) return; budget.lateDecisions++; budget.lateLines += +c[1]; budget.lateBreaks += +c[2]; });
     // (the memory Gambit's instance held, heapMB=: the most in any game, and the game)
     var seenU = {}; lines.forEach(function (l) { var u = / unused=(\d+):([xb]):(\d+)/.exec(l); if (l.indexOf('GAMBITW ') !== 0 || !u || seenU[l]) return; seenU[l] = 1; unusedLog.n++; unusedLog[u[2]]++; if (+u[3] === 0) unusedLog.none++; });
     lines.forEach(function (l) { if (l.indexOf('GAMBITHEAP') === 0) heapMost.over++; if (l.indexOf('GAMBITD ') !== 0) return; var h = / heapMB=(\d+)/.exec(l); if (h && +h[1] > heapMost.mb) { heapMost.mb = +h[1]; heapMost.game = lf; } });
@@ -325,6 +326,11 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
     // (THE MODE'S AIM, IN THE MODE IT WAS MADE IN: each attack (GAMBITA) read against the aims of the mode of the decision before it --
     // a game switched at the top-out is read for each mode it played; and the decisions that passed the mode over)
     var inMode = null, lastSwapAt = -1, lastSwapPlay = '', lastPopAt = -1e9;
+    // (THE SWAP BEFORE AN ATTACK, BY FRAME: the GAMBITM lines are not written in frame order -- a swap's line waits for what it came to --
+    // so the last one in the file is not the last one pressed: run 28792 finish, 784 of 1298 wrong attacks read "alone" in file order,
+    // 100 by frame)
+    var swapsByAt = lines.map(function (l) { var m = /^GAMBITM (\d+) \d+,\d+ (.*?) [csbn] \d+\/\d+/.exec(l); return m && { at: +m[1], play: m[2] }; }).filter(Boolean).sort(function (x, y) { return x.at - y.at; });
+    var swapBefore = function (t) { var lo = 0, hi = swapsByAt.length; while (lo < hi) { var mid = (lo + hi) >> 1; if (swapsByAt[mid].at <= t) lo = mid + 1; else hi = mid; } return lo ? swapsByAt[lo - 1] : null; };
     var modeSince = null, sinceFor = null, firstDue = false;   // (the frame the mode in force began, after a switch from another mode; its first attack on aim still owed)
     var comboOpen = null;   // (a wrong combo whose cascade is still falling: the chain it sets off, if one is sent before the stack is still, notes it apart)
     // (THE WALK DOWN AND BACK: a swap 4 or more rows under the swaps pressed either side of it, all three within 240 frames, and what it came to)
@@ -375,7 +381,7 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
         var c16 = / c16=(\d+)/.exec(l); if (c16) { carrySkip.c16n++; carrySkip.c16[c16[1]] = (carrySkip.c16[c16[1]] || 0) + 1; }
         if (comboOpen && pf && +pf[1] > comboOpen.at + 5 && !/ casc=1/.test(l)) comboOpen = null;
         return; }
-      var mm = /^GAMBITM (\d+) \d+,\d+ (.*?) [csbn] \d+\/\d+/.exec(l); if (mm) { lastSwapAt = +mm[1]; lastSwapPlay = mm[2]; return; }
+      if (l.indexOf('GAMBITM ') === 0) return;   // (the swaps are read by frame, swapBefore: their lines are not written in frame order)
       var a = /^GAMBITA (\d+) ([cx]) (\d+)/.exec(l); if (!a || !inMode) return;
       if (comboOpen) { if (a[2] === 'x') comboOpen.w.chainStart = (comboOpen.w.chainStart || 0) + 1; comboOpen = null; }
       var o = { combo: {}, chain: {} }; o[a[2] === 'c' ? 'combo' : 'chain'][a[3]] = 1;
@@ -391,6 +397,7 @@ fs.readdirSync(DIR).sort().forEach(function (g) {
       sm.n++; sm.rows += rowsOf; se.n++; se.rows += rowsOf; if (asked) se.asked++;
       if (aimsIn[inMode] && aimsIn[inMode].met === before) {
         var w = wrongIn[inMode] || (wrongIn[inMode] = { n: 0, what: {}, by: {} }), what = (a[2] === 'c' ? 'combo ' : 'chain ') + (+a[3] >= 6 ? '6+' : a[3]);
+        var lsw = swapBefore(+a[1]); lastSwapAt = lsw ? lsw.at : -1; lastSwapPlay = lsw ? lsw.play : '';
         var by = lastSwapAt >= 0 && +a[1] - lastSwapAt <= 120 ? lastSwapPlay.replace(/ /g, '_') : 'alone';
         w.n++; w.what[what] = (w.what[what] || 0) + 1; w.by[by] = (w.by[by] || 0) + 1;
         // (noted apart, still counted -- the owner: a chain the garbage makes falling on its own, no swap of ours in the 120 frames before
@@ -799,6 +806,8 @@ if (Object.keys(links).length) console.log('chain links past two, by cause: ' + 
 console.log('budgets: ' + budget.over + ' frames over the think budget, slowest frame ' + budget.worst + ' ms, ' + budget.dropped + ' keys dropped, ' +
             budget.late + ' late moves (at most ' + budget.lateWorst + ' in a game), ' + budget.pastFrame + ' answers taken past their frame (the work clock behind the wall: the game no longer its seed\'s alone), ' + budget.guarded + ' answers whose keys the input allowance refused, ' + budget.refused + ' with no keys to press them within a reaction, over ' + budget.games + ' games');
 if (budget.decisions) console.log('decisions the clock cut: ' + budget.out + ' of ' + budget.decisions + ' (' + (100 * budget.out / budget.decisions).toFixed(1) + '%)');
+// (lines the clock stopped the judge on, ranked lost on the frame it was judged alive to -- rank.c judgeCand, the log's lateDead=)
+if (budget.decisions) console.log('lines judged late: ' + budget.lateLines + ' in ' + budget.lateDecisions + ' of ' + budget.decisions + ' decisions, ' + budget.lateBreaks + ' of them breaks by the search\'s word -- ranked lost where the clock stopped their judge');
 // THE TRUTH: every board the frame loop predicted is the one the game made; one that is not is a plan made on a board that never was
 // THE STATE CARRIED: every decision starts from the state the answer the frame loop last played left; a lost one started from another's
 console.log('state: ' + carried.lost + ' decisions started from a state no answer played left (lost), ' + carried.resumed + ' resumed from the answer played, ' + carried.ideas + ' lines not pressed kept as ideas');

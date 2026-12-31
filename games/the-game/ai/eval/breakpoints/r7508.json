@@ -1,0 +1,116 @@
+{
+ "game": "r7508",
+ "note": "live loss to Serra (live session 51199945186, set 1), main 095f1a7744eceebdc2500d956d54bc82dd9748ea",
+ "replay": "r7508.replay.json.gz",
+ "live": "095f1a7744eceebdc2500d956d54bc82dd9748ea",
+ "level": 10,
+ "t0": 3983,
+ "t1": 4583,
+ "lost": 4043,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 372,
+    "metal": false
+   },
+   {
+    "chain": [
+     455,
+     522
+    ],
+    "chainEndTime": 613
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 522,
+    "metal": false
+   },
+   {
+    "chain": [
+     690
+    ],
+    "chainEndTime": 781
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 890,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 950,
+    "metal": false
+   },
+   {
+    "chain": [
+     1131,
+     1132,
+     1322,
+     1597,
+     1598,
+     1706
+    ],
+    "chainEndTime": 1797
+   },
+   {
+    "chain": [
+     2505
+    ],
+    "chainEndTime": 2596
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2509,
+    "metal": false
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 2673,
+    "metal": false
+   },
+   {
+    "chain": [
+     2761
+    ],
+    "chainEndTime": 2852
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2892,
+    "metal": false
+   },
+   {
+    "chain": [
+     3041,
+     3110
+    ],
+    "chainEndTime": 3201
+   },
+   {
+    "chain": [
+     3403,
+     3595,
+     3662,
+     3811
+    ],
+    "chainEndTime": 3902
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 4042,
+    "metal": false
+   }
+  ]
+ }
+}

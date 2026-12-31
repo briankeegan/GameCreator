@@ -1,0 +1,237 @@
+{
+ "game": "r8092",
+ "note": "unfinished vs CPU_Reckless (live session 51989879887, set 10), main 095f1a7744eceebdc2500d956d54bc82dd9748ea",
+ "replay": "r8092.replay.json.gz",
+ "live": "095f1a7744eceebdc2500d956d54bc82dd9748ea",
+ "level": 10,
+ "t0": 7866,
+ "t1": 8526,
+ "lost": 8466,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "chain": [
+     575,
+     642,
+     709,
+     776,
+     843,
+     844,
+     933
+    ],
+    "chainEndTime": 1024
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 843,
+    "metal": false
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 1584,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1808,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1808,
+    "metal": false
+   },
+   {
+    "chain": [
+     1914
+    ],
+    "chainEndTime": 2005
+   },
+   {
+    "chain": [
+     2131
+    ],
+    "chainEndTime": 2222
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 2461,
+    "metal": false
+   },
+   {
+    "chain": [
+     2687,
+     2754,
+     2757,
+     2821,
+     2840
+    ],
+    "chainEndTime": 2931
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 3110,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3110,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3631,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 3767,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 3875,
+    "metal": false
+   },
+   {
+    "chain": [
+     4119
+    ],
+    "chainEndTime": 4311
+   },
+   {
+    "chain": [
+     4451
+    ],
+    "chainEndTime": 4542
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 4641,
+    "metal": false
+   },
+   {
+    "chain": [
+     4650
+    ],
+    "chainEndTime": 4741
+   },
+   {
+    "chain": [
+     4806
+    ],
+    "chainEndTime": 4897
+   },
+   {
+    "width": 5,
+    "height": 1,
+    "startTime": 4948,
+    "metal": false
+   },
+   {
+    "chain": [
+     5510
+    ],
+    "chainEndTime": 5661
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 5907,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 6112,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 6112,
+    "metal": false
+   },
+   {
+    "chain": [
+     6241,
+     6308,
+     6323,
+     6377,
+     6390,
+     6446,
+     6514,
+     6581
+    ],
+    "chainEndTime": 6672
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 6390,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 6720,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 6908,
+    "metal": false
+   },
+   {
+    "chain": [
+     7295
+    ],
+    "chainEndTime": 7404
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 7431,
+    "metal": false
+   },
+   {
+    "chain": [
+     7590
+    ],
+    "chainEndTime": 7681
+   },
+   {
+    "chain": [
+     7923
+    ],
+    "chainEndTime": 8014
+   },
+   {
+    "chain": [
+     8145
+    ],
+    "chainEndTime": 8236
+   },
+   {
+    "chain": [
+     8350
+    ],
+    "chainEndTime": 8441
+   }
+  ]
+ }
+}

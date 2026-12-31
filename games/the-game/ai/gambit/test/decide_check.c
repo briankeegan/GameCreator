@@ -559,6 +559,14 @@ EXPORT(gb_replay_hand) int gb_replay_hand(const int32_t *seq, int n, int pressed
   theBack = back; refusedA = ra; refusedB = rb;
   if (!ok) return -1;
   carryOf(&R, &H, 1, 0); replayPressed = pressed;
+  // (THE GAME'S LINE, WHOLE: the fresh judging above may keep fewer swaps than the game had in hand -- a later swap not there to press
+  // on this board yet, its pair in an earlier swap's clear -- and a carry of no more swaps than were pressed is no line in hand at the
+  // next board (decide.c, carryNone 18). The swaps it left off are the game's all the same: handed on after those it kept, in this
+  // board's rows, no frame judged for them. Run 28062 fill factory 4, 11631: 2 of the lineup's 4 swaps kept, 2 pressed by 11675)
+  if (carryHeld() && theCarry.nrest < n && n <= MAXLINE) {
+    for (int i = theCarry.nrest; i < n; i++) { theCarry.rest[i] = seq[i]; theCarry.risen[i] = 0; theCarry.at[i] = 0; }
+    theCarry.nrest = n;
+  }
   return carryHeld();
 }
 // (WHAT BECAME OF THE LINE IN HAND, gb_putdown_last after gb_replay_on: whether it was ranked, what ended it (answer.c ended: 1 carried
@@ -577,6 +585,9 @@ EXPORT(gb_putdown_last) void gb_putdown_last(int32_t *v) {
     v[20 + 4 * i] = J->o.dead; v[21 + 4 * i] = J->outside; v[22 + 4 * i] = J->apChain; v[23 + 4 * i] = J->apChainAll; }
   v[18] = decF.under; v[19] = rankSave;
 }
+// (what the answer just made says of the frame loop's commitment to the line in progress: answer.c commitVoid -- 0 kept, 1 ended where
+// no three of the line is made, 2 ended)
+EXPORT(gb_commit_void) int gb_commit_void(void) { return theAnswer.commitVoid; }
 EXPORT(gb_replay_on) int gb_replay_on(int nbytes, int narr, int mode, int64_t work) {
   int held = carryHeld();
   if (gb_question_bytes(nbytes, narr) != 0) return -1;
@@ -607,6 +618,24 @@ EXPORT(gb_carry_short) int gb_carry_short(const int32_t *rest, int n) {
   int got = carriedCand(&R, &k, &wait) ? k.nseq : 0;
   clockIgnore = 0;
   return got;
+}
+// THE LINE IN PROGRESS HELD BY ITS OWN SWAPS, JUDGED AS IT WAS KEPT (gb_carry_held, after a replay): the board just answered with the
+// swaps `rest` in hand, each due as soon as the one before is pressed -- carriedCand's answer and then judgeCand's of the candidate it
+// made, as the decision judges the line in progress first. -1 no board or anchor, 0 carriedCand let it go, 1 kept without the wait for
+// a pair its own swaps hold (not this case), 2 kept by that wait and cut by judgeCand, 3 kept by it and judged whole
+EXPORT(gb_carry_held) int gb_carry_held(const int32_t *rest, int n) {
+  Read R; Cand k; int wait; static Judge J;
+  if (!readBoard_(&R) || n < 1 || n > MAXLINE) return -1;
+  int32_t row1[W + 2]; for (int c = 1; c <= W; c++) row1[c] = decQ.b->p[1][c].f[ID];
+  Carry *C = &theCarry; memset(C, 0, sizeof *C);
+  if (!anchorOf(row1, rest, n)) return -1;
+  C->set = 1; C->id = carryFrom; carryPressed = 0; carryMoveOff = 0; C->nrest = n; C->rule = R.rule; C->broke = 1;
+  for (int i = 0; i < n; i++) C->rest[i] = rest[i];
+  clockIgnore = 1; carryHeldWait = 0;
+  int got = carriedCand(&R, &k, &wait) ? k.nseq : 0, held = carryHeldWait > 0 && !wait, ok = 0;
+  if (got == n && held) { lastDrop = -1; ok = judgeCand(&R, &k, &J); }
+  clockIgnore = 0;
+  return got != n ? 0 : !held ? 1 : ok ? 3 : 2;
 }
 // THE SPEND BESIDE WHAT IS KEPT (gb_spend_first, after a replay): two lines of the board just answered, judged as the decision judges a
 // line, and the order put on the two. `keep`: none (nkeep 0) the decision's hold; else a break the break search found on the board,
@@ -748,13 +777,15 @@ EXPORT(gb_engine_bench) int gb_engine_bench(int frames, int32_t *out) {
 // THE CHAIN AS THE ENGINE SENDS IT (gb_chain_trace, test DIR chaintrace): the question's board with the line's swaps queued at their
 // frames (no walk), the garbage shown landing as the game lands it, run `frames` frames; each chain sent as the frame loop counts one
 // (front.c GAMBITA: the chain counter's highest before it falls to 0) into out as frame, chain pairs -- their count returned
+static int traceEnd = -1, traceClock;   // (the frame the board was lost on, -1 alive at the end, and the board's own clock: test DIR chaintrace)
+EXPORT(gb_trace_end) int gb_trace_end(int *clock) { *clock = traceClock; return traceEnd; }
 EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *seq, const int32_t *ats, int n, int frames, int32_t *out, int cap) {
   if (gb_question_bytes(nbytes, narr) != 0) return -1;
   static Board *b; if (!b) b = nb_new();
-  cloneBoard(b, hostBoard);
+  cloneBoard(b, hostBoard); traceClock = b->clock;
   Arr pend[MAXARR]; int np = 0; for (int i = 0; i < hostQ.narr; i++) pend[np++] = hostQ.arr[i];
-  int k = 0, chainMax = 0, no = 0;
-  for (int t = 0; t < frames && b->gameOverClock <= 0; t++) {
+  int k = 0, chainMax = 0, no = 0, t = 0;
+  for (; t < frames && b->gameOverClock <= 0; t++) {
     while (k < n && ats[k] <= t) { b->curRow = CR(seq[k]); b->curCol = CC(seq[k]); int ok = tryQueueSwap(b, CR(seq[k]), CC(seq[k])); if (no + 1 < cap) { out[no++] = -1000 - t; out[no++] = ok; } k++; }
     b->input = 0; run(b);
     int q = 0;
@@ -765,6 +796,7 @@ EXPORT(gb_chain_trace) int gb_chain_trace(int nbytes, int narr, const int32_t *s
     if (cc == 0 && chainMax >= 2) { if (no + 1 < cap) { out[no++] = t; out[no++] = chainMax; } chainMax = 0; }
     if (cc == 0) chainMax = 0;
   }
+  traceEnd = b->gameOverClock > 0 ? t : -1;
   return no / 2;
 }
 // (the key the order puts its first line before its second by, after a replay -- rank.c cmpKey; -1 fewer than two lines)

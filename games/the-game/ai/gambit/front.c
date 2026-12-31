@@ -32,6 +32,7 @@ typedef struct {
   int32_t threeOwed;                         // the line in progress made a three it has not yet followed through (FOLLOW_FOR): decide.c carryOwed
   int32_t doomed;                            // the last answer held a board that dies and judged no line that lives: answer.c svDoomed
   int32_t threeOpen;                         // a three a swap of ours made is on the board unsettled: the chain it begins is ours (judge.c chainOurs)
+  int32_t committed;                         // the frame loop presses the line in progress on to its three's payoff, answers that would drop it passed over: decide.c carriedCand
   int32_t nmoved, moved[MOVED_MAX];          // the panels swaps of ours moved that the count still holds them to (rank.c movedIds)
   double ms, posted;
   Arrival arr[MAXARRIVALS];
@@ -156,7 +157,7 @@ static struct {
   int32_t oppHas, oppOut, oppTop, oppStop;
   int32_t toppedNow;
   // the attacks made, read off the board as it is shown
-  int32_t chainMax, pendCombo[16], npendCombo, pendThree, pendThreeAlone, pendSave, pendLogWaits, matchedIds[MAXROWS * W], nmatched, swapSince;   // (pendLogWaits: the three logged is a swap's, waiting for its line's break)
+  int32_t chainMax, pendCombo[16], npendCombo, dropCombo, pendThree, pendThreeAlone, pendSave, pendLogWaits, matchedIds[MAXROWS * W], nmatched, swapSince;   // (pendLogWaits: the three logged is a swap's, waiting for its line's break)
   // the swaps pressed still followed, the garbage cells matched last frame, and the cursor where it was and whether it was walked
   MoveOpen moves[MOVE_OPEN]; int32_t nmoves, gMatched, curRowWas, curColWas, curWalked;
   int32_t gIds[MAXROWS * W], ngIds;   // (the garbage cells matched last frame, by id: a cell matched now that was not is a break begun now)
@@ -175,7 +176,8 @@ static struct {
   int32_t deferUntil, deferRow, deferCol, deferSave, deferPlay, deferLid, deferIdx, deferred, deferPressed;   // (a swap held for the garbage beside its three to come to rest: GUARD_DEFER)
   int32_t loggedDiffer, matchAt, matchAfter, matchSave, matchGuard, loggedWasted, loggedThreeBroke, pendSwapAt, refA, refB, refUntil, guardSpoil, loggedRefusedBoards, swapA, swapB, prSwapA, prSwapB, swapRow, swapCol, swapFrame, swapKeyed, swapLid, loggedBack;
   int32_t keyQAt, lineQAt;   // (the frame the question of the keys being planned was asked for, and of the line in hand: Planned.qat)
-  int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
+  int32_t pPosted, lineAsked, altAsked, lastReveal;   // (the frames questions were posted on, and colours were last shown on)
+  int32_t altAt, lastPressAt, loggedAltStale, loggedSooner;   // (the frame the move in hand was judged for, the last swap's press, ALTSTALE lines logged)   // (the followed swap a clear came of: pressed at, swaps since, a save's -- for the wasted three's count and log)
 } F;
 
 static double fNow(void) { return clock_ms(); }
@@ -394,9 +396,22 @@ static FTrace ftrace[FTRACE]; static int32_t ftraceN, ftraceDrops;
 // (A SWAP OF THE LINE IN HAND CLEARED BEFORE IT IS PRESSED, the first few logged -- SWAPCUT: the frame, the line and the swap's place in
 // it, the frame it was planned on, the frame cleared from and by what: an answer taken, the line dropped, the plan from a frame on)
 static const char *clearBy = "?"; static int loggedSwapCut;
+// (A SWAP CLEARED BEFORE ITS PRESS WAS NEVER MADE: answers are taken ahead of the frames they press from, so a drop can clear the swaps of
+// two answers at once, and a line's handed swaps with them. One of the line in hand, handed on, comes off the count of its swaps pressed
+// (planLostTo: the least place cleared); one of an earlier answer's line is no part of the line in hand at all -- that line was judged on
+// a board with it made, so it is no line on this board (planLostOther; dropAll and dropFrom then tell no line in hand). SWAPLOST: the
+// frame, the swap's line and place, the line in hand)
+static int32_t planLostTo, planLostOther, loggedSwapLost;
 static void planClearFrom(int32_t t) {
   ftraceDrops |= 4;
+  planLostTo = -1; planLostOther = 0;
   for (int i = 0; i < PLANN; i++) if (F.planAt[i] != NUL && F.planAt[i] >= t) {
+    if ((F.plan[i].bits & IN_SWAP) && F.plan[i].swap && F.haveLineOf && F.plan[i].lid > 0 && F.planAt[i] > F.now) {
+      int own = F.plan[i].lid == F.lineOfId + 1;
+      if (own && F.plan[i].idx >= 1 && (planLostTo < 0 || F.plan[i].idx < planLostTo)) planLostTo = F.plan[i].idx;
+      if (!own) planLostOther++;
+      if ((!own || F.plan[i].idx >= 1) && loggedSwapLost < 400) { char l[128]; snprintf(l, sizeof l, "SWAPLOST %d line=%d idx=%d planned=%d inHand=%d by=%s", F.now, F.plan[i].lid, F.plan[i].idx, F.planAt[i], F.lineOfId + 1, clearBy); flog(l); loggedSwapLost++; }
+    }
     if ((F.plan[i].bits & IN_SWAP) && F.plan[i].swap && F.haveLineOf && F.plan[i].lid == F.lineOfId + 1 && F.planAt[i] > F.now && loggedSwapCut < 40) {
       char l[128]; snprintf(l, sizeof l, "SWAPCUT %d line=%d idx=%d planned=%d from=%d by=%s", F.now, F.plan[i].lid, F.plan[i].idx, F.planAt[i], t, clearBy); flog(l); loggedSwapCut++;
     }
@@ -405,18 +420,29 @@ static void planClearFrom(int32_t t) {
 }
 // Everything planned and asked is dropped: the board is not the one it was made for.
 static void boardTookLine(void);
+// (for the log: who dropped the plan and the question out with it -- GAMBITDROP frame why from pending/the question's frame/posted line left)
+static const char *dropWhy = "?"; static int32_t loggedDrops;
+static int32_t loggedUnkeyed;
+static void dropLog(int32_t t) {
+  if (loggedDrops < 400) { char l[160]; snprintf(l, sizeof l, "GAMBITDROP %d why=%s from=%d pending=%d q=%d posted=%d id=%d lineN=%d next=%d", F.now, dropWhy, t, F.pending, F.pending ? F.pAt : -1, F.pending ? F.pPosted : -1, F.pending ? F.pId : -1, F.lineN, F.nextAt); flog(l); loggedDrops++; }
+  dropWhy = "?";
+}
 static void dropAll(void) {
+  dropLog(-1);
   ftraceDrops |= 1; F.nunseen = 0; boardTookLine();
   if (F.pending) abortTo(F.pId);
   F.epoch++; clearBy = "drop"; planClearFrom(NUL + 1); F.nextAt = 0; F.lineN = 0; F.pending = 0;
+  if (planLostOther) F.haveLineOf = 0; else if (planLostTo >= 1 && F.lineOfPressed > planLostTo - 1) F.lineOfPressed = planLostTo - 1;
 }
 // Everything planned from frame `t` and asked is dropped: the board is the one it was made for until then. (from the next frame or
 // sooner: all of it)
 static void dropFrom(int32_t t) {
   if (t <= F.now + 1) { dropAll(); return; }
+  dropLog(t);
   ftraceDrops |= 2;
   if (F.pending) abortTo(F.pId);
   F.epoch++; clearBy = "from"; planClearFrom(t); boardTookLine(); if (F.nextAt > t) F.nextAt = t; F.lineN = 0; F.pending = 0;
+  if (planLostOther) F.haveLineOf = 0; else if (planLostTo >= 1 && F.lineOfPressed > planLostTo - 1) F.lineOfPressed = planLostTo - 1;
   // (the garbage now on its way is what the keys kept are pressed knowing: told once, not again every frame till they end)
   memcpy(F.knew, F.arr, sizeof(Arrival) * (unsigned long)F.narr); F.nknew = F.narr;
 }
@@ -683,6 +709,7 @@ static void ask(int32_t at, const Board *b, int32_t hl, int32_t hs, const Arriva
   q.threeOwed = 0;
   q.doomed = F.havePace && !F.lastHold && !F.lastLive;
   q.threeOpen = 0; for (int i = 0; i < F.nw3; i++) if (F.w3[i].open) q.threeOpen = 1;
+  q.committed = F.commitUntil > at && F.haveLineOf && sameLine(F.commitLine + 1, F.lineOfId + 1) && lineToCome();
   if (b == F.pr) q.threeOpen = F.prOpen;   // (the board asked on is the one predicted: its own, at its frame)
   q.nmoved = 0; for (int i = 0; i < F.nmoves; i++) for (int j = 0; j < F.moves[i].n && q.nmoved < MOVED_MAX; j++) if (F.moves[i].moved[j]) q.moved[q.nmoved++] = F.moves[i].ids[j];
   for (int i = 0; F.haveLineOf && i < F.nw3; i++) if (F.now < F.w3[i].until && sameLine(F.w3[i].lid, F.lineOfId + 1)) q.threeOwed = 1;
@@ -728,11 +755,13 @@ static void take(void) {
     // off, used time it was given, not time the next one needs)
     double took = a.ms - a.idleMs > 0 ? a.ms - a.idleMs : 0, most = (F.reaction + 1) * F.msPerFrame;
     F.thinking[F.nthinking++] = took < most ? took : most;
-    if (!F.pending || a.id != F.pId) { F.st.unasked++; continue; }
+    // (for the log: an answer taken and not keyed, and why -- GAMBITX frame answer's-frame id why pending/its id)
+    #define UNKEYED(why) do { if (loggedUnkeyed < 400) { char l[160]; snprintf(l, sizeof l, "GAMBITX %d at=%d id=%d why=%s pending=%d pid=%d epoch=%d/%d", F.now, a.at, a.id, why, F.pending, F.pending ? F.pId : -1, a.epoch, F.epoch); flog(l); loggedUnkeyed++; } } while (0)
+    if (!F.pending || a.id != F.pId) { F.st.unasked++; UNKEYED(F.pending ? "superseded" : "dropped"); continue; }
     F.pending = 0;
-    if (a.error || a.kind < 0) continue;
+    if (a.error || a.kind < 0) { UNKEYED("error"); continue; }
     if (a.epoch != F.epoch || a.at < F.now) {
-      F.st.late++;
+      F.st.late++; UNKEYED(a.epoch != F.epoch ? "epoch" : "late");
       if (a.epoch == F.epoch && F.st.late <= 40) { char l[160]; snprintf(l, sizeof l, "LATE answer for %d taken at %d: %.0f ms, closing %.0f ms, %.1f ms a frame", a.at, F.now, a.ms, a.closeMs, F.msPerFrame); flog(l); }
       continue;
     }
@@ -752,6 +781,17 @@ static void take(void) {
     int voids = a.commitVoid == 2 || (a.commitVoid && !owesMade);
     if (committedOn && lineToCome() && !voids) {
       F.committed++;
+      // (THE LINE AS THE LATEST JUDGE PRESSES IT: an answer that carries the committed line on -- its swap the line's next, its hand the
+      // line's rest -- judged it on the board as it stands; where it presses a swap sooner than the line in hand was judged to, that swap
+      // is keyed from the answer's frame: the line kept, its timing the newest judge's -- run 26728 combo_storm 8, 14461: the extend
+      // in progress judged pressed from 14461 and 14475, keyed from 14469 and 14483 as judged at 14350, pressed 14482 and 14486 with the
+      // window at 9, the board lost at 14486)
+      if (a.kind == 1 && F.lineN == a.nhand + 1 && a.move == F.line[0]) {
+        int same = 1; for (int i = 0; i < a.nhand && same; i++) same = a.hand[i] == F.line[i + 1];
+        if (same) { int moved = 0;
+          if (at < F.lineAt[0]) { F.lineAt[0] = at; moved = 1; }
+          for (int i = 0; i < a.nhand; i++) if (a.handAt[i] > 0 && a.handAt[i] < F.lineAt[i + 1]) { F.lineAt[i + 1] = a.handAt[i]; moved = 1; }
+          if (moved && F.loggedSooner < 40) { char l[112]; snprintf(l, sizeof l, "LINESOONER %d line=%d first=%d", F.now, F.commitLine + 1, F.lineAt[0]); flog(l); F.loggedSooner++; } } }
       // (each passed over, the first few hundred: the answer's frame, what it said of the commitment, whether the line's three is made)
       if (F.committed <= 200) { char l[112]; snprintf(l, sizeof l, "GAMBITCP %d at=%d cv=%d made=%d line=%d", F.now, at, a.commitVoid, owesMade, F.commitLine + 1); flog(l); }
       continue;
@@ -773,6 +813,14 @@ static void take(void) {
     if (a.kind == 0 && a.empty) {
       F.st.starved++;
       if (F.nalt && F.altMode != modeOn(at)) F.nalt = 0;
+      // (and never on a board that is gone: a swap pressed from the frame the move in hand was judged for on -- its own answer's, or the
+      // line in progress's -- leaves a board that move was never judged on, its first swap perhaps one already pressed: run 26602
+      // combo_storm 1, 7000, a break of 16 three swaps in, the move in hand of 6986 pressed from 8,4 -- the break's own first swap, taken
+      // back -- the break lost at 3, the board at 7018)
+      if (F.nalt && F.lastPressAt >= F.altAt) {
+        if (F.loggedAltStale < 20) { char l[96]; snprintf(l, sizeof l, "ALTSTALE %d judged=%d pressed=%d", at, F.altAt, F.lastPressAt); flog(l); F.loggedAltStale++; }
+        F.nalt = 0;
+      }
       if (!F.lineN && F.nalt) { F.lineMode = F.altMode; F.lineGuardAll = F.altGuardAll; F.lineTap = 0; F.lineKept = 0; F.lineN = F.nalt; F.lineAsked = F.altAsked; F.lineQAt = 0; for (int i = 0; i < F.nalt; i++) { F.line[i] = F.alt[i]; F.lineAt[i] = 0; } F.nalt = 0; F.haveLineOf = 0; }
       if (F.lineN) { if (F.nextAt < at) F.nextAt = at; if (follow()) { F.st.inHand++; continue; } }
       // (and nothing in hand to follow: the keys already planned -- the rest of the line in progress, every swap of it made keys -- are
@@ -780,7 +828,7 @@ static void take(void) {
       { int planned = 0; for (int32_t t = at; t < at + F.window && !planned; t++) { Planned *p = planOf(t); planned = p && p->bits; }
         if (planned) { F.st.inHand++; continue; } }
     }
-    if (!a.empty) { F.altMode = modeOn(a.at); F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
+    if (!a.empty) { F.altMode = modeOn(a.at); F.altAt = a.at; F.altGuardAll = a.guardAll; F.altAsked = F.pPosted; F.nalt = a.nalt; for (int i = 0; i < a.nalt; i++) F.alt[i] = a.alt[i]; }
     int kind = a.kind == 1 ? MK_SWAP : a.kind == 2 ? MK_RAISE : MK_HOLD;
     // (A RAISE PUT OFF: nothing pressed until the frame the stack takes it, then the raise held for its rows -- the keys made here, as a
     // raise's are, on the board as it will be then. The questions go on meanwhile, from the frame after this answer's: the wait is the
@@ -1159,9 +1207,10 @@ static void countAttacks(const Board *b) {
     }
   }
   if (fresh > 0 && nn > fresh && !(cc > F.chainMax)) F.st.together++;
-  if (cc >= 2 && F.npendCombo) F.npendCombo = 0;
+  // (the combo a second link follows is counted as the chain alone -- its size kept for the chain's line: dropCombo, log only)
+  if (cc >= 2 && F.npendCombo) { for (int i = 0; i < F.npendCombo; i++) F.dropCombo = imax(F.dropCombo, F.pendCombo[i]); F.npendCombo = 0; }
   // (EVERY COMBO OF FIVE OR MORE, ONE LINE (GAMBITC): the frame it is counted on and its size -- the mode it was made in is the one the
-  // decision before it was asked in: gambit_eights.js. EVERY ATTACK, ONE LINE (GAMBITA <frame> c <size> | x <chain>): the mode's aim
+  // decision before it was asked in: gambit_eights.js. EVERY ATTACK, ONE LINE (GAMBITA <frame> c <size> | x <chain> [c <the combo the chain took over>]): the mode's aim
   // read in the mode it was made in, gambit_summary.js)
   if (cc == 0 && F.npendCombo) {
     for (int i = 0; i < F.npendCombo; i++) {
@@ -1176,8 +1225,8 @@ static void countAttacks(const Board *b) {
     if (cc >= 3) F.st.linkBy[fromGarbage ? LINK_GARBAGE : F.swapSince ? LINK_SWAP : LINK_ALONE][imin(cc, 31)]++;
     F.chainMax = cc; F.swapSince = 0;
   }
-  if (cc == 0 && F.chainMax >= 2) { F.st.chain[imin(F.chainMax, 31)]++; char la[48]; snprintf(la, sizeof la, "GAMBITA %d x %d", F.now, F.chainMax); flog(la); }
-  if (cc == 0) F.chainMax = 0;
+  if (cc == 0 && F.chainMax >= 2) { F.st.chain[imin(F.chainMax, 31)]++; char la[64]; if (F.dropCombo) snprintf(la, sizeof la, "GAMBITA %d x %d c %d", F.now, F.chainMax, F.dropCombo); else snprintf(la, sizeof la, "GAMBITA %d x %d", F.now, F.chainMax); flog(la); }
+  if (cc == 0) { F.chainMax = 0; F.dropCombo = 0; }
 }
 
 // ---------------------------------------------------------------- every move on the way: what each swap pressed came to
@@ -1208,6 +1257,7 @@ static void noneOf(const MoveOpen *m) {
   }
 }
 static void moveBegin(const Board *b, int32_t save, int32_t guard, int32_t play, int32_t lid, int32_t idx) {
+  F.lastPressAt = b->clock;
   { int i = swapRingN++ % SWAPRING; if (!swapRing[i]) swapRing[i] = nb_new(); if (swapRing[i]) { cloneBoard(swapRing[i], b); swapRingAt[i] = b->clock; } }
   for (int i = 0; i < F.nmoves; i++) F.moves[i].swapsAfter++;
   if (F.nmoves == MOVE_OPEN) { noneOf(&F.moves[0]); memmove(F.moves, F.moves + 1, sizeof(MoveOpen) * (MOVE_OPEN - 1)); F.nmoves--; }
@@ -1536,7 +1586,7 @@ static int frontFrame(void) {
       if (F.pending) { abortTo(F.pId); F.pending = 0; }
       memcpy(F.knew, F.arr, sizeof(Arrival) * (unsigned long)F.narr); F.nknew = F.narr;
       F.st.queueOnly++;
-    } else dropAll();
+    } else { dropWhy = "board"; dropAll(); }
     F.st.diverged++; diverged = !queueOnly;
     if (F.loggedDiffer < 40) {
       // (and the garbage on its way as the telegraph shows it now, and as the plan knew it: how many, and how many due by now)
@@ -1560,13 +1610,13 @@ static int frontFrame(void) {
   if (!diverged && F.nunseen && revealClears(t)) {
     if (F.loggedDiffer < 40) { char l[120]; snprintf(l, sizeof l, "REVEALCLEAR clock %d: a panel the plan was made without came to a clear", now); flog(l); F.loggedDiffer++; }
     if (owedMade(now)) unseenOf(t);
-    else { dropAll(); F.st.revealCleared++; }
+    else { dropWhy = "reveal"; dropAll(); F.st.revealCleared++; }
   }
   int32_t off = t->clock - t->stopWatch;
   // (GARBAGE UNFORESEEN: the keys planned before it lands are pressed as planned -- the board is the one they were judged on until then --
   // the rest dropped and asked again; garbage due at T is received once the frame before it has run)
   // (and a line committed to the three it has made is pressed on through it, as through a colour shown)
-  if (F.nextAt > now) { int32_t u = unforeseenFirst(F.knew, F.nknew, F.arr, F.narr); if (u <= F.nextAt - off && !owedMade(now)) { dropFrom(u + off - 1); F.st.unforeseen++; } }
+  if (F.nextAt > now) { int32_t u = unforeseenFirst(F.knew, F.nknew, F.arr, F.narr); if (u <= F.nextAt - off && !owedMade(now)) { dropWhy = "unforeseen"; dropFrom(u + off - 1); F.st.unforeseen++; } }
   if (F.pending && unforeseenBy(F.pKnew, F.pNknew, F.arr, F.narr, F.pAt - off)) { abortTo(F.pId); F.pending = 0; F.st.reasked++; }
   take();
   int32_t bits, save = 0, asked = 0, play = 0, lid = 0, idx = 0, repaired = 0, keyed = now, qat = 0;
@@ -1584,7 +1634,7 @@ static int frontFrame(void) {
     if (p && p->bits) F.deferUntil = 0;
     else if (now >= F.deferUntil || t->curRow != F.deferRow || t->curCol != F.deferCol) {
       int still = t->curRow == F.deferRow && t->curCol == F.deferCol;
-      F.deferUntil = 0; dropAll(); F.lineOfSwap = 0; F.st.wasteRefused++;
+      F.deferUntil = 0; dropWhy = "wasteDefer"; dropAll(); F.lineOfSwap = 0; F.st.wasteRefused++;
       // (run out with the cursor still on it: moved aside, as a swap the guard refuses is -- repairSwap)
       if (still && !bits && DIAL(REPAIR)) { guardUntil = fNow() + GUARD_MS; int32_t k = repairSwap(t, bits | IN_SWAP); guardUntil = 0; if (k) { bits = k; repaired = 1; } }
     }
@@ -1593,7 +1643,7 @@ static int frontFrame(void) {
   // (never raised while topped out: the raise is let go, and what was planned with it dropped)
   if ((bits & IN_RAISE) && (F.toppedNow || t->wasToppedOut)) {
     bits &= ~IN_RAISE; F.holdLeft = 0; F.holdStarted = 0;
-    if (!(now < F.raiseCutUntil)) { dropAll(); F.st.raiseCut++; }
+    if (!(now < F.raiseCutUntil)) { dropWhy = "raiseCut"; dropAll(); F.st.raiseCut++; }
     F.raiseCutUntil = now + 30;
   }
   // (A SWAP STRAIGHT BACK ANOTHER ANSWER KEYED BLIND: the pair the swap before it swapped, at its cell, keyed by another answer whose
@@ -1675,7 +1725,7 @@ static int frontFrame(void) {
         for (int i = 0; i < F.narr && k < (int)sizeof l - 48; i++) k += snprintf(l + k, sizeof l - (unsigned long)k, " %d,%d,%d,%d,%d,%d", F.arr[i].at, F.arr[i].g.width, F.arr[i].g.height, F.arr[i].g.isChain, F.arr[i].g.isMetal, F.arr[i].capped);
         flog(l);
       }
-      bits &= ~IN_SWAP; dropAll(); F.st.wasteRefused++; F.st.refusedSpoil += F.guardSpoil; F.refWhy[F.guardSpoil ? 0 : wastedWhy >= 1 && wastedWhy <= 3 ? wastedWhy : 4]++;
+      bits &= ~IN_SWAP; dropWhy = "wasteGuard"; dropAll(); F.st.wasteRefused++; F.st.refusedSpoil += F.guardSpoil; F.refWhy[F.guardSpoil ? 0 : wastedWhy >= 1 && wastedWhy <= 3 ? wastedWhy : 4]++;
       F.lineOfSwap = 0;   // (a swap the guard refused is not carried on)
       // (and its pair kept out of the next decisions' first swaps a while: a three the judge did not see is not planned again)
       if (t->curCol >= 1 && t->curCol + 1 <= W && t->curRow >= 0 && t->curRow < t->nrows) {
@@ -1696,7 +1746,7 @@ static int frontFrame(void) {
   { int32_t down = bits & COUNTED & ~F.prevBits, n = 0, used = 0;
     for (int b = 1; b <= 16; b <<= 1) n += !!(down & b);
     for (int i = 0; i < F.npress; i++) used += now - F.pressFrames[i] < F.window;
-    if (n && used + n > F.limit) { bits = 0; repaired = 0; F.deferUntil = 0; dropAll(); } }
+    if (n && used + n > F.limit) { bits = 0; repaired = 0; F.deferUntil = 0; dropWhy = "limit"; dropAll(); } }
   // (THE SWAP PRESSED NOW, every one the frame loop presses -- a line's later swaps and those timed after the decision too: the two panels
   // as they stand once it is pressed, for the next decision's no flip and back -- decide.c undoesLast)
   const Board *sb = repaired ? repairBoard : t;   // (the board with the cursor on the pair pressed: a repaired swap's is one cell on)

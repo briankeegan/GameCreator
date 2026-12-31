@@ -17,8 +17,11 @@ typedef struct {
 } Ctx2;
 static Ctx2 C2;
 // what the searches may take: the decision's time less the answer's margin and a quarter of it kept for judging what they found --
-// searchesEnd, the share every search runs in (answer.c answerTurn), so no search runs into the judging's quarter
-static double searchesEnd(void) { return C2.due ? C2.due - C2.margin - (C2.due - C2.t0) / 4 : 0; }
+// searchesEnd, the share every search runs in (answer.c answerTurn), so no search runs into the judging's quarter. After a decision
+// that judged nothing in time (decide.c, rescued), half is kept: lines found and never judged are no lines -- run 25610's switching
+// factory 5, 5951-5959: every decision rescued, the searches' 212 ms of 377 spent and every line found left unjudged
+static int32_t judgeStarved;   // (the last decision judged nothing in time: decide.c)
+static double searchesEnd(void) { return C2.due ? C2.due - C2.margin - (C2.due - C2.t0) / (judgeStarved ? 2 : 4) : 0; }
 static double leftMs(void) { return C2.due ? searchesEnd() - nowMs() : 1e9; }
 static double leftMsOf(void) { return leftMs(); }
 static int32_t brFoundNone;   // (this decision's break search ran and found no break: answer.c, set before the proposers run)

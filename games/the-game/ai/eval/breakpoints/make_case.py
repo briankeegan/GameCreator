@@ -61,7 +61,8 @@ if args and args[0] == '--saved':
             if line.startswith('GAMBITSEED '): env['GC_GAMBIT_SWITCH_SEED'] = line.split()[1]; break
     # (THE GAME'S OWN LOG, for the takeover's telling (breakpoint.lua tell): each decision -- frame, the board it was judged on, mode
     # ("opener" while the opener is on, paused or not),
-    # play, line, the ms it took, the frames after its own each swap's keys begin (ats=) -- and each swap pressed -- frame, row, column,
+    # play, line, the ms it took, the frames after its own each swap's keys begin (ats=), the garbage cells its line breaks (broke=) --
+    # and each swap pressed -- frame, row, column,
     # the decision whose line it was)
     log = {'d': [], 'm': []}
     if os.path.exists(lg):
@@ -78,8 +79,9 @@ if args and args[0] == '--saved':
                 f = int(m.group(1)); seen.add(f); sq = re.search(r' seq=(\S+)', line); wm = re.search(r' wallMs=(\d+)', line)
                 # (the opener on, paused under another mode's rules or not, wherever its chains are still counted: osum=)
                 mode = 'opener' if ' osum=' in line else m.group(2)
-                at = re.search(r' ats=(\S+)', line)
-                log['d'].append([f, qs.get(f, f), mode, m.group(3), sq.group(1) if sq else '', int(wm.group(1)) if wm else 0, at.group(1) if at else ''])
+                at = re.search(r' ats=(\S+)', line); bk = re.search(r' broke=(\d+)', line)
+                log['d'].append([f, qs.get(f, f), mode, m.group(3), sq.group(1) if sq else '', int(wm.group(1)) if wm else 0, at.group(1) if at else '',
+                                 int(bk.group(1)) if bk else 0])
             elif line.startswith('GAMBITM '):
                 m = re.match(r'GAMBITM (\d+) (\d+),(\d+) .* q=(-?\d+)', line)
                 if m: log['m'].append([int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))])

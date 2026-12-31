@@ -23,6 +23,21 @@
 #define TRIM_MS 5        // the ms a found line is trimmed in, past the search's share (trimPath)
 // (the touch beam from its wider beam on, its narrower left to another thread searching the same board: answer.c's wide job)
 static LOCAL int32_t touchFrom;
+// (THE WINDOW LIFTED IN THE SEARCH BETWEEN DECISIONS, answer.c onThread: the touch beam grows a line no further than the input window
+// holds at each swap's frame, so a break whose walk the window pays for only later -- its oldest presses leaving it -- is never found,
+// though the judge presses one handed to it (judge.c, the break the window pays for later). The search between decisions, which runs
+// beside the decision's own and is handed on only where the decision found no break, grows its lines past the window: what it finds is
+// the next decision's first line, judged there in the window as any line is -- and its lines are placed by how near a break they are
+// alone, the walk spent uncharged: charged, the beam keeps to the short lines and reaches none of these. The decision's own beam keeps
+// to the window.
+// (AND ITS FRONTIER CARRIED ON, the same flag: on the same board (resume->cont) the lines carried are grown alone -- the board's first
+// swaps were grown when the frontier was made, as within one search (s->again); re-added they take half the beam every time and the
+// frontier never passes the level it is at)
+// (and on the same board the lines carried are the board's own: not held to half the beam, as lines carried from a board since changed are) Run 29886
+// fill factory 1, 15343-15601: no break found in 26 searches, the frontier carried on 13 of them; with the window lifted in the carried
+// search, a line on three of five of its boards by the first, second and tenth search)
+static LOCAL int32_t beamLift;
+#define BEAM_WIN (pressAllowance >= 0 && !beamLift)
 #define LIST_PAST 3   // the levels past a break the mode's list does not ask that the touch beam searches for one it does
 #define LINEUP_DEPTH 8
 #define LINEUP_BEAM 12
@@ -43,6 +58,7 @@ typedef struct {
   int32_t at, touch, carried, wide, lineup, fresh;   // fresh: found from this board's own first swaps, with lines carried on beside them; lineup: 0 none, 1 the pop's end, 2 a pair, 3 aimed, 4 ready
   int32_t built;                                    // the line breakNear builds (the nearest break walked to)
   int32_t pathLen, path[MAXPATH];
+  int32_t xSet, xCat, xOwn, xN[3], xPast;           // for the log (brX=): the first break's kind (breakCat) and whether it keeps the board's chain, the lines that break on its level by kind, the levels searched past it for the list's
   int32_t listLen, listPath[MAXPATH], listAt;       // the break the mode's list asks, a level past a break it does not (the touch beam)
   int32_t pairs[MAXROWS * W][2];                    // lines, beside moves (lineup 2 and 4)
   int32_t towardLen, toward[MAXPATH];
@@ -486,7 +502,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
     }
   int n0 = 0;
   for (int i = 0; i < nseeds; i++) tl0[n0++] = seeds[i];
-  for (int i = 0; i < nfirsts && !(s->again && nseeds); i++) if (liveNode(x, firsts[i]->n) && within(s, firsts[i]->n) && (pressAllowance < 0 || spentOn(s, firsts[i]->path, 1) <= allowLeftAt(0, 0))) tl0[n0++] = firsts[i];
+  for (int i = 0; i < nfirsts && !((s->again || (beamLift && cont)) && nseeds); i++) if (liveNode(x, firsts[i]->n) && within(s, firsts[i]->n) && (!BEAM_WIN || spentOn(s, firsts[i]->path, 1) <= allowLeftAt(0, 0))) tl0[n0++] = firsts[i];
   int tpath = 0;
   for (int tb = touchFrom; tb < 2 && !tpath && !SEARCH_OUT(); tb++) {
     int beam = tb ? TOUCH_WIDE : TOUCH_BEAM, ntl = n0;
@@ -515,7 +531,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         if (sAt[i] >= 0) { int w = stepTake(x, sAt[i], l->n, MK_SETTLE, 0); if (liveNode(x, w)) { int32_t s2 = nearScore(ensureBoard(x, w)); if (s2 > sc) sc = s2; } }
         // (THE WALK SPENT: with an input allowance to keep, a line's place is its estimated actions to a break -- those walked so far
         // and a swap's worth (BEAM_SWAP_ACTS) for each swap still to go -- so of two as near a break the one that walked less leads)
-        if (pressAllowance >= 0) sc -= (1000 / BEAM_SWAP_ACTS) * spentOn(s, l->path, l->len);
+        if (BEAM_WIN) sc -= (1000 / BEAM_SWAP_ACTS) * spentOn(s, l->path, l->len);
         l->s = sc; l->h = (int32_t)NODE(x, l->n)->hash;
         idx[i] = i; keyS[i] = sc;
       }
@@ -535,7 +551,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       for (int pass = 0; pass < 2 && nk < beam; pass++)
         for (int i = 0; i < ntl && nk < beam; i++) {
           Line *l = tl[i];
-          if (pass == 0) { skipped[i] = 0; if (l->carried && nc >= beam / 2) { skipped[i] = 1; continue; } }
+          if (pass == 0) { skipped[i] = 0; if (l->carried && nc >= beam / 2 && !(beamLift && cont)) { skipped[i] = 1; continue; } }
           else if (!skipped[i]) continue;
           Node *ln = NODE(x, l->n);
           int dup = 0;
@@ -558,7 +574,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         int32_t path[MAXPATH]; int len = l->len, node = l->n, ok = 1;
         for (int k = 0; k < len; k++) path[k] = l->path[k];
         for (int k = 0; k < dn && ok; k++) {
-          if (pressAllowance >= 0) {
+          if (BEAM_WIN) {
             const Board *nb = ensureBoard(x, node);
             int left = allowLeftAt(NODE(x, node)->t - NODE(x, s->root)->t, spentOn(s, path, len));
             if (!nb || actionsFor(nb->curRow, nb->curCol, CR(dl[k]), CC(dl[k]), left) > left) { ok = 0; break; }
@@ -585,7 +601,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
         // (THE WINDOW AS THE JUDGE PRESSES IN IT: a swap whose walk is over what the window leaves at its frame is never pressed -- the
         // judge cuts the line there -- so the beam does not grow it: its width goes to lines the window pays for (8b8a9618))
         int left = -1; const Board *lb = 0;
-        if (pressAllowance >= 0) { lb = ensureBoard(x, tl[i]->n); left = allowLeftAt(NODE(x, tl[i]->n)->t - NODE(x, s->root)->t, spentOn(s, tl[i]->path, tl[i]->len)); }
+        if (BEAM_WIN) { lb = ensureBoard(x, tl[i]->n); left = allowLeftAt(NODE(x, tl[i]->n)->t - NODE(x, s->root)->t, spentOn(s, tl[i]->path, tl[i]->len)); }
         for (int j = 0; j < nm && nb < (int)(sizeof bPar / sizeof bPar[0]); j++) {
           if (lb && actionsFor(lb->curRow, lb->curCol, CR(ms[j]), CC(ms[j]), left) > left) continue;
           bPar[nb] = tl[i]->n; bMv[nb++] = ms[j];
@@ -614,6 +630,7 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
             int acts = 0;
             if (starved) { int r = rb->curRow, c = rb->curCol; for (int k = 0; k < nl->len; k++) { acts += actionsFor(r, c, CR(nl->path[k]), CC(nl->path[k]), pressAllowance - acts); r = CR(nl->path[k]); c = CC(nl->path[k]); } }
             int64_t bk = ((int64_t)keepsOwnChain(x, t3) << 40) + ((int64_t)breakCat(x, t3) << 32) + ((int64_t)(255 - imin(acts, 255)) << 24) + ((int64_t)imin(mat, 4095) << 8) + imin(br, 255);
+            if (foundTd < 0) o->xN[(bk >> 32) & 3 ? imin((int)((bk >> 32) & 255), 2) : 0]++;   // (the log: this level's breaks by kind)
             if (bk > bestB) { bestB = bk; bestKey = tl[i]->key; bestCarried = tl[i]->carried; bestLen = nl->len; bestAt = NODE(x, t3)->t; for (int k = 0; k < nl->len; k++) bestPath[k] = nl->path[k]; }
             continue;
           }
@@ -624,7 +641,8 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       batchDone();
       if (diveB > bestB) { bestB = diveB; bestKey = diveKey; bestCarried = diveCarried; bestLen = diveLen; bestAt = diveAt; for (int k = 0; k < diveLen; k++) bestPath[k] = divePath[k]; }
       if (bestB >= 0 && bestB > heldB) { found(o, bestKey); setPath(o, bestPath, bestLen); o->at = bestAt; heldB = bestB; o->fresh = s->resume && s->resume->n && !bestCarried; }
-      if (bestB >= 0 && foundTd < 0) foundTd = td;
+      if (bestB >= 0 && foundTd < 0) { foundTd = td; o->xSet = 1; o->xCat = (int32_t)((bestB >> 32) & 255); o->xOwn = (int32_t)(bestB >> 40); }
+      else if (foundTd >= 0) o->xPast = td - foundTd;
       int listGo = 0;
       if (listTd > 0 && td >= listTd) {
         int listed = heldB > shallowB && ((heldB >> 32) & 255) == 2;
@@ -639,7 +657,16 @@ static int touchBeam(BS *s, Line **firsts, int nfirsts) {
       if (listMore) { listTd = td + 1; cheapDue = starved && 255 - ((heldB >> 24) & 255) > CHEAP_BREAK; shallowB = heldB; shallowLen = o->pathLen; shallowAt = o->at; for (int k = 0; k < o->pathLen; k++) shallowPath[k] = o->path[k]; }
       if (!listMore && !listGo && !tpath && foundTd >= 0 && (!starved || td > foundTd || 255 - ((heldB >> 24) & 255) <= CHEAP_BREAK || td == TOUCH_DEPTH)) tpath = 1;
       // (and the level expanded: its boards are its children's now -- the frontier the next decision carries on, in its parents' order)
-      if (ntn) keepPaths(&o->keepOut, tn, ntn < KEEPN ? ntn : KEEPN);
+      // (but a level the clock cut, in the search between decisions: its own lines stay the frontier -- kept above, best first -- where
+      // the children grown so far are the first few lines' alone, and carried on they are the same level grown again)
+      // (and a level it grew whole is handed on across its parents -- every few of the children, evenly through their parents' order --
+      // where the first KEEPN are one or two parents' alone and the beam's breadth is let go at every handing on)
+      if (ntn && beamLift && !SEARCH_OUT() && ntn > KEEPN) {
+        static LOCAL Line *spread[KEEPN];
+        for (int i = 0; i < KEEPN; i++) spread[i] = tn[(int)((int64_t)i * ntn / KEEPN)];
+        keepPaths(&o->keepOut, spread, KEEPN);
+      } else
+      if (ntn && !(beamLift && SEARCH_OUT())) keepPaths(&o->keepOut, tn, ntn < KEEPN ? ntn : KEEPN);
       if (listMore || listGo) for (int i = 0; i < ntx && ntn < LINEPOOL; i++) tn[ntn++] = tx[i];
       for (int i = 0; i < ntn; i++) tl[i] = tn[i];
       ntl = ntn;
@@ -957,6 +984,7 @@ static void readyKeptClear(void) { readyLockOn(); for (int i = 0; i < READYN; i+
 static int32_t readySearched, readyShareCut;   // (this decision's readiness searches, and those that found none with their share run out: the log's rcut=)
 static int32_t readyFoundIn[3];                // (and those that found a break, by the ms it took: 1 or under, 5 or under, more -- rfound=)
 static int32_t readyJobSeen[3];                // (the workers' readiness searches, searched whole: a break, none, cut by the next decision -- rjob=)
+static LOCAL int32_t readyRanOut;                // (the last search here stopped by its share, not done: its "none" is the time's)
 static int32_t readySearch(const Question *q, double by, int32_t *line, int32_t *k) {
   int32_t pop = popLeft(q->b), saved = listDefault;
   double rsT0 = nowMs();
@@ -968,6 +996,7 @@ static int32_t readySearch(const Question *q, double by, int32_t *line, int32_t 
   listDefault = saved;
   clockShareEnd(old);
   *k = 0;
+  readyRanOut = nowMs() >= by;
   if (!inJob) { __atomic_add_fetch(&readySearched, 1, __ATOMIC_RELAXED); if (!rb.depth && nowMs() >= by) __atomic_add_fetch(&readyShareCut, 1, __ATOMIC_RELAXED);
     if (rb.depth) { double ms = nowMs() - rsT0; __atomic_add_fetch(&readyFoundIn[ms <= 1 ? 0 : ms <= 5 ? 1 : 2], 1, __ATOMIC_RELAXED); } }
   if (!rb.depth) return clockOut() ? NOT_ASKED : 0;
@@ -1022,6 +1051,32 @@ static int32_t readyPendOf(Ctx *x, int n) {
   return readyPendN;
 }
 static int32_t readyKnownOnly;   // (a check answered only from what is known -- the kept breaks, the workers' -- never searched here)
+// NONE, ONCE A DECISION: a board searched here and no break found is not searched again this decision for no more time than it had --
+// the search is the same search. Kept with the share it had; asked again with a greater share it is searched again (a "none" is the
+// time the search had), unless the search ended with time left: then none is the board's. Only the boards with no pend come here twice
+// (a pend keeps its own none). Counted on the 826 sampled boards of headless 51430774343: of 12934 searches 5461 were of a key
+// already searched that decision; the 4942 asked with no more time found a break 0 times.
+#define READY_NONE_N 64
+static struct { uint32_t h, h2; int32_t nb, whole; double share; } readyNone[READY_NONE_N];
+static int32_t readyNoneN, readyNoneHit;   // (readyNoneHit: the checks answered so, this decision -- the log's rnone=)
+static void readyNoneClear(void) { readyLockOn(); readyNoneN = 0; readyNoneHit = 0; readyLockOff(); }
+static uint32_t readyKey2(int32_t nb) { uint32_t h = 0x9e3779b9u; for (int32_t i = 0; i < nb; i++) h = (h + readyKeyBuf[i]) * 2654435761u, h ^= h >> 15; return h; }
+static int readyNoneKnown(uint32_t h, uint32_t h2, int32_t nb, double share) {
+  int known = 0;
+  readyLockOn();
+  for (int i = 0; i < readyNoneN && !known; i++) known = readyNone[i].h == h && readyNone[i].h2 == h2 && readyNone[i].nb == nb && (readyNone[i].whole || share <= readyNone[i].share);
+  if (known) readyNoneHit++;
+  readyLockOff();
+  return known;
+}
+static void readyNoneKeep(uint32_t h, uint32_t h2, int32_t nb, double share, int whole) {
+  readyLockOn();
+  int at = -1;
+  for (int i = 0; i < readyNoneN && at < 0; i++) if (readyNone[i].h == h && readyNone[i].h2 == h2 && readyNone[i].nb == nb) at = i;
+  if (at >= 0) { if (share > readyNone[at].share) readyNone[at].share = share; if (whole) readyNone[at].whole = 1; }
+  else if (readyNoneN < READY_NONE_N) { at = readyNoneN++; readyNone[at].h = h; readyNone[at].h2 = h2; readyNone[at].nb = nb; readyNone[at].share = share; readyNone[at].whole = whole; }
+  readyLockOff();
+}
 static int pendClaim(ReadyPend *p) { int32_t w = PEND_WAITING; return __atomic_compare_exchange_n(&p->state, &w, PEND_BUSY, 0, __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE); }
 static int32_t readyBreakOf(Ctx *x, int n, int32_t *why, int32_t *whyN) {
   if (breakBusy) return NOT_ASKED;
@@ -1037,15 +1092,19 @@ static int32_t readyBreakOf(Ctx *x, int n, int32_t *why, int32_t *whyN) {
     if (st == PEND_NONE) { readyPre++; return 0; }
     if (st == PEND_FOUND) { readyPre++; if (why) { for (int i = 0; i < p->whyN; i++) why[i] = p->why[i]; *whyN = p->whyN; } return 1; }
     if (readyKnownOnly) return NOT_ASKED;
-    if (!(st == PEND_WAITING && pendClaim(p))) p = 0;   // (begun beside the decision: searched here too, as it would be alone)
   }
   if (readyKnownOnly) return NOT_ASKED;
+  uint32_t kh2 = kn ? readyKey2(kn) : 0;
+  double share = readyShareMs >= 0 ? readyShareMs : judgeLeftMs() / 2;
+  if (kn && readyNoneKnown(kh, kh2, kn, share)) return 0;
+  if (p && !(__atomic_load_n(&p->state, __ATOMIC_ACQUIRE) == PEND_WAITING && pendClaim(p))) p = 0;   // (begun beside the decision: searched here too, as it would be alone)
   static Question q;
   memset(&q, 0, sizeof q);
   q.b = b; q.holdLeft = NODE(x, n)->holdLeft; q.holdStarted = NODE(x, n)->holdStarted; q.tight = decQ.tight;
   q.narr = NODE(x, n)->narr; for (int i = 0; i < q.narr; i++) q.arr[i] = NODE(x, n)->arr[i];
   int32_t line[MAXLINE], k = 0;
-  int32_t r = readySearch(&q, nowMs() + (readyShareMs >= 0 ? readyShareMs : judgeLeftMs() / 2), line, &k);
+  int32_t r = readySearch(&q, nowMs() + share, line, &k);
+  if (kn && r == 0) readyNoneKeep(kh, kh2, kn, share, !readyRanOut);
   if (p) { if (r == 1) { for (int i = 0; i < k; i++) p->why[i] = line[i]; p->whyN = k; } __atomic_store_n(&p->state, r == 1 ? PEND_FOUND : r == 0 ? PEND_NONE : PEND_OUT, __ATOMIC_RELEASE); }
   if (r != 1) return r;
   if (why) { for (int i = 0; i < k; i++) why[i] = line[i]; *whyN = k; }

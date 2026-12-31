@@ -4,6 +4,1387 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
 
 ## The runs
 
+   e344df47 (2ee44b2b's build): fill 26 on base 2027 (run 27463, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game,
+   3 frames) -- factory 2 at 1098 (board: last break 970, then 21 decisions with no break found, topped in 48 of its last 50), factory
+   7 at 5072 (board: last break 4601, the window at 0 to 3 from 4637 to 4777 after a clear chaining 2 put over the hold at 4637, lost
+   later 243 against 171). 56% met its aim (965 of 1720); 23.0 blocks and 133 garbage cells a minute; 192 wasted threes (1.23 a
+   minute), 4 of them the board's save. The run's checks job red on three live cases not rebuilt under panel_ref 0fddef19 (r5207,
+   r5484, r5541), no game. Cases run27463_factory_2_fill and run27463_factory_7_fill; their finds next.
+   Factory 7 (gambit-breakpoint 51365473705, 51409459227, 51410581577): e344df47 survives from 5013, 4800 and 4623 at 900, 1100,
+   1300 and 1465 -- no replay. Factory 2 (51365469546): loses from 989 at 900 and 1300, from 1039 at 1465, survives from 979 at all
+   three. Live, from 989 to 1066, the break search carried on 60 lines (br=0/t1/r60) and found no break in 21 decisions; from the
+   takeover at 979, 10 carried, the wider beam found a break of four swaps from the board's own first swaps at 1011 (br=1/4/r10/w1/
+   fresh: 5,1 5,2 4,3 4,4), pressed and survived. Carried lines take up to half the beam. b4653862's headless 28 (51366086592): 27/28
+   (factory 4 at 9388), 56% met its aim (1011 of 1801), combos of four 182 to 241: taken out. Next, d05c0a55 (build eaa7d1e9): the wider
+   beam's job searches from the board's own first swaps alone. Its replay of factory 2 (51411640463, 51413356659): from 989 e344df47
+   lost at 900 and 1300 and eaa7d1e9 survived both; at 1465 both survived from 989 and both lost from 1039 -- that takeover's first
+   decision had 8 ms (br=0/t1/cut, 2 deep) and cut the line it carried from its watcher, one the live game never began (code 26,
+   amid the garbage). Its headless 28 (run 26278's fill games at 900, gambit-breakpoint 51413517370): 28/28; 57% met its aim (1049 of
+   1840); 220 wasted threes (1.32 a minute), 12 of them the board's save; 23.2 blocks and 134 garbage cells a minute; 0 divergences --
+   e344df47's numbers. Fill on 2037: 26 (run 27528, panel_ref 0fddef19; 0 divergences; none keyed late) -- combo_storm 6 at 10806
+   (board: last break 10544, then 18 decisions with no break found, panels 19 to 11, ready at the landing), large_garbage 6 at 12713
+   (board: last break 12350, then 48 decisions with no break found, lines 23 deep, panels 15 to 18, topped in all 89 of its last 1200
+   frames). 54% met its aim (986 of 1819); 23.1 blocks and 133 garbage cells a minute; 181 wasted threes (1.12 a minute), 2 of them
+   the board's save. Cases run27528_combo_storm_6_fill and run27528_large_garbage_6_fill; their finds next.
+   Both losses, one key: below the material floor the attack first (k1440) puts the line in progress, a break, down for a chain of
+   three breaking the same garbage, and the chain spends the next break's panels. combo_storm 6 at 10544: survive x3 breaking 4 (lost
+   257) over the carry x2 breaking 4 (212), mat 18 -- panels 19 to 6 by 10725, no break after. large_garbage 6 (Ranmaru Extra):
+   extend x3 over the carry at 11899 (24 panels) and 11984, each breaking the same row of six -- 9 panels by 12095, two rows of
+   panels under every slab after; at the end the converted row's saving colour is unseen until the pop's last frames. The break that
+   pays (1463) comes after the attack first, and its noTime lets the dearer go first wherever the cheaper is lost within two breaks'
+   time -- every decision of that game. Next: Ranmaru Extra's key before the attack first -- below the floor, under garbage, of two
+   breaks breaking as much, the one leaving more material first where the other is lost less than a break's time later.
+   Finds (51419967983, 51419972726): large_garbage 6 loses from 11800 at 900 and 1300, 11814 at 1100 and 1465; combo_storm 6 from
+   10512 at 900, 10387 at 1100, 10265 at 1300, 10480 at 1465. Ranmaru Extra's fix, 33b3b214 (the attack first never over the break
+   that pays, P -- decide.c playOf's move to the front asks attackFirst alone): combo_storm 6 from 10520 (51425865716) lost at every
+   rate on both builds (eaa7d1e9 10803-10811, 33b3b214 10818-10842) -- 10544 keeps the carry, then at 10568 fill's extension of its
+   falling chain (fillExtends, exempt from the floor) spends the panels as before. From 10458 at 1465 the board lives: at 10544 a
+   break of four by a combo of five, its next moves lost at 512 and a break in reach at the landing (`:n:then512`), put first by the
+   break that pays, and at 10566 a break of 32. From 10520 the same line is seventh, its readiness never asked: the decision had 149 ms
+   (`given=149`, readiness cut on 11 of 13 lines) against 766 there.
+   33b3b214 on large_garbage 6 from 11880 (51427760346, 51427457484): eaa7d1e9 lost at 900 (12513), 1100 (12729) and 1300 (12722),
+   33b3b214 survived all three; at 1465 both survived. From 11855 the new build plays the break of three panels beside the extension
+   of three, begins no chain below the floor to 12120, and holds 3 to 6 panels more for 900 frames (Ranmaru Extra). Taken as
+   large_garbage 6's fix: d7ea7c7a, its headless 28 next.
+   d7ea7c7a's headless 28 (build b2b628a9, gambit-breakpoint 51430774343): 26/28 -- combo_storm 2 lost at 20481, combo_storm 4
+   stopped still playing at 18581 (the job's 2700 s); 55% met its aim (1010 of 1836); 226 wasted threes (1.37 a minute); 23.0 blocks
+   and 133 garbage cells a minute. eaa7d1e9 lived all 28 of these games; combo_storm 2 parts from it at 15248 (the first swap
+   different) and is lost 5000 frames on: at 20187-20227 the line in progress breaking 4 kept over a survive line breaking 12 and lost
+   50 frames later (carriedKept, k1465 -- a bigger break puts it down only with the window holding two breaks' walks, 28 there), then
+   panels 20 to 14 and no break. Case off26278_combo_storm_2_b2b: b2b628a9 loses from 20227 at 900, 1100, 1300 and 1465 and lives
+   from every takeover before it (51440327050; from 20150, 51443395557) -- from 20227 the decision's swap is already down, and from
+   any earlier takeover the build chooses otherwise at 20227: no clean replay. Ranmaru Extra's 89bfc9db (THE THREE OWED not carried
+   over a break of a row more, lost no sooner, below the floor) loses from 20227 at the same frames and never fires there
+   (51447584926): dropped. The log's vs= (a9fc6da3): the key the first line goes before each other option by.
+   Readiness's ask order (Ranmaru Extra; the harness on 826 GAMBITQ boards of 51430774343, 3785 asks under garbage): found by the
+   shape math's readyNear 1-2 69%, 3-5 56%, 6-20 19%, 21+ 5%; readyNear unset (-1) and the line itself breaking, 857 asks, 4% --
+   asked in pass 0 (`readyNear < NEAR_MISS`), best-ranked first: 45% of pass 0's asks. A line breaking 12 or more found a break ready
+   on its landed board 0 of 611 times. combo_storm 6 at 10544 in the game: 528 ms, readiness cut on 9 of 12, the five first-ranked
+   asked (each `then` its own loss), the saving break seventh. Next: pass 0 without the breaks of unset nearness.
+   That change (Ranmaru Extra's cbe2268b, pass 0 without breaks of unset nearness: pass 0 found 65% of its asks against 37%) does not
+   reach 10544: the saving line is itself such a break; from 10512 at 900 both builds lose (51454118984). Left on its branch.
+   Run 27618 (finish them on 1091, b2b628a9): no game played -- dispatched as `finish`, which names no rule, so every game stopped at
+   GambitNative.lua's GC_GAMBIT_THEN assert at the start (love idle an hour, no Gambit thread). Dispatched again as finish_them.
+   b2b628a9: finish them 27 on base 1091 (run 27667, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 3 games, at most
+   2 frames) -- combo_storm 7 at 20249 (reach: last break 19973, then 18 decisions with no break found, the search cut by the clock on
+   11, lines 12 deep, panels 44 to 35). 54% met its aim (1513 of 2816), its eights 4%; 21.6 blocks and 108 garbage cells a minute;
+   261 wasted threes (1.57 a minute), 3 of them the board's save. Case run27667_combo_storm_7_finish_them; its find next.
+   Its find (51459306160): b2b628a9 loses from 20137 at 900 and 1465, lives from every takeover at 1100 and 1300. In the game at
+   20155 the break search found a break of twelve swaps (br=1/12/cut), lost at 411 against the line played's 88 and the hold's 61,
+   and the swap-back cut took it out (cut= break_search:411:w29: its first swap traded back the pair the last decision swapped); the
+   net does not cover that cut, and the line in progress kept it from firing. No break after; lost at 20249. Next, 7b4c61f5: the
+   swap-back cut leaves a line that breaks garbage and stands a break's time past the hold. Its replay from 20137 at 900 and 1465
+   (51461908045): both builds lost at the same frames (20252, 20253) -- from the takeover the search finds no break at 20155
+   (br=0/t1/cut), so the cut never meets one: the game's decision is not reached. Ranmaru Extra's count, w29 cuts of breaks: finish
+   #27667 370 in 29508 decisions, 60 or more lost 40+ frames later than the line played; fill's headless 51430774343 374, 45 or more.
+   The fix is carried on that count, not on this death. 42f40458 (Ranmaru Extra's readiness memo) from 20137: lost too (51461290675).
+   b2b628a9: fill 27 on base 2047 (run 27722, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 10 frames) -- combo_storm 7
+   at 3092 (board: last break 2529, then 41 decisions with no break found, the search cut by the clock on 11, lines 14 deep, panels
+   28 to 17). 53% met its aim (940 of 1781); 22.7 blocks and 131 garbage cells a minute; 240 wasted threes (1.49 a minute), 8 of them
+   the board's save. Case run27722_combo_storm_7_fill: b2b628a9 loses from 2797 at 900, 2816 at 1100, 2753 at 1300, 2856 at 1465
+   (51461991858). In the game (Ranmaru Extra): 2740 a survive x3 breaking nothing over the hold; at 2753 and 2775 breaks lost at 466
+   and 454 cut as wasted threes (w1) beside the line in progress lost at 220 and 198, `owed=2`; no break offered after, panels 23 to
+   17. isSave refuses such a break where its three cuts the board's own chain short or makes the rise's three out of danger, whatever
+   it outlives by -- in the sampled boards 11 of 268 refused that way though they outlived the kept line by the margin. Next (Ranmaru
+   Extra): under garbage a breaking line that outlives every kept line by the save's margin is not refused for either; its replay at
+   1300 from 2753, the one losing takeover ahead of 2775. Its replay (51468736103): both builds lost at 3124, the logs alike -- the
+   takeover's first played decision (2775) had 149 ms and found no break, where the game's found two; the w1 cut never comes up, and
+   the harness on the logged boards offers no break either. Untested on this death; left on its branch (2e92c885).
+   70543a46 (b2b628a9 with the swap-back cut leaving a lasting break, 7b4c61f5; Ranmaru Extra's readiness memo, 42f40458; the flip-back
+   check fitted to it): fill 23 on base 2057 (run 27789, panel_ref 0fddef19; 0 divergences; as judged 7 swaps late in 1 game, at most
+   7 frames) -- combo_storm 4 at 3888 (board), combo_storm 7 at 5321 (window: at 5 or fewer through all 36 decisions after its last
+   break; small breaks of four cells in 4-5 swaps took the window 17 to 0), combo_storm 8 at 13470 (window), factory 4 at 8277
+   (reach: the search cut by the clock on 18), factory 7 at 10507 (window). 53% met its aim (888 of 1662); 22.8 blocks and 131
+   garbage cells a minute; 227 wasted threes (1.53 a minute). Two changes in one build: each loss replayed from 600 frames before on
+   b2b628a9 and 70543a46 at 1100 and 1465 to tell which. From 600 frames before (51473041806-51473055218) both builds lived in four
+   of five, and both lost combo_storm 4 at 1465 at 3965: no difference between them. In the logs (Ranmaru Extra) the swap-back
+   breaks are not in the deaths (1 in the five games' last 1200 frames, 0.20 a game against 0.85 in the 23 that lived), and the
+   breaks begun under a small window are alike in size and walk on both builds. Still one change a run: 7b4c61f5 taken out (42fbdea4),
+   the memo alone (build 8bd29584) on fill 2067: **fill 28/28 on base 2067** (run 27838, panel_ref 0fddef19; 0 divergences; none
+   keyed late). 55% met its aim (1036 of 1886); 23.1 blocks and 133 garbage cells a minute; 245 wasted threes (1.47 a minute), 10
+   of them the board's save. Finish them on 1101 next, then switching on 1143, on the same build.
+   8bd29584: finish them 22 on base 1101 (run 27893, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 12 frames) --
+   combo_storm 1 at 856 (board: no break in the game), combo_storm 2 at 797 (window: the opener's lines breaking nothing took it 55 to
+   31, a break of 8 in 12 swaps to 4 by 673), combo_storm 4 at 12336 (board), combo_storm 6 at 19798 (board), factory 3 at 5395
+   (reach), factory 4 at 3775 (reach: the search cut by the clock on 16). 56% met its aim (1335 of 2366), its eights 4%; 20.8 blocks
+   and 103 garbage cells a minute; 248 wasted threes (1.74 a minute). b2b628a9 lost one on 1091. The memo the one change: each loss
+   replayed on b2b628a9 and 8bd29584 from 600 frames before (the two early ones from 200) at 1100 and 1465
+   (51480556153-51480569291): both builds lived all six at both rates. No replay; the memo not implicated (Ranmaru Extra: in the six
+   games' last 1200 frames it skipped 0.70 searches a decision against 3.30 in the 22 that lived; a clock-cut none is never stored).
+   9d9dba3b on fill's combo_storm 7 of 27789 from 4962 at 1100 (51480119877): 70543a46, 8bd29584 and 9d9dba3b all lost at 5316, the
+   5020 decision not reached. Carried on the logged board's evidence (the 36-cell break played): bd07d427, finish them on 1111 next.
+   c47ff93a (bd07d427's build: 8bd29584 with 9d9dba3b): **finish them 28/28 on base 1111** (run 27937, panel_ref 0fddef19; 0
+   divergences; as judged 4 swaps late in 1 game, at most 7 frames). 54% met its aim (1557 of 2858), its eights 5%; 21.7 blocks and
+   108 garbage cells a minute; 245 wasted threes (1.47 a minute), 7 of them the board's save. Switching on 1143 next, then fill on
+   2077, on the same build.
+   c47ff93a: switching 27 on base 1143 (run 28002, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 1 game, at most 4
+   frames) -- factory 8 at 14716 (board: last break 14595, then 15 decisions with no break found, panels 24 to 27). Fill 46% met its
+   aim (438 of 950), finish them 54% (771 of 1423); 22.5 blocks and 121 garbage cells a minute; 256 wasted threes (1.56 a minute).
+   Case run28002_factory_8; its find next. In the game: the window 48 at 14283; a survive line walking 25 for nothing (to 43); at
+   14407, the window 28, a break of one row (6 cells) in 13 swaps walking 31 (break_search~:310) over survive~:178 and the hold,
+   carried to 14595 (k1465), the window 28 to 3; no break after, lost at 14716. The fourth window death of one shape (fill's
+   combo_storm 7 and 8 of 27789, finish's combo_storm 2 of 27893): a break of one row walked 28-57 actions with the window under
+   half, carried to the window's end. boards_diff.py (Ranmaru Extra, aa37fc1f): a lost game's own recorded boards on two builds,
+   decision by decision -- on 27789's combo_storm 7, 9d9dba3b changes the one decision the log named (5020) and no other of 128; on
+   27893's six finish deaths, none of 606. Next: the count of breaks begun with the window under half, cells per action, the four
+   deaths' ends against the rest; the rule it gives, tested with boards_diff on all four. The count (Ranmaru Extra, 27789, 27893,
+   27937, 27838): a line of 20 actions or more for 8 cells or fewer with the window under half, about 3 every 1200 frames in the
+   games that lived and in the lost ends alike -- no rule. Factory 8's find (51487572607): c47ff93a lives from 14657 at 900-1465, the
+   window 3-8 there: a way out the live game's cut searches did not find. Next: its boards from 14261 at more work, each break and
+   its walk. Ranmaru Extra at 20,000,000 on its boards: breaks offered on three in its last 1140 frames (13870: 6 cells walking 23,
+   cut w1 at 63 frames past the hold, under the save's margin; 14317: 6 walking 43; 14351: 6 walking 36), none anywhere else.
+   c47ff93a: fill 26 on base 2077 (run 28062, panel_ref 0fddef19; 0 divergences) -- factory 3 at 15838 (window: at 5 or fewer
+   through 22 of its last 24 decisions), factory 4 at 11847 (window: 21 of 25). 53% met its aim (970 of 1825); 22.9 blocks and 132
+   garbage cells a minute; 230 wasted threes (1.42 a minute), 16 of them the board's save. c47ff93a: fill 26, finish them 28,
+   switching 27. The window is the leading death: of the last 14 losses, 8 with the window at 5 or fewer through most of the end.
+   The replays' horizon (Ranmaru Extra, factory 8's find log): breakpoint.sh played every replay to the game's loss and 180 frames,
+   every find's probe to it and 120, whatever the case's t1 -- "lives from a takeover" meant alive three seconds past the old loss.
+   Factory 8's takeover from 14657 "survived" at 14837 with the window at 0 and its board lost about 220 frames later. Every no-replay
+   verdict on a death by the window since is unproven. 91864997: BP_T1 a frame or +N past the game's own loss, bp-dispatch's T1
+   passed to the workflow's t1. Finds again at T1=+600 for 28062's two and 28002's factory 8.
+   Factory 8 at T1=+600 (51489927903): c47ff93a lives from 14657 at 900-1465, to 15317 -- the window 0 at 14821-14853, then a
+   survive line (lost at 246) at 14866 and a break of 30 at 14908, the window 32 by 15319. Where the takeover parts from the game:
+   at 14684 it plays a level of 2 swaps (42 over the hold's 33); the game, at 14678, held (hold 39, level 42 walking 8, toward 40;
+   won by k2021, the walk charged) -- walkTurns gave the order to the walk's charge through fewOverHold (3 frames under 39/8). After
+   the hold the survive line was dead at 14692; after the level the takeover's was lost at 212. Next (Ranmaru Extra): boards_diff of
+   FEW_OF_LIFE 16 (factory 8's d=3 at 39 over 39/16; run 20679's d=5 at 87 still under 87/16) on its recorded boards and survivors.
+   Fill's two at T1=+600 (51489921578, 51489924608) replay: factory 3 lives from 15659 and loses from 15671 at 900-1465; factory 4
+   loses from 11675 (11668 at 900). Factory 3's mistake, 15702 to 15706: the break begun at 15623 (2,3;3,2;4,1) carried with one swap
+   left, 4,1 -- a combo of 3 breaking 30, lost at 374, its walk begun at once and the swap pressed at 15720 (the window 3, the walk
+   spaced). Four frames later, two of the walk's actions pressed and the window 6, the carry judged its rest with the walk begun no
+   sooner than its begin (15702): the swap pressed at once, breaking nothing (carryNone 38, carryDrop 5), lost at 39; the hold (82)
+   played, the board lost at 15838. 5df7b721: the carry keeps each swap's judged press frame; a break in progress whose rest breaks
+   nothing is judged again with its next swap's walk begun no sooner than that frame less the actions its walk has left (cpress=1).
+   c47ff93a against 5df7b721 at T1=+600, 900-1465 (51496772892, 51496776440): factory 3 from 15671 lost at 15788-15795 by both,
+   factory 4 from 11675 lost at 11845-11850 by both. The replay never reaches the live game's 15706: its line in progress is gone by
+   15705 with no carry asked (no cpress anywhere in either log), and the harness's putdown takes the swap as already pressed (ended 18)
+   on 15702's own board. Not a fix by its case; reverted.
+   The replay's own loss from 15671 is the takeover's (Ranmaru Extra, 51496772892): its first decision (15684) had no carry candidate,
+   the frame loop cleared the told line for the hold's keys at 15679, the 30-cell break lost there. told= (cbcee792, breakpoint_tell.py)
+   names why: 6 at 15684 -- the told line judged not there as a new line (the window cuts it) and not told as a break, breakpoint.lua
+   reading a break off the play's name and the game's play a carry of a break_line. A carried line is now told as a break by the play
+   it was begun as (breakpoint.lua begunAs). Every replay told a carry of a break before this lost its line at the takeover.
+   The told line, three more faults (b84e0112, 56d0551a71, 730074d8): judged as a fresh carry it read settled and waited for
+   the board; a survive or lineup breaking garbage was told as no break (the case logs now carry each decision's broke=, and a told line
+   breaking any is a break begun); and judged afresh at the takeover, its next swap came due before the game's own walk-begin frame, its
+   pair still held, and the held-wait made it a carry_wait judged dead -- the game's 15684 waited to 15693 and pressed it at once (csoon)
+   for the 30. The told carry now keeps the game's walk-begin frames. Factory 4 on b84e0112 (51505664999): lives from 11631 at 1465,
+   loses from 11668 (900, 1465) and 11675 (1100, 1300) -- its 11668 takeover drops the carry at 11675 as the live game did
+   (cwait=1 carryNone=19:c: the rest judged whole waiting for the board, then cut by judgeCand). 5df7b721 from 11668 (51508093700):
+   as c47ff93a at every rate (lost at 900 and 1465, lived at 1100 and 1300).
+   Live r7652 (Tai, main 095f1a77, finish them, lost at 7909): carries of one-row breaks from 7359 to 7694, the material under the
+   garbage 34 to 10, then holds with no break found from 7712 to the loss; the window 12-16 throughout. Its first find (51507077282:
+   lives from 7549, loses from 7609 at 900-1465) had both takeovers drop the told survive breaking 6 (told=6); again on the broke
+   records.
+   Its verdict on the broke records (51508532683): main lives from 7489 (its own survive lives at 7518, a break of 23 at 7614), loses from
+   7549 (900, 1100, 1465) and 7609 (1300); c47ff93a lives from 7549 at all four rates to +600 (51510567456) -- deaths.tsv, as r7668.
+   FEW_OF_LIFE 16 at live work (Ranmaru Extra, boards_diff at 20,000): 2 of 1,478 recorded decisions move -- factory 8's 14678 (hold to
+   the level) and 28062's factory 2 at 19314 (hold to a line); none at 200,000 or 2,000,000. f5dac4b4 (c47ff93a with FEW_OF_LIFE 16):
+   switching 26 on base 1153 (run 28115, panel_ref 0fddef19; 0 divergences, none keyed late) -- combo_storm 5 at 3641 (board: no
+   break found in its last 23 decisions, the window never under 29) and factory 6 at 9690 (board). Fill 50% met its aim (440 of 888),
+   finish them 52% (685 of 1316); 22.2 blocks and 119 garbage cells a minute; 242 wasted threes (1.53 a minute). Cases run28115_*.
+   The carry handed on without its wait (Ranmaru Extra, cpre= b51942ca): factory 4's 11675 logs cpre=1/2/w0 -- carriedCand kept the
+   lineup's rest 5,5;5,4 whole by letting the board settle before 5,4, whose pair the first swap's clear holds (cwait=1), and handed on
+   a plain carry; judgeCand judged it without the wait and cut 5,4 (carryNone=19:c). 1f2eb65b: judgeCand judges the carry with the wait
+   carriedCand kept it by (carryWaitAt); test/held.txt, factory 4's own 11675 board, fails without it. From 11668 (51512109224): c47ff93a
+   lost at 900 and 1465, 1f2eb65b at 900 only (both lived at 1100 and 1300). 82fe7ae0 is f5dac4b4 with it.
+   28115's finds at +600: factory 6 lives from 9631 at 900-1465 (51514401533: no replay). Combo_storm 5 loses from 3522 (1100, 1465)
+   and 3552 (1300), lives at 900 (51514398607). At 1465 the takeovers from 3515 and 3522 are told the same level and part on two frames:
+   the one deciding at 3550 plays a toward of 13 swaps lost at 260 (b16 found at 3624, alive); the game and the one deciding at 3552
+   play a survive of 3 lost at 196 on its next moves (walk 11) -- the block lands by 3578 (panels 24 to 40) and every line there is
+   lost inside 64. FEW_OF_LIFE decides none of them (3515 level by k1710, 3552 survive by k2021). 82fe7ae0 on fill 2087 next.
+   82fe7ae0 (f5dac4b4 with the carry judged with its wait): fill 25 on base 2087 (run 28170, panel_ref 0fddef19; 0 divergences; as
+   judged 7 swaps late in 1 game, at most 7 frames) -- three window deaths: combo_storm 1 at 4299 (at 5 or fewer 20 decisions),
+   combo_storm 6 at 19374 (39), factory 3 at 18342 (11). 55% met its aim (948 of 1714); 22.5 blocks and 130 garbage cells a minute;
+   236 wasted threes (1.47 a minute). Combo_storm 1, 4092 and 4114: with the board's own 4x falling (hold:176:0:x4), a nearest and a
+   break_line lost 17 frames after the hold cut as wasted threes (w1: under the save's margin, they cut the chain short); held, a toward
+   of 7 at 4187, the window 16 to 0 by 4294 on panels 14-18, lost at 4299. Cases run28170_*; finds at +600 next.
+   Factory 4's lineup on the repaired harness (Ranmaru Extra, 6625b1c5 -- gb_replay_hand hands on the game's line whole): on 11675's
+   own board 5,5;5,4 breaks nothing on every build, the base included -- the carry's broke=6 there was what it was begun as making; its
+   swaps were keyed 17, 5 and 12 frames sooner than the judging pressed them (pt 11649/11667/11689 against 11632/11662/11676), the window
+   9 to 4. The count of that (#28062 and #28170, 56 fill games, 6,857 lines begun under garbage breaking, two swaps or more): pressed on
+   time 5,155, dropped 2.5%; 3-8 frames early 198, 4.0%; 9 or more early 1,504, 4.1% -- a quarter of lines keyed early, 96% of them not
+   dropped, the excess about half a drop a game and mostly in games that lived. Not the lever. The press-frame port (5df7b721 on
+   784dd1b5, claude/ranmaru-extra-pressat) changes neither pair; not run.
+   Combo_storm 1 walked back (Ranmaru Extra): no break on its boards from 4092 to the loss (the break search, no allowance, work x40);
+   at 3933 the decision played a break of 24 (lost 364) and the keys pressed the line of 3907 -- a survive breaking 4, its three owed --
+   the frame loop committed to it (GAMBITCP 3928 at=3933 cv=0 made=0): the answer voided nothing, the board's save needing 364 >= 335 +
+   rankSave and the break first a line in progress breaking none. Its 4 broke; nothing after it did. On #28062 and #28170 the
+   commitment passed over 766 answers that played a new break, 247 followed by a decision breaking fewer; a row more than the line in
+   progress, lost no sooner, with no three of it made yet: 35 in 56 games (31 in games that lived, cs1's 3933 among the 4 lost).
+   746c1408 (82fe7ae0 with the break first over a line in progress breaking a row less, commitVoid 1: ended unless a three is made):
+   fill on 2097 next. 28170's finds: combo_storm 6 lives from 19315 (no replay); factory 3 loses from 18116-18196; combo_storm 1 from
+   4000-4152 (the takeover is not told the commitment, so no replay reaches 3933).
+   746c1408: fill 26 on base 2097 (run 28234, panel_ref 0fddef19; 0 divergences; as judged 7 swaps late in 2 games, at most 6 frames)
+   -- factory 7 at 11102 (board: no break found in its last 62 decisions, panels 13-17, the search cut by the clock on 20) and
+   large_garbage 1 at 7130 (board: 19 decisions, panels 20-23). 55% met its aim (979 of 1786); 23.1 blocks and 133 garbage cells a
+   minute; 213 wasted threes (1.33 a minute; 236 on 82fe7ae0). Its test (Ranmaru Extra, c7d59327, test/void.txt): two recorded pairs
+   -- combo_storm 8 19518 and factory 5 21469 of #28062 -- the commitment ended (commitVoid 0 to 1) with the clause, not without; 3933
+   itself does not answer in the harness as the game did. Cases run28234_*; finds at +600.
+   28234's finds: both replay. Factory 7 lives from 10683, loses from 10696 at 900-1465 (51526750448): the 10683 takeover's 10696
+   plays break_search:194:6 over survive 220 and carry 240 (k2381), breaks 6 again and again and lives; the game (and the 10696
+   takeover) carries the 10678 survive (no break) with break_search:277 cut w1 (59 frames past the carry, the board's x2 falling) and
+   finds no break after 10718. Large_garbage 1 loses from 6711 (900, 1100), 6897 (1465), 6975 (1300) (51526753189).
+   Large_garbage 1 at 1465: lives from 6891, loses from 6897, both told the break_search of 6861 -- 10 swaps walking 29 for 6 cells,
+   the same pair swapped back and forth (4,4;4,5;4,4;4,5), the window 27 to 6 by 7009 as the game carried it. The 6891 takeover drops
+   it at 6897 (its rest breaks nothing, carryNone 38) and finds a break of 8 swaps at 6921, then a survive breaking 6 that lives. A
+   break of one row walking 29 -- the shape the counts did not separate from games that lived.
+   Factory 7 read on 242c908f (Ranmaru Extra, the log's first swap, swaps and broke in opts= and cut=, the waste cut's test): the
+   cut that mattered live is 10696's, a break_search of 6 cells lost at 277 taken out as a wasted three (test 1, its three not paid)
+   beside the carry lost at 218 breaking none, 59 frames under the save's margin. b8d4de85 (242c908f with isSave keeping under garbage
+   the board's only break -- no kept line breaks any -- where it is lost no sooner than the latest kept line): factory 7 from 10696,
+   10692 and 10688 at 900-1465, and large_garbage 1 from 6897, end as on 242c908f (51554384653, 51556970413, 51556966418,
+   51554387802). No takeover plays 10696 as the game did: from 10696 it is watched (told at 10706; the watched 10710 does play the
+   break, 287:6), from 10692 its question is asked at the takeover and offers no break, and the harness's 10696 holds at 65 without
+   the line in hand. Fill on 2107 next (run 28288).
+   b8d4de85: fill 26 on base 2107 (run 28288, panel_ref 0fddef19; 0 divergences; as judged 3 swaps late in 2 games, at most 2 frames)
+   -- combo_storm 1 at 10957 (board: last break 10789, then 13 decisions with no break, panels 37 to 42; at 10814 the hold, lost at
+   101, kept over a survive lost at 206 by the allowance's reserve, k2386, the two lost alike, the window 14) and combo_storm 6 at 9576
+   (board: last break 9286, 25 decisions with no break, panels 23 to 15; from 9392 to 9475 the hold waits on the board's own x2, every
+   clear cut for cutting it short). 54% met its aim (974 of 1792); 22.7 blocks and 131 garbage cells a minute; 227 wasted threes
+   (1.42 a minute), 10 of them the board's save. The hold over a line lost a break's time later by k2386 is 1 to 6 decisions in 20 of
+   the 24 garbage games, those that lived among them (combo_storm 7 4195: 101 over 334). Cases run28288_*; finds at +600.
+   28288's finds: both replay. Combo_storm 1 loses from 10838 at 1100 and 1465, lives from 10814 (51562823021); from 10760 at 900,
+   10718 at 1300. The 10814 takeover plays the survive lost at 206 (the line in hand, k1470) and at 10848 a break of 20 cells, 13
+   swaps, and lives; live the hold had it by the reserve key, the two alike through boughtWithPanels (37 panels under fill's floor of
+   40, the survive's x2 breaking nothing) though their own boards are lost 105 frames apart, the board topped. Combo_storm 6 loses
+   from 9370 at 900-1465, lives from 9344 (51562826671). Switching on b8d4de85 meanwhile (run 28386, base 1163).
+   b8d4de85: switching 26 on base 1163 (run 28386, panel_ref 0fddef19; 0 divergences; as judged 13 swaps late in 1 game, at most 13
+   frames) -- combo_storm 7 at 765 (window: from 392 to 500 four breaks of 28, 28, 16 and 28 cells walked the window 35 to 8; every line
+   cut for spending it from 530) and factory 8 at 7644 (board: last break 7374, then 23 decisions, panels 59 to 41). Fill 46% met its
+   aim (407 of 883), finish them 54% (732 of 1365); 21.8 blocks and 117 garbage cells a minute; 240 wasted threes (1.53 a minute).
+   Finds (51569924064, 51569926969): combo_storm 7 loses from 627 at 900-1465, lives from 614 (its 620 plays a survive of one swap at
+   2,2, lost at 142, that the game's 627 did not offer); factory 8 loses from 7580, lives from 7552 (its 7580 plays a survive of 4 swaps
+   from 1,3 lost at 229 and a break of 18 at 7612; the game's 7580 judged the 5-swap survive from 1,3 dead).
+   Combo_storm 1 read (Ranmaru Extra): the 10814 answer was never taken -- the frame loop's commitment pressed the last swap 7,5 of the
+   break begun at 10718, judged at 10814 to break 0 (GAMBITCP 10805 at=10814 cv=1 made=1), walking six moves to 10835; the allowance 14
+   to 7 by 10848 and the survive of 206 cut at 87. ff42d969 (b8d4de85 with boughtWithPanels not alike near the loss where the boards
+   are a break's time apart, reverted): no case changed, combo_storm 1 from 10778 lost at 1465 where b8d4de85 lives (51575214340).
+   4732e54d (Ranmaru Extra: under garbage a line in hand begun for a break whose rest breaks none ends the commitment, test/dead.txt):
+   combo_storm 1 from 10778 and 10718 at 900-1465 as b8d4de85 (no takeover carries the game's commitment). Combo_storm 6 (Ranmaru
+   Extra): from 9392 a break on every board at 18-24 actions, the hand 9; 4 cells for 68 actions in its last two windows, as poor as 3
+   of 771 windows in games that lived. Fill on 2117 next (bf9e9b5f, run 28484).
+   bf9e9b5f: fill 26 on base 2117 (run 28484, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 1 frame) --
+   combo_storm 4 at 2273 (window: from 1854 a survive of 9 swaps breaking 4, walk 53, carried to 2094 beside breaks of 32; the window
+   28 to 0 by 2206, panels 19 to 20) and combo_storm 7 at 18197 (window: 17809 a convert of 8 swaps breaking 4, walk 30; 18009 a break
+   of 4 in 4 swaps, walk 11; 18103 a toward of 6 swaps at 4; the window 38 to 2). 55% met its aim (986 of 1786); 23.0 blocks and 132
+   garbage cells a minute; 227 wasted threes (1.42 a minute), 12 of them the board's save. Cases run28484_*; finds at +600.
+   Factory 8 of 28386 read (Ranmaru Extra): the game's 7580 and the 7552 takeover's are one board; the survive of 4 swaps from 1,3,
+   lost at 229, is proposed on both and cut live by the landing's spend test (37) against the hold as keeper, the hold's own board lost
+   at 55 -- the landing -- and kept on its played guess of 173. 28 such cuts in 56 games (#28288, #28386), f8 the only one near a loss.
+   28484's finds: combo_storm 4 loses from 2094 at 900-1465, lives from 2060 (51580256439); combo_storm 7 from 17991 at 1100 and
+   1465, 17898 at 900, 18103 at 1300 (51580258805). Combo_storm 4: the 2060 takeover plays the break of 32 (2 swaps, lost at 410) and
+   lives; live the frame loop's commitment to the survive of 1854 (breaking 4, lost at 196, its three made) passed over the 2060
+   answer and those to 2134 (GAMBITCP at=2060 cv=0 made=1) -- a block in the air (under=0), so the break-first clause never read it.
+   ccce7279 (Ranmaru Extra: in the landing's spend test a hold keeper lost by the landing on its own board is compared on that board,
+   not its played guess; test/land.txt): factory 8 of 28386 from 7575 and 7578 as bf9e9b5f (51580844839, 51582788260; no takeover
+   plays the game's 7580 with its line in hand).
+   2fa32361 (ccce7279 on this branch): switching **28** on base 1173 (run 28591, panel_ref 0fddef19; 0 divergences; as judged 3 swaps
+   late in 3 games, at most 12 frames). Fill 47% met its aim (474 of 1004), finish them 53% (729 of 1370); 22.3 blocks and 120
+   garbage cells a minute; 264 wasted threes (1.59 a minute), 10 of them the board's save. Fill on 2127 next (run 28644).
+   2fa32361: fill 27 on base 2127 (run 28644, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- combo_storm 8 at 4368
+   (window: from 3817 to 4175 the window 36 to 2 on fill's chains of 3 and 5 and breaks of 4 -- 3873 a break of 4 in 7 swaps walking
+   22, 3937 a survive of 5 walking 21, 4011 an extend to a 5-chain; 32 decisions with no break, panels 29 to 23). 54% met its aim
+   (966 of 1804); 22.8 blocks and 131 garbage cells a minute; 237 wasted threes (1.47 a minute), 12 of them the board's save. Case
+   run28644_combo_storm_8_fill; find at +600. b0160dce read garbage on the board only: the 2060 block of 28484's combo_storm 4 was
+   queued, not dropped (Ranmaru Extra), so the clause reads garbage on its way too (61e871b8).
+   dc8d0315 (2fa32361 with the commitment ended, with garbage on the board or on its way, by a break a row more lost a break's time
+   later, the line in progress's three made or not; test/row.txt, Ranmaru Extra, combo_storm 1 of 28484 20306 to 20324): fill **28**
+   on base 2137 (run 28707, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 6 frames). 53% met its aim (1001 of
+   1891); 23.1 blocks and 132 garbage cells a minute; 261 wasted threes (1.57 a minute), 13 of them the board's save. Finish them on
+   1121 next (run 28792), then switching.
+   Combo_storm 8 of 28644 read (Ranmaru Extra): 4069 and 4123 played an extend and a lineup breaking 4, lost on the hold's own frame,
+   over the hold by fillChainOverPlain (rank.c 1579): reserveKeptOver compares the line's shortfall against a break's need (2 breaks'
+   walks) and the hold's against a line's (3), so a line walking the window to 8 and 2 at the landing reads less short than the hold.
+   Its find (51588435210): 2fa32361 loses from 4069 at 1465 (lives from 4047), from 3977 at 1300, 4286 at 1100, 4188 at 900.
+   dc8d0315: finish them 27 on base 1121 (run 28792, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- factory 5 at 12118
+   (window: 11504 a survive of 9 swaps breaking 6, walk 41, from a window of 49, carried to 11704; 11722 a break of 6 in 6 swaps, walk
+   23, from 25; the window 4 by 11853; 40 decisions with no break, topped in all 87 of its last 1200 frames). 55% met its aim (1558
+   of 2856); 21.7 blocks and 108 garbage cells a minute; 240 wasted threes (1.46 a minute). Case run28792_factory_5_finish_them; find
+   at +600. 609fbb9b (Ranmaru Extra: fillChainOverPlain keeps the hold under garbage over a line lost no later that leaves the window
+   under a break's walk at the landing; test/chain.txt): its replay of combo_storm 8 from 4047 playing (51593188477).
+   That replay: dc8d0315 and 609fbb9b both live from 4047 at 900-1465, decision for decision (the takeover's 4069 offers an extend
+   lost at 307, 30 after the hold, and plays it; the game's 4069 ranked it below the 277 by fillNoComboOver, 1582). Factory 5's find
+   (51593467846): dc8d0315 loses from 11722 at 900-1300; at 1465 from 11948, lives from 11940. The game's 11948 played a survive of 3
+   swaps, 3,3;3,2;3,3, walking 6 of a window of 7, beside the hold lost at 90 -- the same line taken out by the landing's spend test
+   (37) as it was offered within the list and kept as offered outside it (c3 x2); the window 1 from 11990. The 11940 takeover held,
+   played a clear of one swap at 11981 (window 7 to 4) and lived. Switching on 1183 on dc8d0315 next (run 28835).
+   Factory 5 read (Ranmaru Extra): the 11948 survive is one line, cut by the landing's test and put back by the net (back=survive:171:
+   90:w37) -- in danger, the only line outliving the hold; 11722 the same (w2). Net put-backs of the floor, window and landing cuts that
+   leave the window under 5 are ~18 a game (median gain over the hold ~200), and do not separate: after one that breaks nothing, games
+   that lived find a break within 200 frames 71% of the time in finish (#28792), 85-87% in fill (#28707, #28644); f5 and combo_storm 8
+   of 28644 found none. boards_diff c47ff93a against dc8d0315 on f5's 128 recorded boards: the same choice on every board from 10980 to
+   the loss -- nothing merged since turned it.
+   dc8d0315: switching 25 on base 1183 (run 28835, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 1 frame) --
+   combo_storm 5 at 761 (board: no break all game, 35 decisions), combo_storm 7 at 21432 (window) and factory 7 at 10895 (window: 10441
+   an extend to a 6-chain walking 17 from a window of 3, 10621 a break of 18 in 11 swaps walking 28 from 4). Fill 46% met its aim (417
+   of 906), finish them 51% (693 of 1350); 22.1 blocks and 120 garbage cells a minute; 211 wasted threes (1.34 a minute). Commitments
+   voided: 270 (303 on 2fa32361's 28591). Cases run28835_*; finds at +600. Finish them is offered breaks at a low window as often as
+   fill (break search found on 47% against 46% of decisions under garbage at a window of 9 or less), but makes twice the put-backs that
+   empty the window and break nothing (127 against 63-74).
+   28835's finds (51598345798, 51598349324, 51598352916): all replay. Combo_storm 5 loses from 462-587 (no break offered all game);
+   combo_storm 7 from 21244 at 900, 21321 at 1100 and 1300, 21339 at 1465 -- at 21244 the carry breaking 8 with one swap left kept by
+   the three owed (rank.c 1654) over a survive breaking 20 lost 89 later, under rankSave; factory 7 from 10621 at 900, 10639 at
+   1100-1465 -- the break of 18 in 11 swaps begun at 10621 from a window of 4, the board moved before its last swap. Ranmaru Extra's
+   counts: breaks begun with a walk three times the window are 100-190 a run in games that lived and keep their promise 65-79% of the
+   time; the row clause is near none of the three (outright voids 251 against 2fa32361's 269).
+   609fbb9b's boards_diff on #28644 (6 games of 28): one turn outside combo_storm 8 -- combo_storm 2 19286, a break of 8 in 3 swaps lost
+   on the hold's frame, held (the game lived either way). The clause narrowed to spare a break of a row or more.
+   b65c4249 (Ranmaru Extra: 609fbb9b sparing a line that breaks a row or more; test/chainrow.txt, combo_storm 2 19286 of #28644):
+   switching on 1193 next (f0c0111d, run 28911), then fill.
+   f0c0111d: switching 27 on base 1193 (run 28911, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 1 frame) --
+   factory 6 at 7818 (board: last break 6989, then 48 decisions with no break, the search cut by the clock on 23, panels 54 to 18; at
+   6926, under garbage, no break found and no wait, a survive lost at 315 taken out by the overspend cut (31) beside the hold lost at
+   156, the hold played). Fill 49% met its aim (457 of 942), finish them 53% (726 of 1367); 22.3 blocks and 119 garbage cells a
+   minute; 240 wasted threes (1.48 a minute), 12 of them the board's save. Case run28911_factory_6; find at +600.
+   Factory 6 read (Ranmaru Extra): 6926-6971 is the overspend cut's own wait (a slab popping, waitOf 135-90), followed by a break 93-95%
+   of the time across four runs; the clock's 23 cuts in its last 48 decisions are ordinary (8 lived games a run have 20 or more), and
+   the harness given all the time finds no break on any board from 7132 to the loss. The last break offered, 7076, was a break of a row
+   lost 130 sooner than a survive breaking nothing played over it by the board's own loss (1548) -- 13-29 a run, a break following 90-100%.
+   f0c0111d: fill 27 on base 2147 (run 28975, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- factory 8 at 7262 (board:
+   last break 6102, then 73 decisions with no break; fill's chains after it -- 6122 a lineup to 5, 6163 to 6, 6215 an extend to 8 --
+   panels 56 to 35 by 6480 and 10 at the loss, the window 18 to 2). 53% met its aim (963 of 1816); 22.8 blocks and 131 garbage cells
+   a minute; 215 wasted threes (1.32 a minute), 10 of them the board's save. Case run28975_factory_8_fill; find at +600.
+   Factory 8 read (Ranmaru Extra): with garbage told and none on the board (under=0, 6193-6551), five short lines in 400 frames, each
+   lost later than the hold by less than a break's time, took the window 18 to 4; the block landed at 6602 on 29 panels and a window of
+   9, and no break came. Landings with few panels and a short window are 23 of 1,798 over six runs, 21 of them broke. One such line is
+   ~40 a fill run, a break following at the next landing every time but f8's. The sum: a landing reached after two or more such lines
+   with the window under a break's walk is 35 of 1,798; 33 broke; the two that did not are f8 (6602) and combo_storm 7 of #28835
+   (21270, lost 21432). Candidate (Ranmaru Extra, to build): with garbage told and none on the board, a line that does not outlive the
+   hold by a break's time and leaves the window under a break's walk at the landing does not go over the hold where such a line has
+   been played since the last landing.
+   Counted per decision the sum does not hold (Ranmaru Extra): factory 8's three lines were two, 6409 and 6412 one line decided twice,
+   and combo_storm 7 of #28835 is not reached; the rule would hold 1-5 decisions a run with a block queued, nine in ten ending in a
+   break. Factory 8 recorded as one game. Factory 6 of #28911's find: f0c0111d loses from 7437 at 900-1300, from 7577 at 1465; the
+   7554 takeover's 7577 finds a break of 6 in 17 swaps (walk 43, lost 405) and lives, where the game's 7577 and the harness on that one
+   board find none -- the search state carried between the takeover's decisions.
+   Aim misses read (Ranmaru Extra, #28792, #28975, #28911): finish them misses 45-46%, every one a chain; 42% (548) were lines begun
+   forecasting an aimed combo and no chain -- front.c drops a pending combo when a second link follows (cc >= 2), so the combo is never
+   counted; whether it was made is not logged. Fill misses 47-50%, three quarters begun under garbage by breaking lines (the break's
+   cells falling into a link, or the break a combo); the clear-board share is 22%, its largest cells ~20 each. gambit_summary.js's
+   "made by alone" reads GAMBITM in file order, not frame order (784 of finish's 1,298 reported alone; 100 sorted by frame).
+   Next build: the dropped combo on the chain's line and the window spent since the last break at each landing (log), the summary's
+   order fixed (measure), and fill's clear-board clause (play: no garbage told, a line forecast a combo or a chain of 2 not played
+   over the hold or a chain-building line).
+   Not built: on those boards the hold does not live (the rise; 162 of 194 the line played lives beside a lost hold) -- a survival
+   change. The aim build carries the log and measure fields only. Factory 8 of #28975's find: f0c0111d loses from 7000 at 1100-1465,
+   7013 at 900, lives from 6972; the 6972 takeover's 7000 plays a break of 6 in 11 swaps from 4,2 (walk 25, lost 539) and lives, the
+   game's 7000 listing the same line judged dead (break_search:d:w2:s4.2/11:b6) beside its carry 4,2;1,3.
+   Aim met by game type (Ranmaru Extra): endless 60-69% and large_garbage 51-62% in both modes; combo_storm 45-48% and factory
+   48-49%, with 62% of the attacks -- the share is lost under garbage in the two storm types.
+   Fill's chains passed over (chainBy=, answer.c THE CHAIN PASSED OVER): under garbage a line chaining 3 or more, breaking no less
+   and lost no sooner, is put below ~420 times a fill run, half by rank.c 1494 (below the floor, of two breaks converting the same rows
+   the one spending more panels first only where lost a break's time later per three more spent): 208 in #28975, 253 in #28707; 70%
+   of the lines played over them are breaks in progress. All 208 turned would put fill's aim near 59-60%. Narrow form to count: fresh
+   against fresh only, where the board keeps the floor's panels after the chain.
+   Counted (Ranmaru Extra): key 1494 fires only below the floor (shortOfPanels), so no case keeps the floor's panels; fresh against
+   fresh is 57 / 62 / 34 a run (#28975 / #28707 / #28911), all in games that lived but one -- at most ~3 points of fill's aim. Not built.
+   Factory 8 of #28975 at 7000 (Ranmaru Extra): the break of 6 in 11 swaps is alive on the game's board (the engine: lost at 530,
+   against the carry's 193) and judged dead in both logs; the takeover's second net put it back (back=break_search:539:240:w3002), the
+   game's did not -- a line in progress on the list stops the net (decide.c THE BAR IS THE BEST LINE LEFT, FOR A BREAK), here a carry
+   breaking nothing. Under garbage, nothing living, the line in progress breaking nothing and a cut break the bar would pass: 5-10 a run
+   with the loss logged, up to ~55 more judged dead; a break followed within 400 frames in every one but f8's two. netcarry (to build):
+   only a line in progress that breaks garbage stops the net.
+   a7bcc2c3 (Ranmaru Extra, netcarry: in the second net a line in progress stops it only where it breaks garbage; one that breaks
+   none sets a bar a save's time above its own loss -- test/paid.txt's 23640 line, 116 later, stays carried; with gambit_summary.js
+   reading the swap before an attack by frame, and spent= and the dropped combo (GAMBITA x N c M) logged): factory 8 of #28975 from
+   6992, the carry in hand at 7000, f0c0111d against a7bcc2c3 (51617604929) -- f0c0111d lost at 7342, 7382, 7388, 7392 at 900-1465,
+   a7bcc2c3 lost at 7342 and 7382 at 900 and 1100 and **survived at 1300 and 1465**. Fill on 2157 next (67b85e7b, run 29042), then
+   switching and finish on the same build.
+   67b85e7b: fill 25 on base 2157 (run 29042, panel_ref 0fddef19; 0 divergences; no swap keyed late) -- combo_storm 4 at 8443
+   (window: last break 8249, the window at 1), large_garbage 3 at 9031 (board: 63 decisions with no break, topped in 89 of 90) and
+   large_garbage 6 at 12212 (board: topped in 62 of 63). 54% met its aim (962 of 1776); 23.0 blocks and 132 garbage cells a minute;
+   249 wasted threes (1.59 a minute). The second net's put-backs 60 (45 on #28975); none within 5,000 frames of a loss. Cases
+   run29042_*; finds at +600.
+   29042's finds (51622380160, 51622383769, 51622388051), the same at 900-1465: combo_storm 4 loses from 8144, large_garbage 3 from
+   8648 (lives from 8630), large_garbage 6 from 12031 (lives from 12027). Large_garbage 3 (Ranmaru Extra): at 8630 and 8648 the break
+   of 6 offered (lost 257, 243) passed over for the line in progress breaking nothing (lost 222, 204) by the three owed (rank.c 1663):
+   the break-first exception holds but for the judge's own death (o.j.dead). owedbreak (to build): the exception reads the break's
+   loss only, no sooner than the line in progress's.
+   a2edd023 (owedbreak, built so): large_garbage 3 of #29042 from 8640 and 8644 (51629387438, 51629405395) -- the same on both builds
+   at every rate (from 8640 alive at 900-1300, lost 8870 at 1465; from 8644 lost at all four). The takeover's 8648 puts the break
+   first head to head (2017) and carriedKept (rank.c THE LINE IN PROGRESS KEPT OVER THE TOP) keeps the carry: under two breaks' walks
+   the break's loss is read walk-charged (172 against 85). Fill on 2167 on 4f27b83f (67b85e7b with a2edd023) next (run 29121).
+   Large_garbage 6 of #29042 (Ranmaru Extra): the break of 5 swaps begun 11960 dropped whole at 12027 (carryDrop=2, a swap not there:
+   a clear below moved the panel it walked along), nothing offered but the hold, no break to 12212; the harness reproduces the drop.
+   carryDrop=2 on a break under garbage is 34-42 a run, followed by a break 108 times in 110 -- the board, no clause.
+   4f27b83f: fill **28** on base 2167 (run 29121, panel_ref 0fddef19; 0 divergences; as judged 1 swap late in 1 game, 10 frames).
+   53% met its aim (997 of 1894); 22.8 blocks and 131 garbage cells a minute; 252 wasted threes (1.51 a minute), 7 of them the board's
+   save. Switching on 1203 next (run 29209), then finish them.
+   4f27b83f: switching 24 on base 1203 (run 29209, panel_ref 0fddef19; 0 divergences; as judged 5 swaps late in 2 games, at most 4
+   frames) -- factory 1 at 10404 (board, topped in all of its last 62 decisions), factory 2 at 11741 (board), factory 5 at 21066 (reach:
+   last break 20894, the window at 29 or more), large_garbage 7 at 12733 (board, topped in all of its last 71). Fill 49% met its aim
+   (444 of 899), finish them 54% (733 of 1362); 22.6 blocks and 122 garbage cells a minute; 247 wasted threes (1.56 a minute). The
+   second net's put-backs 48 (41 on #28911), none within 5,000 frames of a loss. Cases run29209_*; finds at +600.
+   29209's finds: factory 1 loses from 10240 (lives from 10226) at 900-1465; factory 2, factory 5 and large_garbage 7 live from 60
+   frames before their losses at every rate -- no replay. Factory 5 (Ranmaru Extra): the board's loss read at 21067 by every line from
+   20667, the break of 12 pressed, nothing in reach after it. Factory 2: at 11718 the line in progress pressed now, lost at 393, cut as a
+   waste (w1.1), its wait variant lost at 24 kept; that variant breaks garbage, so the second net stopped; the hold played, lost 11741.
+   0ad06b39 (netstand: a breaking line in progress stops the second net only where its own board stands a save's time) from 11710
+   (51654673987): both builds live at 900-1300 and lose at 11742 at 1465 -- no turn.
+   The takeover's 11718 at 1465 is another list (Ranmaru Extra): the cut carry judged dead, no line in progress left, the fresh convert
+   of 11711 lost at 328 judged at 24 seven frames on -- a judge question, the reproducible thread. The game's 11718 (the line pressed now
+   lost at 393 cut as a waste beside its wait form lost at 24) is not reached by a takeover. Switching on 1213 on 05cf319d (4f27b83f with
+   0ad06b39, on its live mechanism and count) next (run 29279).
+   Factory 1 of #29209 (lives from 10226, loses from 10240): at 10277 a reveal dropped the line (REVEALCLEAR, GAMBITDROP why=reveal,
+   SWAPCUT by=drop) with three swaps keyed and unpressed, from two answers in flight -- 6,2 of 10288's and 6,3 of 10310's. front.c's
+   drop clears every key from now on but rebuilds the line in hand from the latest answer only (moveOffBy reads lineOfId + 1), so from
+   10303 the line in hand was told as 6,3;6,4 -- 6,2 counted made though never pressed -- and judged on the real board to break 0 (cut,
+   hold); 6,2;6,3;6,4 was the break of 18 judged at 10288. Drops with two or more answers' swaps unpressed: 30-50 a run. dropline (to
+   build): a drop that clears another line's unpressed swap forgets the line in hand; SWAPLOST logged.
+   05cf319d: switching **28** on base 1213 (run 29279, panel_ref 0fddef19; 0 divergences; as judged 0 swaps late). Fill 46% met its
+   aim (445 of 969), finish them 53% (744 of 1409); 22.0 blocks and 118 garbage cells a minute; 283 wasted threes (1.70 a minute), 11
+   of them the board's save. Fill on 2177 on 05cf319d next (run 29376), then finish them on 1131.
+   05cf319d: fill 27 on base 2177 (run 29376, panel_ref 0fddef19; 0 divergences; as judged 3 swaps late in 2 games, at most 2
+   frames) -- combo_storm 8 at 7546 (board: last break 7393, then 26 decisions with no break, every line's loss the hold's from
+   7413). 54% met its aim (964 of 1798); 22.6 blocks and 130 garbage cells a minute; 221 wasted threes (1.36 a minute), 11 of them
+   the board's save. Case run29376_combo_storm_8_fill; find at +600.
+   ed6e83fa (dropline: a drop that clears another line's unpressed swap forgets the line in hand; SWAPLOST) on factory 1 of #29209
+   from 10240 (51659036067): both builds lose at 10406-10408 at every rate, the same decisions, no SWAPLOST -- the takeover has one
+   answer in flight at the 10277 drop and tells the line whole, still b0 at 10303. Factory 1 (Ranmaru Extra, boards decoded): the
+   break of 18 planned at 10198 (the only living line) walks a 3 into a cell held by a panel whose colour was not shown; that panel
+   was a 3, and the three matched by itself at 10277, a row under the slab (still at r9) -- no break, nothing left to break after.
+   The judge reads a hidden colour as matching nothing (front.c 229). REVEALCLEAR 52-68 a run, deaths within 200 frames of one: 1 of
+   248. Board; dropline has no death to its name.
+   Combo_storm 8 of #29376 (find 51659956796): 05cf319d lives from 7198 (900, 1100), 7273 (1300), 7096 (1465); loses from 7226,
+   7226, 7300, 7127. A squeeze from ~4000: the latest death on any list stays 200-600 frames out for 3,500 frames while b16, b20 and
+   four b28s are broken; no line between 6943 and 7300 outlives 7547. The living takeovers part from live at 7226 (Ranmaru Extra):
+   with no line in hand the takeover plays a five-swap b0 living 127 where live carries a nine-swap b0 living 173, and lands on a
+   board with a b28 in three swaps that live's never offers. Lines cut by undoesLast (w29) outliving the line played: 382-465 a run,
+   deaths within 600 frames 3. Board/timing, no rule. 05cf319d with dropline (ed6e83fa) next, fill on 2187.
+   21fa2c71 (05cf319d with dropline: ed6e83fa, its note trimmed): fill 26 on base 2187 (run 29450, panel_ref 0fddef19; 0
+   divergences; as judged 6 swaps late in 2 games, at most 5 frames) -- factory 5 at 6617 (reach: last break 5683, then 55 decisions,
+   the search cut by the clock 40, lines 13 deep), large_garbage 2 at 18932 (board: topped in all of its last 79). 55% met its aim (990
+   of 1815); 22.9 blocks and 132 garbage cells a minute; 226 wasted threes (1.40 a minute), 17 of them the board's save. SWAPLOST 52.
+   Cases run29450_*; finds at +600.
+   SWAPLOST in #29450 (Ranmaru Extra): 13 acted (by=drop, each the line in hand's own idx 1), 40 by=answer logged; another line's
+   swap cleared 0 times; neither loss has one. Factory 5 at 6497: the ten-swap b6 is cut dead by the floor (w2), the second net puts
+   it back on its lostAt (NET_DEADOK, 470 over the bar 218, first in the order), and the reach step (decide.c 2969-2973, reach=1)
+   replaces it with the carry losing 121 -- its guard reads `!P.line->o.dead && outlives(...)`, so a dead line the net returned for
+   its life is never read by that life. Net-returned dead lines then replaced by the reach step: 19 / 10 / 10 a run (#29450, #29376,
+   #29209), deaths within 600 frames 1 (f5). reachdead (to build): the guard reads such a line as the net does (NET_DEADOK, NET_LOST).
+   Finds on 21fa2c71: factory 5 lives from 6479 and loses from 6497 at 900 and 1100 (1300: 6498/6511; 1465: 6511/6523); large_garbage
+   2 lives from 18760 and loses from 18788 at every rate (18760: the carry x6 walking 11 at allow 11, lost 173, kept by the owed three
+   (k1664) over entry/nearest b6 walking 6, lost 222; 18788 the same by carriedKept, k1479). e97471ed (reachdead) against 21fa2c71:
+   factory 5 from 6497 (51670661204) the same at every rate (lost 6623, 6749; lived at 1300 and 1465) -- the takeover arrives with no
+   line in hand and never meets the live 6497 decision; large_garbage 2 from 18788 (51670546845) both lost at 18933 at every rate.
+   e97471ed (21fa2c71 with reachdead) run on its live mechanism and count: fill 26 on base 2197 (run 29526, panel_ref 0fddef19; 0
+   divergences; as judged 1 swap late in 1 game, 2 frames) -- factory 1 at 6203 (window: last break 5998, then 19 decisions, window
+   min 2), factory 6 at 2982 (board: last break 2496, then 36 decisions, the search cut by the clock 11). 51% met its aim (892 of
+   1764); 22.6 blocks and 130 garbage cells a minute; 243 wasted threes (1.55 a minute), 15 of them the board's save. Cases
+   run29526_*; finds at +600.
+   #29526's reads (Ranmaru Extra): reachdead acted -- net-returned dead lines replaced by the reach step 19 (#29450) to 6, neither
+   loss near one. Factory 1: at 5902 the only living line, a b18 of eight swaps walking 19 at allow 11, pressed to 5998; allow 2-5 from
+   6012, every decision br=0 -- window, nothing passed over. Factory 6: at 2496 a b18 living 472 is cut by undoesLast (w29, it starts
+   at the swap pressed at 2483) and a b12 living 327 played; then 430 frames with allow 4 to 40 and no break found (br=0, 12 deep,
+   clock-cut). The order's undoesLast cut has no life check (the reach step's has); lines cut w29 living rankSave longer and breaking
+   more under garbage: 15-30 a run over five runs, deaths within 600 frames 1 (f6). undonet (to build): w29 among the cuts the second
+   net may return.
+   Finds on e97471ed: factory 1 lives from 6032 and loses from 6045 at every rate (6045: the first net returns a floor-cut level~
+   breaking nothing, 115 against the hold's 93, walking 5 at allow 5; the takeover from 6032 holds there, finds survive 363 at 6063
+   and a b4 at 6077, and lives); factory 6 lives from 2901 (1100-1465; 2840 at 900) and loses from 2921 -- the living takeover asks
+   at 2915 and finds a three-swap toward living 115 that live, asking at 2901 and 2921 on changed boards, never met. Holds re-asked
+   on an unchanged board: ~30% of hold questions in the kept windows, living games as many as the losses -- no candidate. Outside
+   lines breaking nothing, not in progress, walks >= allow - 1 at allow <= 8, under rankSave over the hold: 11-21 a run over six runs,
+   1 death (f1); the first net's share of them 0-2 a run. netwindow (to build, on undonet): the first net does not return such a line.
+   4446d270 (undonet) against e97471ed on factory 6 from 2490 (51677443397): both live at every rate -- the takeover is told 2496's
+   line and never meets the decision. 4446d270 run on its live mechanism and count: fill on 2207 (run 29588).
+   4446d270: fill **28** on base 2207 (run 29588, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 1 game, at most 12
+   frames). 54% met its aim (996 of 1860); 23.0 blocks and 132 garbage cells a minute; 238 wasted threes (1.43 a minute), 15 of them
+   the board's save. Switching on 1223 next (run 29678), then finish them on 1131.
+   68be0acd (netwindow, on 4446d270) against e97471ed on factory 1 of #29526: from 6038 e97471ed lost (6204-6206) at every rate and
+   68be0acd lived at every rate; from 6042 both lost, 68be0acd 30-36 frames later (6236-6244). The fix turns the death.
+   undonet in #29588 (Ranmaru Extra): back= w4029/w5029 on 17 decisions in 14 games, the returned line played on 16, a median ~140
+   frames over the best line left.
+   4446d270: switching 26 on base 1223 (run 29678, panel_ref 0fddef19; 0 divergences; as judged 0 late) -- combo_storm 3 at 1039
+   (board: no break all game, panels 30 to 13), combo_storm 6 at 14200 (board: last break 14046, then 17 decisions). Fill 47% met
+   its aim (424 of 895), finish them 53% (690 of 1299); 21.9 blocks and 117 garbage cells a minute; 271 wasted threes (1.71 a
+   minute). Cases run29678_*; finds on 4446d270 at +600. be292020 (4446d270 with netwindow 68be0acd): fill on 2217 (run 29732).
+   be292020: fill 24 on base 2217 (run 29732, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 2 games, at most 7
+   frames) -- combo_storm 4 at 7759 (board), combo_storm 5 at 11053 (window: min 1, 29 decisions at 5 or fewer), factory 3 at
+   10485 (window), factory 4 at 21419 (board: lines 12 deep, clock-cut 7). 51% met its aim (888 of 1731); 22.3 blocks and 128
+   garbage cells a minute; 239 wasted threes (1.53 a minute). Cases run29732_*; finds on be292020 at +600, then 4446d270 against
+   be292020 from each turn.
+   netwindow in #29732 (Ranmaru Extra): the first net declined a line 13-96 past a hold in danger 32 times in 17 games (0 on
+   4446d270) -- not 0-2: lineWalk >= allow - 1 also catches long toward/survive lines at allow 15-23. None within 600 frames of a
+   loss (nearest cs5's, 1,096). netwindow8 (to build): the same with pressAllowance <= 8.
+   Switching finds on 4446d270: combo_storm 3 loses from 574 (1465), lives from 560 and 661 -- not monotone; the living takeovers
+   make live's holds and find a ten-swap b36 at 841-863 on a board one row lower under the pile, where live's boards 633-1008 have
+   none at any work. An edge, no rule. Combo_storm 6 loses from 13862 (1465), lives from 13848.
+   Fill finds on be292020: factory 4 loses from 21346, lives from 21312 (every rate); factory 3 loses from 10401 (900-1300) and
+   10199 (1465), lives from 10186. Replays 4446d270 against be292020 from those.
+   Replays 4446d270 against be292020: factory 4 from 21346 the same (lost 21411-21413 both); factory 3 from 10401 the same (lost
+   10486 both); factory 3 from 10199 -- 4446d270 lives at 1100, 1300, 1465 (lost 10505 at 900), be292020 lives at 900 and 1100 and
+   loses at 1300 and 1465 (10482). Netwindow as built is in factory 3's loss at the runner's rate; out. 4e0fac13 (netwindow8)
+   against e97471ed on factory 1 from 6038: e97471ed lost at every rate, 4e0fac13 lived at every rate. a7bda982 (4446d270 with
+   netwindow8; netwindow reverted): fill on 2227 (run 29798); 4e0fac13 on factory 3 from 10199 alongside.
+   f3's replay (Ranmaru Extra): the builds part at 10359 (allow 8, hold 93) -- 4446d270 plays a setup of two swaps lost 159, 66
+   frames past the hold, walking 8 (then a clear at 10417 and a b24 at 10495, lives); netwindow declines it and plays a toward lost
+   122, holds at allow 4, lost 10482. Netwindow8 declines it too (allow 8). What parts f1 (22 frames over the hold) from f3 (66) is
+   the gain: netwindow3 (to build) adds a gain under rankSave/3 to netwindow8 -- 1 of #29732's 32 declines.
+   a7bda982: fill 27 on base 2227 (run 29798, panel_ref 0fddef19; 0 divergences; as judged 16 swaps late in 2 games, at most 12
+   frames) -- large_garbage 5 at 19235 (board: last break 18877, then 30 decisions, window min 34, lines 13 deep, clock-cut 6). 52%
+   met its aim (986 of 1882); 22.8 blocks and 131 garbage cells a minute; 229 wasted threes (1.38 a minute), 19 of them the board's
+   save. Case run29798_large_garbage_5_fill; find at +600.
+   4e0fac13 (netwindow8) against 4446d270 on factory 3 from 10199: 4e0fac13 loses at 1300 and 1465 (10482) where 4446d270 lives --
+   out. bffd3178 (netwindow3) against 4446d270: factory 1 from 6038 lost at every rate on 4446d270, lived at every rate on bffd3178;
+   factory 3 from 10199 the same on both (lost 10505 at 900, lived at 1100-1465). Large_garbage 5's find on a7bda982: lives from
+   18720 (1465), loses from 18756 (18793 / 18737 / 18456 at 900 / 1100 / 1300). Large_garbage 5 (Ranmaru Extra): a full-width pile
+   nineteen rows deep on two rows of panels (8 at 18521-18775); no break exists on the 38 boards 18895-19235 at any work. Lost from
+   30 panels at 17800 to 8 at 18521 in two clears-without-a-break stretches -- board. 232ce571 (4446d270 with netwindow3; netwindow8
+   reverted): fill on 2237 (run 29886).
+   232ce571: fill 25 on base 2237 (run 29886, panel_ref 0fddef19; 0 divergences; as judged 8 swaps late in 3 games, at most 6
+   frames) -- combo_storm 7 at 14293 (board), factory 1 at 15973 (reach: last break 15289, clock-cut 25, panels 46 to 19), factory 8
+   at 8242 (window: min 2, 21 decisions at 5 or fewer). 51% met its aim (926 of 1812); 22.9 blocks and 131 garbage cells a minute;
+   266 wasted threes (1.67 a minute). Cases run29886_*; finds at +600.
+   #29886's finds on 232ce571 (1465): factory 1 lives from 15801, loses from 15822; combo_storm 7 lives from 14174, loses from 14175;
+   factory 8 lives from 8003, loses from 8018 (before 8040's b18). #29732's combo_storm 4 lives from 7670, loses from 7684. Factory
+   1 (Ranmaru Extra): breaks exist on 16 of its last 47 boards with no allowance, each 9-16 swaps, beyond the window -- reach.
+   Factory 8: a b18's last swap (7,2 beside the cursor) dropped at 8146 by cutWhy 3 with two actions left; lastswap (b933c9be) waits
+   for it. The suite (gambit-goal.md rule 3): every held loss from the frame it dies from and the frame it lives from, at 1465.
+   4446d270 against 232ce571 (netwindow3) on 18 points: factory 1 #29526 from 6038 turned (lost 6205 -> lived), the other 17 the
+   same on both builds, no living point lost. 232ce571 against b933c9be (lastswap) on 27 points next.
+   232ce571 against b933c9be (lastswap), 27 points at 1465: the same on every one. Its wait never fired: factory 8 from 8063 drops
+   the b18's last swap (carryDrop=2 c0w) with clast=0 -- the condition missed the decision it was built for. Not run.
+   Factory 8 (Ranmaru Extra): the walk to 7,2 refused for 15 frames at 8146 because a panel shown after 8120 came up a 6 and made a
+   three in column 3 by itself -- the b18 planned across a hidden panel, board. b1c8555e (carrywindow: the line in progress not kept,
+   in the plan-kept clause, carriedKept and owedCarried, over a line breaking as much and lost no sooner where the carry is
+   window-dead and the other is not or walks less) against 232ce571, 28 points at 1465: the same on every one. Not run. The headless
+   28 of #29886's games on 232ce571 next, the baseline for candidates acting earlier than the suite's takeovers.
+   Headless 28 of #29886's games on 232ce571 at 1465 (51733582211): 27 -- factory 3 at 1560; 54% met its aim (975 of 1810); 23.0
+   blocks and 132 garbage cells a minute. The games the live run lost (cs7, f1, f8) live here: a build's verdict is its headless 28
+   against this one, on the same games.
+   Out-of-reach breaks (Ranmaru Extra, harness with the window's ages rebuilt from acts=): on f1 #29886's boards the search finds no
+   break with the window on however long its frontier is carried; with the window and the walk charge lifted, breaks on 3 of 5 by
+   the 1st, 2nd and 10th ask. Handed to the decision as the frontier's first line, two are chosen over the hold (lost 399 vs 193, 533
+   vs 206). threadreach (to build): the window tests and the walk charge lifted in the between-decisions thread's search only.
+   e1455038 (threadreach) against 232ce571, the suite's 28 points at 1465: three deaths turned -- combo_storm 3 #29678 from 574
+   (lost 969 -> lived), combo_storm 8 #29376 from 7127 (lost 7330 -> lived), factory 6 #29526 from 2921 (lost 2982 -> lived) -- and
+   one living point lost, factory 1 #29886 from 15801 (lived -> lost 15977); the other 24 the same. Fails the rule on the living
+   point. The thread's search (Ranmaru Extra, harness at frame-sized slices): each slice a fresh breakMoves, its 60 kept lines
+   replayed from the root before any level grows, the board's first swaps re-added, carried lines held to half the beam, the
+   level's first 60 children handed on -- depth 2-3 however many slices. threadreach2 (to build, on e1455038): the slices of one
+   decision one unbroken search, a cut level's own sorted lines kept, no first swaps re-added and no carried cap on the same board,
+   a level's children handed on parent by parent; harness: depth 23 against 3, f1's breaks by the fifth decision of a hold.
+   6f527144 (threadreach2: e1455038, the thread keeping its own frontier and handing the decision only a break it found, the
+   carried lines grown alone and uncapped on the same board, a cut level keeping its own lines, a completed level spread through its
+   parents) against 232ce571, the suite's 28 points at 1465: combo_storm 8 #29376 from 7127 turned (lost 7330 -> lived), no living
+   point lost (factory 1 #29886 from 15801 lives on both), the other 26 the same. Passes; headless 28 on #29886's games next.
+   Headless 28 of #29886's games on 6f527144: **28** (232ce571: 27, factory 3 at 1560); 52% met its aim (997 of 1903); 23.5 blocks
+   and 135 garbage cells a minute. 5fd392ab (232ce571 with threadreach2): fill on 2247 (run 29947).
+   5fd392ab: fill **28** on base 2247 (run 29947, panel_ref 0fddef19; 0 divergences; as judged 39 swaps late in 3 games, at most
+   17 frames). 52% met its aim (976 of 1893); 22.9 blocks and 131 garbage cells a minute; 268 wasted threes (1.61 a minute), 16 of
+   them the board's save. Switching on 1233 next (run 30023), then finish them on 1131.
+   5fd392ab: switching **28** on base 1233 (run 30023, panel_ref 0fddef19; 0 divergences; as judged 16 swaps late in 3 games, at
+   most 9 frames). Fill 49% met its aim (469 of 960), finish them 50% (691 of 1391); 22.3 blocks and 120 garbage cells a minute; 246
+   wasted threes (1.48 a minute), 5 of them the board's save. Finish them on 1131 next (run 30101).
+   5fd392ab: finish them 25 on base 1131 (run 30101, panel_ref 0fddef19; 0 divergences; as judged 0 late) -- combo_storm 8 at 17544
+   (window: min 0), factory 7 at 16359 (board: last break 15276, panels 45 to 19, clock-cut 23), large_garbage 4 at 7070 (board; a
+   break lost no sooner passed over once, by the hold). 53% met its aim (1443 of 2712); 21.2 blocks and 106 garbage cells a minute;
+   254 wasted threes (1.59 a minute). Cases run30101_*; finds at +600.
+   Finds on 5fd392ab (1465): large_garbage 4 lives from 6788, loses from 6816; factory 7 lives from 15991, loses from 16000;
+   combo_storm 8 lives from 17422, loses from 17425. Large_garbage 4 at 6788: a b6 of 12 swaps walking 31 at allow 17 (br=1/12, the
+   thread having found one: on=17/1), lost 285 against the hold's 184, carried; the game lost at 7071, the judged 7073. Replays
+   232ce571 against 5fd392ab from the three turns next.
+   232ce571 against 5fd392ab from the finish turns (1465): large_garbage 4 from 6816 and factory 7 from 16000 lost alike on both
+   (7073, 16300), and lived alike from 6788 and 15991; combo_storm 8 from 17425 lost on both, from 17422 232ce571 lost (17477) and
+   5fd392ab lived. threadreach2 is in none of the three losses: they are the older build's too.
+   Factory 7 at 15991: the hold (lost 117) played over a survive lost 222 by the reserve key (rank.c THE ALLOWANCE'S RESERVE),
+   alike only by the walk charged on the survive (126). 748c5daa (5fd392ab with the hold's reserve: a line whose own board is lost
+   half a break's time or more after the hold's goes first): the suite's 34 points the same on both builds; boards_diff on factory
+   7's 128 boards 0 decisions differ (the harness has no window). Finish them on 1141 (run 30160); Ranmaru Extra checks 15991 with
+   the window's ages.
+   748c5daa: finish them **28** on base 1141 (run 30160, panel_ref 0fddef19; 0 divergences; as judged 0 late). 56% met its aim
+   (1591 of 2864); 21.7 blocks and 107 garbage cells a minute; 272 wasted threes (1.63 a minute), 8 of them the board's save. Fill on
+   2257 next (run 30254), then switching on 1243.
+   748c5daa: fill 25 on base 2257 (run 30254, panel_ref 0fddef19; 0 divergences; as judged 1 swap late) -- combo_storm 5 at 3845
+   (board), factory 1 at 4665 (reach: last break 3536, clock-cut 36), large_garbage 7 at 13176 (board: window min 31). 51% met its aim
+   (895 of 1748); 22.4 blocks and 128 garbage cells a minute; 219 wasted threes (1.42 a minute). Cases run30254_*; 5fd392ab against
+   748c5daa from 300 and 600-1200 frames before each loss.
+   5fd392ab against 748c5daa (1465): the same at every point -- large_garbage 7 lives from 12577, lost 13112 from 12877; factory 1
+   lives from 3466, lost 4683 from 4366; combo_storm 5 lives from 3246 and 3546, both builds. The hold's reserve is in none of the
+   three: 5fd392ab loses them as 748c5daa does. Combo_storm 5 buried from ~2600 (no line lives past ~3900 from 3250); large_garbage 7
+   starved (12-21 panels for 900 frames); factory 1 reach (last break 3536, the window 6-9, clock-cut 36).
+   Finds on 748c5daa (1465): combo_storm 5 lives from 3714, loses from 3726; factory 1 lives from 4271, loses from 4306; large_garbage
+   7 lives from 12681, loses from 12697. Each turn is timing (the takeovers play their own lines); what the three share is the hold
+   played decision after decision beside lines cut by the floor, the window or the landing that outlive it by 50-90 frames (large
+   garbage 7, 12785-12821: the hold 193/178/157 beside cut lines lost 245-267). c3e6dfb1 (748c5daa with the first net's margin half
+   a break's time out of danger): the suite's 40 points the same on both builds. Fill on 2267 (run 30326).
+   c3e6dfb1: fill **28** on base 2267 (run 30326, panel_ref 0fddef19; 0 divergences; as judged 7 swaps late in 3 games, at most 14
+   frames). 53% met its aim (975 of 1855); 22.5 blocks and 129 garbage cells a minute; 270 wasted threes (1.62 a minute), 16 of them
+   the board's save. Switching on 1243 next (run 30379), then finish them on 1151.
+   c3e6dfb1: switching 25 on base 1243 (run 30379, panel_ref 0fddef19; 0 divergences) -- factory 2 at 7162 (window: a b6 carried
+   6857-6999 with the window 12 to 3, then holds at 2-5), large_garbage 2 at 19028 (window), large_garbage 3 at 14648 (board: 11-16
+   panels). Fill 47%, finish them 52%; 21.9 blocks a minute. 5fd392ab, 748c5daa and c3e6dfb1 replayed from 300 and 600 frames before
+   each loss play alike at every point (factory 2 and large_garbage 2 live from both on all three; large_garbage 3 lives from 14049,
+   lost 14647 from 14349 on all three): neither the hold's reserve nor the half-break net is in them, on the base 5fd392ab played 28
+   on. Finds on c3e6dfb1 next.
+   Finds on c3e6dfb1 (1465): factory 2 lives from 6985, loses from 6999 (the b6's last swap; the takeovers play alike until a swap
+   lands 14 frames apart); large_garbage 2 lives from 18826, loses from 18849; large_garbage 3 lives from 14236, loses from 14266.
+   c3e6dfb1: finish them 26 of 27 on base 1151 (run 30427; combo_storm 4 sent to another runner, run 30435, not counted) --
+   factory 6 at 16533 (board: last break 16494, window min 18). 56% met its aim (1481 of 2642); 21.1 blocks a minute.
+   Large_garbage 2 #30379 at 18826: the hold (lost 154) over a lineup lost 260 by the perch floor (rank.c THE PERCH FLOOR), the
+   lineup's loss read with its walk charged (88). 829abf39 (c3e6dfb1 with the perch floor never putting the hold over a line whose
+   own board is lost half a break's time or more later): the suite's 46 points the same on both builds. Switching on 1253 (run
+   30497).
+   829abf39: switching 27 on base 1253 (run 30497, panel_ref 0fddef19; 0 divergences; as judged 0 late) -- combo_storm 5 at 14072
+   (window: a b12 of 11 swaps from 13633, the only line living past the hold's 26, walked the window 19 to 0; lives from 13912 and
+   loses from 13934 -- the takeover asks at 13924 and plays another survive; 13948 the hold put over the survive in progress, its
+   next moves lost 167 against 99, by THE HOLD COLLECTS THE MOVES). Fill 46%, finish them 53%; 22.1 blocks a minute. e4c2ce4f
+   (829abf39 with the hold not collecting the moves over a line in progress whose next moves outlive it by half a break's time):
+   the suite's 48 points the same. Switching on 1263 (run 30570).
+   e4c2ce4f: switching 27 on base 1263 (run 30570, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
+   frames) -- large_garbage 5 at 19972 (board: last break 19661, window min 3). Fill 45%, finish them 53%; 21.9 blocks a minute; 271
+   wasted threes. Find (1465): lives from 19719, loses from 19733. Every line's own reading had the board lost by 19950 from 19677 on:
+   a survive of six swaps breaking nothing walked the window 9 to 3 and nothing broke after; the takeover from 19719 lives as the same
+   line's last two swaps land later, its hold then lost at 163 and a break of 6 found at 19795. No decision of the losing path ranks a
+   line its own board keeps longer. On the suite, e4c2ce4f's fix acts at combo_storm 5 #30497's 13948 and the flatness floor
+   (k1714) then puts the same hold over the same line (its next moves 167 against the hold's 99): both builds lost at 14070.
+   a9614d3b (e4c2ce4f with the floors keeping a line in progress beside the hold whose next moves outlive it by half a break's time,
+   keptOverFloor): replays of combo_storm 5 #30497 and large_garbage 5 #30570 against e4c2ce4f next.
+   keptOverFloor): the suite's 50 points the same on both builds, every loss on the same frame -- a change that turns nothing, not
+   run 28 games. Combo_storm 5 replayed from 13940 and 13944 (inside the live line 6,2;6,3) on 829abf39, e4c2ce4f and a9614d3b: all lose
+   (14083, 14070). The takeover's own decisions before it differ from the game's (at 13938 the line 4,2, every proposed line unjudged
+   by the clock), so no replay reaches the game's 13948 decision. Large_garbage 5's two takeovers differ by the window: the losing one
+   presses the survive line's last two swaps (3,3;3,4) by 19760, the window 3 from 19776 and no break found at 19789-19817 (br=0); the
+   living one has them unpressed at 19760, the window 5, and at 19795 finds a break of 6 in 4 swaps that begins with them. Four of the
+   last nine losses end with the window at 0-3. The reserve (break_reserve, 20 actions) on the suite at 26 (b8245648) and 32 (214e136c).
+   At 1465 on the suite, 26 turns 3 and loses 2, 32 turns 4 and loses 2; from 13772 (combo_storm 5 #30497) 32 lives at 5 rates of 5,
+   e4c2ce4f and 26 at 3; combo_storm 6 #29678 from 13848, e4c2ce4f lives at 2 rates of 5 and 32 at none; and at 32 the test of the break
+   begun kept fails (a break walking 17 that leaves 21 is read as leaving no break's walk) -- the reserve stays 20. From 13772 the two
+   builds part at 13917: e4c2ce4f's order puts the hold, lost at 82, first through a level over a toward lost at 130 that beats the hold
+   alone. 6d4616d8 (outlivingFirst also moves up a line beating a hold lost within a break's time by NEAR_GAIN frames): the suite's 50
+   points the same, combo_storm 5 from 13772 alike (lives at 900, 1300, 1550). Switching on 1263 again (the owner: a mode may keep its
+   base), 89dab39e.
+   b54f718b (89dab39e's build): switching **28** on base 1263 (run 30646, panel_ref 0fddef19; 0 divergences; as judged 32 swaps late in
+   3 games, at most 19 frames). Fill 45%, finish them 52%; 22.0 blocks and 118 garbage cells a minute; 272 wasted threes (1.63 a
+   minute). Every mode 28/28: merged to main.
+   The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
+   for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
+   window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
+   a break of 36 lost at 601 cut as a wasted three (cutsShort: the line in progress's own three) beside the carry breaking 4 lost at
+   211; the window then 18 to 0 on two breaks of 4. On the logged boards in the harness the cut reproduces, and isSave without the
+   chain's clause plays the 36. Next (Ranmaru Extra): isSave lets a lasting break through where it breaks a row more than any kept
+   line.
+   Chains that break resting garbage (Ranmaru Extra, the harness on e344df47's headless 28's GAMBITL boards -- each game's last 128
+   decisions, no run): of 1108 fill boards under garbage with a break the aim, a line of up to 3 swaps breaking garbage by a link of
+   a chain of three or more exists on 195 (17.6%; combo_storm 39%, large_garbage 14%, factory 3%), within 4 about 21%; the decision's
+   own options already held a break ending in three or more on 121 of them -- one nothing proposed on 74 (6.7%). No proposer built.
+   Main against the branch on fill (Ranmaru Extra, run 25125 on f20c97c0 against 26602, 26660, 26728, 26971, 27021, 27360, 27463):
+   chains of three or more 57.7% of main's attacks, 56.2% the branch's mean with a spread of 1.0 (one run's standard error 1.2) -- not
+   a difference these runs show. Under garbage the share drifts, 52.1% on main, about 50 on 26602-26728, 48-49 since: lineup lines
+   begun that break and chain three, 13.8 per 10 minutes on main, 9.0-10.9 on every branch run from 26602 (318d64d5); survive's chains
+   of three that break nothing, 8.8 on main, 14-17 since 26728 (40fe493c). Calm level. The order and the promises kept are alike. Next:
+   the two builds on the same recorded boards in the harness, fill's words at a runner's work, and f20c97c0..318d64d5 bisected there.
+   The same 3578 boards (every GAMBITQ board of 25125, 27021, 27360, 27463) on f20c97c0 and on eb13dc81, fill's words, work 250000:
+   the line put first the same kind on 3486; chains of three or more 66.2% of the attacks begun on main, 65.5% on the head; main x3+
+   where the head is not 18, the head where main is not 22. Main begins no attack the head does not. Untested there: the line in
+   progress (carriedKept, the guard, the net). From the logs (25125, 27021, 27360, 27463): fresh breaks under garbage promising three
+   or more, 1662-1994 begun; x3+ sent before the next line begun 30.1-30.7% on all four; another line begun within 60 frames 35-38%;
+   the line in progress put down 29-33%, the attack first deciding 12.3% on main and 6.8-9.0% on the branch. Fill plays as main does.
+
+   2ee44b2b (under garbage, a fresh line that breaks no more and walks more than the line in progress has left must beat it by a
+   break's time; the log's dear=; build e344df47): headless 28 (run 26278's fill games at 900, gambit-breakpoint 51358492895) 28/28;
+   57% met its aim (1026 of 1802; 60ce8e49 58%, 1016 of 1756); 218 wasted threes (1.31 a minute; 60ce8e49 1.28), 15 of them the
+   board's save; 23.1 blocks and 134 garbage cells a minute; 0 divergences; dear= on 1668 decisions; w3x= on 2782. Fill on 2027 next
+   (run 27463).
+   Its wrong attacks in fill, 776: chain 2 x444 (387 of them under garbage, the decision's aim a break), combos of four or more x332.
+   Of the 2x, the extension had kept a line taking the cascade to three or more on 1273 decisions where the cascade alone chains two;
+   it was offered on every one (as extend, or lineup while a slab pops). Of the 26864 fill decisions, 1411 played a line chaining under
+   three beside one chaining three or more: that line lost a break's time sooner or more on 400, sooner by less on 620, no sooner on
+   391 -- keys 1448 (the line in progress, 67), 1435 (the hold collecting the moves, 42), 1463 (the break that pays, 38 later and 7 the
+   same, the chain within the list on all), 2389 (27). Next (b4653862): 1463 not over fill's own chain lost no sooner (fillOver).
+   Fill's share in switching, 27414 against 27195, read again (Ranmaru Extra): the use test cut no more survive lines (485 decisions
+   against 502) and passed as many with a three (177 against 181); of the chains of three lost from survive lines, 20 of 33 (29 of 61
+   before) began with no three. 446 of 901 against 499 of 928, on different bases, is 4.3 points with about 2.3 of spread: not
+   established. Looked at again if the next switching run on this play is under 50%.
+
+   4a5faa15 (60ce8e49's play with the logs w3j=, netNo=, walks= and acts=): switching 27 on base 1133 (run 27414, panel_ref 0fddef19;
+   0 divergences; as judged 5 swaps late in 3 games, at most 9 frames) -- factory 8 at 11685 (reach). Fill 48% met its aim (441 of
+   926), finish them 52% (740 of 1412); 22.4 blocks and 120 garbage cells a minute; 231 wasted threes (1.41 a minute, against 2.25 on
+   2746db90's 1123), 3 of them the board's save. Its find next.
+   Its walks (Ranmaru Extra, 13579 decisions under garbage with the window under two breaks' walks that played a line): a line lost no
+   sooner, breaking no less and walking less was offered on 906 (6.7%), 2% of the actions -- the order does not choose dear lines. A
+   fresh line played over the line in progress offered beside it: 2313 decisions, 83 a game; under garbage 1758, of them 447 breaking
+   no more, walking more than the carry had left and lost under 100 frames later or sooner -- about 8000 actions over the run, a game's
+   window about 2700. Decided by no single key. Next: a guard keeping such a line in progress (the mode's attack exempt). Fill's share
+   in switching 53% to 48% against 27195: the chains of three from survive lines 61 to 33, their three on the way refused by the use
+   test where a break does not pay it; fill alone 56 to 55.
+   Its factory 8 (gambit-breakpoint 51345865075): loses from 11579 at 1100 and 11601 at 1300, from no takeover at 900 or 1465 -- a
+   board on an edge.
+
+   df2a00e1 (the three's own panels): headless 28 (gambit-breakpoint 51339127796) 26/28 -- factory 5 at 18703, factory 8 at 17184; 54%
+   met its aim (994 of 1839); 217 wasted threes (1.32 a minute), 10 of them the board's save; 23.7 blocks and 136 garbage cells a
+   minute; w3x= cut 5641 lines (60ce8e49 4618). Worse than 60ce8e49 on survival, threes and aim: taken out (d29d7f36 reverted), the
+   logs kept (w3j=, netNo=, and each option's walk, walks= and acts=). Switching on 1133 next with 60ce8e49's play and the logs.
+   Why aim fell on it (Ranmaru Extra, every attack joined to its line): on aim 1016 to 994, off it 740 to 845 -- combos of four 174 to
+   258, chains of 2 414 to 446, of 3 503 to 468, of 4 284 to 251. A chain walked into place lines up a three on its way; the three's
+   own panels fail the use test on more of them, and a four is what stands beside them. The wasted threes left are pressed on lines in
+   progress and as saves, where the use test is not asked: the step-grain gap closed. Switching run 27414 (4a5faa15).
+
+   Next (f623aa70 and its build): 60ce8e49 with the three's own panels in the judge's follow-through (Ranmaru Extra's d29d7f36 -- on
+   26811 factory 2's replay, gambit-breakpoint 51334410127, the judge's three was six cells, two clears' panels, on 21 of 72 stepped
+   lines, 18 of them called used: the three's cells are those the step's end holds matched in a clear of three, its dropped panels
+   read where they matched), with the logs w3j= and netNo=. Its headless 28; the bar wasted threes under 1.28 a minute.
+
+   60ce8e49: fill 26 on base 2017 (run 27360, panel_ref 0fddef19; 0 divergences; as judged 8 swaps late in 5 games, at most 19
+   frames) -- factory 3 at 6980 (reach), factory 7 at 7380 (window: at 5 actions or fewer on 19 decisions). 55% met its aim (963 of
+   1759); 23.2 blocks and 133 garbage cells a minute; 192 wasted threes (1.21 a minute), 5 of them the board's save. Its finds next.
+   Its factory 7 (live log): from 7288 the window at 1 or 2 and the hold played; at 7350 a toward of eight lost at 217 played over the
+   hold lost at 31; at 7355 the floor cuts it in progress (`carry:212:w2`) beside the hold lost at 26 and the net does not put it back
+   -- again at 7359 and 7366-7369; lost at 7380. Which of the net's exclusions held it out is being read.
+   None (Ranmaru Extra): played on, the carry's board is lost at 26 as the hold's (pl=2/0/0/0/26/26), the window at 1 or 2 -- the 212 is
+   the line alone. The loss is the window spent before 7350. Finds (gambit-breakpoint 51334853602, 51335332315): factory 7 loses
+   from 7185 at 900 and 7199 at 1100, none at 1300 or 1465; factory 3 from no takeover 60 frames before, made again from 6531
+   (run27360_factory_3_fill_e). Three window losses now (26971 and 27110 combo_storm 4, 27360 factory 7): the window's spending read
+   next.
+   Factory 3 from 6531 (gambit-breakpoint 51337491745): no takeover loses at any rate -- no replay.
+   The three window losses (Ranmaru Extra): the window under 10 for good 123 to 261 frames before each loss, half spent already 600
+   frames out (28 to 36 of 76), the hold lost within 60 to 210 frames all the way down -- boards kept a row at a time. In factory 7
+   of 27360, eight lines begun in 500 frames, 50 swaps, each a break of one row, six of them taken over before their last swap; in
+   combo_storm 4 of 27110 six in 230 frames, each over by the next. Whether a line that walked less was offered the logs cannot say:
+   next, each option's walk logged.
+
+   60ce8e49 (2746db90's play with the two logs and the three used -- Ranmaru Extra's 8ced8631: a three is followed through by a
+   payoff in time that clears a panel it dropped, for the lines not in progress; run 27021's wasted threes): headless 28 (run 26278's
+   fill games at 900, gambit-breakpoint 51322691180) 27/28 and factory 7 stopped still playing -- none lost; 58% met its aim (1016 of
+   1756); 208 wasted threes (1.28 a minute, against 2746db90's 1.49 on the same games), 11 of them the board's save; 23.2 blocks and
+   135 garbage cells a minute; 0 divergences; w3x= on 2758 decisions (the line played one 374, the waste cut took 4618 such lines, the
+   net put 155 back). Fill on 2017 next (run 27360), then finish them and switching on the same build.
+
+   3c18aa78 (2746db90 with the frame loop's drop log, fill's chain over the line in progress in the break that pays alone, Ranmaru
+   Extra's a0d7c171, and the break search's kind logged, brX=): headless 28 (gambit-breakpoint 51301308727) 24/28 -- combo_storm 3 at
+   7465, combo_storm 6 at 18080, combo_storm 7 at 7337, factory 4 at 11626 (the last three on 3fa573e4's frames); 58% met its aim (949
+   of 1623); 249 wasted threes (1.61 a minute); 23.1 blocks and 134 garbage cells a minute; fo= on 261 decisions. Combo_storm 6 first
+   parts from 2746db90 at a 1453 decision (2720). No aim gained: both forms taken out (the head 2746db90's play and the two logs); its
+   live fill on 2017 (run 27316) cancelled. The break search on it (brX=, 7302 searches that found a break): the first break the list's
+   kind 1359; a list break on its level passed 0; one found deeper 404; none within three levels 1844; none, the search ended before
+   three levels past 3695.
+   Of those 3685 searches ended early (Ranmaru Extra): the break job's clock at 74% or more of its budget 2242 (61%), at the depth 62,
+   neither 1361 (no lines left or the search's own stop -- told apart by brX's e<n> from d37840c0). Of the 404 list breaks found deeper,
+   the line played already chained three or more on 276; the rest no single key. Next: the search beside the decisions carrying on
+   past a first break the clock ended, for the list's break, handed to the next decision.
+   That change (Ranmaru Extra, 7beb20f0: the search beside the decisions carries on within the list after its break off it, and its
+   list break is the next decision's first line): on 26811 factory 2 from 4022 at 1465 (gambit-breakpoint 51312183352) it searched
+   within the list on 72 decisions and found the list's break on 64, in 1 to 6 slices, where the decision's own second pass found none
+   -- but handed it to the next decision once, offered 0. The hand-over is being found (log only, 4a676742).
+   Reworked (3627af8f: the thread goes on for a break of the list's own kind, breakCat 2, the pass the clock ends): on the same replay
+   it searched on after 41 decisions, about 0.3 s each, and found a list break on 3, handed 1, offered 0. Past a first break of
+   another kind the list's break is mostly not within the beam's reach: time is not the lever. Closed without a 28. The frame loop's
+   drops on 3c18aa78's 28: a line in hand dropped 55 times (reveal 29, wasteGuard 25, wasteDefer 1), none in a lost game's last 600
+   frames -- closed too.
+   Fill's attacks on 27021 by the play of our last swap within 120 frames (on aim / extra): none 417/193 (68%), carry 297/296,
+   survive 80/93, extend 71/44, break_search 53/53, entry 33/24, lineup 30/18, clear 13/29, break_line 22/19, nearest 4/19,
+   carry_wait 0/16. The extras: chain 2 x421 (192 with no swap of ours), combo 4 x250, combo 6 x98, combo 5 x37; the lines in progress
+   make 213 of the combos. A break sending a combo of 4 or more was played on 2920 decisions; on 195 a break of no less with no such
+   combo, lost no sooner, was offered (kept under the line in progress on 80, k1438). The combos are mostly the board's only breaks.
+   Wasted threes on 27021 (Ranmaru Extra, 229 GAMBITW): the line that made the three -- break_search 140, survive 30, extend 17, lineup
+   16, entry 15; pressed as a set-up the decision said paid (guard=2) 201. After: the same line went on and its own break did not use
+   the three 108; the line no longer played when the payoff came 114; no payoff 7; 85 dropped no panel. The judge counts a three
+   followed through where a later step of the same line breaks or chains in time (judge.c threesThrough); the count, where the payoff
+   clears a panel the three dropped (front.c usedBy). Next: the judge's follow-through by use.
+
+   3fa573e4 (2746db90 with the frame loop's drop log, Ranmaru Extra's d6fa3308, and fill's chain over the line in progress in the
+   keys that keep it, Ranmaru Extra's a05553b7 -- on 27021, 291 of the 395 decisions where a chain of three or more was passed over
+   were keys 1453, 1622 and 1438 keeping the line in progress; this change lets fillOver decide in 1438 and 1453 where the window
+   leaves the chain line a break, the log's fo=): its headless 28, then fill on 2017.
+   On 27021 (Ranmaru Extra, the logs): key 1622's 77 decisions -- a chain of 3+ made within 300 frames on 40 of them anyway, 45 at a
+   window of 8 or under -- left as it is. Fill's wrong attacks with no swap of ours just before them: the last line within 300 frames
+   on all 302, judged to end in a chain of 2 on 141; a chain of 3+ offered and passed over on 9. The order had none to choose: a break
+   whose falling garbage chains to three has to come from the break search, which scores nearness and walk only. Next, log only: per
+   break search, the best chain among the lines found breaking as much as the one offered (brX=).
+   3fa573e4's headless 28 (run 26278's fill games at 900): 23/28 -- combo_storm 3 at 7465, combo_storm 6 at 18080, combo_storm 7 at
+   7337, factory 2 at 18861, factory 4 at 11626; 59% met its aim (951 of 1616); 242 wasted threes (1.57 a minute), 21 of them the
+   board's save; 23.1 blocks and 133 garbage cells a minute. fo= on 1607 decisions: 1438 gave way on all of them, 1453 on 264 -- the
+   line in progress put down for a chain line 1607 times. Its live fill on 2017 (run 27247) cancelled. Next: 1453's part alone, with
+   the brX= log.
+
+   2746db90: switching 27 on base 1123 (run 27195, panel_ref 0fddef19; 0 divergences; as judged 22 swaps late in 2 games, at most
+   19 frames) -- factory 1 at 12991 (order: a break lost no sooner passed over for the hold three times). Fill 53% met its aim (495 of
+   936), finish them 53% (715 of 1340); 22.2 blocks and 120 garbage cells a minute; 369 wasted threes (2.25 a minute), 10 of them the
+   board's save. Its find next; the offense change (fill's chain over the line in progress in keys 1453 and 1438) built by Ranmaru
+   Extra on 2746db90 with the frame loop's drop log (d6fa3308).
+   Its find (gambit-breakpoint 51290701082): factory 1 loses from 12794 at 900 and 1100, 12915 at 1300, 12840 at 1465 -- at 1465 the
+   takeovers alternate (12816 lives, 12840 loses, 12885 lives). 12816 against 12840: at 12885 the living one plays a toward of eight
+   swaps lost at 133, then a survive lost at 300; the losing one plays a level lost at 107 over that toward by the garbage let down
+   (k1895, the walk charged inside a break's time), and is lost at 12993. A board on an edge; no change made of it.
+
+   2746db90 (eadc42f7 with the net's bar the best line left for a cut line breaking garbage -- Ranmaru Extra's 8668028e, run 26811
+   factory 1 -- and the net's margin in danger a reaction's time, as the save test's -- run 27110 switching factory 2): replays of
+   26811 factory 1 from 12251, large_garbage 2 from 14797 and factory 2 from 4022, then its headless 28.
+   Replays (gambit-breakpoint 51281181705, 51281590637, 51282054013): factory 1 from 12251 survives at 1100, 1300 and 1465 (eadc42f7
+   lost at 1100 and 1465, 12804 and 12787); large_garbage 2 and factory 2 survive on both. Headless 28 (run 26278's fill games at
+   900): 26/28 -- combo_storm 3 at 7465, combo_storm 7 at 11145; 58% met its aim (1000 of 1713); 238 wasted threes (1.49 a minute), 20
+   of them the board's save; 23.3 blocks and 134 garbage cells a minute; 0 divergences. Switching on 1123 next (run 27195).
+   26971 combo_storm 4 with the frame loop's drops logged (Ranmaru Extra, d6fa3308 log only, gambit-breakpoint 51288765258, from
+   11363 at 1465): the answers were not passed over -- the plan was dropped whole under them. At 11364, a frame into the takeover, a
+   `board` drop takes the line keyed at 11358 (its first swap planned for 11371) and aborts the question that carried it; at 11398 a
+   `reveal` drop (front.c REVEALCLEAR, a colour shown coming to a clear) takes the break of 24 in progress, three swaps left, the window
+   at 2 to 4, and aborts its question -- the next answer finds the window too short for its rest and plays a survive breaking 4. The
+   first may be the takeover's own; the second is the bot's.
+
+   eadc42f7: switching 25 on base 1113 (run 27110, panel_ref 0fddef19; 0 divergences; as judged 4 swaps late in 2 games, at most 3
+   frames) -- combo_storm 1 at 20550 (board), combo_storm 4 at 15819 (window: at 5 actions or fewer on 15 decisions), factory 2 at 2630
+   (reach). Fill 52% met its aim (480 of 929), finish them 52% (668 of 1285); 22.3 blocks and 120 garbage cells a minute; 340 wasted
+   threes (2.13 a minute), 7 of them the board's save. Its finds next.
+   Its factory 2 (live log): from 2458 the hold is played to the loss, a cut line outliving it by about 70 frames each time (2500
+   `clear:202:w2` beside the hold at 131; 2541 `toward:161:w37` beside 90; 2579 `setup:119:w37` beside 52); the net asks a break's
+   time (rankSave) where the save test asks a reaction's time in danger (isSave). Next with the net's bar: the margin in danger a
+   reaction's time.
+   27110's finds (gambit-breakpoint 51273570539, 51274000599, 51274431112): combo_storm 4 loses from 15716 at every rate (lost at
+   15820); combo_storm 1 and factory 2 lose from no takeover 60 frames before their losses, made again from 19951 and 2181
+   (run27110_combo_storm_1_e, run27110_factory_2_e). Combo_storm 4 at 1465 (15709 lives, 15716 loses): the allowance 2 to 9 from
+   15710, every decision a hold while the board settles; the living takeover's toward at 15777 begins a step nearer the cursor (14 keys
+   against 18) and at 15796 finds a two-swap break of 28 with the window at 4; the losing one's toward leaves the window at 2 and finds
+   none. The window was spent before 15700.
+   The earlier cases (gambit-breakpoint 51276640174, 51277069015): no takeover loses -- factory 2's at 2571, in finish as the live game,
+   breaks at 2603 and lives; neither replays.
+
+   eadc42f7: finish them 28 on base 1081 (run 27060, panel_ref 0fddef19; 0 divergences; as judged 1 swap late, 3 frames). 55% met
+   its aim (1536 of 2813), its first ({"combo":"==8"}) 5%; 21.5 blocks and 107 garbage cells a minute; 295 wasted threes (1.77 a
+   minute), 6 of them the board's save. Switching on 1113 next, the same build.
+
+   eadc42f7: fill 28 on base 2007 (run 27021, panel_ref 0fddef19; 0 divergences; as judged 8 swaps late in 4 games, at most 7
+   frames). 56% met its aim (1022 of 1828); 23.3 blocks and 134 garbage cells a minute; 307 wasted threes (1.84 a minute), 7 of them
+   the board's save. Finish them on 1081 next, the same build.
+
+   eadc42f7 (eb507f68 with the hold's aim only at work -- Ranmaru Extra's 8e918e9c; runs 26863 and 26914 combo_storm 8): its replay of
+   26863 combo_storm 8 from 15834 survives at 1465 where 981fa980 lost at 16062 (gambit-breakpoint 51260939990); headless 28 (run
+   26278's fill games at 900, gambit-breakpoint 51264325233) 26/28 -- combo_storm 6 lives for the first time; large_garbage 2 at 8351,
+   large_garbage 8 at 16091; 58% met its aim (1016 of 1765); 270 wasted threes (1.67 a minute), 27 of them the board's save; 23.6
+   blocks and 136 garbage cells a minute; 0 divergences. Fill on 2007 next (run 27021).
+
+   eb507f68: fill 26 on base 1997 (run 26971, panel_ref 0fddef19; 0 divergences; 0 swaps late) -- combo_storm 4 at 11617
+   (window: at 5 actions or fewer on 10 decisions), large_garbage 4 at 8997 (board). 56% met its aim (982 of 1742); 22.9 blocks and
+   132 garbage cells a minute; 295 wasted threes (1.84 a minute), 10 of them the board's save. Its finds next. 26914's finds
+   (gambit-breakpoint 51257813930, 51258190508): combo_storm 8 loses from 606 at every rate (lost at 699); large_garbage 7 from 9895
+   at 1100 and 1300, 9967 at 1465, 9949 at 900.
+   26914 combo_storm 8 (from 99, at 1465): 586 lives, 606 loses. The living takeover's ask at 606 has the cursor at 4,4 (allow 41) and
+   plays an 11-swap break of 36 beginning 4,4 (lost 468); the live game's has it at 2,1 (allow 36), finds no break (brMs 283 of 365)
+   and plays a set-up -- its hold at 586 walked the cursor five actions to a level lost at 78 beside the hold's 71. The mechanism of
+   26863 combo_storm 8, which the hold's aim (8e918e9c) is for.
+   26811 factory 1 found again on eb507f68's sources (Ranmaru Extra, gambit-breakpoint 51262326744, at 1465): lives from 12229, loses
+   from 12251. At 12267 the dead break of six is cut by the floor beside a survive lost at 242 that breaks nothing -- the net does not
+   fire, the survive outliving the hold; at 12333 the floor cuts a break of six lost at 302 and a clear lost at 176 is played (hold 49).
+   Next after the aim: the net's bar the best line left -- a cut line breaking garbage put back where it is lost a break's time after
+   every line left.
+   26971's finds (gambit-breakpoint 51262904432, 51263334155): combo_storm 4 loses from 11363 at every rate (lost at 11618) -- a
+   window game, the allowance 2 to 8 from 11358; the losing takeover begins a break of 20 at 11371 where the living one begins one of
+   16 at 11363, and at 11424 puts a break of 24 in progress (3 swaps left, lost at 261) down for a survive breaking 4, the window at 0
+   by 11472. Large_garbage 4 loses from 8868 at 900, 8906 at 1100, 8919 at 1300, 8930 at 1465.
+   Combo_storm 4 read again (Ranmaru Extra and Ranmaru): no key put the 11371 line down. It answers a question posted at 11345; the
+   next question was posted at 11369, before it was keyed, and that answer -- judging the line dead -- was keyed at 11376, while a
+   later decision that carried the line (11384, `from=11371`) was never keyed. At 11424 the answer to the 11398 question drops the
+   24-break in progress (window: `carryDrop=2:...:c0w`) where the 11422 decision offered it at 261. The frame loop keys the answer to an
+   older question over a newer one that had the line in hand -- next: the log of each answer taken and not keyed, and why.
+   Fill's aim on 26971 (the summary's wrong attacks): 760 of 1742 extra -- chain 2 x393, combo 4 x244, combo 6+ x90, combo 5 x33;
+   by the play of the last swap: carry x264, none within 120 frames x189 (168 of them garbage falling on its own), survive x87,
+   break_search x67, extend x48, clear x28, entry x20, lineup x20. The lines in progress and the breaks make most of them.
+
+   eb507f68 (3f26cd8a with the net admitting a dead line that broke garbage, read by its own lost frame -- Ranmaru Extra's 981fa980;
+   run 26811 large_garbage 2): its replay of 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068) survives at 1100, 1300
+   and 1465, where 3f26cd8a lost at 15234, 15170 and 15169 -- at 14809 the nine-swap break of six, dead at 235, put back and played
+   (`back=break_search:235:57:w1002`). Fill on 1997 next.
+
+   3f26cd8a: fill 26 on base 1987 (run 26914, panel_ref 0fddef19; 0 divergences; as judged 3 swaps late in 2 games, at most 10
+   frames) -- combo_storm 8 at 698 (board, in the opener), large_garbage 7 at 10074 (board). 57% met its aim (982 of 1731); 23.3
+   blocks and 134 garbage cells a minute; 302 wasted threes (1.92 a minute), 16 of them the board's save. Finds next (combo_storm 8
+   from 99: run26914_combo_storm_8_fill_e).
+
+   3f26cd8a (37c0cdef with the safety net after every cut, Ranmaru Extra's -- run 26863 factory 5, 26811 factory 1): headless 28
+   (run 26278's fill games at 900) 26/28 -- combo_storm 6 at 4567, factory 8 at 13225; 59% met its aim (1005 of 1701); 231 wasted
+   threes (1.45 a minute), 14 of them the board's save; 23.5 blocks and 136 garbage cells a minute; 0 divergences. 26811 factory 1
+   from 12433 still lost (12697, 12855, 12856 at 1100, 1300, 1465). Fill on 1987 next (run 26914).
+   Its factory 1 at 1465 (gambit-breakpoint 51252550584): the net puts a line back at 12453, 12487, 12620, 12638 and 12666 (`back=`),
+   each a carry or survive the floor took out, its life falling by the frames gone (312, 278, 244, 210); at 12581 the floor takes the
+   carry lost at 184 beside the hold lost at 122 -- less than a break's time apart, no net -- and at 12600 the overspend cut (w31, never
+   put back) a toward lost at 266 beside the hold lost at 103, the hold played. Lost at 12856.
+   26863 combo_storm 8 traced (Ranmaru Extra, gambit-breakpoint 51254415693): the two asks are on the same board a frame apart; the
+   living one's cursor is at 4,1, the losing one's at 5,5 -- walked five actions during a hold under garbage -- and from 5,5 the break's
+   first swap (2,1, of a 12-swap break of 28) is never a first swap of the search, which ends on its own at 156 of 466 ms finding none.
+   The dead-line net (981fa980, on 3f26cd8a) is on 26811 large_garbage 2 from 14797 (gambit-breakpoint 51256030068).
+
+   37c0cdef (e550d593, a line whose swaps touch the whole bottom row carried, the line in progress paid late not counted among
+   the lines the waste cut keeps, and in danger a line leaving the rise a three a save -- run 26811 factory 2): fill 26 on base 1977
+   (run 26863, panel_ref 0fddef19; 0 divergences; as judged 40 swaps late in 3 games, at most 31 frames) -- combo_storm 8 at 16058
+   (board), factory 5 at 2991 (board). 58% met its aim (981 of 1698); 23.1 blocks and 134 garbage cells a minute; 279 wasted threes
+   (1.75 a minute), 8 of them the board's save. Its finds next.
+   Its headless 28 (run 26278's fill games at 900, gambit-breakpoint 1x): 23/28 -- combo_storm 6 at 4567, factory 1 at 14898,
+   factory 6 at 15424, factory 7 at 19556, factory 8 at 16722; 60% met its aim (1007 of 1691); 223 wasted threes (1.43 a minute), 14
+   of them the board's save; 23.7 blocks and 137 garbage cells a minute; 0 divergences. Factory 5 of 26863, 2883-2966: lines
+   outliving the hold by 100-350 frames cut by the floor (w2), the window and landing reserves (w36, w37) and as waste (w1), the hold
+   played each time down to the loss -- 2966, a break lost at 374 cut by the floor beside the hold lost at 26. Next: 66b8e27f, the
+   safety net after every cut (decide.c DYING IS NOT AN OPTION, AFTER EVERY CUT; the log's back=). Replays of 26811 factory 1 from
+   12433 and 26863 factory 5, and its headless 28.
+   26863's finds (gambit-breakpoint 51246776341, 51247155444): combo_storm 8 loses from 15850 at 900, 15696 at 1100, 15674 at 1300,
+   15834 at 1465; factory 5 from 2932 lives at every rate (its window ends at 3112), so its case is made again from 2692
+   (run26863_factory_5_fill_e).
+   66b8e27f's replays: 26811 factory 1 from 12433 lost later (12839, 12839, 12842 against 12785, 12671, 12778 at 1100, 1300, 1465),
+   still lost; 26863 factory 5 from 2932 lived on both. Its check "the line in progress paid before its loss, kept" fails on another
+   machine's timing: the line put back sorted over a line in progress the cuts left. Taken out; in its place Ranmaru Extra's net
+   (b546a70f, built 3f26cd8a): it never fires beside a line in progress the cuts left, never puts back a line that walks the wait's
+   window out for no break (rank.c waitSpent), and puts back only what the waste cut, the floor, the window kept and the landing's
+   reserve took out (1, 2, 36, 37). Factory 5 from 2692 lives at every rate too (gambit-breakpoint 51250320379): no replay. Next:
+   3f26cd8a's replay of 26811 factory 1 and its headless 28.
+   26811 large_garbage 2 traced (Ranmaru Extra, gambit-breakpoint 51250641412, at 1465): not search reach -- the break search's beam,
+   frontier and ranks are the same in both takeovers to the last level, and both find the break. The losing takeover's judge calls the
+   line dead (`cut=break_search:d:w2`): judged pressed through (settled 0) it breaks 6; judged waiting for the board to settle
+   (settled 1) it presses three swaps and dies at 105. Which judging a break line gets, and what flips it between two takeovers of one
+   board, is being read (judge.c / rank.c JudgeOpts.settled).
+   Corrected (gambit-breakpoint 51252635622, the `bsj=` log): every break line is judged pressed straight through. The two takeovers'
+   searches returned different lines (brMs 149 of 299 against 74 of 149). The losing one's best, nine swaps, breaks six and its board
+   is lost at 235 while the judge still follows it (`o.dead`); the floor's save test and the net skip a dead line, so a survive lost at
+   113 is played. Next (Ranmaru Extra, on 3f26cd8a): the net admits a dead line that broke garbage, read by its own lost frame --
+   if the front carries a line so marked.
+   26863 combo_storm 8 (find 51246776341, at 1465): 15819 lives, 15834 loses -- the living ask finds a break of 28 (brMs 299 of 400);
+   the losing one's search ends on its own at 156 of 466 with nothing found. Traced: gambit-breakpoint 51254415693.
+
+   e550d593: fill 25 on base 1967 (run 26811, panel_ref 0fddef19; 0 divergences; as judged 15 swaps late in 1 game, at most 15
+   frames) -- factory 1 at 12753 (reach), factory 2 at 4138 (reach), large_garbage 2 at 15156 (board). 57% met its aim (977 of 1709);
+   23.4 blocks and 135 garbage cells a minute; 249 wasted threes (1.58 a minute). LINESOONER once in the 28.
+   Its finds (gambit-breakpoint 51225577449, 51225982060, 51226193512): factory 1 loses from 12433 at 1465 (12351 at 1100, 12094 at
+   900 and 1300); factory 2 from 4022 at 1465 (4079 at 1100 and 1300; nothing lost at 900); large_garbage 2 from 14797 at 1100-1465
+   (14786 at 900). Factory 2 from 4022 at 1465: at 4084 a toward of 10 swaps outliving the hold (212 against 42) had swaps in every
+   column of the bottom row, so no panel anchored it (`cof=5`); never carried, it ended at 4093 after one swap (`GAMBITE 4093 16 1/10`).
+   The next decision's towards were all dead, and it held to the loss at 4126. The live factory 1 played one so at 12689. 25 of the
+   28's ~17,800 decisions are `cof=5`. Next: ae9b9131, such a line anchored to its first bottom-row panel and found in every column (a
+   swap moves a bottom-row panel along its row only). Replays of factory 2 from 4022 and factory 1 from 12433 at 1100/1300/1465.
+   Factory 1 from 12433 at 1465 (12412 lives): at 12476 the waste cut took out a survive lost at 140, nothing left but a hold lost
+   at 33 (`cut=survive:140:w1`) -- the case the safety net (a line any cut took out, outliving the hold, put back) is for.
+   Large_garbage 2 from 14797 at 1465 (14786 lives): at 14809 the living takeover's break search finds a 9-swap break of 6 and lives;
+   the losing one's, and the live game's with more time (brMs 267), find none -- the same board under another search history.
+   ae9b9131's replays (gambit-breakpoint 51232640991, 51233024885): the same as e550d593 at 1100, 1300 and 1465 on both cases, on
+   the same frames. Factory 2's toward is carried now (4084 `cof=0`), and at 4100 the waste cut takes it out as a line in progress
+   paid too late (`carry:196:w1`, the hold lost at 26): the save the cut lets through is measured against the latest loss of the
+   lines it keeps, and the line in progress paid too late was counted one of them -- 196 against itself. Next: 0cf8f87e, that line
+   not counted among the kept. Replays of both cases.
+   0cf8f87e: its replays the same as e550d593 at every rate (gambit-breakpoint 51236594973, 51236991712); its headless 28 (run
+   26278's fill games at 900, gambit-breakpoint 51237497878) 26/28 -- combo_storm 6 at 4567 as before, factory 2 at 14031; 59% met
+   its aim (1029 of 1752); 237 wasted threes (1.48 a minute), 20 of them the board's save; 23.6 blocks and 136 garbage cells a minute;
+   0 divergences. The save test read at 4100 (b1e608ba, its `csv=` log): the latest kept line lost at 36, the carry at 196 -- but a
+   swap of it leaves a three the rise makes (`riseMade`), and such a line was never a save. Next: 37c0cdef, such a line a save where
+   the latest kept line is lost within DANGER_BREAKS breaks' time. Replays of both cases.
+   37c0cdef's replays (gambit-breakpoint 51241752849, 51242127265): factory 2 from 4022 survives at 1100, 1300 and 1465 (e550d593
+   lost at 1100 and 1465); factory 1 from 12433 lost at every rate as before (12785, 12671, 12778) -- its turn is the waste cut's
+   survive at 12476, not a line in progress. Fill on 1977 next (run 26863), with its headless 28 beside it.
+
+   0e432c00 (40fe493c, under garbage a line breaking a row more than the line in progress ending the frame loop's commitment to it --
+   run 26660 combo_storm 5): run 26278's fill games headless at 900 (gambit-breakpoint 1481), 23/28 with factory 7 hung -- combo_storm
+   1 at 14701 and factory 4 at 7173 new beside combo_storm 6 and factory 2; 60% met its aim; 209 wasted threes (1.36 a minute). The
+   voids barely moved (703 against 40fe493c's 693), but both new losses begin at one the rule added (combo_storm 1 at 4703, an entry
+   over line 206; factory 4 at 4418). Taken out (7b9873df: 40fe493c's sources and build). Next: e550d593, the committed line keyed from
+   the newest judge's frames where it presses a swap sooner (front.c LINESOONER; run 26728 combo_storm 8): headless 28 (1488) 25/28
+   with large_garbage 3 hung -- combo_storm 6 and factory 2 as on 40fe493c; 59% met its aim; 225 wasted threes (1.45 a minute); 23.8
+   blocks and 137 garbage cells a minute; LINESOONER 7 times. Fill on 1967 next (run 26811).
+
+   The break search's beam (Ranmaru Extra, run26660_large_garbage_3_fill, traced on the runner): at 3468 the wide beam (100) cuts the
+   eight-swap break's six-swap prefix at level 7 ranked 144th of 1375 -- its score equal to the hundredth's (-23697), six off the
+   level's best: the score is flat but for the walk's charge (a third of a thousand an action) and a line one swap from breaking six
+   scores as any six-swap line does; the cut falls among ties by the sort's order. Keeping ties at the cut to half the beam again
+   (2aa3f9de, shelved): at 1465 the break found 50 frames sooner and lived, at 1300 lost where 0e432c00 lived; ties are the level --
+   brTie on 92 decisions, ~100 lines kept past the width, the bound biting on 4-6 levels -- a wider beam paid in depth. Open: a beam
+   score that tells lines apart (what each line's board is a swap from).
+   The waste cut's reference (Ranmaru Extra, run26728_large_garbage_3_fill): at 19445 the toward lost at 244 cut as a wasted three
+   against keptLost 589 -- a line the floor then calls dead, its played-on loss counted; 2d594cda (a line cut as waste goes back where
+   nothing left outlives the hold by a break's time) lives from 19203 at 1465 where 0e432c00 loses at 19468, alike at 900-1300.
+
+   40fe493c: fill 24 on base 1957 (run 26728, panel_ref 0fddef19; 0 divergences; as judged 32 swaps late in 2 games, at most 19
+   frames) -- combo_storm 3 at 2243 (window), combo_storm 8 at 14486 (its last frames ASKNOW, a board predicted lost asked a frame
+   ahead each frame), factory 6 at 10664 (reach), large_garbage 3 at 19463 (reach). 58% met its aim (961 of 1670); 23.3 blocks and
+   135 garbage cells a minute; 218 wasted threes (1.40 a minute). Neither noreason=4 nor ALTSTALE came in the 28: 22b8b546's and
+   40fe493c's changes have not yet met a board live. Fill live on this branch's last ten: 28, 25, 24, 27, 26, 24, 25, 26, 24, 25, 24.
+   Finds (gambit-breakpoint 1473-1477): combo_storm 8 lives from its first takeover (14427) at every rate; large_garbage 3 lives
+   from 19173, loses from 19203 at 1465 only; factory 6 and combo_storm 3 to come. Combo_storm 8 live, an as-judged loss: from 14390
+   the extend in progress (line 695, its three made, the frame loop committed) had 4,3, 4,2, 5,1 to press; the frame loop keys each
+   from the frame the judge of q=14350 pressed it from and paces the walk to the input window (allow 9) -- 4,2 keyed at 14469 with 14
+   keys, pressed 14482; 5,1 keyed at 14483, pressed 14486 -- while the decision of 14461 judged the same carry pressed at 14461 and
+   14475 (ats 0/14), lost at 254, and kept it over an entry breaking the same 20 lost at 468 (rank.c 1445, the break that pays: the
+   carry spends fewer panels). The board was lost at 14486. The run's as-judged count, 32 swaps in 2 games, at most 19 frames.
+   Combo_storm 3 loses from 1604 at 1465 (1700 at 1100 and 1300, 1831 at 900), lives from 1586: from 1604 the takeover plays at
+   1618 a survive of 2 swaps breaking nothing, lost at 129, over an extend breaking 4 (c6, x4) lost at 219 -- rank.c 2338, the later
+   loss with the walk charged (71 against 43: the extend walks 22 actions); the two 90 frames apart, short of a break's time, so the
+   walk is not kept from turning the order. Factory 6 loses from 10267 at 1465 (10289 at 1100, 9671 at 1300, 10417 at 900); large
+   garbage 3 (Ranmaru Extra): at 19441 the toward in progress lost at 243 cut as a wasted three (decide.c 1459) against set-ups lost at
+   103 that the floor's and the landing's cuts then took out -- the hold lost at 23 left and played.
+
+
+
+   40fe493c (22b8b546, where the hold is lost inside a break's time a line put down for no reason giving way to the best that
+   outlives the hold -- answer.c noreason=4, run 26602 factory 8 at 14918 -- and the order's cuts named in the log, cut=): run 26278's
+   fill games headless at 900 (gambit-breakpoint 1470), 26/28 -- combo_storm 6 at 4567 as on 318d64d5 and 22b8b546, factory 2 at
+   13684 (reach); 59% met its aim; 219 wasted threes (1.37 a minute); 23.5 blocks and 136 garbage cells a minute. noreason=4 never
+   came headless. Fill on 1957 next (run 26728).
+
+   Ranmaru Extra's reads (agent board PR #36): combo_storm 6 offline (318d64d5) -- at 1300 and 1465 decided at 4484 (a toward lost 18
+   frames past the hold, the question asked at 4455 with three cells of a popping slab unseen), but takeovers that play the same
+   toward live; at 900 the turn is 4299 (lives from 4267, loses from 4299), and from 4285 both 22b8b546 and a rank.c carriedKept
+   clause (under garbage, the line in progress that breaks nothing not kept over a break that outlives the hold) lose at 900 and
+   live at 1100-1465, alike: at 900 the break search finds no break in 74 ms (1000 boards, br=0) where a break of 6 is three swaps
+   away -- a search budget, not a rule. Clause withdrawn. Factory 7 of 26602 -- 16915-16997 survival chains that broke nothing
+   kept over a toward below the floor (rank.c 1421, 1680); the toward at 16971 cut by the window's reserve (decide.c drainsWin, no
+   exception for a dig with no break offered); no takeover sets old against new. Factory 8 of 26602 -- a timing loss: 14918 put a
+   set-up for no reason down for the hold lost at 17 over a carry at 91 (answer.c, now noreason=4 in 40fe493c), and from 14913 every
+   frame an ASKNOW on a negative budget (front.c, not yet changed); the takeover never meets either. The log now names each order
+   cut's lines (cut=, e23f7e53).
+
+   22b8b546: fill 25 on base 1947 (run 26660, panel_ref 0fddef19; 0 divergences; as judged 18 swaps late in 2 games, at most 17
+   frames) -- combo_storm 5 at 14430 (board, a break lost no sooner passed over), factory 1 at 17318 (reach), large_garbage 3 at 4111
+   (reach). 57% met its aim (997 of 1747); 23.5 blocks and 135 garbage cells a minute; 284 wasted threes (1.79 a minute). No ALTSTALE
+   line: the move in hand was never let go in the 28.
+   Finds (gambit-breakpoint 1464-1466): combo_storm 5 lives from 14139, loses from 14157 at 1465 (14121 at 1100, 14028 at 900);
+   factory 1 lives from 17252, loses from 17259 at 1465 only; large_garbage 3 loses from 3361 at 1465 (3325 at 900 and 1100, 3600
+   at 1300). Combo_storm 5 live: at 14139 a survive breaking 24 (lost at 386) chosen over the extend in progress breaking 4 (251),
+   whose three was made; the answer left the frame loop's commitment standing (answer.c: the break-first void asks a line in progress
+   that breaks nothing; the danger void a carry lost within DANGER_BREAKS breaks), so the frame loop pressed the extend's next swap,
+   3,3, on the survive's board (GAMBITCP, GAMBITM 14144) and the break of 24 came to 4 at 14157; the takeover from 14139 starts with
+   no commitment and presses the survive's 3,4. Factory 1 (Ranmaru Extra): at 17252 the hold and the toward in progress both lost at
+   65, the toward charged its walk to 0 (rank.c 1977) -- held; the takeover that lives keeps the toward and breaks 24 (510).
+
+
+   22b8b546 (318d64d5 and the frame loop letting go of the move in hand once a swap is pressed from the frame it was judged for --
+   front.c ALTSTALE; run 26602 combo_storm 1 at 7000 pressed a move in hand made on 6986's board, its first swap the break's own first,
+   taken back): run 26278's fill games headless at 900 (gambit-breakpoint 1462), 26/28 with factory 5 hung (alive at 2700 s) --
+   combo_storm 6 lost at 4567 as on 318d64d5; 58% met its aim; 218 wasted threes (1.36 a minute); 23.5 blocks and 136 garbage cells
+   a minute. No ALTSTALE line headless: a replay on work starves no decision. Fill on 1947 next (run 26660).
+
+   318d64d5 (the board's save read on each board's own loss, no walk charged): fill 24 on base 1937 (run 26602, panel_ref 0fddef19;
+   0 divergences; as judged 0) -- combo_storm 1 at 7018, factory 7 at 17481, factory 8 at 14934 (reach), large_garbage 1 at 3910, each
+   no break found. 56% met its aim (974 of 1742); 23.4 blocks and 134 garbage cells a minute; 236 wasted threes (1.53 a minute).
+   Headless first, run 26278's fill games at 900 (gambit-breakpoint 1456): 26/28 with factory 7 hung (alive at 2700 s) -- only
+   combo_storm 6 lost (4567, window); factory 6 kept; 59% met its aim; 211 wasted threes (1.33 a minute) against cedb83f1's 1.65.
+   Finds (gambit-breakpoint 1457-1460): factory 7 loses from 16971 at 1465 and 900 (16997 at 1300, 17002 at 1100); combo_storm 1
+   lives from its first takeover, 6959, at all four rates, as factory 8 does from 14875; large_garbage 1 lives from 3851 at 1300 and
+   1465, loses from 3828 and 3850 at 900 and 1100. Combo_storm 1 live: a break of 16 (break_search, 5 swaps, lost at 347) from 6936,
+   carried to 7003 (2 swaps left, 8,2 then 2,2, lost at 281) with the board on its stop (dies=1 from 7001); the answer to the question
+   of 7000 (judged 7006) reads the carry lost at 3 and levels (13), its swap due at 7018; meanwhile the line in hand keys 8,2, 8,3 and
+   8,2 on 7009-7011, one key each; lost at 7018.
+
+   whole26278_factory_6_fill_cedb's turn at 10349: the toward of 7 played at 10329 (lost at 185) and handed on was dropped as waste --
+   its three paid after its board is lost (carryUnpaid, decide.c 1456), kept only as the board's save (isSave: lostOf, the walk charged,
+   a reaction past the latest kept line's with the board in danger); the fresh toward was cut (a swap not there to press), and a ready
+   of one swap (97, then 126) was played; the takeover from 10349 walks toward (165) and breaks 24 at 10448.
+
+   0d43bbd3 (after a hold on a board lost inside a break's time, nothing judged outliving it, the next decision's searches keep an
+   eighth for judging): plays every case as cedb83f1 does -- run26542_factory_6_fill from 7473 lost at 7558 at 1300 and 1465 (lives at
+   900 and 1100 on both), run26542_combo_storm_3_fill from 9408 lost at 9725-9756, whole26278_factory_6_fill_cedb from 10383 at
+   10462-10464, run26479_combo_storm_3_fill from 19849 lives at all four (gambit-breakpoint 1452-1455). Factory 6's hold at 7512 was
+   beaten by a carry lost one frame later, so the share came in only from 7531 (lost at 27). Taken out. A toward lost no sooner than a
+   hold lost inside a break's time put before it (rank.c) failed the answers test (2 questions playing a line lost a break's time sooner
+   than one offered) and at 7473 the dig waits (digWaits) held anyway; not run.
+
+   cedb83f1: fill 26 on base 1927 (run 26542, panel_ref 0fddef19; 0 divergences; as judged 2 swaps late in 1 game, at most 2 frames)
+   -- combo_storm 3 at 9749, factory 6 at 7557, each board (no break found). 59% met its aim (985 of 1673); 23.0 blocks and 133
+   garbage cells a minute; 248 wasted threes (1.56 a minute), 661 threes that broke garbage. Finds (gambit-breakpoint 1450-1451):
+   combo_storm 3 lives from 9390 and loses from 9408 at 1465 (9312 at 900 and 1300) -- from 9390 the takeover carries a break of 12 at
+   9438, from 9408 it plays an 8-chain fill line breaking 4 at 9444, lost 300 frames later; factory 6 lives from 7455 and loses from
+   7473 at 1465 (7378-7395 at 1100 and 1300) -- live, every decision 7455-7552 held, every line it judged lost with the hold (103, 85,
+   67, 48, 30), 15 of its last searches cut by the clock; 7491 asked again with twice the work finds a toward living to 119 (185 at four
+   times), and the takeover from 7455 walks toward at 7473 and finds a survival line of 348 at 7493.
+
+   cedb83f1 (fewOverHold's few frames also under an eighth of the hold's own life, FEW_OF_LIFE 8; f7a73d72's clause taken out):
+   run26479_combo_storm_3_fill from 19849 survives at 900, 1100, 1300 and 1465, where 4cb3740d loses at all four (19997-20001);
+   run25610_combo_storm_1_switch from 5470 plays the same game as 4cb3740d (lost at 6009-6052); run20679_combo_storm_2_fill from 12891
+   survives at 900 on both and is lost by both at 1100-1465 (13093/13093, 13061/13083, 13060/13067) -- gambit-breakpoint 1444-1446.
+   Run 26278's fill games headless at 900 (gambit-breakpoint 1447): 26/28 against 4cb3740d's 27 -- factory 7 kept (4cb3740d's one
+   loss), factory 3 lost at 14796 and factory 6 at 10464, each board (no break found); 60% met its aim (1041 of 1745) against 59%;
+   266 wasted threes (1.65 a minute) against 1.58; 23.6 blocks and 137 garbage cells a minute against 23.8 and 137. Cases
+   whole26278_factory_3_fill_cedb and whole26278_factory_6_fill_cedb: factory 3 loses from 14365 at 900 and 14650 at 1100, and lives
+   from 14736 at 1300 and 1465; factory 6 lives from 10349 and loses from 10383 at all four rates -- at 10349 the game put down its
+   toward of 7 (lost at 185, from 10329) for a ready of one swap (97, then 126), the toward no longer among the lines judged; the
+   takeover from 10349 walks toward again (165) and breaks 24 at 10448. Neither turns on fewOverHold. Fill on 1927 next (run 26542).
+
+   Run 26479's fill losses, finds at 900-1465: combo_storm 3 loses from 19849 at all four rates (19827 lives: it levels at 19849
+   and 19864, the survival line lives at 19882); factory 1 from 1804 (a 4-swap extend at 1772 with the window at 4); factory 4 from
+   11072 (a 12-swap toward). Combo_storm 3 live held at 19875 (lost at 80) and 19890 (65) over levels of 8 lost at 91 and 86 -- each by
+   fewOverHold (rank.c): a few frames are anything under a third of a break's time (97) for any walk of 4 or more. f7a73d72 (the
+   window's reserve not kept beside a hold lost inside a break's time) never reached its clause there: from 19849, 1804 and 11072 it
+   loses where 4cb3740d does, the same frames at every rate (gambit-breakpoint 1441-1443). Taken out with the next change: fewOverHold's
+   few frames also under an eighth of the hold's own life.
+
+   4cb3740d: fill 25 on base 1917 (run 26479, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 3 at 20000, factory 1 at
+   1928, factory 4 at 11253, every one board (no break found). 56% met its aim (970 of 1718); 23.4 blocks and 135 garbage cells a minute;
+   270 wasted threes (1.71 a minute). Fill live since 541ddc71's 28 on 1857: 25, 24, 27, 26, 24, 25 -- the runs' measures (held
+   unjudged 79-127, lines judged late 997-1167, never idle 33.5-34.8%, input for nothing 9.1-11.5%, a break's actions 8.0-8.6, the next
+   break held in factory 76-81%) no different from 25811's (95, 1167, 33.5%, 11.5%, 8.4, 79%).
+
+   4cb3740d (22f3c008 and the last chance taking a line ready for the next block below the floor): run 26278's fill games headless at
+   900, 27/28 (factory 7 at 5424, as 22f3c008) against 22f3c008's 26 -- large_garbage 1 kept; 59% met its aim (1048 of 1763); 256
+   wasted threes (1.58 a minute); 23.8 blocks and 137 garbage cells a minute. Factory 7's case (900b) loses from 5209: from 5191 the
+   takeover extended to a 4-chain in 2 swaps at 5209, the losing one to a 3-chain in 3 with the window at 12. Fill on 1917 next (run 26479).
+
+   Run 26278's fill games headless at 900 on 22f3c008: 26/28 (factory 7 at 5424, large_garbage 1 at 7253), as 359c28fb's 26 (1 hung)
+   -- 59% met its aim (1031 of 1736); 250 wasted threes (1.58 a minute); 24.0 blocks and 139 garbage cells a minute. Cases
+   whole26278_*_fill_900b.
+
+   22f3c008: fill 24 on base 1907 (run 26442, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 2 at 15787, combo_storm 8
+   at 13183, factory 3 at 6853, large_garbage 1 at 6372, every one board (no break found, panels 14-47). 57% met its aim (974 of
+   1708); 23.3 blocks and 134 garbage cells a minute; 271 wasted threes (1.76 a minute). Fill since 541ddc71's 28 on 1857: 25, 24, 27,
+   26, 24 on five builds and bases.
+
+   22f3c008 (630a9e2c and the flatness floor's no sooner read on each board's own loss) against run 26395's cases: as 630a9e2c at
+   every rate -- factory 1 from 10353 lost at 1100 only, large_garbage 4 from 7200 lived at 900 only; the flatness floor's decision at
+   7041 is before either takeover. Fill on 1907 next (run 26442).
+
+   630a9e2c: fill 26 on base 1897 (run 26395, panel_ref 0fddef19; 0 divergences; as judged 0) -- factory 1 at 10593 (reach: no break
+   found in 32 decisions after 10146, panels 36 to 21), large_garbage 4 at 7284 (board: a break lost no sooner passed over for the
+   hold); cases run26395_*. 57% met its aim (996 of 1750); 23.4 blocks and 135 garbage cells a minute; 273 wasted threes (1.71 a minute).
+   Found: factory 1 loses every run from 10521 (10353 at 1100; lives from 10534 at 1465); large_garbage 4 from 7200 at 1300 and 1465
+   (lives from 7225 at 900 and 1100). Large_garbage 4 live, 7041: the hold lost at 123 put over a lineup of a 5-chain lost at 256 (then
+   290, 4 blocks) by the flatness floor on the walk-charged loss (k1641) -- `22f3c008` reads no sooner on each board's own loss.
+
+   9c6e9257 (359c28fb and, under garbage with the window short, a break walking more than a break's walk a row held to the reserve):
+   fill 27 on base 1887 (run 26357, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one game) -- factory 4
+   at 784 (window: the opener's chain of 10 swaps, then from 552 a break of 6 put down for 18, 18 for 24, the window 48 to 9 with none
+   pressed out; lives from 725 at every rate, a live-timing loss). 60% met its aim (1025 of 1715); 23.5 blocks and 136 garbage cells a
+   minute; 255 wasted threes (1.59 a minute). Fill on 1897 next (630a9e2c: with the window short, a bigger break puts the line in
+   progress down only where its walk leaves the next break its walk; run 26395).
+
+   359c28fb: fill 24 on base 1877 (run 26309, panel_ref 0fddef19; 0 divergences; as judged 1 swap up to 9 frames late in one game) --
+   factory 1 at 13021 (board), factory 7 at 15022 (window: a break of 6 in 13 swaps begun at 14460 with 31 actions, the window at 5
+   or fewer through its last 19 decisions), factory 8 at 20817 (window), large_garbage 5 at 16193 (board); the survival line judged
+   first in 48-71 decisions of each loss's last 1200 frames and played in 0-3. 56% met its aim (976 of 1744); 23.3 blocks and 135
+   garbage cells a minute; 260 wasted threes (1.62 a minute). Fill on 1887 next (9c6e9257, run 26357).
+
+   359c28fb (13e4cadb and, on a dying board, the survival line judged before the lines proposed): run 26278's fill games headless at
+   900, 26/28 (1 hung; large_garbage 8 at 8525) against 13e4cadb's 23 -- combo_storm 3, combo_storm 7 and large_garbage 1 kept; 59% met
+   its aim (1011 of 1713); 270 wasted threes (1.70 a minute); 23.7 blocks and 137 garbage cells a minute; the line judged first in
+   22307 decisions (svFirst=). Fill on 1877 next (run 26309).
+
+   Run 26278's fill games headless at 900: 13e4cadb 23/28 (2 hung), acfa8524 23/28 (1 hung) -- combo_storm 3 at 3335, combo_storm 7
+   at 2054 and large_garbage 1 at 9865 lost alike on both (board: no break found, the search cut by the clock; acfa8524 large_garbage
+   3 at 18908 besides); 59% met its aim on both; 1.74 and 1.67 wasted threes a minute; 135 garbage cells a minute on both. The
+   overspend's pass is no part of these: the base is hard for the branch either way. Cases whole26278_*_fill_900.
+
+   13e4cadb: fill 25 on base 1867 (run 26278, panel_ref 0fddef19; 0 divergences; as judged 22 swaps up to 22 frames late in one game)
+   -- combo_storm 8 at 3094 (window: at 5 or fewer through its last 33 decisions), factory 1 at 7490 (board, window min 2), factory 4
+   at 19570 (order: a break lost no sooner passed over for the hold); the overspend's new pass taken in none of their last 700 frames
+   (187 decisions in the run). 56% met its aim (944 of 1672); 22.7 blocks and 131 garbage cells a minute; 272 wasted threes (1.73 a
+   minute). Cases run26278_*; the run's games headless on 13e4cadb and acfa8524 next. Found: factory 1 and factory 4 live from 60
+   frames before their losses at every rate (live-timing); combo_storm 8 loses every run from 2909 (2837 at 900), lives from 2891 --
+   a survival line of 9 swaps breaking 8 begun at 2733 with the window at 19 took it to 5 or 6 through 2909; from 2891 the takeover
+   pressed a break of 16 in 3 swaps at 2905 and lived; from 2909 it pressed no key, every line's walk past what the window held.
+
+   13e4cadb (acfa8524 and, with no break offered under garbage, the overspend keeping no reserve from a line that buys a break's time):
+   finish them 28 on base 1071 (run 26229, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one game) --
+   the pass taken in 705 decisions (overBought=). 54% met its aims (1538 of 2824); 21.4 blocks and 107 garbage cells a minute; 328
+   wasted threes (1.97 a minute). Fill on 1867 next (run 26278), then switching on 1113, the same build.
+
+   13e4cadb against factory 4 (26097) from 5043 and factory 5 (26043) from 17675 and 17649: as their losing builds at every rate; the
+   overspend's new pass never fired there (overBought 0: the hold lost within a break's time, the reserve not asked). The finish them
+   factory boards slide for 600 frames and more before the loss; finish them on 1071 next (run 26229). Factory 8 (26165): from 10073
+   both builds lived at 900 and lost at the rest; from 10002 acfa8524 lived at 900, 1100 and 1465, 13e4cadb at 1100 and 1465.
+
+   acfa8524: finish them 27 on base 1061 (run 26165, panel_ref 0fddef19; 0 divergences; as judged 23 swaps up to 38 frames late in
+   one game) -- factory 8 at 10181 (reach: no break found in 44 decisions after 9488, the search cut by the clock in 30, panels 53 to
+   34, drops played 0; the next block's reserve (overspends) took out 11 to 25 lines a decision, the hold all that was left; case
+   run26165_factory_8_finish). 56% met its aims (1555 of 2773); 21.3 blocks and 106 garbage cells a minute; 342 wasted threes (2.09 a
+   minute). The third finish them loss of this kind in a row (26043 factory 5, 26097 factory 4). `13e4cadb`: with no break offered
+   under garbage, a line buying a break's time past the hold passes the overspend.
+
+   acfa8524 (4db58e04 and a perched block let down read as a dig for the break) against the U cases, as their losing builds at every
+   rate: factory 4 (26097) from 5043 lost at 900/1100/1465, lived at 1300; factory 5 (26043) from 17675 lost at every rate, from 17649
+   lost at 900 and lived at the rest. Finish them on 1061 next (run 26165).
+
+   MAIN AND THE BRANCH ON THE SAME GAMES (run 25811's fill games, headless at 900): main's 095f1a77 25/28 (factory 3 at 19715 and
+   factory 6 at 14820 by reach, the search cut by the clock; large_garbage 7 at 11948), 59% met its aim (1037 of 1758), 285 wasted threes
+   (1.77 a minute), 23.8 blocks and 138 garbage cells a minute; 4db58e04 28/28, 59% (1067 of 1812), 261 wasted threes (1.57 a minute),
+   23.6 blocks and 137 garbage cells a minute. 0 divergences in each.
+
+   4db58e04: finish them 27 on base 1051 (run 26097, panel_ref 0fddef19; 0 divergences; as judged 5 swaps up to 5 frames late in one
+   game) -- factory 4 at 5128 (reach: no break found in 43 decisions after 4528, the search cut by the clock in 29, panels 55 to 37;
+   case run26097_factory_4_finish). 55% met its aims (1513 of 2746); 21.5 blocks and 108 garbage cells a minute; 307 wasted threes
+   (1.90 a minute). The case: 4db58e04 loses every run from 5043 (5062 at 1300), lives from 5029 -- from 5029 the takeover held, then
+   played survival lines at 5063 (judged 164 to the hold's 66), 5099 and 5117 (a break of 18); live pressed a toward at 5029 (1,5;1,4;1,5)
+   that walked the cursor to row 1, and from then the survival line offered was past the reach (reach=1) and the level lines that
+   would walk the cursor toward it were cut by the floor: held to the loss, no key pressed after 5057. The board from 4817 a U: the
+   edge columns to row 11, the middle hollow from row 5, the slab perched on them; the let-down lines offered (level) cut by the
+   floor and overspends where the window was under 25.
+
+   4db58e04 against the three finish them cases, from the takeovers their losing builds die from: factory 4 lost from 12738 and 12687
+   at every rate, as 541ddc71 (12899); factory 5 lost from 17675 at every rate, as 772879fb; combo_storm 3 from 4429 lost at every rate,
+   from 4185 lived at 1100 and 1465 and lost at 1300 (c22f1a47 lost at 1300 and 1465). It fixes none of them; it goes on as the clock's
+   judge read the same as the three rules before it. Finish them on 1051 next (run 26097).
+
+   THE FINISH THEM CASES NEVER PLAYED: a case's settings went to `env` split on spaces, so `GC_GAMBIT_THEN=finish them` became two
+   words, env refused `them`, and no takeover of a finish them case played -- the find, counting LOST lines only, read each as survived,
+   and the builds runs printed it as an unreadable line. Every finish them verdict from a replay is void: run25553 combo_storm 3,
+   run25686 factory 2, run25871 factory 4 and run26043 factory 5 were called live-timing losses on it. `breakpoint.sh` now passes each
+   setting as one word and stops a find whose takeover gives no result; the four found again, at 900/1100/1300/1465: run25553
+   combo_storm 3 (c22f1a47) loses every run from 4185/4429/4429/4185; run25871 factory 4 (541ddc71) from 12738/12738/12687/12687;
+   run26043 factory 5 (772879fb) from 17649/17675/-/17675 (1300 lives from 17679); run25686 factory 2 (ba4496f9) lives from 13664 at
+   all four -- the one live-timing loss of the four. Factory 4 live: at 12715 the break of 6 in progress (2 of 7 swaps pressed,
+   judged lost at 159) put down for a new break of 6 lost at 155 by the walk's charge (k1953), and that one at 12738 for another: the
+   break in progress not put down for a sooner loss passed the pair over where either line read dead. `4db58e04` reads the judge's
+   own death there.
+
+   772879fb (05216418 and the attack first never puts down the line in progress owing its three): finish them 27 on base 1041 (run
+   26043, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) -- factory 5 at 17738 (reach: no break found in
+   66 decisions after 16552, the search cut by the clock in 51, panels 44 to 23; case run26043_factory_5_finish). 55% met its aims (1567
+   of 2836); 21.5 blocks and 107 garbage cells a minute; 330 wasted threes (1.99 a minute). Lines owing a three ended before their
+   payoff: by the attack first 13 (16 in 25871), by the board's own loss 38 (30) -- the waste moved, not cut.
+
+   05216418: switching 28 on base 1103 (run 25976, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game; the
+   checks' old cases r5207, r5484, r5541 not rebuilt, as in 25911) -- fill 51%, finish them 53% met their aims; 330 wasted threes (1.98
+   a minute); 22.4 blocks and 121 garbage cells a minute. Finish them on 1041 next (772879fb, run 26043).
+
+   05216418 (the ahead cut keeps the opener's line in progress): run 25911's switching games headless at 900, 28/28 -- fill 53%,
+   finish them 52% met their aims; 287 wasted threes (1.72 a minute); 23.3 blocks and 126 garbage cells a minute; 0 divergences.
+   Switching on 1103 next (run 25976).
+
+   541ddc71: switching 26 on base 1093 (run 25911, panel_ref 0fddef19; 0 divergences; as judged 1 swap 1 frame late in one game) --
+   combo_storm 5 at 775: the opener spent the window, 74 actions from 192 to 578 breaking 16-20 cells each time (allow 37, 30, 25, 20,
+   16, 14, 9, 2 by 578, 0 by 770), the presses aging out only from 792; large_garbage 7 at 14790 (16 panels, topped in its last 82
+   decisions, no break found). Fill 54%, finish them 53% met their aims; 324 wasted threes (2.04 a minute).
+   Combo_storm 5 as a case (`run25911_combo_storm_5_switch`): 541ddc71 survives from 150 and 225 at 900-1465 and loses every run
+   from 476 (survives from 450): the live 450 put the break in progress (8,1, b8, walk 6) down for a 6-swap extend of it (b16, walk 23
+   of the 25 left: carriedKept let it go as the bigger break, k1471 put it first, judged lost 324 against 173) and the window ran 20, 16, 14, 9, 2 to the loss; the takeover from 450
+   pressed the 8,1 and lived with 7 actions at 671. Upstream, at 232 the ahead cut (39) took out the opener's own 5-chain in progress
+   (fires at 602, its board lost at 656 alone; the level played, 388) -- `05216418` keeps it (carried at 232, 250, 268 from 225).
+   Large_garbage 7 as a case (`run25911_large_garbage_7_switch`): 541ddc71 loses every run from 14314, survives from 14311 at all four
+   rates. From 14311 the takeover played a cut at 14383 over the hold by 1 frame (213 against 212), a set-up at 14409 and a break of 6 at
+   14435 judged to 374; live held from 14314 to 14467 on 20-29 panels under 9 slabs of 12 on their way, then broke 6 at 14489 with 14.
+
+   541ddc71: finish them 27 on base 1031 (run 25871, panel_ref 0fddef19; 0 divergences; as judged 2 swaps 2 frames late in one game) --
+   factory 4 at 12912: lives from 12853 at 900 on work (a live-timing loss); live, the window ran 14, 8, 6, 3 actions from 12738 as a
+   break of 6 was pressed out, then 1 from 12814 to the loss, every line cut by it (the one of the last ten live losses so ended:
+   allow 3 or under on 43 of its last 52 decisions, 0 in the others'). 56% met its aims (1578 of 2802); 21.5 blocks a minute; 317
+   wasted threes (1.93 a minute). Switching on 1093 next (run 25911).
+
+   541ddc71 (ba4496f9, the line in progress paid too late kept where it is the board's save, and a break the clock stopped the judge on
+   taking the horizon's credit from a line that breaks nothing): fill 28 on base 1857 (run 25811, panel_ref 0fddef19; 0 divergences;
+   as judged 0) -- 57% met its aim (1018 of 1787); 22.9 blocks and 132 garbage cells a minute; 310 wasted threes (1.86 a minute).
+   Finish them on 1031 next (run 25871).
+
+   Switching (run 25632's games) headless at 900 on 87b8ff1b: 25/28 -- factory 1 at 1434, large_garbage 5 at 6884, large_garbage 6 at
+   17601; fill 55%, finish them 54% of attacks met their aims; 285 wasted threes (1.83 a minute). Factory 1: from 1018 to 1300 eight
+   breaks and carries spent the window; a block telegraphed at 1313 landed on the board at 1431 with 4 actions left (allow=4 from 1313),
+   every line cut by the window, the hold alone offered for 90 frames. Fill on 1857 next (541ddc71, run 25811).
+
+   The headless 28 at 900 on 87b8ff1b: fill (run 25751's games) 24/28 -- factory 1 at 20114, factory 5 at 18330, factory 6 at 20619,
+   large_garbage 5 at 6733 (ba4496f9 26/28 on the same games); 59% met its aim; 228 wasted threes (1.42 a minute). Finish them (run
+   25686's games) 28/28 (its logs lost to the space in "finish them": gambit-breakpoint's case id, fixed). Factory 1's breakpoint
+   (19931/19934): at 20016 a level lost at 97 put over a toward lost at 145 -- the level's board standing exactly a break's time, the
+   walk's charge decides (walkTurns); the takeover that lived played the toward at 20021 beside a level at 93, then a break of 30.
+   541ddc71: a break the clock stopped the judge on takes the horizon's credit from a line that breaks nothing (creditPair).
+
+   Run 25751's games headless at 900 on ba4496f9: 26/28 -- factory 6 at 20619 (lives from 20444, loses from 20457: the decision after a
+   rescued one found no line in progress, c16, and held; the lineup's last swap of a break of 24 was never pressed), large_garbage 5
+   at 6619 (lives from 6499, loses from 6502: at 6566 a toward lost at 164 was taken out as the line in progress paid too late --
+   every other line lost at 53, forgone=carry:164:53). 87b8ff1b: the line in progress paid too late kept where it is the board's save
+   (the save test every other line gets): large_garbage 5 from 6502 lost at 6730 (6619); factory 6 as before. The headless 28 of run
+   25751 on 87b8ff1b next.
+
+   Fill's factory 8 of run 25751 lives from 8032 at 900 on work: a live-timing loss, as every loss of ba4496f9's three runs is (finish
+   factory 2, switching factory 3, and finish combo_storm 3 of c22f1a47). Here the replay's decision at 8030 found a survival line lost
+   at 306 (its searches 287 ms and 183 ms); the live one at 8020 found a level lost at 47 (270 ms in all), and from 8034 the board was
+   lost within a break's time and the searches found nothing in their reach (8034, 8045: 49 and 13 ms). The headless 28 of run 25751 at
+   900 on ba4496f9 next.
+
+   ba4496f9: fill 27 on base 1847 (run 25751, panel_ref 0fddef19; 0 divergences; as judged 1 swap a frame late) -- factory 8 at 8091
+   (case run25751_factory_8_fill); 57% met its aim (997 of 1734); 23.2 blocks and 134 garbage cells a minute; 285 wasted threes (1.75
+   a minute). ba4496f9 in every mode: 27 of 28 (fill 1847, finish them 1021, switching 1083).
+
+   ba4496f9: finish them 27 on base 1021 (run 25686, panel_ref 0fddef19; 0 divergences; as judged 1 swap a frame late) -- factory 2 at
+   13723: lives from 13664 at 900 on work; live, the line in progress kept at 13647 (lost at 77 beside a set-up at 113, k1401 under a
+   break's time) was pressed out to 13695 with no question between -- its second swap a walk of 6 actions -- and the question for 13695,
+   given 767 ms, found every line lost at 29. 56% met its aims (1580 of 2807; main's 56%); 21.4 blocks a minute; 305 wasted threes (1.86
+   a minute). Switching's factory 3 of run 25632 lives from 1863 at 600, 750, 900, 1100 and 1300: a live-timing loss. Fill on 1847 next
+   (run 25751).
+
+   ba4496f9 (c22f1a47, the walk's charge never below now, and half a decision's time kept for judging after one that judged nothing):
+   switching 27 on base 1083 (run 25632, panel_ref 0fddef19; 0 divergences; as judged 0) -- factory 3 at 1922 (case
+   run25632_factory_3_switch); fill 51%, finish them 54% of attacks met their aims; 22.5 blocks a minute; 309 wasted threes (1.92 a
+   minute). Tried and taken out (3ed58f9e): the hold not put down for a few frames only where its board stands a break's time --
+   combo_storm 1 of 25610 lost sooner from 5470 (6035). Finish them on 1021 next (run 25686).
+
+   Run 25610's switching losses, each with a breakpoint at 900 on work: combo_storm 1 (survives from 5461, loses from 5470), factory 3
+   (11043/11067), factory 5 (5920/5924), large_garbage 3 (13436/13441), large_garbage 8 (16128/16142). Two families: decisions the clock
+   starved (rescued, every line unjudged) where the hold -- judged by no one, read lost now -- went before a line in progress the walk's
+   charge read below now (large_garbage 8 16151: a break of 6 lost at 30, charged 15 actions to -90; combo_storm 1 5489; factory 5
+   5951-5959, the searches' 212 ms of 377 spent); and the search's reach at a frame (factory 3: an extend found asked at 11067, not at
+   11072; large_garbage 3: a break of 10 swaps found at 13555, none at 13551). e13cc8dd: the walk's charge never below now; ba4496f9:
+   after a decision that judged nothing in time, the next keeps half its time for judging. From the breakpoints, ba4496f9 against
+   c22f1a47: factory 5 and large_garbage 8 survive; combo_storm 1 lost at 6060 (5979); factory 3 and large_garbage 3 as before.
+   The headless 28 of run 25610 at 900: main 25/28 and 2 stopped still playing, c22f1a47 25/27 and 1 stopped. Switching on 1083 next
+   (ba4496f9, run 25632).
+
+   c22f1a47: switching 23 on base 1073 (run 25610, panel_ref 0fddef19; 0 divergences; as judged 0) -- combo_storm 1 at 6000, factory 5
+   at 6163, factory 3 at 11207, large_garbage 3 at 13915, large_garbage 8 at 16349; four turned on the line in progress kept over an
+   entry lost no sooner or under a break's time later (k1396 twice, k1580 twice). Fill 53%, finish them 55% of attacks met their aims;
+   315 wasted threes (2.08 a minute). Its games headless at 900: main's build (095f1a77) lost 1 of 26 read (large_garbage 8 at 9701);
+   c22f1a47 next. Finish them's combo_storm 3 (run 25553) lives from 4609 at 600, 750, 900, 1100 and 1300: a live-timing loss.
+
+   c22f1a47 (8cabf348's play, lines judged late counted): finish them 27 on base 1011 (run 25553, panel_ref 0fddef19; 0 divergences;
+   as judged 0) -- combo_storm 3 at 4668: an 8-swap break of 4 cells carried from 4432, then from 4550 the hold put over lines lost
+   15-27 frames later by the walk's charge (k1947, the window at 9-14 actions: walkTurns leaves the charge to decide where the later
+   line spends the reserve), no break after; case run25553_combo_storm_3_finish. 57% met its aims (1555 of 2744; main's 56%); 21.1
+   blocks a minute; 325 wasted threes (2.01 a minute). Switching on 1073 next (run 25610).
+
+   8cabf348 (7e56a012 and a break the clock stopped the judge on goes before the three owed): fill 28 on base 1837 (run 25512,
+   panel_ref 0fddef19; 0 divergences) -- 58% met its aim (1044 of 1802); 22.9 blocks and 132 garbage cells a minute; 317 wasted threes
+   (1.90 a minute; main's f20c97c0 play 1.70 on 1747, run 25205). large_garbage 8 of 8. The report's as judged: 4 swaps keyed up to 4
+   frames late in one game -- the frame loop's commitment waiting for its pair (GAMBITCP). Finish them on 1011 next (c22f1a47: the
+   same play, lines judged late counted).
+
+   7e56a012 (70456308 and a hold no swap of the pair swapped last): fill 26 on base 1827 (run 25442, panel_ref 0fddef19; 0
+   divergences) -- large_garbage 6 at 9006 (8754: the line in progress owing its three, breaking nothing, lost at 192, kept over a
+   break of 6 judged alive to 199 -- the clock had stopped its judge, and a line so judged is ranked dead: the break first skipped it;
+   8cabf348), large_garbage 8 at 14383 (600 frames with no break in reach after a break of 6); 56% met its aim (1007 of 1791); 23.2
+   blocks and 134 garbage cells a minute; 265 wasted threes (1.65 a minute). combo_storm, factory and endless 20 of 20 in this run and
+   25384; large_garbage 12 of 16. Not merged: under 28.
+
+   70456308 (c5baf1e8 and the line the frame loop presses on for its three found again by the next decision): fill 26 on base 1817
+   (run 25384, panel_ref 0fddef19; 0 divergences) -- large_garbage 3 at 6211 (a 7-swap break of one row, then no break), large_garbage 1
+   at 16088 (a line in progress breaking nothing kept over a break of 6 lost 25 frames later, k1575 THE THREE OWED); 57% met its aim
+   (999 of 1761); 23.6 blocks and 136 garbage cells a minute; 296 wasted threes (1.84 a minute). Not merged: under 28. The report's
+   as judged: 2 swaps keyed a frame late (runs 25368, 25275, 25227 failed it too: 4, 8 and 1 swaps).
+
+   Run 25351's games headless on work at 900 (the live pace), losses each worked off its own game's log:
+   cae65806 (a break in progress whose rest breaks nothing in the frames it was judged in, judged again pressed as soon as it can be):
+   23/28 and factory 3 stopped still playing; 59% met its aim (949 of 1600), 237 wasted threes, 23.2 blocks a minute. It fired once in
+   these games (combo_storm 4, 921) -- factory 7's line was let go for the clock, not its frames.
+   c5baf1e8 (and a pair swapped twice running never taken as made; the break that pays keeps panels only where the cheaper break's
+   board stands two breaks' time; the line in progress judged whatever the clock says once its judging stops short): factory 7,
+   combo_storm 3, combo_storm 4 and large_garbage 3 now survive; lost combo_storm 1 at 14559, combo_storm 2 at 1532, factory 3 at
+   14312, large_garbage 2 at 16910 (27 of 28 read; factory 8 still playing). dbcaafb0 on the same games: 24/28.
+   The losses: factory 7 -- the 18-cell break's last swap judged with none pressed after the searches took the decision's time;
+   combo_storm 3 -- 4,1;5,1;5,1, the second 5,1 taken as made; combo_storm 2 -- four holds judged on a board without the lineup the
+   frame loop pressed on for its three (70456308: the next decision finds it again); combo_storm 1 -- 42 extend lines a decision
+   refused as swaps back for 250 frames: every hold counted as another swap of the pair swapped last (5a1a4f71).
+
+   Run 25368's games played headless on work at 1465 (the same 28 every time): dbcaafb0 27/28 (factory 6 at 2960), 59% met its aim,
+   251 wasted threes, 23.8 blocks a minute; 2ba548b6 26/28 and one stopped still playing (factory 8 at 11381), 59%, 258 wasted. None
+   of the live run's four losses happens on work with either build. With run 25351's games: dbcaafb0 55 of 56, 2ba548b6 53 of 56.
+
+   dbcaafb0 (2ba548b6 and a line in progress put down for a line whose next moves stand a break's time later -- carriedKept weighs
+   extCounts): headless 28 of run 25351 on work at 1465, 28/28 (2ba548b6 27/28: large_garbage 5 at 20463, its breakpoint 19825..19857);
+   57% met its aim (1023 of 1784; 2ba548b6 58%, 1033 of 1771); 259 wasted threes (2ba548b6 251). Live, fill 24 on base 1807 (run
+   25368, panel_ref 0fddef19; 0 divergences) -- combo_storm 4 at 13890, factory 2 at 20982, factory 7 at 18670, large_garbage 2 at
+   6043; 57% met its aim (983 of 1716); 22.7 blocks and 131 garbage cells a minute; 330 wasted threes. Not merged.
+
+   2ba548b6 (main's play; THE LAST CHANCE never for a clear that breaks nothing below the floor; a line in progress that spends the
+   reserve not kept beside a line that keeps it): fill 27 on base 1797 (run 25351, panel_ref 0fddef19: every game's replay saved;
+   0 divergences) -- large_garbage 5 at 8929. 58% met its aim (1020 of 1750); 23.3 blocks and 135 garbage cells a minute; 314 wasted
+   threes (1.93 a minute). Not merged: under 28.
+
+   b543b43b: fill 24 of 26 on base 1777 (run 25275; 0 divergences; combo_storm 1 and 6 never played, the runner's fetch timed out)
+   -- factory 8 at 13348, large_garbage 7 at 1597. 59% met its aim (910 of 1550); 255 wasted threes. Not merged.
+
+   271f6ea5 (main's play; the waiting-time step past a spent deadline and through waits, idle_after_think and idle_in_waits on):
+   fill 27 on base 1767 (run 25252; 0 divergences) -- factory 7 at 6078. 57% met its aim (1003 of 1749); 23.3 blocks and 135
+   garbage cells a minute; 303 wasted threes (1.87 a minute): 8 saves. Not merged: under 28, aim under 60%.
+
+   5d1b0e06 (a three is a set-up only where its own line's payoff uses what it dropped -- pa.c wakeOf, judge.c payUsesOf, front.c
+   planFollows; the survival search on the old test, judge.c threesFollowed): fill 25 of 27 on base 1757 (run 25227; 0 divergences;
+   one game not reported) -- combo_storm 1 at 13854, factory 6 at 14265. 57% met its aim (1003 of 1749); 23.6 blocks and 137 garbage
+   cells a minute; 99 wasted threes (0.63 a minute, main's play 1.70): 6 saves, 93 unused. Not merged: survival under main's.
+
+   684216e5 (main's play, the set-up count: each unused three logged, front.c threeThrough): fill 26 on base 1747 (run 25205;
+   0 divergences) -- factory 3 at 2301, factory 7 at 9671. 58% met its aim (970 of 1666); 23.1 blocks and 134 garbage cells a minute;
+   269 wasted threes (1.70 a minute): 5 saves, 264 a payoff of their own line came after that cleared no panel they dropped, 0 followed
+   by nothing; 93 set-ups. Of the 94 unused logged in the 13 games whose logs came back: 90 before a break, 4 before a chain; 40
+   dropped no panel at all. The waste is the dig lines' threes: a break pays them by the old count and uses nothing they dropped.
+
    1480ffc9 (2c04e313's three rule; the survival search returning a line whose threes its own payoff follows, judge.c
    threesFollowed; THE SWAP ADDED, decide.c; svcut= logged): fill 19 of 27 on base 1737 (run 25168; 0 divergences; one game not
    reported) -- combo_storm 1 and 5, factory 1, 3, 5, 7 and 8, large_garbage 3 (board and reach); the search cut by the clock in up to

@@ -28,6 +28,7 @@ void gb_replay_low(int keep);
 void gb_replay_raise(int on);
 int gb_front_raise(int32_t *out);
 int gb_carry_short(const int32_t *rest, int n);
+int gb_carry_held(const int32_t *rest, int n);
 void gb_replay_allow(int allow);
 int gb_wait_last(int which);
 void gb_replay_enemy(int top, int out, int stop);
@@ -212,6 +213,40 @@ static int spendKeptOn(const char *dir, const char *file, const char *what) {
   return first || unjudged || !boards;
 }
 static int spendKept(const char *dir) { return spendKeptOn(dir, "spend.txt", "the later loss bought"); }
+// THE CHAIN THAT BUYS NO LIFE (test DIR chain, the game's own profile, wait.words): boards of games under garbage on which fill's
+// chain line, breaking a block and lost on the hold's own frame, was played over the hold and left the window under a break's walk at
+// the next landing (chain.txt: the mode, the enemy's top row / topped out / stop time as the decision logged it, the game, the board). Each is answered as its game asked it: the hold is played -- rank.c
+// fillChainOverPlain
+#define CHAIN_WORK 2000000   // (the work the game's own decision had, near enough: at a replay's 20,000 the chain's line is not found)
+static int chainKeptOn(const char *dir, const char *name, int row) {
+  char path[4096]; static char line[1 << 17], rec[4096];
+  snprintf(path, sizeof path, "%s/wait.words", dir);
+  if (!loadWords(path)) { fprintf(stderr, "test: %s is not a whole profile\n", path); return 1; }
+  snprintf(path, sizeof path, "%s/%s", dir, name);
+  FILE *f = fopen(path, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", path); return 2; }
+  int boards = 0, held = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int mode = 0, top = -1, out = 0, stop = 0, narr, n;
+    if (sscanf(line, "%d %d/%d/%d", &mode, &top, &out, &stop) != 4) continue;
+    n = loadLine(b, &narr);
+    gb_replay_enemy(top, out, stop);   // (the enemy as the game had it: without it the board is not the decision's -- run 28644 combo_storm 8, 4069, answers the game's play on the bare board and another line with the enemy, on every build: no row of this file)
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (n < 0 || gb_replay(n, narr, mode, CHAIN_WORK, rec, sizeof rec) < 0) continue;
+    boards++;
+    if (!strncmp(rec, "move 0 ", 7)) held++; else if (!row) printf("  a line played over the hold (board %d): %.60s\n", atoi(b + 8), rec);
+  }
+  fclose(f);
+  gb_replay_allow(-1); gb_replay_enemy(-1, 0, 0);
+  if (row) { printf("%s: a row broken on the hold's own frame stays over the hold -- %d boards, the hold played on %d\n", boards && !held ? "ok" : "FAIL", boards, held); return !(boards && !held); }
+  printf("%s: the chain that buys no life is not played over the hold -- %d boards, the hold played on %d\n", boards && held == boards ? "ok" : "FAIL", boards, held);
+  return !(boards && held == boards);
+}
+// (and chainrow.txt: the same boards' kind where the line breaks a row or more -- spared, played over the hold)
+static int chainKept(const char *dir) { int a = chainKeptOn(dir, "chain.txt", 0), b = chainKeptOn(dir, "chainrow.txt", 1); return a || b; }
 // THE WINDOW THAT LEAVES NO BREAK (test DIR windead, its own process, as spend: windead.txt): boards of games lost with the window
 // spent, each with a line that leaves the next break its walk within its own life (keep) and a later loss whose walk leaves no break's
 // walk in the window before its board is lost (spend) -- the spend, lost sooner with its walk charged, is never put first: rank.c
@@ -418,8 +453,30 @@ static int carryClock(const char *dir) {
     }
     fclose(f); }
   printf("%s: the line in progress, the window short -- %d lines in hand cut at a later swap, %d let go whole\n", whole || !shorts ? "FAIL" : "ok", shorts, whole);
+  // (HELD BY ITS OWN SWAPS: held.txt, as short.txt -- a line in hand whose later swap's pair its own first swap holds (the pair in that
+  // swap's clear). carriedCand lets the board settle before the held swap and keeps the line whole; judgeCand judges the candidate it
+  // made with the same wait, never cutting the swap carriedCand kept. Run 28062 fill factory 4, 11675)
+  snprintf(path, sizeof path, "%s/held.txt", dir);
+  int helds = 0, heldCut = 0;
+  { FILE *f = fopen(path, "r");
+    if (!f) { fprintf(stderr, "test: no %s\n", path); return 2; }
+    while (fgets(line, sizeof line, f)) {
+      int mode = atoi(line); char hand[256];
+      const char *b = strstr(line, "GAMBITL ");
+      if (!b || sscanf(line, "%*d %255s", hand) != 1) continue;
+      int narr, n = loadLine(b, &narr);
+      const char *al = strstr(b, "] a");
+      gb_replay_allow(al ? atoi(al + 3) : -1);
+      if (n < 0 || gb_replay(n, narr, mode, REPLAY_WORK, rec, sizeof rec) < 0) continue;
+      int32_t sq[64]; int ns = seqOf(hand, sq, 64), got = gb_carry_held(sq, ns);
+      if (got < 2) continue;
+      helds++;
+      if (got == 2) { heldCut++; printf("  the line in hand kept by its wait and cut in its judging (board %d)\n", atoi(b + 8)); }
+    }
+    fclose(f); }
+  printf("%s: the line in progress held by its own swaps -- %d lines in hand kept by the wait, %d cut in their judging\n", heldCut || !helds ? "FAIL" : "ok", helds, heldCut);
   printf("%s: the line in progress past the clock -- %d pairs with a line in hand, the clock out with lines judged %d times, the line in hand let go unread %d\n", unread || !outs ? "FAIL" : "ok", pairs, outs, unread);
-  return unread || !outs || whole || !shorts;
+  return unread || !outs || whole || !shorts || heldCut || !helds;
 }
 // THE RAISE PRESSED AS ANSWERED (test DIR raise, its own process: the game's own profile, wait.words): boards of games lost to a
 // raise, the row partway in when the raise was answered (raise.txt: the mode, then the board). Each is answered, the raise offered, and
@@ -585,6 +642,167 @@ static int comboKept(const char *dir) {
   printf("%s: the combo in progress kept -- %d pairs with a combo of the list in hand, put down on %ld\n", pairs > 0 && !down ? "ok" : "FAIL", pairs, down);
   return !(pairs > 0 && !down);
 }
+// THE BREAK A ROW MORE ENDS THE COMMITMENT (test DIR void, its own process, as paid: void.txt, as putdown's FILE): a game's board with
+// its line in hand -- one that breaks some garbage, no three of it made -- where the decision's first line breaks a row more and its board
+// is lost no sooner: the answer ends the frame loop's commitment to the line in hand where no three is made (commitVoid 1), so the break
+// is what is keyed. Run 28170 fill combo_storm 1, 3933: a break of 24 passed over for the survive in hand breaking 4 (GAMBITCP 3928
+// at=3933 cv=0 made=0), no break on the board from 4092, lost at 4299 -- that board does not answer so here (the line handed on is
+// judged breaking none), so the pairs are run 28062's: combo_storm 8 19518 (16 in hand, 24 first) and factory 5 21469
+// (12, 18), each lost later, none a break's time later (the board's save does not end it)
+#define VOID_WORK 2000000   // (the work the game's own decision had, near enough: at a replay's 20,000 the break is not found and the line in hand is first)
+static int voidKept(const char *dir) {
+  static char line[1 << 17], rec[4096]; char words[4096], file[4096];
+  void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed); int gb_commit_void(void);
+  snprintf(words, sizeof words, "%s/rules.words", dir); snprintf(file, sizeof file, "%s/void.txt", dir);
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return 1; }
+  FILE *f = fopen(file, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", file); return 1; }
+  gb_replay_opener(1);
+  int have = 0, mode = 0, pairs = 0, ended = 0, more = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (b != line) {
+      char hand[256], game[64]; int pressed; int32_t sq[64];
+      have = 0;
+      if (sscanf(line, "%d %255s %d %63s", &mode, hand, &pressed, game) != 4) continue;
+      int ns = seqOf(hand, sq, 64);
+      if (n < 0 || ns < 1 || gb_replay(n, narr, mode, (int64_t)VOID_WORK, rec, sizeof rec) < 0) continue;
+      have = gb_replay_hand(sq, ns, pressed) == 1;
+      continue;
+    }
+    if (!have || n < 0) { have = 0; continue; }
+    have = 0;
+    int r = gb_replay_on(n, narr, mode, (int64_t)VOID_WORK); int32_t v[28];
+    if (r < 0 || !(r & 1)) continue;
+    gb_putdown_last(v); pairs++;
+    // (the line in hand ranked and breaking some, the first line another and breaking a row more, its board lost no sooner)
+    int row = v[0] && v[7] > 0 && v[14] >= v[7] + 6 && v[11] >= v[4];
+    more += row; if (row && gb_commit_void() >= 1) ended++;
+    printf("  %d: the line in hand breaks %d (lost %d), the first line %d (lost %d) -- commitVoid %d\n", atoi(b + 8), v[7], v[4], v[14], v[11], gb_commit_void());
+  }
+  fclose(f);
+  printf("%s: the break a row more ends the commitment -- %d pairs with a line in hand, the first line a break a row more on %d, the commitment ended on %d\n", more > 0 && ended == more ? "ok" : "FAIL", pairs, more, ended);
+  return !(more > 0 && ended == more);
+}
+// THE BREAK A ROW MORE, A BREAK'S TIME LATER (answer.c): the same pairs' read as voidKept, on test/row.txt -- the line in progress's
+// three made, the break first a row more and lost a break's time later: the commitment ended (2). Run 28484 fill combo_storm 1, 20324
+static int rowKept(const char *dir) {
+  static char line[1 << 17], rec[4096]; char words[4096], file[4096];
+  void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed); int gb_commit_void(void);
+  snprintf(words, sizeof words, "%s/rules.words", dir); snprintf(file, sizeof file, "%s/row.txt", dir);
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return 1; }
+  FILE *f = fopen(file, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", file); return 1; }
+  gb_replay_opener(1);
+  int have = 0, mode = 0, pairs = 0, ended = 0, more = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (b != line) {
+      char hand[256], game[64]; int pressed; int32_t sq[64];
+      have = 0;
+      if (sscanf(line, "%d %255s %d %63s", &mode, hand, &pressed, game) != 4) continue;
+      int ns = seqOf(hand, sq, 64);
+      if (n < 0 || ns < 1 || gb_replay(n, narr, mode, (int64_t)VOID_WORK, rec, sizeof rec) < 0) continue;
+      have = gb_replay_hand(sq, ns, pressed) == 1;
+      continue;
+    }
+    if (!have || n < 0) { have = 0; continue; }
+    have = 0;
+    int r = gb_replay_on(n, narr, mode, (int64_t)VOID_WORK); int32_t v[28];
+    if (r < 0 || !(r & 1)) continue;
+    gb_putdown_last(v); pairs++;
+    // (the line in hand ranked and breaking some, the first line another and breaking a row more, its board lost no sooner)
+    int row = v[0] && v[7] > 0 && v[14] >= v[7] + 6 && v[11] >= v[4];
+    more += row; if (row && gb_commit_void() == 2) ended++;
+    printf("  %d: the line in hand breaks %d (lost %d), the first line %d (lost %d) -- commitVoid %d\n", atoi(b + 8), v[7], v[4], v[14], v[11], gb_commit_void());
+  }
+  fclose(f);
+  printf("%s: the break a row more, a break's time later, ends the commitment made or not (2) -- %d pairs with a line in hand, the first line a break a row more on %d, the commitment ended on %d\n", more > 0 && ended == more ? "ok" : "FAIL", pairs, more, ended);
+  return !(more > 0 && ended == more);
+}
+static int landKept(const char *dir) {
+  static char line[1 << 17], rec[4096]; char words[4096], file[4096];
+  void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed); int gb_commit_void(void);
+  snprintf(words, sizeof words, "%s/rules.words", dir); snprintf(file, sizeof file, "%s/land.txt", dir);
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return 1; }
+  FILE *f = fopen(file, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", file); return 1; }
+  gb_replay_opener(1);
+  int have = 0, mode = 0, pairs = 0, ended = 0, more = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (b != line) {
+      char hand[256], game[64]; int pressed; int32_t sq[64];
+      have = 0;
+      if (sscanf(line, "%d %255s %d %63s", &mode, hand, &pressed, game) != 4) continue;
+      int ns = seqOf(hand, sq, 64);
+      if (n < 0 || ns < 1 || gb_replay(n, narr, mode, (int64_t)VOID_WORK, rec, sizeof rec) < 0) continue;
+      have = gb_replay_hand(sq, ns, pressed) == 1;
+      continue;
+    }
+    if (!have || n < 0) { have = 0; continue; }
+    have = 0;
+    int r = gb_replay_on(n, narr, mode, (int64_t)VOID_WORK); int32_t v[28];
+    if (r < 0 || !(r & 1)) continue;
+    gb_putdown_last(v); pairs++;
+    // (the first line outlives the line in hand's board by a break's time on its own board: the hold's guess did not take it out)
+    more++; if (v[12] >= v[5] + 97) ended++;
+    printf("  %d: the line in hand lost at %d, the first line (play %d) at %d\n", atoi(b + 8), v[5], v[2], v[12]);
+  }
+  fclose(f);
+  printf("%s: the hold's guess keeps nothing at the landing -- %d pairs with a line in hand, the first line a break's time longer on %d of %d\n", more > 0 && ended == more ? "ok" : "FAIL", pairs, ended, more);
+  return !(more > 0 && ended == more);
+}
+static int deadKept(const char *dir) {
+  static char line[1 << 17], rec[4096]; char words[4096], file[4096];
+  void gb_putdown_last(int32_t *v); void gb_replay_opener(int over); int gb_replay_hand(const int32_t *seq, int n, int pressed); int gb_commit_void(void);
+  snprintf(words, sizeof words, "%s/rules.words", dir); snprintf(file, sizeof file, "%s/dead.txt", dir);
+  if (!loadWords(words)) { fprintf(stderr, "test: %s is not a whole profile\n", words); return 1; }
+  FILE *f = fopen(file, "r");
+  if (!f) { fprintf(stderr, "test: no %s\n", file); return 1; }
+  gb_replay_opener(1);
+  int have = 0, mode = 0, pairs = 0, ended = 0, more = 0;
+  while (fgets(line, sizeof line, f)) {
+    const char *b = strstr(line, "GAMBITL ");
+    if (!b) continue;
+    int narr, n = loadLine(b, &narr);
+    const char *al = strstr(b, "] a");
+    gb_replay_allow(al ? atoi(al + 3) : -1);
+    if (b != line) {
+      char hand[256], game[64]; int pressed; int32_t sq[64];
+      have = 0;
+      if (sscanf(line, "%d %255s %d %63s", &mode, hand, &pressed, game) != 4) continue;
+      int ns = seqOf(hand, sq, 64);
+      if (n < 0 || ns < 1 || gb_replay(n, narr, mode, (int64_t)VOID_WORK, rec, sizeof rec) < 0) continue;
+      have = gb_replay_hand(sq, ns, pressed) == 1;
+      continue;
+    }
+    if (!have || n < 0) { have = 0; continue; }
+    have = 0;
+    int r = gb_replay_on(n, narr, mode, (int64_t)VOID_WORK); int32_t v[28];
+    if (r < 0 || !(r & 1)) continue;
+    gb_putdown_last(v); pairs++;
+    // (the line in hand ranked and breaking none now, the first line another)
+    int row = v[0] && v[7] <= 0;
+    more += row; if (row && gb_commit_void() == 2) ended++;
+    printf("  %d: the line in hand breaks %d (lost %d), the first line %d (lost %d) -- commitVoid %d\n", atoi(b + 8), v[7], v[4], v[14], v[11], gb_commit_void());
+  }
+  fclose(f);
+  printf("%s: a break in hand that breaks no more ends the commitment -- %d pairs with a line in hand, the line breaking none on %d, the commitment ended on %d\n", more > 0 && ended == more ? "ok" : "FAIL", pairs, more, ended);
+  return !(more > 0 && ended == more);
+}
 // THE LINE IN PROGRESS PAID BEFORE ITS LOSS, KEPT (test DIR paid, its own process, as combo: paid.txt, as putdown's FILE): pairs of boards
 // lost whatever is played, the line in hand owing a three its own break or combo pays before the frame its board is lost -- a break's
 // time or more after the hold's: every one is carried on, never taken out as a three unpaid for the hold (rank.c paysInTime)
@@ -677,7 +895,8 @@ int main(int argc, char **argv) {
     while (*s && n < 64) { int r = atoi(s); const char *c = strchr(s, ','); if (!c) break; seq[n] = r * 8 + atoi(c + 1); ats[n] = atoi(a); n++; s = strchr(c, ';'); a = strchr(a, '/'); if (!s || !a) break; s++; a++; }
     int narr, nb = loadLine(strstr(line, "GAMBITL "), &narr); int32_t out[64];
     int k = gb_chain_trace(nb, narr, seq, ats, n, argc > 7 ? atoi(argv[7]) : 600, out, 64);
-    printf("%d swaps; chains sent: %d\n", n, k); for (int i = 0; i < k; i++) printf("  at +%d: x%d\n", out[2 * i], out[2 * i + 1]);
+    int gb_trace_end(int *); int clk, e = gb_trace_end(&clk);
+    printf("board clock %d; %d swaps; chains sent: %d; %s %d\n", clk, n, k, e >= 0 ? "lost at" : "alive past", e >= 0 ? e : (argc > 7 ? atoi(argv[7]) : 600)); for (int i = 0; i < k; i++) printf("  at +%d: x%d\n", out[2 * i], out[2 * i + 1]);
     return 0;
   }
   if (argc > 4 && !strcmp(argv[2], "enginebench")) return engineBench(argv[3], atoi(argv[4]));
@@ -694,6 +913,11 @@ int main(int argc, char **argv) {
   if (argc > 2 && !strcmp(argv[2], "spend")) return spendKept(dir);
   if (argc > 2 && !strcmp(argv[2], "combo")) return comboKept(dir);
   if (argc > 2 && !strcmp(argv[2], "paid")) return paidKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "void")) return voidKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "chain")) return chainKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "row")) return rowKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "land")) return landKept(dir);
+  if (argc > 2 && !strcmp(argv[2], "dead")) return deadKept(dir);
   if (argc > 2 && !strcmp(argv[2], "design")) {
     int n = argc > 3 ? atoi(argv[3]) : 6, rows = argc > 4 ? atoi(argv[4]) : 10, cols = argc > 5 ? atoi(argv[5]) : 6, ms = argc > 6 ? atoi(argv[6]) : 2000;
     char path[4096]; snprintf(path, sizeof path, "%s/rules.words", dir); if (!loadWords(path)) return 1;   // (the setup: the workers)

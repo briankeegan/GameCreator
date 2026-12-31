@@ -35,7 +35,8 @@ local R
 local Rtext
 do local f = assert(io.popen("gunzip -c '" .. caseDir .. "/" .. CASE.replay .. "'")); Rtext = f:read("*a"); R = json.decode(Rtext); f:close() end
 -- (A LIVE GAME'S DECISIONS, as a saved game's log is made (make_case.py): the replay's own -- each decision's GAMBITD line, its frame
--- (the frame asked on unlogged: its own), mode (the opener while osum= is logged), play, line, ms and ats -- the first of each frame)
+-- (the frame asked on unlogged: its own), mode (the opener while osum= is logged), play, line, ms, ats and the garbage cells its line
+-- breaks -- the first of each frame)
 if not CASE.log and type(R.dec) == "table" then
   local d, seen = {}, {}
   for _, x in ipairs(R.dec) do
@@ -46,7 +47,8 @@ if not CASE.log and type(R.dec) == "table" then
     if fr and not seen[fr] then
       seen[fr] = true
       if line:find(" osum=", 1, true) then mode = "opener" end
-      d[#d + 1] = { fr, fr, mode, play, line:match(" seq=(%S+)") or "", tonumber(line:match(" wallMs=(%d+)") or "0"), line:match(" ats=(%S+)") or "" }
+      d[#d + 1] = { fr, fr, mode, play, line:match(" seq=(%S+)") or "", tonumber(line:match(" wallMs=(%d+)") or "0"), line:match(" ats=(%S+)") or "",
+        tonumber(line:match(" broke=(%d+)") or "0") }
     end
   end
   table.sort(d, function(x, y) return x[1] < y[1] end)
@@ -112,6 +114,24 @@ local function risesBy(clock) local n = 0 for _, c in ipairs(risenAt) do if c <=
 -- whose line the swaps since are not is still being thought on: the line pressed is an older one. And the opener's state and the frame
 -- it was played out on, from the case's log (nil: no log)
 local botLib   -- (the library instance the bot plays on: newBot)
+-- (THE PLAY A CARRIED LINE WAS BEGUN AS: of a line carried (carry, carry_wait), the newest decision before it that played a line of its own
+-- whose last swaps are the carried line's, in the rows of its board -- the rows risen between put on; the carried play itself where none is)
+local function begunAs(ds, k, play, line, frame)
+  if play ~= "carry" and play ~= "carry_wait" then return play end
+  for j = k - 1, 1, -1 do
+    local o = ds[j]
+    local op = o[4]
+    if op ~= "carry" and op ~= "carry_wait" and op ~= "hold" then
+      local ol = {}
+      for r, c in (o[5] or ""):gmatch("(%d+),(%d+)") do ol[#ol + 1] = { tonumber(r), tonumber(c) } end
+      local up, off = risesBy(frame) - risesBy(o[1]), #ol - #line
+      local tail = off >= 0
+      for i = 1, #line do if not tail then break end; tail = ol[off + i][1] + up == line[i][1] and ol[off + i][2] == line[i][2] end
+      return tail and op or play
+    end
+  end
+  return play
+end
 local FRAME_MS = 1000 / 60
 local function toldAt(t0)
   local L = CASE.log
@@ -125,7 +145,7 @@ local function toldAt(t0)
   if #ds == 0 then return nil end
   for k = #ds, 1, -1 do
     local d = ds[k]
-    local frame, q, mode, play, seq, ms, ats = d[1], d[2], d[3], d[4], d[5] or "", d[6] or 0, d[7] or ""
+    local frame, q, mode, play, seq, ms, ats, broke = d[1], d[2], d[3], d[4], d[5] or "", d[6] or 0, d[7] or "", d[8]
     local line = {}
     for r, c in seq:gmatch("(%d+),(%d+)") do line[#line + 1] = { tonumber(r), tonumber(c) } end
     -- (its answer come by t0: asked at q, ms in thinking -- or, the frame asked on not logged (q its own frame), by the frame it is for:
@@ -149,7 +169,7 @@ local function toldAt(t0)
       for v in ats:gmatch("(%d+)") do at[#at + 1] = frame + tonumber(v) end
       if play ~= "hold" then for i = #made + 1, #line do rest[#rest + 1] = (line[i][1] + up) * 8 + line[i][2]; restAt[#restAt + 1] = at[i] and at[i] > t0 and at[i] or 0 end end
       local opener = mode ~= "opener" and 0 or (#rest > 0 and 1 or 2)
-      return rest, opener, openerAt, frame, play, #made, restAt
+      return rest, opener, openerAt, frame, play, #made, restAt, begunAs(ds, k, play, line, frame), broke
     end
   end
   -- (no decision whose line fits the swaps made: no line told -- only the opener's state, the newest decision's)
@@ -159,7 +179,7 @@ end
 -- (ONLY: the opener's state alone, no line -- told where Gambit begins watching, so the frames it watches are thought in the game's mode,
 -- never a fresh game's opener whose state it would take over with)
 local function tell(t0, only)
-  local rest, opener, openerAt, frame, play, made, restAt = toldAt(t0)
+  local rest, opener, openerAt, frame, play, made, restAt, begun, broke = toldAt(t0)
   if not rest then return end
   if only then rest, restAt = {}, {} end
   local ffi = require("ffi")
@@ -172,11 +192,13 @@ local function tell(t0, only)
   -- (and the frame the game's next decision was for: the first question is asked for it, with the time the game's had)
   local askAt = 0
   if not only and CASE.log and CASE.log.d then for _, x in ipairs(CASE.log.d) do if x[1] > t0 then askAt = x[1]; break end end end
-  -- (and whether the game played it for a break: carried as a break begun, its walks waiting for the window as the game's did)
-  local breaks = (not only and play and (tostring(play):find("break") or play == "ready")) and 1 or 0
+  -- (and whether the game played it for a break -- the garbage its line breaks as the game judged it, or, where the log does not say,
+  -- the play it was begun as: carried as a break begun, its walks waiting for the window as the game's did)
+  local breaks = (not only and ((broke or 0) > 0 or (begun and (tostring(begun):find("break") or begun == "ready")))) and 1 or 0
   lib.gn_tell(#rest, arr, arrAt, opener, openerAt, askAt, breaks)
   if only then return end
-  io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s), %d swaps made, %d to press, the opener %s\n", t0, frame, play, made, #rest,
+  io.stderr:write(string.format("breakpoint: told at %d the line of %d (%s%s), %d swaps made, %d to press, the opener %s\n", t0, frame, play,
+    (begun ~= play and (", begun as " .. tostring(begun)) or "") .. ((broke or 0) > 0 and (", breaking " .. broke) or ""), made, #rest,
     opener == 0 and ("played out at " .. openerAt) or opener == 1 and "on with its line" or "on"))
 end
 -- (THE INSTANCE THAT PLAYS, botLib: GambitNative loads a copy of libgambit.so of its own when it is loaded, so the library the takeover
