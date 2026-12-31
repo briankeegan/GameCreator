@@ -649,6 +649,13 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    presses the survive line's last two swaps (3,3;3,4) by 19760, the window 3 from 19776 and no break found at 19789-19817 (br=0); the
    living one has them unpressed at 19760, the window 5, and at 19795 finds a break of 6 in 4 swaps that begins with them. Four of the
    last nine losses end with the window at 0-3. The reserve (break_reserve, 20 actions) on the suite at 26 (b8245648) and 32 (214e136c).
+   At 1465 on the suite, 26 turns 3 and loses 2, 32 turns 4 and loses 2; from 13772 (combo_storm 5 #30497) 32 lives at 5 rates of 5,
+   e4c2ce4f and 26 at 3; combo_storm 6 #29678 from 13848, e4c2ce4f lives at 2 rates of 5 and 32 at none; and at 32 the test of the break
+   begun kept fails (a break walking 17 that leaves 21 is read as leaving no break's walk) -- the reserve stays 20. From 13772 the two
+   builds part at 13917: e4c2ce4f's order puts the hold, lost at 82, first through a level over a toward lost at 130 that beats the hold
+   alone. 6d4616d8 (outlivingFirst also moves up a line beating a hold lost within a break's time by NEAR_GAIN frames): the suite's 50
+   points the same, combo_storm 5 from 13772 alike (lives at 900, 1300, 1550). Switching on 1263 again (the owner: a mode may keep its
+   base), 89dab39e.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020

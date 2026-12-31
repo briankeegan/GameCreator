@@ -1,8 +1,8 @@
 # Gambit: the goal
 
 **Fill, finish them and switching each survive 28/28 at level 11, with 0 wasted threes, each mode played as it asks.** A mode is done
-when it has played 28/28 once, on a seed base it had not played before (the owner). With all three done, the build is merged to
-`main`.
+when it has played 28/28 once on its own seed base (the owner: different seeds per mode, switched now and then to make sure it
+survives anything). With all three done, the build is merged to `main`.
 
 The 28 games of a run: 8 combo_storm, 8 factory, 8 large_garbage and 4 endless (no garbage, six minutes; the board must not die of its
 own rise). They are the real client's Training mode on the server's engine at level 11, with the game's own think and input budgets.
@@ -13,7 +13,7 @@ own rise). They are the real client's Training mode on the server's engine at le
 | --- | --- | --- | --- |
 | finish them | 1151 | 748c5daa **28/28**, 272 wasted threes, aim 56% (run 30160); c3e6dfb1 26/27 (run 30427) | -- |
 | fill | 2277 | c3e6dfb1 **28/28**, 270 wasted threes, aim 53% (run 30326) | -- |
-| switching | 1273 | e4c2ce4f 27/28, 271 wasted threes, aim 45%/53% (run 30570) | break_reserve 26 and 32 on the suite |
+| switching | 1263 | e4c2ce4f 27/28, 271 wasted threes, aim 45%/53% (run 30570) | 89dab39e on 1263 |
 
 Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up threes added, the decisions the same): 28/28 in every mode, each on a base it had not played (fill 1717, switching 1063, finish them 1001).
 
@@ -53,8 +53,8 @@ Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up three
    decisions, the line in hand where one was carried) on both builds in the test harness and prints the decisions that differ: the
    fix counts when it changes the decision at the frame the log names and no other of the 128 for the worse
    (`boards_diff.py --self-test` is its test).
-4. **Seeds.** Each mode plays its own seed bases (PA_SEED = base x 100 + pattern x 10 + game), never another mode's. A 28/28 moves the
-   mode on to its next unplayed base (finish them 521, switching 513, fill 487, and so on by 10).
+4. **Seeds.** Each mode plays its own seed bases (PA_SEED = base x 100 + pattern x 10 + game), never another mode's. A mode may play
+   the same base run after run; now and then it moves on to its next unplayed base (by 10), so that it survives anything (the owner).
 5. **Every run is reported and recorded**: survived per pattern and the frames lost at, wasted threes, divergences, when it began and
    should end in ET on the 24-hour clock -- in the reply with the table above, and in `gambit-runs.md`.
 6. **Everything runs on GitHub Actions.** The sandbox edits code and pushes; it plays no game.
