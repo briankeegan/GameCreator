@@ -1,0 +1,65 @@
+{
+ "game": "r8473",
+ "note": "live loss to Serra, 23s",
+ "replay": "r8473.replay.json.gz",
+ "live": "095f1a7744eceebdc2500d956d54bc82dd9748ea",
+ "level": 10,
+ "t0": 788,
+ "t1": 1448,
+ "lost": 1388,
+ "attacks": {
+  "delayBeforeStart": 0,
+  "delayBeforeRepeat": 100000,
+  "attackPatterns": [
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 264,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 346,
+    "metal": false
+   },
+   {
+    "chain": [
+     346
+    ],
+    "chainEndTime": 437
+   },
+   {
+    "chain": [
+     456,
+     525
+    ],
+    "chainEndTime": 616
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 905,
+    "metal": false
+   },
+   {
+    "width": 4,
+    "height": 1,
+    "startTime": 1133,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1212,
+    "metal": false
+   },
+   {
+    "width": 3,
+    "height": 1,
+    "startTime": 1376,
+    "metal": false
+   }
+  ]
+ }
+}
