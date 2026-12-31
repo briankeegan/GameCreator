@@ -13,9 +13,9 @@ own rise). They are the real client's Training mode on the server's engine at le
 | --- | --- | --- | --- |
 | finish them | 1151 | 748c5daa **28/28**, 272 wasted threes, aim 56% (run 30160); c3e6dfb1 26/27 (run 30427) | -- |
 | fill | 2277 | c3e6dfb1 **28/28**, 270 wasted threes, aim 53% (run 30326) | -- |
-| switching | 1263 | e4c2ce4f 27/28, 271 wasted threes, aim 45%/53% (run 30570) | 89dab39e on 1263 |
+| switching | 1263 | b54f718b **28/28**, 272 wasted threes, aim 45%/52% (run 30646) | -- |
 
-Gambit on `main` is f20c97c0's play (sources 7629c5c6: the count of set-up threes added, the decisions the same): 28/28 in every mode, each on a base it had not played (fill 1717, switching 1063, finish them 1001).
+Gambit on `main` is b54f718b's play: every mode 28/28 on the branch's lineage with the fixes for its deaths in (finish them 748c5daa on 1141, run 30160; fill c3e6dfb1 on 2267, run 30326; switching b54f718b on 1263, run 30646).
 
 ## The order of work (the owner)
 

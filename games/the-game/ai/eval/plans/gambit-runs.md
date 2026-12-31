@@ -656,6 +656,9 @@ Every run and replay of Gambit, as recorded. The goal and how to work toward it:
    alone. 6d4616d8 (outlivingFirst also moves up a line beating a hold lost within a break's time by NEAR_GAIN frames): the suite's 50
    points the same, combo_storm 5 from 13772 alike (lives at 900, 1300, 1550). Switching on 1263 again (the owner: a mode may keep its
    base), 89dab39e.
+   b54f718b (89dab39e's build): switching **28** on base 1263 (run 30646, panel_ref 0fddef19; 0 divergences; as judged 32 swaps late in
+   3 games, at most 19 frames). Fill 45%, finish them 52%; 22.0 blocks and 118 garbage cells a minute; 272 wasted threes (1.63 a
+   minute). Every mode 28/28: merged to main.
    The window deaths: combo_storm 8 (13470) -- at 12887, with the block in the air (under=0), a survive line of 11 swaps walking 57
    for 4 cells played over the hold by k1431 on its next moves' promise (then733); the window 28 to 10 by 13085, 0 by 13278. The
    window and spend rules read decF.under and are silent while a block is in the air. combo_storm 7 (5321, Ranmaru Extra): at 5020
