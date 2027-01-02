@@ -52,5 +52,5 @@
 2026-12-11T00:36:33Z	Yyza	lives-on-main	r6250: a live loss to Yyza (main then 5ab48671), lost at 1256 after 21s: f9c4226b lives from 956 at all four rates, 900-1465 (53007799107); the losing build not replayed
 2026-12-12T04:56:22Z	Mastershadow	lives-on-main	r6346 (U): unfinished after 56s (main then ea4efbdb), the replay ending at 3374: f9c4226b lives from 2774 and 3074 at all four rates, 900-1465
 2026-12-13T18:15:10Z	Dyalon	lives-on-main	r6418: a live loss to Dyalon (main then 45fb24fc), lost at 7670 after 128s: f9c4226b lives from 7070 and 7370 at all four rates, 900-1465
-2026-12-13T18:51:27Z	Dyalon	replays	r6430: a live loss to Dyalon (main then 430eb6a9), lost at 25995 after 433s: f9c4226b loses from 25395 and 25695 at all four rates, 900-1465 -- open, no fix yet
-2026-12-13T21:17:42Z	Yyza	replays	r6438: a live loss to Yyza (main then 30cc15f6), lost at 3115 after 52s: f9c4226b loses from 2515 and 2815 at all four rates, 900-1465 -- open, no fix yet
+2026-12-13T18:51:27Z	Dyalon	no-replay	r6430: a live loss to Dyalon (main then 430eb6a9), lost at 25995 after 433s: the replay does not rebuild on the engine past frame 2994 (row 9 col 1: the replay g, ours .), so no takeover near the loss stands on the game's board (find 53215337131)
+2026-12-13T21:17:42Z	Yyza	no-replay	r6438: a live loss to Yyza (main then 30cc15f6), lost at 3115 after 52s: the replay does not rebuild on the engine past frame 834 (row 0 col 1: the replay 2, ours 4), so no takeover near the loss stands on the game's board (find 53215339164)
