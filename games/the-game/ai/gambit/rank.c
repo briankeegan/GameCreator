@@ -1745,7 +1745,10 @@ static int compareJudged(const Judge *x, const Judge *y) {
   if (lx == ly && x->o.j.edgeMid >= 0 && y->o.j.edgeMid >= 0 && iabs(x->o.j.edgeMid - y->o.j.edgeMid) >= 4 &&
       imax(x->o.j.edgeMid, y->o.j.edgeMid) >= 4 * EDGE_MID && (decF.under || garbageComing())) {
     const Judge *f = x->o.j.edgeMid < y->o.j.edgeMid ? x : y, *t = f == x ? y : x;
-    if ((lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) &&
+    // (and never over a line whose own board is lost half a break's time or more later: "alike" to within a break's time, the edge
+    // flattened is the board given up for those frames)
+    int tLater = !lx && !t->o.dead && lostAtOf(t->o.lostAt, t->hold) >= lostAtOf(f->o.lostAt, f->hold) + rankSave / 2;
+    if (!tLater && (lx || (!f->o.dead && diesAt(f) >= rankSave && diesAt(f) < 1e299 && (lostAlike(f, t) || lostOf(f) >= lostOf(t)) && !keptOverFloor(t, f))) &&
         (imax(0, f->apBroke) >= imax(0, t->apBroke) || !(t->apBroke > 0)) &&
         (pressAllowance < 0 || f->hold || lineWalk(f) <= WALK_EARN || allowAtLanding(lineWalk(f)) >= BREAK_WALK / 2))
       return (cmpKey = __LINE__, (f == x ? -1 : 1));
